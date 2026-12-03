@@ -1233,6 +1233,51 @@ oauth:
   consent: Application authorization
   request: 'Application "{name}" requests access to tenant "{tenant}", organization {org}.'
   consentHint: Only read scopes are selected by default. Access also depends on your current role, data and field permissions. The organization is fixed.
+  consentContext: Requests access to “{organization}” in “{tenant}”
+  consentOrganization: Organization {id}
+  consentLoading: Loading authorization request…
+  consentEmpty: No business permissions are available for this request.
+  permissionUnknown: Other business module
+  permissionLevels:
+    read: Read only
+    write: Edit access
+    risk: Sensitive actions
+    other: Other access
+  permissionFallback:
+    read: View data you can access in {module}.
+    write: Create or modify data you can manage in {module}.
+    risk: Request sensitive actions in {module}. Execution still requires confirmation.
+    other: Requests permission {code}. Check the source before granting it.
+  permissionModules:
+    ai: AI tasks
+    file: Files and attachments
+    form: Forms
+    integration: External integrations
+    mcp: MCP activity
+    notify: Notifications
+    oauth: Apps and authorizations
+    order: Orders
+    system: System administration
+    workflow: Approval workflows
+  permissionDetails:
+    ai:
+      read: View available AI tasks, templates, and usage records.
+    file:
+      read: View information about files and attachments you can access.
+    form:
+      read: View form definitions, versions, and submissions you can access.
+    integration:
+      read: View connection and synchronization status for external platforms.
+    mcp:
+      read: View MCP calls and pending confirmations you can access.
+    notify:
+      read: View in-app notifications available to you.
+    oauth:
+      read: View apps and authorization records you can access.
+    system:
+      read: View organizations, users, roles, and system dictionaries you can access.
+    workflow:
+      read: View workflows, approval requests, and decision records you can access.
   approve: Approve selected scopes
   deny: Deny
   invalidResume: Invalid authorization resume URL

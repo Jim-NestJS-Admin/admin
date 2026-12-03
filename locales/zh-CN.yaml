@@ -1233,6 +1233,51 @@ oauth:
   consent: 应用请求授权
   request: "应用「{name}」申请访问租户「{tenant}」的组织 {org}。"
   consentHint: 默认只勾选只读范围。应用实际权限还受你的当前角色、数据和字段权限限制；授权固定组织。
+  consentContext: 申请访问「{tenant}」下的「{organization}」
+  consentOrganization: 组织 {id}
+  consentLoading: 正在加载授权请求…
+  consentEmpty: 此请求没有可授予的业务权限。
+  permissionUnknown: 其他业务模块
+  permissionLevels:
+    read: 只读
+    write: 可编辑
+    risk: 敏感操作
+    other: 其他权限
+  permissionFallback:
+    read: 查看你有权限读取的{module}数据。
+    write: 创建或修改你有权限操作的{module}数据。
+    risk: 请求对{module}执行敏感操作，执行时仍需确认。
+    other: 申请权限 {code}，请核对来源后决定是否授权。
+  permissionModules:
+    ai: AI 任务
+    file: 文件与附件
+    form: 表单
+    integration: 外部平台接入
+    mcp: MCP 调用记录
+    notify: 站内消息
+    oauth: 应用与授权
+    order: 订单
+    system: 系统管理
+    workflow: 审批流程
+  permissionDetails:
+    ai:
+      read: 查看可访问的 AI 任务、模板和使用记录。
+    file:
+      read: 查看你有权限访问的文件与附件信息。
+    form:
+      read: 查看你有权限访问的表单定义、版本和提交记录。
+    integration:
+      read: 查看外部平台的接入和同步状态。
+    mcp:
+      read: 查看你有权限访问的 MCP 调用和待确认操作。
+    notify:
+      read: 查看你可访问的站内通知。
+    oauth:
+      read: 查看可访问的应用和授权记录。
+    system:
+      read: 查看你有权限访问的组织、用户、角色及系统字典等资料。
+    workflow:
+      read: 查看你有权限访问的流程、审批申请及办理记录。
   approve: 同意所选范围
   deny: 拒绝
   invalidResume: 授权返回地址无效
