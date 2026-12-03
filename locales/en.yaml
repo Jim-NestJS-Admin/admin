@@ -1196,6 +1196,7 @@ aiCapability:
   uncertain: Uncertain result, reservation retained
   loading: Loading
 profile:
+  openAccountMenu: Open account menu for {name}
   title: My profile
   username: Username
   tenant: Tenant
