@@ -26,6 +26,7 @@ import LaySidebarTopCollapse from "../lay-sidebar/components/SidebarTopCollapse.
 
 import GlobalizationIcon from "@/assets/svg/globalization.svg?component";
 import LogoutCircleRLine from "~icons/ri/logout-circle-r-line";
+import ShieldKeyhole from "~icons/ri/shield-keyhole-line";
 import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
 
@@ -109,6 +110,12 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
         </span>
         <template #dropdown>
           <el-dropdown-menu class="logout">
+            <el-dropdown-item
+              @click="$router.push({ name: 'MyAuthorizations' })"
+            >
+              <IconifyIconOffline :icon="ShieldKeyhole" style="margin: 5px" />
+              {{ t("oauth.myGrants") }}
+            </el-dropdown-item>
             <div class="user-card">
               <p class="user-card-name">{{ username }}</p>
               <p v-if="account.tenant" class="user-card-org">

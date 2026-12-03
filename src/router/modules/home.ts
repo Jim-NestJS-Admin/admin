@@ -14,6 +14,12 @@ export default {
   },
   children: [
     {
+      path: "/authorizations",
+      name: "MyAuthorizations",
+      component: () => import("@/views/oauth/grant.vue"),
+      meta: { title: $t("oauth.myGrants"), showLink: false }
+    },
+    {
       path: "/welcome",
       name: "Welcome",
       component: () => import("@/views/welcome/index.vue"),

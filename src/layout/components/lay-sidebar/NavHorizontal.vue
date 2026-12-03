@@ -14,6 +14,7 @@ import LaySidebarFullScreen from "../lay-sidebar/components/SidebarFullScreen.vu
 
 import GlobalizationIcon from "@/assets/svg/globalization.svg?component";
 import LogoutCircleRLine from "~icons/ri/logout-circle-r-line";
+import ShieldKeyhole from "~icons/ri/shield-keyhole-line";
 import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
 
@@ -128,6 +129,12 @@ onMounted(() => {
         </span>
         <template #dropdown>
           <el-dropdown-menu class="logout">
+            <el-dropdown-item
+              @click="$router.push({ name: 'MyAuthorizations' })"
+            >
+              <IconifyIconOffline :icon="ShieldKeyhole" style="margin: 5px" />
+              {{ t("oauth.myGrants") }}
+            </el-dropdown-item>
             <el-dropdown-item @click="logout">
               <IconifyIconOffline
                 :icon="LogoutCircleRLine"

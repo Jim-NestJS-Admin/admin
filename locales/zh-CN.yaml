@@ -1223,6 +1223,7 @@ oauth:
   serviceHint: 服务账号没有登录密码。创建后请在用户角色分配中配置最小权限，再绑定应用。
   createdService: "服务账号已创建，编号：{id}。请分配角色。"
   myGrants: 我的授权
+  myGrantsDescription: 查看已授权的应用、权限范围和状态，按需撤销访问。
   revokeConfirm: 撤销后，此授权的访问和刷新令牌将失效。确定撤销？
   refresh: 刷新
   audience: 使用对象

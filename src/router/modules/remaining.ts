@@ -16,12 +16,6 @@ export default [
     meta: { title: "OAuth授权", showLink: false }
   },
   {
-    path: "/authorizations",
-    name: "MyAuthorizations",
-    component: () => import("@/views/oauth/grant.vue"),
-    meta: { title: "我的授权", showLink: false }
-  },
-  {
     path: "/login",
     name: "Login",
     // 退出时即使静态资源服务已断开，也能打开登录页。

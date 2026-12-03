@@ -7,7 +7,8 @@ import type { components } from "@/api/schema";
 import { useUserStoreHook } from "@/store/modules/user";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "../workflow/model";
-const { t, te } = useI18n(),
+import { useOAuthScopePresentation } from "./scope-presentation";
+const { t } = useI18n(),
   user = useUserStoreHook(),
   route = useRoute(),
   router = useRouter(),
@@ -21,28 +22,9 @@ const organization = computed(() => {
     t("oauth.consentOrganization", { id })
   );
 });
+const presentScope = useOAuthScopePresentation();
 const permissions = computed(() =>
-  (detail.value?.scopes ?? []).map(code => {
-    const [module, action] = code.split(":");
-    const titleKey = `oauth.permissionModules.${module}`;
-    const detailKey = `oauth.permissionDetails.${module}.${action}`;
-    const level =
-      action === "read" || action === "write" || action === "risk"
-        ? action
-        : "other";
-    const title = te(titleKey) ? t(titleKey) : t("oauth.permissionUnknown");
-    const tag: "danger" | "warning" | "info" =
-      level === "risk" ? "danger" : level === "write" ? "warning" : "info";
-    return {
-      code,
-      title,
-      tag,
-      level: t(`oauth.permissionLevels.${level}`),
-      description: te(detailKey)
-        ? t(detailKey)
-        : t(`oauth.permissionFallback.${level}`, { module: title, code })
-    };
-  })
+  (detail.value?.scopes ?? []).map(presentScope)
 );
 async function load() {
   const uid = String(route.query.uid ?? "");

@@ -1223,6 +1223,7 @@ oauth:
   serviceHint: Service accounts have no login password. Assign minimal roles before binding an application.
   createdService: "Service account {id} created. Assign its roles next."
   myGrants: My authorizations
+  myGrantsDescription: Review the apps you authorized, their permissions, and their status.
   revokeConfirm: Revoke this authorization? Its access and refresh tokens will stop working.
   refresh: Refresh
   audience: Audience
