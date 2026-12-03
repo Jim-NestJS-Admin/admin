@@ -285,6 +285,10 @@ system:
   changePassword: Change password
   oldPassword: Current password
   newPassword: New password
+  confirmNewPassword: Confirm new password
+  passwordMismatch: The new passwords do not match
+  confirmPasswordChange: Confirm password change
+  passwordChangeConfirmMessage: You will need to sign in again after changing your password. Continue?
   filterDefaultOrg: Organizations
   filterScope: Scopes
   filterDictionary: Dictionaries

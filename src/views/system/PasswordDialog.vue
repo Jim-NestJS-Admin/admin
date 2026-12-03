@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { ElMessageBox } from "element-plus";
 import { api, type OperationBody } from "@/api/client";
 import { useUserStoreHook } from "@/store/modules/user";
 import { RequestFailure } from "@/utils/http";
@@ -12,6 +13,7 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 const { t } = useI18n(),
   router = useRouter();
 const user = useUserStoreHook();
+const formId = useId();
 const form = reactive<OperationBody<"systemUserChangePassword">>({
   version: 0,
   oldPassword: "",
@@ -19,13 +21,29 @@ const form = reactive<OperationBody<"systemUserChangePassword">>({
 });
 const error = ref(""),
   busy = ref(false),
+  confirming = ref(false),
   loading = ref(false);
+const confirmation = ref("");
+const mismatch = computed(
+  () => confirmation.value !== "" && confirmation.value !== form.password
+);
+const canSave = computed(
+  () =>
+    !busy.value &&
+    !loading.value &&
+    !!form.version &&
+    !!form.oldPassword &&
+    !!form.password &&
+    confirmation.value === form.password
+);
 let controller: AbortController | undefined;
 function clear() {
   controller?.abort();
   form.version = 0;
   form.oldPassword = "";
   form.password = "";
+  confirmation.value = "";
+  loading.value = false;
   error.value = "";
 }
 watch(
@@ -55,7 +73,30 @@ onBeforeUnmount(() => {
   clear();
 });
 async function save() {
-  if (busy.value || !form.version || !form.oldPassword || !form.password)
+  if (!canSave.value || confirming.value) return;
+  const formSession = controller;
+  confirming.value = true;
+  try {
+    await ElMessageBox.confirm(
+      t("system.passwordChangeConfirmMessage"),
+      t("system.changePassword"),
+      {
+        type: "warning",
+        confirmButtonText: t("system.confirmPasswordChange"),
+        cancelButtonText: t("crud.cancel")
+      }
+    );
+  } catch {
+    return;
+  } finally {
+    confirming.value = false;
+  }
+  if (
+    !props.modelValue ||
+    controller !== formSession ||
+    formSession?.signal.aborted ||
+    !canSave.value
+  )
     return;
   controller?.abort();
   controller = new AbortController();
@@ -94,20 +135,25 @@ async function save() {
     :model-value="modelValue"
     :title="t('system.changePassword')"
     width="min(460px, 94vw)"
-    :close-on-click-modal="!busy"
-    :close-on-press-escape="!busy"
-    :show-close="!busy"
+    :close-on-click-modal="!busy && !confirming"
+    :close-on-press-escape="!busy && !confirming"
+    :show-close="!busy && !confirming"
     @close="emit('update:modelValue', false)"
   >
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <el-form label-position="right" label-width="100px" @submit.prevent="save">
+    <el-form
+      :id="formId"
+      label-position="right"
+      label-width="auto"
+      @submit.prevent="save"
+    >
       <el-form-item :label="t('system.oldPassword')" required
         ><el-input
           v-model="form.oldPassword"
           type="password"
           autocomplete="current-password"
           show-password
-          :disabled="busy || loading"
+          :disabled="busy || loading || confirming"
       /></el-form-item>
       <el-form-item :label="t('system.newPassword')" required
         ><el-input
@@ -115,19 +161,35 @@ async function save() {
           type="password"
           autocomplete="new-password"
           show-password
-          :disabled="busy || loading"
+          :disabled="busy || loading || confirming"
       /></el-form-item>
+      <el-form-item
+        :label="t('system.confirmNewPassword')"
+        :error="mismatch ? t('system.passwordMismatch') : undefined"
+        required
+      >
+        <el-input
+          v-model="confirmation"
+          type="password"
+          autocomplete="new-password"
+          show-password
+          :disabled="busy || loading || confirming"
+          :aria-invalid="mismatch"
+        />
+      </el-form-item>
     </el-form>
     <template #footer
-      ><el-button :disabled="busy" @click="emit('update:modelValue', false)">{{
-        t("crud.cancel")
-      }}</el-button
+      ><el-button
+        :disabled="busy || confirming"
+        @click="emit('update:modelValue', false)"
+        >{{ t("crud.cancel") }}</el-button
       ><el-button
         type="primary"
-        :loading="busy || loading"
-        :disabled="!form.version || !form.password || !form.oldPassword"
-        @click="save"
-        >{{ t("crud.save") }}</el-button
+        :loading="busy || loading || confirming"
+        :disabled="!canSave || confirming"
+        native-type="submit"
+        :form="formId"
+        >{{ t("system.confirmPasswordChange") }}</el-button
       ></template
     >
   </el-dialog>

@@ -285,6 +285,10 @@ system:
   changePassword: 修改密码
   oldPassword: 原密码
   newPassword: 新密码
+  confirmNewPassword: 确认新密码
+  passwordMismatch: 两次输入的新密码不一致
+  confirmPasswordChange: 确认修改
+  passwordChangeConfirmMessage: 修改密码后需要重新登录，确定继续吗？
   filterDefaultOrg: 组织架构
   filterScope: 作用范围
   filterDictionary: 字典类型
