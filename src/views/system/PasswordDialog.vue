@@ -141,12 +141,7 @@ async function save() {
     @close="emit('update:modelValue', false)"
   >
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <el-form
-      :id="formId"
-      label-position="right"
-      label-width="auto"
-      @submit.prevent="save"
-    >
+    <el-form :id="formId" label-position="top" @submit.prevent="save">
       <el-form-item :label="t('system.oldPassword')" required
         ><el-input
           v-model="form.oldPassword"
