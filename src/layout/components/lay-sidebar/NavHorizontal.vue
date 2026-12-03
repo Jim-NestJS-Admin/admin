@@ -75,7 +75,7 @@ onMounted(() => {
         :key="route.path"
         :item="route"
         :base-path="route.path"
-        :pending-by-path="counts.pendingByPath"
+        :counts-by-path="counts.menuCountsByPath"
         :open-group="openGroup"
       />
     </el-menu>

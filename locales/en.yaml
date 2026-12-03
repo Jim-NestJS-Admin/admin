@@ -1109,6 +1109,7 @@ memberPicker:
   cancel: "Cancel"
   confirm: "Confirm"
 notifications:
+  menuCount: "{count} unread messages and pending tasks"
   inbox: Message center
   all: All
   unreadStatus: Unread

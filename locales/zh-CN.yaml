@@ -1109,6 +1109,7 @@ memberPicker:
   cancel: "取消"
   confirm: "确定"
 notifications:
+  menuCount: "{count} 条未读消息和待办"
   inbox: 站内信中心
   all: 全部
   unreadStatus: 未读

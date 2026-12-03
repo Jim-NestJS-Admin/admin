@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useUserStoreHook } from "@/store/modules/user";
 import DefaultAvatar from "@/assets/user.jpg";
 import ArrowLeft from "~icons/ri/arrow-left-s-line";
-import ProfileIcon from "~icons/ri/user-line";
+import ProfileIcon from "~icons/ri/user-3-line";
 import SecurityIcon from "~icons/ri/lock-password-line";
 import AuthorizationIcon from "~icons/ri/shield-keyhole-line";
 import Profile from "./Profile.vue";
@@ -13,7 +13,8 @@ import PasswordDialog from "./PasswordDialog.vue";
 import Grants from "../oauth/grant.vue";
 
 const { t } = useI18n();
-const routeName = useRoute().name;
+const route = useRoute();
+const router = useRouter();
 const user = useUserStoreHook();
 const passwordOpen = ref(false);
 const failedAvatar = ref("");
@@ -27,12 +28,14 @@ const sections = [
   { name: "MyAccountSecurity", label: "profile.security", icon: SecurityIcon },
   { name: "MyAuthorizations", label: "oauth.myGrants", icon: AuthorizationIcon }
 ];
-const section = sections.find(item => item.name === routeName) ?? sections[0];
+const section = computed(
+  () => sections.find(item => item.name === route.name) ?? sections[0]
+);
 </script>
 
 <template>
   <div class="account-settings">
-    <aside class="account-sidebar">
+    <el-aside class="account-sidebar" width="auto">
       <router-link class="account-back" :to="{ name: 'Welcome' }">
         <ArrowLeft aria-hidden="true" />
         {{ t("profile.backToWorkspace") }}
@@ -56,18 +59,25 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
           </p>
         </div>
       </div>
-      <nav class="account-navigation" :aria-label="t('profile.title')">
-        <router-link
-          v-for="item in sections"
-          :key="item.name"
-          class="account-nav-link"
-          :to="{ name: item.name }"
+      <nav :aria-label="t('profile.title')">
+        <el-menu
+          class="account-navigation"
+          :default-active="section.name"
+          @select="name => router.push({ name })"
         >
-          <component :is="item.icon" aria-hidden="true" />
-          <span>{{ t(item.label) }}</span>
-        </router-link>
+          <el-menu-item
+            v-for="item in sections"
+            :key="item.name"
+            :index="item.name"
+          >
+            <span class="account-nav-content">
+              <el-icon><component :is="item.icon" /></el-icon>
+              {{ t(item.label) }}
+            </span>
+          </el-menu-item>
+        </el-menu>
       </nav>
-    </aside>
+    </el-aside>
     <main class="account-content" aria-labelledby="account-section-title">
       <header class="account-heading">
         <h1 id="account-section-title">{{ t(section.label) }}</h1>
@@ -95,7 +105,7 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
 .account-settings {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: 216px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   width: 100%;
   height: 100vh;
   height: 100dvh;
@@ -103,58 +113,54 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
 }
 
 .account-sidebar {
-  padding: 18px 12px;
+  padding-inline: 8px;
   overflow: auto;
-  background: var(--el-fill-color-extra-light);
+  background: var(--el-bg-color);
   border-inline-end: 1px solid var(--el-border-color-lighter);
 }
 
-.account-back,
-.account-nav-link {
+.account-back {
   display: flex;
   gap: 8px;
   align-items: center;
-  min-height: 40px;
-  padding: 8px 10px;
+  height: 50px;
+  padding-inline: 20px;
+  font-size: 14px;
   color: var(--el-text-color-regular);
-  border-radius: 6px;
 }
 
-.account-back svg,
-.account-nav-link svg {
+.account-back svg {
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.account-back:hover,
-.account-nav-link:hover {
+.account-back:hover {
   color: var(--el-color-primary);
-  background: var(--el-fill-color-light);
 }
 
-.account-back:focus-visible,
-.account-nav-link:focus-visible {
+.account-back:focus-visible {
   outline: 2px solid var(--el-color-primary);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 .account-identity {
   display: flex;
-  gap: 10px;
+  gap: 16px;
   align-items: center;
-  padding: 14px 10px 18px;
+  margin: 16px 12px 16px 32px;
 }
 
 .account-identity img {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: cover;
   border-radius: 50%;
 }
 
 .account-identity-name {
+  font-size: 14px;
   font-weight: 600;
   color: var(--el-text-color-primary);
   overflow-wrap: anywhere;
@@ -162,21 +168,38 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
 
 .account-identity-login {
   margin-top: 2px;
-  font-size: 12px;
-  color: var(--el-text-color-regular);
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
   overflow-wrap: anywhere;
 }
 
 .account-navigation {
-  display: grid;
-  gap: 4px;
+  --el-menu-item-height: 48px;
+
+  background: transparent;
+  border: 0;
 }
 
-.account-nav-link[aria-current="page"] {
-  font-weight: 600;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  box-shadow: inset 3px 0 var(--el-color-primary);
+.account-navigation :deep(.el-menu-item) {
+  background: transparent;
+}
+
+.account-navigation :deep(.el-menu-item.is-active) {
+  color: #fff;
+}
+
+.account-navigation :deep(.el-menu-item.is-active::before) {
+  position: absolute;
+  inset: 4px 8px;
+  content: "";
+  background: var(--el-color-primary);
+  border-radius: 3px;
+}
+
+.account-nav-content {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .account-content {

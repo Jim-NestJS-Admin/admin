@@ -40,7 +40,7 @@ const props = defineProps({
     type: String,
     default: ""
   },
-  pendingByPath: Object as PropType<Record<string, number>>,
+  countsByPath: Object as PropType<Record<string, number>>,
   openGroup: Function as PropType<(path: string) => void>
 });
 
@@ -123,13 +123,13 @@ function resolvePath(routePath) {
   }
 }
 
-type PendingEntry = { path: string; count: number; groups: string[] };
+type CountEntry = { path: string; count: number; groups: string[] };
 
-function collectPending(
+function collectMenuCounts(
   menu: menuType,
   path: string,
   groups: string[],
-  entries: Map<string, PendingEntry>
+  entries: Map<string, CountEntry>
 ) {
   if (menu.children?.length) {
     const [child] = menu.children;
@@ -138,7 +138,7 @@ function collectPending(
         ? groups
         : [...groups, path];
     for (const child of menu.children)
-      collectPending(
+      collectMenuCounts(
         child,
         posix.resolve(path, child.path ?? ""),
         ancestors,
@@ -146,14 +146,14 @@ function collectPending(
       );
     return;
   }
-  const count = props.pendingByPath?.[path] ?? 0;
+  const count = props.countsByPath?.[path] ?? 0;
   if (count > 0 && !entries.has(path))
     entries.set(path, { path, count, groups });
 }
 
-const pendingEntries = computed(() => {
-  const entries = new Map<string, PendingEntry>();
-  collectPending(
+const countEntries = computed(() => {
+  const entries = new Map<string, CountEntry>();
+  collectMenuCounts(
     props.item,
     props.basePath || props.item.path || "",
     [],
@@ -161,22 +161,22 @@ const pendingEntries = computed(() => {
   );
   return [...entries.values()];
 });
-const pendingCount = computed(() =>
-  pendingEntries.value.reduce((sum, entry) => sum + entry.count, 0)
+const menuCount = computed(() =>
+  countEntries.value.reduce((sum, entry) => sum + entry.count, 0)
 );
-function pendingLocation(path: string) {
+function badgeLocation(path: string) {
   return path === "/workflow/instance"
     ? { path, query: { pending: "1" } }
     : { path };
 }
 
-function activatePending() {
-  const [first, ...other] = pendingEntries.value;
+function activateBadge() {
+  const [first, ...other] = countEntries.value;
   if (!first) return;
   if (!other.length) {
     const group = first.groups.at(-1);
     if (group) props.openGroup?.(group);
-    void router.push(pendingLocation(first.path));
+    void router.push(badgeLocation(first.path));
     return;
   }
   // 先打开待办入口共享的最深分组，分叉后让各分组继续显示自己的汇总。
@@ -185,6 +185,15 @@ function activatePending() {
     .find(path => other.every(entry => entry.groups.includes(path)));
   if (common) props.openGroup?.(common);
 }
+const badgeLabel = computed(() => {
+  const messages = countEntries.value.some(
+    entry => entry.path === "/notify/message"
+  );
+  if (!messages) return "notifications.pending";
+  return countEntries.value.length === 1
+    ? "notifications.unread"
+    : "notifications.menuCount";
+});
 const compactBadge = computed(
   () => isCollapse.value && !props.isNest && layout.value !== "horizontal"
 );
@@ -237,9 +246,10 @@ const compactBadge = computed(
 
       <SidebarCountBadge
         v-if="compactBadge"
-        :count="pendingCount"
+        :count="menuCount"
+        :label-key="badgeLabel"
         class="sidebar-count-compact"
-        @activate="activatePending"
+        @activate="activateBadge"
       />
 
       <template #title>
@@ -256,8 +266,9 @@ const compactBadge = computed(
           <SidebarExtraIcon :extraIcon="onlyOneChild.meta.extraIcon" />
           <SidebarCountBadge
             v-if="!compactBadge"
-            :count="pendingCount"
-            @activate="activatePending"
+            :count="menuCount"
+            :label-key="badgeLabel"
+            @activate="activateBadge"
           />
         </div>
       </template>
@@ -282,7 +293,7 @@ const compactBadge = computed(
       <div
         class="sidebar-title-row"
         :class="{
-          'sidebar-title-row-with-arrow': pendingCount > 0 && !compactBadge
+          'sidebar-title-row-with-arrow': menuCount > 0 && !compactBadge
         }"
       >
         <ReText
@@ -308,18 +319,20 @@ const compactBadge = computed(
         <SidebarExtraIcon v-if="!isCollapse" :extraIcon="item.meta.extraIcon" />
         <SidebarCountBadge
           v-if="!compactBadge"
-          :count="pendingCount"
+          :count="menuCount"
+          :label-key="badgeLabel"
           group
           class="sidebar-count-group"
-          @activate="activatePending"
+          @activate="activateBadge"
         />
       </div>
       <SidebarCountBadge
         v-if="compactBadge"
-        :count="pendingCount"
+        :count="menuCount"
+        :label-key="badgeLabel"
         group
         class="sidebar-count-compact sidebar-count-group"
-        @activate="activatePending"
+        @activate="activateBadge"
       />
     </template>
 
@@ -329,7 +342,7 @@ const compactBadge = computed(
       :is-nest="true"
       :item="child"
       :base-path="resolvePath(child.path)"
-      :pending-by-path="pendingByPath"
+      :counts-by-path="countsByPath"
       :open-group="openGroup"
       class="nest-menu"
     />

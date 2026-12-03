@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
           :key="routes.path"
           :item="routes"
           :base-path="routes.path"
-          :pending-by-path="counts.pendingByPath"
+          :counts-by-path="counts.menuCountsByPath"
           :open-group="openGroup"
           class="outer-most select-none"
         />

@@ -12,6 +12,10 @@ export const useWorkflowCounts = defineStore("workflow-counts", () => {
   const pendingByPath = computed(() => ({
     "/workflow/instance": pending.value
   }));
+  const menuCountsByPath = computed(() => ({
+    ...pendingByPath.value,
+    "/notify/message": unread.value
+  }));
   const requests = new Map<string, AbortController>();
 
   function reset() {
@@ -89,5 +93,12 @@ export const useWorkflowCounts = defineStore("workflow-counts", () => {
   );
   onSessionReset(reset);
 
-  return { unread, pendingByPath, refresh, refreshUnread, refreshPending };
+  return {
+    unread,
+    pendingByPath,
+    menuCountsByPath,
+    refresh,
+    refreshUnread,
+    refreshPending
+  };
 });
