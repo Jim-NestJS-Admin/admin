@@ -1196,7 +1196,17 @@ aiCapability:
   uncertain: 结果不确定，预占待核对
   loading: 加载中
 profile:
-  accountInfo: 账号信息
+  chooseAvatar: 更换头像
+  resetAvatar: 恢复默认头像
+  avatarPreview: 预览头像
+  avatarFileHelp: 支持 JPG、PNG、WebP，原图不超过 10 MB。选图后按中心裁成正方形。
+  avatarInvalidFile: 无法处理这张图片，请选择 10 MB 以内的 JPG、PNG 或 WebP。
+  nickname: 昵称
+  email: 联系邮箱
+  phone: 联系电话
+  bio: 个人简介
+  saveInfo: 保存个人资料
+  infoSaved: 个人资料已保存
   personalInfo: 个人资料
   backToWorkspace: 返回工作台
   openAccountMenu: 打开 {name} 的账户菜单
@@ -1205,9 +1215,6 @@ profile:
   tenant: 租户
   organization: 当前组织
   avatar: 头像
-  avatarUrl: 头像图片地址
-  avatarHelp: 填入 HTTPS 图片地址。清空后保存，可恢复默认头像。
-  avatarInvalid: 请输入有效的 HTTPS 图片地址
   saveAvatar: 保存头像
   avatarSaved: 头像已更新
   security: 账号安全

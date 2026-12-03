@@ -19,6 +19,7 @@ let refreshPromise: Promise<void> | undefined;
 export const useUserStore = defineStore("admin-user", {
   state: () => ({
     avatar: "",
+    avatarObjectUrl: "",
     username: "",
     userId: "",
     nickname: "",
@@ -43,6 +44,12 @@ export const useUserStore = defineStore("admin-user", {
       !!state.accessToken && state.expiresAt > Date.now()
   },
   actions: {
+    setAvatar(avatar: SessionSnapshot["user"]["avatar"]) {
+      if (this.avatarObjectUrl) URL.revokeObjectURL(this.avatarObjectUrl);
+      this.avatarObjectUrl =
+        avatar instanceof Blob ? URL.createObjectURL(avatar) : "";
+      this.avatar = typeof avatar === "string" ? avatar : this.avatarObjectUrl;
+    },
     applySession(session: SessionSnapshot) {
       if (
         !session?.accessToken ||
@@ -67,7 +74,7 @@ export const useUserStore = defineStore("admin-user", {
       this.username = session.user.username;
       this.userId = session.user.id;
       this.nickname = session.user.nickname ?? "";
-      this.avatar = session.user.avatar ?? "";
+      this.setAvatar(session.user.avatar);
       this.superAdmin = session.superAdmin === true;
       this.tenant = session.tenant ?? null;
       this.organizationId = session.organizationId;
@@ -89,7 +96,7 @@ export const useUserStore = defineStore("admin-user", {
       this.username = "";
       this.userId = "";
       this.nickname = "";
-      this.avatar = "";
+      this.setAvatar(null);
       this.roles = [];
       this.superAdmin = false;
       this.tenant = null;

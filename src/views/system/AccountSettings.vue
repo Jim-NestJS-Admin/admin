@@ -68,7 +68,7 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
         </router-link>
       </nav>
     </aside>
-    <section class="account-content" aria-labelledby="account-section-title">
+    <main class="account-content" aria-labelledby="account-section-title">
       <header class="account-heading">
         <h1 id="account-section-title">{{ t(section.label) }}</h1>
       </header>
@@ -87,25 +87,26 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
         <PasswordDialog v-model="passwordOpen" />
       </template>
       <Grants v-else personal />
-    </section>
+    </main>
   </div>
 </template>
 
 <style scoped>
 .account-settings {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: 216px minmax(0, 1fr);
-  min-height: 480px;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
 }
 
 .account-sidebar {
   padding: 18px 12px;
+  overflow: auto;
   background: var(--el-fill-color-extra-light);
   border-inline-end: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px 0 0 8px;
 }
 
 .account-back,
@@ -180,7 +181,8 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
 
 .account-content {
   min-width: 0;
-  padding: clamp(14px, 2vw, 28px);
+  padding: clamp(16px, 3vw, 40px);
+  overflow: auto;
 }
 
 .account-heading {
@@ -195,13 +197,13 @@ const section = sections.find(item => item.name === routeName) ?? sections[0];
 
 @media (width <= 768px) {
   .account-settings {
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
   }
 
   .account-sidebar {
     border-inline-end: none;
     border-bottom: 1px solid var(--el-border-color-lighter);
-    border-radius: 8px 8px 0 0;
   }
 
   .account-navigation {

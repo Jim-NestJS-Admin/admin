@@ -3176,6 +3176,17 @@ export function createApiClient(
         config
       );
     },
+    systemUserAvatar(
+      input: OperationInput<"systemUserAvatar"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemUserAvatar">>(
+        "get",
+        interpolate("/admin/system/user/avatar", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        { ...config, responseType: "blob", responseMode: "raw" }
+      );
+    },
     systemUserChangeAvatar(
       input: OperationInput<"systemUserChangeAvatar"> & {
         body: OperationBody<"systemUserChangeAvatar">;
@@ -3312,6 +3323,36 @@ export function createApiClient(
         "post",
         interpolate("/admin/system/user/update", input.path),
         { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    systemUserUpdateProfile(
+      input: OperationInput<"systemUserUpdateProfile"> & {
+        body: OperationBody<"systemUserUpdateProfile">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemUserUpdateProfile">>(
+        "post",
+        interpolate("/admin/system/user/update-profile", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    systemUserUploadAvatar(
+      input: OperationInput<"systemUserUploadAvatar"> & {
+        body: OperationBody<"systemUserUploadAvatar">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemUserUploadAvatar">>(
+        "post",
+        interpolate("/admin/system/user/upload-avatar", input.path),
+        {
+          params: input.query,
+          headers: input.headers,
+          data: multipart(input.body)
+        },
         config
       );
     },

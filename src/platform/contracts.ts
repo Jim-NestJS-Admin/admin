@@ -32,7 +32,7 @@ export interface SessionSnapshot {
     id: string;
     username: string;
     nickname?: string;
-    avatar?: string | null;
+    avatar?: string | Blob | null;
   };
   /** 内置超级管理员：可以管理系统字典等平台级配置；后端仍独立鉴权 */
   superAdmin?: boolean;

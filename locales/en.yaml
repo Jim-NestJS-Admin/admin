@@ -1196,7 +1196,17 @@ aiCapability:
   uncertain: Uncertain result, reservation retained
   loading: Loading
 profile:
-  accountInfo: Account information
+  chooseAvatar: Change avatar
+  resetAvatar: Restore default avatar
+  avatarPreview: Preview avatar
+  avatarFileHelp: Choose a JPG, PNG, or WebP up to 10 MB. It will be cropped to a centered square.
+  avatarInvalidFile: Choose a valid JPG, PNG, or WebP up to 10 MB.
+  nickname: Display name
+  email: Contact email
+  phone: Contact phone
+  bio: Bio
+  saveInfo: Save personal information
+  infoSaved: Personal information saved
   personalInfo: Personal information
   backToWorkspace: Back to workspace
   openAccountMenu: Open account menu for {name}
@@ -1205,9 +1215,6 @@ profile:
   tenant: Tenant
   organization: Current organization
   avatar: Avatar
-  avatarUrl: Avatar image URL
-  avatarHelp: Enter an HTTPS image URL. Clear the field and save to restore the default avatar.
-  avatarInvalid: Enter a valid HTTPS image URL
   saveAvatar: Save avatar
   avatarSaved: Avatar updated
   security: Account security
