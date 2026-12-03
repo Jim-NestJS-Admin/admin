@@ -4231,6 +4231,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/system/user/change-avatar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 通过 HTTPS 图片地址更新本人头像 */
+    post: operations["systemUserChangeAvatar"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/system/user/change-password": {
     parameters: {
       query?: never;
@@ -5379,6 +5396,10 @@ export type components = {
       captchaId: string;
       /** @description 验证码图片（data:image/svg+xml;base64,...），直接放进 img 的 src */
       image: string;
+    };
+    ChangeSystemAvatar: {
+      avatar: string | null;
+      version: number;
     };
     ChangeSystemPassword: {
       oldPassword: string;
@@ -9768,6 +9789,7 @@ export type components = {
       permissions?: string[];
     };
     SystemSelfAccount: {
+      avatar: string | null;
       id: string;
       nickname: string;
       username: string;
@@ -10513,7 +10535,7 @@ export type components = {
       keyword: string;
       /** @enum {string} */
       kind: "users" | "roles" | "orgs";
-      /** @description 按成员的默认组织或有效的组织角色归属筛选，仅用于成员目录 */
+      /** @description 按成员的组织角色归属筛选，仅用于成员目录 */
       orgId?: string;
       /** @default 1 */
       page: number;
@@ -21131,6 +21153,71 @@ export interface operations {
       };
       /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  systemUserChangeAvatar: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeSystemAvatar"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SystemSelfAccount"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4001：没有登录、访问令牌无效或会话已失效 */
+      401: {
         headers: {
           [name: string]: unknown;
         };

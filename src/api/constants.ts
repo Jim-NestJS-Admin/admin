@@ -411,6 +411,7 @@ export const OPERATION_PERMISSIONS = {
   systemRolePage: ["system:role:page"],
   systemRoleSchema: ["system:role:page"],
   systemRoleUpdate: ["system:role:update"],
+  systemUserChangeAvatar: [],
   systemUserChangePassword: [],
   systemUserCreate: ["system:user:add"],
   systemUserDelete: ["system:user:delete"],

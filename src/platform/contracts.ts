@@ -28,7 +28,12 @@ export type TenantHint =
 export interface SessionSnapshot {
   accessToken: string;
   expiresAt: number;
-  user: { id: string; username: string; nickname?: string };
+  user: {
+    id: string;
+    username: string;
+    nickname?: string;
+    avatar?: string | null;
+  };
   /** 内置超级管理员：可以管理系统字典等平台级配置；后端仍独立鉴权 */
   superAdmin?: boolean;
   /** 当前租户；platform 为 true 是平台（管理所有租户） */

@@ -14,6 +14,12 @@ export default {
   },
   children: [
     {
+      path: "/profile",
+      name: "MyProfile",
+      component: () => import("@/views/system/Profile.vue"),
+      meta: { title: $t("profile.title"), showLink: false }
+    },
+    {
       path: "/authorizations",
       name: "MyAuthorizations",
       component: () => import("@/views/oauth/grant.vue"),

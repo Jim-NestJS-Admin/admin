@@ -67,6 +67,7 @@ export const useUserStore = defineStore("admin-user", {
       this.username = session.user.username;
       this.userId = session.user.id;
       this.nickname = session.user.nickname ?? "";
+      this.avatar = session.user.avatar ?? "";
       this.superAdmin = session.superAdmin === true;
       this.tenant = session.tenant ?? null;
       this.organizationId = session.organizationId;
@@ -88,6 +89,7 @@ export const useUserStore = defineStore("admin-user", {
       this.username = "";
       this.userId = "";
       this.nickname = "";
+      this.avatar = "";
       this.roles = [];
       this.superAdmin = false;
       this.tenant = null;

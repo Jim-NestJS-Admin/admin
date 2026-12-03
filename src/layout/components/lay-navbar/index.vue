@@ -2,12 +2,9 @@
 import { useNav } from "@/layout/hooks/useNav";
 import LaySearch from "../lay-search/index.vue";
 import OrganizationSwitch from "@/views/system/OrganizationSwitch.vue";
-import PasswordDialog from "@/views/system/PasswordDialog.vue";
 import { computed, ref } from "vue";
 import { useUserStoreHook } from "@/store/modules/user";
 import ExchangeIcon from "~icons/ri/exchange-line";
-import LockIcon from "~icons/ri/lock-password-line";
-const passwordDialogOpen = ref(false);
 const organizationOpen = ref(false);
 const account = useUserStoreHook();
 /** 头像菜单里显示的当前组织 */
@@ -26,6 +23,7 @@ import LaySidebarTopCollapse from "../lay-sidebar/components/SidebarTopCollapse.
 
 import GlobalizationIcon from "@/assets/svg/globalization.svg?component";
 import LogoutCircleRLine from "~icons/ri/logout-circle-r-line";
+import ProfileIcon from "~icons/ri/user-line";
 import ShieldKeyhole from "~icons/ri/shield-keyhole-line";
 import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
@@ -105,17 +103,16 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
       <!-- 退出登录 -->
       <el-dropdown trigger="click">
         <span class="el-dropdown-link navbar-bg-hover select-none">
-          <img :src="userAvatar" :style="avatarsStyle" />
+          <img
+            :src="userAvatar"
+            referrerpolicy="no-referrer"
+            alt=""
+            :style="avatarsStyle"
+          />
           <p v-if="username" class="dark:text-white">{{ username }}</p>
         </span>
         <template #dropdown>
           <el-dropdown-menu class="logout">
-            <el-dropdown-item
-              @click="$router.push({ name: 'MyAuthorizations' })"
-            >
-              <IconifyIconOffline :icon="ShieldKeyhole" style="margin: 5px" />
-              {{ t("oauth.myGrants") }}
-            </el-dropdown-item>
             <div class="user-card">
               <p class="user-card-name">{{ username }}</p>
               <p v-if="account.tenant" class="user-card-org">
@@ -125,6 +122,16 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
                 {{ currentOrganization }}
               </p>
             </div>
+            <el-dropdown-item @click="$router.push({ name: 'MyProfile' })">
+              <IconifyIconOffline :icon="ProfileIcon" style="margin: 5px" />
+              {{ t("profile.title") }}
+            </el-dropdown-item>
+            <el-dropdown-item
+              @click="$router.push({ name: 'MyAuthorizations' })"
+            >
+              <IconifyIconOffline :icon="ShieldKeyhole" style="margin: 5px" />
+              {{ t("oauth.myGrants") }}
+            </el-dropdown-item>
             <el-dropdown-item
               v-if="account.organizations.length > 1"
               divided
@@ -132,13 +139,6 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
             >
               <IconifyIconOffline :icon="ExchangeIcon" style="margin: 5px" />
               {{ t("system.switchOrganization") }}
-            </el-dropdown-item>
-            <el-dropdown-item
-              :divided="account.organizations.length <= 1"
-              @click="passwordDialogOpen = true"
-            >
-              <IconifyIconOffline :icon="LockIcon" style="margin: 5px" />
-              {{ t("system.changePassword") }}
             </el-dropdown-item>
             <el-dropdown-item divided @click="logout">
               <IconifyIconOffline
@@ -159,7 +159,6 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
       </span>
     </div>
   </div>
-  <PasswordDialog v-model="passwordDialogOpen" />
   <OrganizationSwitch v-model="organizationOpen" />
 </template>
 

@@ -3176,6 +3176,19 @@ export function createApiClient(
         config
       );
     },
+    systemUserChangeAvatar(
+      input: OperationInput<"systemUserChangeAvatar"> & {
+        body: OperationBody<"systemUserChangeAvatar">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemUserChangeAvatar">>(
+        "post",
+        interpolate("/admin/system/user/change-avatar", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     systemUserChangePassword(
       input: OperationInput<"systemUserChangePassword"> & {
         body: OperationBody<"systemUserChangePassword">;

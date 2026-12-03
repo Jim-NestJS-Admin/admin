@@ -14,6 +14,7 @@ import LaySidebarFullScreen from "../lay-sidebar/components/SidebarFullScreen.vu
 
 import GlobalizationIcon from "@/assets/svg/globalization.svg?component";
 import LogoutCircleRLine from "~icons/ri/logout-circle-r-line";
+import ProfileIcon from "~icons/ri/user-line";
 import ShieldKeyhole from "~icons/ri/shield-keyhole-line";
 import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
@@ -124,11 +125,20 @@ onMounted(() => {
       <!-- 退出登录 -->
       <el-dropdown trigger="click">
         <span class="el-dropdown-link navbar-bg-hover">
-          <img :src="userAvatar" :style="avatarsStyle" />
+          <img
+            :src="userAvatar"
+            referrerpolicy="no-referrer"
+            alt=""
+            :style="avatarsStyle"
+          />
           <p v-if="username" class="dark:text-white">{{ username }}</p>
         </span>
         <template #dropdown>
           <el-dropdown-menu class="logout">
+            <el-dropdown-item @click="$router.push({ name: 'MyProfile' })">
+              <IconifyIconOffline :icon="ProfileIcon" style="margin: 5px" />
+              {{ t("profile.title") }}
+            </el-dropdown-item>
             <el-dropdown-item
               @click="$router.push({ name: 'MyAuthorizations' })"
             >
