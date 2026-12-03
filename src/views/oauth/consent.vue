@@ -128,7 +128,7 @@ onMounted(load);
 
       <footer class="consent-footer">
         <div class="consent-links">
-          <el-button link @click="router.push('/authorizations')">
+          <el-button link @click="router.push({ name: 'MyAuthorizations' })">
             {{ t("oauth.myGrants") }}
           </el-button>
           <el-button v-if="error" link :disabled="busy" @click="load">

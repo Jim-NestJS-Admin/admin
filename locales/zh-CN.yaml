@@ -1196,6 +1196,9 @@ aiCapability:
   uncertain: 结果不确定，预占待核对
   loading: 加载中
 profile:
+  accountInfo: 账号信息
+  personalInfo: 个人资料
+  backToWorkspace: 返回工作台
   openAccountMenu: 打开 {name} 的账户菜单
   title: 个人中心
   username: 登录账号
@@ -1211,6 +1214,8 @@ profile:
   passwordHelp: 修改密码需要验证当前密码，保存后需要重新登录。
 
 oauth:
+  scopeTotal: "{count} 项权限"
+  grantDetails: 授权详情
   businessTenantRequired: 当前是平台管理。请切换到业务租户后创建应用；应用只能使用普通业务角色，不能使用内置超级管理员角色。
   disabled: OAuth授权服务尚未启用；应用可先登记，部署密钥配置后再开放授权。
   newClient: 登记应用

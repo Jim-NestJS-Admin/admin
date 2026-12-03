@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox } from "element-plus";
 import { api } from "@/api/client";
@@ -10,22 +9,30 @@ import type { CrudPort } from "@/components/Crud/types";
 import { useRequestScope } from "../workflow/model";
 import { useOAuthScopePresentation } from "./scope-presentation";
 import { useUserStoreHook } from "@/store/modules/user";
+import { onSessionReset } from "@/platform/lifecycle";
 
 const { t } = useI18n();
 const { busy, error, run } = useRequestScope();
 const generated = generatedCrud("oauthGrant");
 const list = ref<InstanceType<typeof CrudPage>>();
-const route = useRoute();
-const personal = computed(() => route.name === "MyAuthorizations");
+const detail = ref<Awaited<ReturnType<typeof ownRows>>[number]>();
+const detailOpen = ref(false);
+onBeforeUnmount(
+  onSessionReset(() => {
+    detailOpen.value = false;
+    detail.value = undefined;
+  })
+);
+defineProps<{ personal?: boolean }>();
 const user = useUserStoreHook();
 const presentScope = useOAuthScopePresentation();
 
 const fields = [
-  { field: "clientId", label: "oauth.clientId", width: 240 },
-  { field: "organization", label: "oauth.org", width: 130 },
-  { field: "audience", label: "oauth.audience", width: 230 },
-  { field: "scopes", label: "oauth.scopes", width: 410 },
-  { field: "active", label: "oauth.state", width: 110 }
+  { field: "clientId", label: "oauth.clientId", width: 144 },
+  { field: "organization", label: "oauth.org", width: 96 },
+  { field: "audience", label: "oauth.audience", width: 144 },
+  { field: "scopes", label: "oauth.scopes", width: 132 },
+  { field: "active", label: "oauth.state", width: 90 }
 ];
 const searchFields = ["clientId", "organization", "audience"];
 
@@ -38,6 +45,12 @@ async function ownRows(signal: AbortSignal) {
       user.organizations.find(org => org.id === row.orgId)?.name ??
       t("oauth.consentOrganization", { id: row.orgId })
   }));
+}
+
+async function findOwnGrant(id: string, signal: AbortSignal) {
+  const row = (await ownRows(signal)).find(row => row.id === id);
+  if (!row) throw new Error("crud.recordUnavailable");
+  return row;
 }
 
 const personalPort: CrudPort = {
@@ -86,11 +99,16 @@ const personalPort: CrudPort = {
     };
   },
   async detail(id, signal) {
-    const row = (await ownRows(signal)).find(row => row.id === id);
-    if (!row) throw new Error("crud.recordUnavailable");
-    return row;
+    return findOwnGrant(id, signal);
   }
 };
+
+async function openDetail(id: string) {
+  const row = await run(signal => findOwnGrant(id, signal));
+  if (!row) return;
+  detail.value = row;
+  detailOpen.value = true;
+}
 
 async function revoke(id: string) {
   const confirmed = await ElMessageBox.confirm(
@@ -119,20 +137,15 @@ async function revoke(id: string) {
       ref="list"
       :port="personal ? personalPort : generated.port"
       :page-key="personal ? 'oauth:my-grants' : 'oauth:grant'"
+      :row-actions-width="personal ? 124 : undefined"
     >
       <template v-if="personal" #cell-scopes="{ row }">
-        <div class="flex flex-wrap gap-1 py-1">
-          <el-tag
-            v-for="scope in (row.scopes as string[]).map(presentScope)"
-            :key="scope.code"
-            :type="scope.tag"
-            :title="scope.description"
-            size="small"
-            effect="plain"
-          >
-            {{ scope.title }} · {{ scope.level }}
-          </el-tag>
-        </div>
+        <span v-if="(row.scopes as string[]).length">
+          {{
+            t("oauth.scopeTotal", { count: (row.scopes as string[]).length })
+          }}
+        </span>
+        <span v-else>—</span>
       </template>
       <template v-if="personal" #cell-active="{ row }">
         <el-tag
@@ -145,6 +158,15 @@ async function revoke(id: string) {
       </template>
       <template #row-actions="{ row }">
         <el-button
+          v-if="personal"
+          link
+          type="primary"
+          :disabled="busy"
+          @click="openDetail(String(row.id))"
+        >
+          {{ t("crud.info") }}
+        </el-button>
+        <el-button
           v-if="!personal || row.active"
           link
           type="danger"
@@ -155,5 +177,51 @@ async function revoke(id: string) {
         </el-button>
       </template>
     </CrudPage>
+    <el-drawer
+      v-if="personal"
+      v-model="detailOpen"
+      :title="t('oauth.grantDetails')"
+      size="min(520px, 100vw)"
+      append-to-body
+      @closed="detail = undefined"
+    >
+      <template v-if="detail">
+        <el-descriptions :column="1" border>
+          <el-descriptions-item :label="t('oauth.clientId')">
+            <span class="break-all">{{ detail.clientId }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('oauth.org')">
+            {{ detail.organization }}
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('oauth.audience')">
+            <span class="break-all">{{ detail.audience }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item :label="t('oauth.state')">
+            <el-tag :type="detail.active ? 'success' : 'info'" effect="plain">
+              {{ t(detail.active ? "oauth.active" : "oauth.revoked") }}
+            </el-tag>
+          </el-descriptions-item>
+        </el-descriptions>
+        <h3 class="mb-2 mt-5 text-sm font-semibold">{{ t("oauth.scopes") }}</h3>
+        <ul v-if="detail.scopes.length" class="grid gap-3">
+          <li
+            v-for="scope in detail.scopes.map(presentScope)"
+            :key="scope.code"
+            class="rounded-md border border-[var(--el-border-color-lighter)] p-3"
+          >
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+              <strong>{{ scope.title }}</strong>
+              <el-tag :type="scope.tag" size="small" effect="plain">
+                {{ scope.level }}
+              </el-tag>
+            </div>
+            <p class="mt-1 text-sm text-[var(--el-text-color-regular)]">
+              {{ scope.description }}
+            </p>
+          </li>
+        </ul>
+        <p v-else class="text-sm text-[var(--el-text-color-regular)]">—</p>
+      </template>
+    </el-drawer>
   </div>
 </template>

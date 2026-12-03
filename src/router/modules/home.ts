@@ -1,6 +1,7 @@
 import { $t } from "@/plugins/i18n";
 const { VITE_HIDE_HOME } = import.meta.env;
 const Layout = () => import("@/layout/index.vue");
+const AccountSettings = () => import("@/views/system/AccountSettings.vue");
 
 export default {
   path: "/",
@@ -16,13 +17,24 @@ export default {
     {
       path: "/profile",
       name: "MyProfile",
-      component: () => import("@/views/system/Profile.vue"),
+      component: AccountSettings,
       meta: { title: $t("profile.title"), showLink: false }
     },
     {
+      path: "/profile/security",
+      name: "MyAccountSecurity",
+      component: AccountSettings,
+      meta: { title: $t("profile.security"), showLink: false }
+    },
+    {
       path: "/authorizations",
+      redirect: "/profile/authorizations",
+      meta: { title: $t("oauth.myGrants"), showLink: false }
+    },
+    {
+      path: "/profile/authorizations",
       name: "MyAuthorizations",
-      component: () => import("@/views/oauth/grant.vue"),
+      component: AccountSettings,
       meta: { title: $t("oauth.myGrants"), showLink: false }
     },
     {

@@ -1196,6 +1196,9 @@ aiCapability:
   uncertain: Uncertain result, reservation retained
   loading: Loading
 profile:
+  accountInfo: Account information
+  personalInfo: Personal information
+  backToWorkspace: Back to workspace
   openAccountMenu: Open account menu for {name}
   title: My profile
   username: Username
@@ -1211,6 +1214,8 @@ profile:
   passwordHelp: Confirm your current password to make changes. You will need to sign in again.
 
 oauth:
+  scopeTotal: "{count} permission | {count} permissions"
+  grantDetails: Authorization details
   businessTenantRequired: You are managing the platform. Sign in to a business tenant to create applications. Use ordinary business roles; built-in super administrator roles cannot be assigned to applications.
   disabled: OAuth is disabled. Register applications first, then configure deployment keys to enable authorization.
   newClient: Register application

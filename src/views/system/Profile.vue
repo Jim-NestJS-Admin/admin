@@ -6,7 +6,6 @@ import { api, type OperationResponse } from "@/api/client";
 import Avatar from "@/assets/user.jpg";
 import { useUserStoreHook } from "@/store/modules/user";
 import { useRequestScope } from "../workflow/model";
-import PasswordDialog from "./PasswordDialog.vue";
 
 const { t } = useI18n();
 const user = useUserStoreHook();
@@ -15,7 +14,6 @@ const account = ref<OperationResponse<"systemUserMe">["data"]>();
 const avatarInput = ref("");
 const avatarError = ref("");
 const imageFailed = ref(false);
-const passwordOpen = ref(false);
 const organization = computed(
   () => user.organizations.find(org => org.id === user.organizationId)?.name
 );
@@ -69,7 +67,6 @@ watch(
     account.value = undefined;
     avatarInput.value = "";
     avatarError.value = "";
-    passwordOpen.value = false;
     if (user.isAuthenticated) void loadAccount();
   },
   { immediate: true }
@@ -77,7 +74,7 @@ watch(
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-5xl flex-col gap-4">
+  <div class="flex w-full max-w-3xl flex-col gap-4">
     <el-card shadow="never">
       <div class="flex flex-wrap items-center gap-4">
         <img
@@ -88,7 +85,9 @@ watch(
           @error="imageFailed = true"
         />
         <div>
-          <h1 class="text-xl font-semibold">{{ t("profile.title") }}</h1>
+          <h2 class="text-base font-semibold">
+            {{ t("profile.accountInfo") }}
+          </h2>
           <p class="mt-1 text-sm text-[var(--el-text-color-regular)]">
             {{ account?.nickname || user.nickname || user.username }}
           </p>
@@ -133,21 +132,22 @@ watch(
       />
       <el-form label-position="top" @submit.prevent="submitAvatar">
         <el-form-item :label="t('profile.avatarUrl')" :error="avatarError">
-          <el-input
-            v-model="avatarInput"
-            class="!max-w-xl"
-            inputmode="url"
-            maxlength="500"
-            :aria-describedby="'profile-avatar-help'"
-            :disabled="busy || !account"
-            @input="avatarError = ''"
-          />
-          <p
-            id="profile-avatar-help"
-            class="mt-1 text-sm text-[var(--el-text-color-regular)]"
-          >
-            {{ t("profile.avatarHelp") }}
-          </p>
+          <div class="w-full max-w-xl">
+            <el-input
+              v-model="avatarInput"
+              inputmode="url"
+              maxlength="500"
+              :aria-describedby="'profile-avatar-help'"
+              :disabled="busy || !account"
+              @input="avatarError = ''"
+            />
+            <p
+              id="profile-avatar-help"
+              class="mt-1 text-sm text-[var(--el-text-color-regular)]"
+            >
+              {{ t("profile.avatarHelp") }}
+            </p>
+          </div>
         </el-form-item>
         <el-button
           type="primary"
@@ -165,20 +165,5 @@ watch(
         </el-button>
       </el-form>
     </el-card>
-
-    <el-card shadow="never">
-      <template #header>
-        <h2 class="font-semibold">{{ t("profile.security") }}</h2>
-      </template>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-[var(--el-text-color-regular)]">
-          {{ t("profile.passwordHelp") }}
-        </p>
-        <el-button @click="passwordOpen = true">{{
-          t("system.changePassword")
-        }}</el-button>
-      </div>
-    </el-card>
-    <PasswordDialog v-model="passwordOpen" />
-  </main>
+  </div>
 </template>

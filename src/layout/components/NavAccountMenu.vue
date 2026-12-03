@@ -8,7 +8,6 @@ import OrganizationSwitch from "@/views/system/OrganizationSwitch.vue";
 import DefaultAvatar from "@/assets/user.jpg";
 import ChevronDown from "~icons/ri/arrow-down-s-line";
 import ProfileIcon from "~icons/ri/user-line";
-import ShieldKeyhole from "~icons/ri/shield-keyhole-line";
 import ExchangeIcon from "~icons/ri/exchange-line";
 import LogoutIcon from "~icons/ri/logout-circle-r-line";
 
@@ -81,10 +80,6 @@ const organization = computed(() => {
         <el-dropdown-item @click="router.push({ name: 'MyProfile' })">
           <ProfileIcon class="nav-account-icon" aria-hidden="true" />
           {{ t("profile.title") }}
-        </el-dropdown-item>
-        <el-dropdown-item @click="router.push({ name: 'MyAuthorizations' })">
-          <ShieldKeyhole class="nav-account-icon" aria-hidden="true" />
-          {{ t("oauth.myGrants") }}
         </el-dropdown-item>
         <el-dropdown-item
           v-if="account.organizations.length > 1"
