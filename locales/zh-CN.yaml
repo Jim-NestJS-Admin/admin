@@ -1208,7 +1208,6 @@ profile:
   chooseAvatar: 更换头像
   resetAvatar: 恢复默认头像
   avatarPreview: 预览头像
-  avatarFileHelp: 支持 JPG、PNG、WebP，原图不超过 10 MB。选图后可调整裁剪范围。
   avatarInvalidFile: 无法处理这张图片，请选择 10 MB 以内的 JPG、PNG 或 WebP。
   nickname: 昵称
   email: 联系邮箱

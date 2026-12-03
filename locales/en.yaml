@@ -1208,7 +1208,6 @@ profile:
   chooseAvatar: Change avatar
   resetAvatar: Restore default avatar
   avatarPreview: Preview avatar
-  avatarFileHelp: Choose a JPG, PNG, or WebP up to 10 MB, then adjust the crop.
   avatarInvalidFile: Choose a valid JPG, PNG, or WebP up to 10 MB.
   nickname: Display name
   email: Contact email

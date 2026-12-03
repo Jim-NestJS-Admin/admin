@@ -23,6 +23,9 @@ const avatar = computed(() =>
     ? user.avatar
     : DefaultAvatar
 );
+const organization = computed(
+  () => user.organizations.find(org => org.id === user.organizationId)?.name
+);
 const sections = [
   { name: "MyProfile", label: "profile.personalInfo", icon: ProfileIcon },
   { name: "MyAccountSecurity", label: "profile.security", icon: SecurityIcon },
@@ -57,6 +60,16 @@ const section = computed(
           >
             {{ user.username }}
           </p>
+          <dl v-if="user.tenant || organization" class="account-context">
+            <div v-if="user.tenant">
+              <dt>{{ t("profile.tenant") }}</dt>
+              <dd>{{ user.tenant.name }}</dd>
+            </div>
+            <div v-if="organization">
+              <dt>{{ t("profile.organization") }}</dt>
+              <dd>{{ organization }}</dd>
+            </div>
+          </dl>
         </div>
       </div>
       <nav :aria-label="t('profile.title')">
@@ -170,6 +183,29 @@ const section = computed(
   margin-top: 2px;
   font-size: 14px;
   color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
+}
+
+.account-context {
+  display: grid;
+  gap: 3px;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--el-text-color-secondary);
+}
+
+.account-context div {
+  display: flex;
+  gap: 6px;
+}
+
+.account-context dt {
+  flex: none;
+}
+
+.account-context dd {
+  color: var(--el-text-color-regular);
   overflow-wrap: anywhere;
 }
 

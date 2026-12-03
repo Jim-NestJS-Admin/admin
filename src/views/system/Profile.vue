@@ -32,9 +32,6 @@ const imageFailed = ref(false);
 const ownAvatar = computed(() =>
   user.avatar && !imageFailed.value ? user.avatar : DefaultAvatar
 );
-const organization = computed(
-  () => user.organizations.find(org => org.id === user.organizationId)?.name
-);
 const draft = computed(() => ({
   nickname: form.nickname.trim(),
   fullName: form.fullName.trim() || null,
@@ -214,11 +211,8 @@ onBeforeUnmount(resetPreview);
 
     <section
       class="mb-6 border-b border-[var(--el-border-color-lighter)] pb-6"
-      aria-labelledby="profile-avatar-title"
+      :aria-label="t('profile.avatar')"
     >
-      <h2 id="profile-avatar-title" class="mb-3 text-sm font-semibold">
-        {{ t("profile.avatar") }}
-      </h2>
       <div class="flex flex-wrap items-center gap-4">
         <img
           :src="ownAvatar"
@@ -227,33 +221,28 @@ onBeforeUnmount(resetPreview);
           class="size-20 rounded-full object-cover"
           @error="imageFailed = true"
         />
-        <div class="flex flex-col items-start gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <el-upload
-              ref="uploader"
-              accept="image/jpeg,image/png,image/webp"
-              :auto-upload="false"
-              :show-file-list="false"
-              :disabled="!account || busy || preparing"
-              :on-change="selectAvatar"
-            >
-              <el-button :disabled="!account || busy" :loading="preparing">
-                <UploadIcon class="mr-1.5" aria-hidden="true" />
-                {{ t("profile.chooseAvatar") }}
-              </el-button>
-            </el-upload>
-            <el-button
-              v-if="account?.avatar"
-              text
-              :disabled="busy"
-              @click="clearAvatar"
-            >
-              {{ t("profile.resetAvatar") }}
+        <div class="flex flex-wrap items-center gap-2">
+          <el-upload
+            ref="uploader"
+            accept="image/jpeg,image/png,image/webp"
+            :auto-upload="false"
+            :show-file-list="false"
+            :disabled="!account || busy || preparing"
+            :on-change="selectAvatar"
+          >
+            <el-button :disabled="!account || busy" :loading="preparing">
+              <UploadIcon class="mr-1.5" aria-hidden="true" />
+              {{ t("profile.chooseAvatar") }}
             </el-button>
-          </div>
-          <p class="text-xs text-[var(--el-text-color-regular)]">
-            {{ t("profile.avatarFileHelp") }}
-          </p>
+          </el-upload>
+          <el-button
+            v-if="account?.avatar"
+            text
+            :disabled="busy"
+            @click="clearAvatar"
+          >
+            {{ t("profile.resetAvatar") }}
+          </el-button>
         </div>
       </div>
       <p
@@ -318,23 +307,6 @@ onBeforeUnmount(resetPreview);
           show-word-limit
         />
       </el-form-item>
-      <dl
-        v-if="user.tenant || organization"
-        class="mb-5 flex flex-wrap gap-x-8 gap-y-2 text-sm"
-      >
-        <div v-if="user.tenant">
-          <dt class="text-[var(--el-text-color-regular)]">
-            {{ t("profile.tenant") }}
-          </dt>
-          <dd>{{ user.tenant.name }}</dd>
-        </div>
-        <div v-if="organization">
-          <dt class="text-[var(--el-text-color-regular)]">
-            {{ t("profile.organization") }}
-          </dt>
-          <dd>{{ organization }}</dd>
-        </div>
-      </dl>
       <el-button
         type="primary"
         native-type="submit"
