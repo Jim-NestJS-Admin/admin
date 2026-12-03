@@ -1196,10 +1196,18 @@ aiCapability:
   uncertain: 结果不确定，预占待核对
   loading: 加载中
 profile:
+  fullName: 用户姓名
+  fullNamePlaceholder: 可填写中文或英文姓名
+  avatarCrop: 裁剪头像
+  avatarCropArea: 头像裁剪区域
+  avatarCropHelp: 拖动图片或裁剪框来调整位置，拖动边角调整范围。也可用方向键移动图片。
+  zoomIn: 放大
+  zoomOut: 缩小
+  resetCrop: 重置裁剪
   chooseAvatar: 更换头像
   resetAvatar: 恢复默认头像
   avatarPreview: 预览头像
-  avatarFileHelp: 支持 JPG、PNG、WebP，原图不超过 10 MB。选图后按中心裁成正方形。
+  avatarFileHelp: 支持 JPG、PNG、WebP，原图不超过 10 MB。选图后可调整裁剪范围。
   avatarInvalidFile: 无法处理这张图片，请选择 10 MB 以内的 JPG、PNG 或 WebP。
   nickname: 昵称
   email: 联系邮箱

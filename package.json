@@ -53,6 +53,7 @@
     "@vueuse/motion": "^3.0.3",
     "animate.css": "^4.1.1",
     "axios": "^1.21.0",
+    "cropperjs": "1.7.0",
     "dayjs": "^1.11.23",
     "echarts": "^6.1.0",
     "element-plus": "^2.14.7",

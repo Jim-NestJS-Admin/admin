@@ -7,19 +7,27 @@ import { api, type OperationBody, type OperationResponse } from "@/api/client";
 import DefaultAvatar from "@/assets/user.jpg";
 import { useUserStoreHook } from "@/store/modules/user";
 import { useRequestScope } from "../workflow/model";
+import AvatarCropper from "./AvatarCropper.vue";
 
 const { t } = useI18n();
 const user = useUserStoreHook();
 const { run, busy, error } = useRequestScope();
 const account = ref<OperationResponse<"systemUserMe">["data"]>();
-const form = reactive({ nickname: "", email: "", phone: "", bio: "" });
+const form = reactive({
+  nickname: "",
+  fullName: "",
+  email: "",
+  phone: "",
+  bio: ""
+});
 const uploader = ref<UploadInstance>();
-const preview = ref<{ file: File; url: string }>();
+const cropper = ref<InstanceType<typeof AvatarCropper>>();
+const cropReady = ref(false);
+const preview = ref("");
 const previewOpen = ref(false);
 const preparing = ref(false);
 const avatarError = ref("");
 const imageFailed = ref(false);
-let previewSequence = 0;
 
 const ownAvatar = computed(() =>
   user.avatar && !imageFailed.value ? user.avatar : DefaultAvatar
@@ -29,6 +37,7 @@ const organization = computed(
 );
 const draft = computed(() => ({
   nickname: form.nickname.trim(),
+  fullName: form.fullName.trim() || null,
   email: form.email.trim() || null,
   phone: form.phone.trim() || null,
   bio: form.bio.trim() || null
@@ -38,6 +47,7 @@ const dirty = computed(() => {
   return (
     current &&
     (draft.value.nickname !== current.nickname ||
+      draft.value.fullName !== (current.fullName ?? null) ||
       draft.value.email !== (current.email ?? null) ||
       draft.value.phone !== (current.phone ?? null) ||
       draft.value.bio !== (current.bio ?? null))
@@ -48,6 +58,7 @@ function applyProfile(data: NonNullable<typeof account.value>) {
   account.value = data;
   user.nickname = data.nickname;
   form.nickname = data.nickname;
+  form.fullName = data.fullName ?? "";
   form.email = data.email ?? "";
   form.phone = data.phone ?? "";
   form.bio = data.bio ?? "";
@@ -81,40 +92,9 @@ async function saveProfile() {
   ElMessage.success(t("profile.infoSaved"));
 }
 
-async function prepareImage(file: File) {
-  const image = await createImageBitmap(file);
-  try {
-    const side = Math.min(image.width, image.height);
-    const output = document.createElement("canvas");
-    output.width = output.height = Math.min(side, 384);
-    const context = output.getContext("2d");
-    if (!context) throw new Error("profile.avatarInvalidFile");
-    context.drawImage(
-      image,
-      (image.width - side) / 2,
-      (image.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      output.width,
-      output.height
-    );
-    const blob = await new Promise<Blob | null>(resolve =>
-      output.toBlob(resolve, "image/webp", 0.85)
-    );
-    if (!blob || blob.size > 256 * 1024)
-      throw new Error("profile.avatarInvalidFile");
-    const extension = blob.type === "image/webp" ? "webp" : "png";
-    return new File([blob], `avatar.${extension}`, { type: blob.type });
-  } finally {
-    image.close();
-  }
-}
-
-const selectAvatar: UploadProps["onChange"] = async upload => {
+const selectAvatar: UploadProps["onChange"] = upload => {
   uploader.value?.clearFiles();
-  if (!upload.raw || !account.value || busy.value) return;
+  if (!upload.raw || !account.value || busy.value || preparing.value) return;
   avatarError.value = "";
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(upload.raw.type) ||
@@ -123,31 +103,45 @@ const selectAvatar: UploadProps["onChange"] = async upload => {
     avatarError.value = t("profile.avatarInvalidFile");
     return;
   }
-  const sequence = ++previewSequence;
-  preparing.value = true;
-  try {
-    const file = await prepareImage(upload.raw);
-    if (sequence !== previewSequence) return;
-    closePreview();
-    preview.value = { file, url: URL.createObjectURL(file) };
-    previewOpen.value = true;
-  } catch {
-    if (sequence === previewSequence)
-      avatarError.value = t("profile.avatarInvalidFile");
-  } finally {
-    if (sequence === previewSequence) preparing.value = false;
-  }
+  closePreview();
+  preview.value = URL.createObjectURL(upload.raw);
+  previewOpen.value = true;
 };
 
 function closePreview() {
-  if (preview.value) URL.revokeObjectURL(preview.value.url);
-  preview.value = undefined;
+  if (preview.value) URL.revokeObjectURL(preview.value);
+  preview.value = "";
+  cropReady.value = false;
+  avatarError.value = "";
 }
 
 async function saveAvatar() {
-  if (!account.value || !preview.value || busy.value) return;
-  const { file } = preview.value;
-  const body = { version: account.value.version, file };
+  const editor = cropper.value;
+  if (
+    !account.value ||
+    !editor ||
+    !cropReady.value ||
+    busy.value ||
+    preparing.value
+  )
+    return;
+  const version = account.value.version;
+  preparing.value = true;
+  avatarError.value = "";
+  let file: File | null;
+  try {
+    file = await editor.toFile();
+  } catch {
+    file = null;
+  } finally {
+    preparing.value = false;
+  }
+  if (!previewOpen.value || cropper.value !== editor) return;
+  if (!file) {
+    avatarError.value = t("profile.avatarInvalidFile");
+    return;
+  }
+  const body = { version, file };
   const data = await run(
     async signal =>
       (await api.systemUserUploadAvatar({ body }, { signal })).data
@@ -179,7 +173,6 @@ async function clearAvatar() {
 }
 
 function resetPreview() {
-  previewSequence++;
   previewOpen.value = false;
   preparing.value = false;
   closePreview();
@@ -189,7 +182,13 @@ watch(
   () => user.epoch,
   () => {
     account.value = undefined;
-    Object.assign(form, { nickname: "", email: "", phone: "", bio: "" });
+    Object.assign(form, {
+      nickname: "",
+      fullName: "",
+      email: "",
+      phone: "",
+      bio: ""
+    });
     avatarError.value = "";
     imageFailed.value = false;
     resetPreview();
@@ -285,6 +284,14 @@ onBeforeUnmount(resetPreview);
             readonly
           />
         </el-form-item>
+        <el-form-item :label="t('profile.fullName')">
+          <el-input
+            v-model="form.fullName"
+            maxlength="120"
+            autocomplete="name"
+            :placeholder="t('profile.fullNamePlaceholder')"
+          />
+        </el-form-item>
         <el-form-item :label="t('profile.email')">
           <el-input
             v-model="form.email"
@@ -340,11 +347,12 @@ onBeforeUnmount(resetPreview);
 
     <el-dialog
       v-model="previewOpen"
-      :title="t('profile.avatarPreview')"
-      width="min(400px, 92vw)"
-      :show-close="!busy"
-      :close-on-click-modal="!busy"
-      :close-on-press-escape="!busy"
+      :title="t('profile.avatarCrop')"
+      width="min(660px, 94vw)"
+      destroy-on-close
+      :show-close="!busy && !preparing"
+      :close-on-click-modal="!busy && !preparing"
+      :close-on-press-escape="!busy && !preparing"
       @closed="closePreview"
     >
       <el-alert
@@ -354,19 +362,32 @@ onBeforeUnmount(resetPreview);
         :closable="false"
         class="mb-3"
       />
-      <img
+      <el-alert
+        v-if="avatarError"
+        :title="avatarError"
+        type="error"
+        :closable="false"
+        class="mb-3"
+      />
+      <AvatarCropper
         v-if="preview"
-        :src="preview.url"
-        :alt="t('profile.avatarPreview')"
-        class="mx-auto size-32 rounded-full object-cover"
+        ref="cropper"
+        :source="preview"
+        :disabled="busy || preparing"
+        @ready="cropReady = true"
+        @invalid="avatarError = t('profile.avatarInvalidFile')"
       />
       <template #footer>
-        <el-button :disabled="busy" @click="previewOpen = false">{{
+        <el-button :disabled="busy || preparing" @click="previewOpen = false">{{
           t("crud.cancel")
         }}</el-button>
-        <el-button type="primary" :loading="busy" @click="saveAvatar">{{
-          t("profile.saveAvatar")
-        }}</el-button>
+        <el-button
+          type="primary"
+          :disabled="!cropReady"
+          :loading="busy || preparing"
+          @click="saveAvatar"
+          >{{ t("profile.saveAvatar") }}</el-button
+        >
       </template>
     </el-dialog>
   </div>

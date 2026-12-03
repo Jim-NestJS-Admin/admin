@@ -1196,10 +1196,18 @@ aiCapability:
   uncertain: Uncertain result, reservation retained
   loading: Loading
 profile:
+  fullName: Full name
+  fullNamePlaceholder: Enter your full name
+  avatarCrop: Crop avatar
+  avatarCropArea: Avatar crop area
+  avatarCropHelp: Drag the image or crop box to reposition it, and drag the corners to resize the crop. You can also move the image with the arrow keys.
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  resetCrop: Reset crop
   chooseAvatar: Change avatar
   resetAvatar: Restore default avatar
   avatarPreview: Preview avatar
-  avatarFileHelp: Choose a JPG, PNG, or WebP up to 10 MB. It will be cropped to a centered square.
+  avatarFileHelp: Choose a JPG, PNG, or WebP up to 10 MB, then adjust the crop.
   avatarInvalidFile: Choose a valid JPG, PNG, or WebP up to 10 MB.
   nickname: Display name
   email: Contact email

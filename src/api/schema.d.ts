@@ -9843,6 +9843,7 @@ export type components = {
       avatar: string | null;
       bio: string | null;
       email: string | null;
+      fullName: string | null;
       id: string;
       nickname: string;
       phone: string | null;
@@ -10322,6 +10323,7 @@ export type components = {
     UpdateSystemProfile: {
       bio: string | null;
       email: string | null;
+      fullName?: string | null;
       nickname: string;
       phone: string | null;
       version: number;
