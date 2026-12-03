@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { ReText } from "@/components/ReText";
 import { useRoute, useRouter } from "vue-router";
 import { useUserStoreHook } from "@/store/modules/user";
 import DefaultAvatar from "@/assets/user.jpg";
@@ -44,32 +45,24 @@ const section = computed(
         {{ t("profile.backToWorkspace") }}
       </router-link>
       <div class="account-identity">
-        <img
-          :src="avatar"
-          referrerpolicy="no-referrer"
-          alt=""
-          @error="failedAvatar = user.avatar"
-        />
-        <div>
-          <p class="account-identity-name">
-            {{ user.nickname || user.username }}
-          </p>
-          <p
+        <el-avatar :size="48">
+          <img
+            :src="avatar"
+            referrerpolicy="no-referrer"
+            alt=""
+            @error="failedAvatar = user.avatar"
+          />
+        </el-avatar>
+        <div class="account-identity-text">
+          <ReText class="font-bold">{{
+            user.nickname || user.username
+          }}</ReText>
+          <ReText
             v-if="user.nickname && user.nickname !== user.username"
-            class="account-identity-login"
+            type="info"
           >
             {{ user.username }}
-          </p>
-          <dl v-if="user.tenant || organization" class="account-context">
-            <div v-if="user.tenant">
-              <dt>{{ t("profile.tenant") }}</dt>
-              <dd>{{ user.tenant.name }}</dd>
-            </div>
-            <div v-if="organization">
-              <dt>{{ t("profile.organization") }}</dt>
-              <dd>{{ organization }}</dd>
-            </div>
-          </dl>
+          </ReText>
         </div>
       </div>
       <nav :aria-label="t('profile.title')">
@@ -94,6 +87,16 @@ const section = computed(
     <main class="account-content" aria-labelledby="account-section-title">
       <header class="account-heading">
         <h1 id="account-section-title">{{ t(section.label) }}</h1>
+        <dl v-if="user.tenant || organization" class="account-context">
+          <div v-if="user.tenant">
+            <dt>{{ t("profile.tenant") }}</dt>
+            <dd>{{ user.tenant.name }}</dd>
+          </div>
+          <div v-if="organization">
+            <dt>{{ t("profile.organization") }}</dt>
+            <dd>{{ organization }}</dd>
+          </div>
+        </dl>
       </header>
       <Profile v-if="section.name === 'MyProfile'" />
       <template v-else-if="section.name === 'MyAccountSecurity'">
@@ -164,32 +167,31 @@ const section = computed(
   margin: 16px 12px 16px 32px;
 }
 
-.account-identity img {
+.account-identity :deep(.el-avatar) {
   flex: none;
-  width: 48px;
-  height: 48px;
+}
+
+.account-identity img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 50%;
 }
 
-.account-identity-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  overflow-wrap: anywhere;
+.account-identity-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 130px;
 }
 
-.account-identity-login {
-  margin-top: 2px;
-  font-size: 14px;
-  color: var(--el-text-color-secondary);
-  overflow-wrap: anywhere;
+.account-identity-text :deep(.el-text) {
+  align-self: flex-start;
 }
 
 .account-context {
-  display: grid;
-  gap: 3px;
-  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
   font-size: 12px;
   line-height: 1.45;
   color: var(--el-text-color-secondary);
@@ -245,6 +247,11 @@ const section = computed(
 }
 
 .account-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 16px;
 }
 
