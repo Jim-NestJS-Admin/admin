@@ -137,6 +137,7 @@
     "overrides": {
       "@form-create/designer>@form-create/component-wangeditor": "-",
       "@vueuse/motion@3.0.3>@nuxt/kit": "-",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.0",
       "minimatch@>=9.0.0 <9.0.9": "9.0.9",
       "brace-expansion@>=2.0.0 <2.1.8": "2.1.8"
     },

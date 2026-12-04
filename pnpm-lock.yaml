@@ -7,6 +7,7 @@ settings:
 overrides:
   '@form-create/designer>@form-create/component-wangeditor': '-'
   '@vueuse/motion@3.0.3>@nuxt/kit': '-'
+  cross-spawn@>=7.0.0 <7.1.0: 7.1.0
   minimatch@>=9.0.0 <9.0.9: 9.0.9
   brace-expansion@>=2.0.0 <2.1.8: 2.1.8
 
@@ -1973,8 +1974,8 @@ packages:
   cropperjs@1.7.0:
     resolution: {integrity: sha512-AkGnZxr7xAJBa63ObXq5ZKLkh9c8wisC+Ym8VzIDn3KZ+6qRTbBnOl2w2dFOTMzLP5IcfOpEK9PICDywNXhncg==}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.0:
+    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
     engines: {node: '>= 8'}
 
   css-declaration-sorter@7.3.0:
@@ -5726,7 +5727,7 @@ snapshots:
 
   cropperjs@1.7.0: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.0:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -6079,7 +6080,7 @@ snapshots:
       '@types/estree': 1.0.8
       ajv: 6.12.6
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -6204,7 +6205,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.0
       signal-exit: 4.1.0
 
   form-data@4.0.6:
