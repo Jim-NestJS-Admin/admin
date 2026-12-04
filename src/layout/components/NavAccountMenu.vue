@@ -23,12 +23,6 @@ const failedAvatar = ref("");
 const avatar = computed(() =>
   failedAvatar.value === userAvatar.value ? DefaultAvatar : userAvatar.value
 );
-const organization = computed(() => {
-  const current = account.organizations.find(
-    item => item.id === account.organizationId
-  );
-  return current?.path.join(" / ") || current?.name;
-});
 </script>
 
 <template>
@@ -59,24 +53,6 @@ const organization = computed(() => {
     </button>
     <template #dropdown>
       <el-dropdown-menu class="nav-account-menu">
-        <li class="nav-account-identity" role="presentation">
-          <img
-            :key="avatar"
-            :src="avatar"
-            alt=""
-            referrerpolicy="no-referrer"
-            @error="failedAvatar = userAvatar"
-          />
-          <div class="nav-account-details">
-            <p class="nav-account-title">{{ username }}</p>
-            <p v-if="account.tenant" class="nav-account-context">
-              {{ account.tenant.name }}
-            </p>
-            <p v-if="organization" class="nav-account-context">
-              {{ organization }}
-            </p>
-          </div>
-        </li>
         <el-dropdown-item @click="router.push({ name: 'MyProfile' })">
           <ProfileIcon class="nav-account-icon" aria-hidden="true" />
           {{ t("profile.title") }}
@@ -134,17 +110,13 @@ const organization = computed(() => {
   outline-offset: 1px;
 }
 
-.nav-account-trigger img,
-.nav-account-identity img {
+.nav-account-trigger img {
   flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
   object-fit: cover;
   background: var(--el-fill-color-light);
   border-radius: 50%;
-}
-
-.nav-account-trigger img {
-  width: 26px;
-  height: 26px;
 }
 
 .nav-account-name {
@@ -176,39 +148,6 @@ const organization = computed(() => {
 
 .nav-account-menu.el-dropdown-menu {
   width: min(236px, calc(100vw - 36px));
-}
-
-.nav-account-identity {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 11px 10px;
-  margin-bottom: 5px;
-  background: var(--el-fill-color-light);
-  border-radius: 8px;
-}
-
-.nav-account-identity img {
-  width: 38px;
-  height: 38px;
-}
-
-.nav-account-details {
-  min-width: 0;
-}
-
-.nav-account-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-  overflow-wrap: anywhere;
-}
-
-.nav-account-context {
-  margin-top: 1px;
-  font-size: 12px;
-  color: var(--el-text-color-regular);
-  overflow-wrap: anywhere;
 }
 
 .nav-account-menu :deep(.el-dropdown-menu__item) {
