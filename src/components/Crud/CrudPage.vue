@@ -8,6 +8,8 @@ import {
   watch
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { PlusForm, type PlusColumn } from "plus-pro-components";
+import "plus-pro-components/es/components/form/style/css.mjs";
 import {
   createReusableTemplate,
   useElementSize,
@@ -60,7 +62,8 @@ import type {
   CrudExtraColumn,
   CrudRecord,
   CrudChoices,
-  CrudExportFormat
+  CrudExportFormat,
+  CrudSchema
 } from "./types";
 const props = withDefaults(
   defineProps<{
@@ -251,6 +254,79 @@ const formItems = computed(
           readCell(editor.record, item.field).state !== "hidden"
     ) ?? []
 );
+const formSlotItems = computed(() =>
+  formItems.value.filter(item => !writable(item) || slots[`form-${item.field}`])
+);
+const formValueTypes = {
+  input: "input",
+  textarea: "input",
+  number: "input-number",
+  select: "select",
+  switch: "switch",
+  date: "date-picker",
+  datetime: "date-picker",
+  "tree-select": "tree-select"
+} satisfies Record<
+  CrudSchema["form"][number]["component"],
+  PlusColumn["valueType"]
+>;
+const formColumns = computed<PlusColumn[]>(() => {
+  const current = schema.value;
+  if (!current) return [];
+  return formItems.value.map(item => {
+    const { group, span } = formPresentation(current, item.field);
+    const component = item.component;
+    const isDate = component === "date" || component === "datetime";
+    return {
+      prop: item.field,
+      label: group ? `${group} / ${item.label}` : item.label,
+      valueType:
+        item.component === "tree-select" && !current.tree
+          ? "input"
+          : formValueTypes[item.component],
+      options: current.dictionaries[item.dict] ?? [],
+      colProps: { span: mobile.value ? 24 : span },
+      formItemProps: {
+        required: item.required && writable(item),
+        error: fields.value[item.field]?.map(message => t(message)).join("；")
+      },
+      fieldProps: {
+        "aria-label": item.label,
+        disabled: saving.value,
+        placeholder:
+          item.placeholder ??
+          (isDate || component === "select" || component === "tree-select"
+            ? t("crud.chooseValue")
+            : ""),
+        ...(item.component === "input" || item.component === "textarea"
+          ? {
+              type: item.component === "textarea" ? "textarea" : "text"
+            }
+          : {}),
+        ...(isDate
+          ? {
+              type: component,
+              valueFormat:
+                item.component === "date"
+                  ? "YYYY-MM-DD"
+                  : "YYYY-MM-DDTHH:mm:ssZ"
+            }
+          : {}),
+        ...(item.component === "tree-select" && current.tree
+          ? {
+              data: view.treeOptions.value.map(row => ({
+                value: row.id,
+                label: String(row[current.tree.nameField] ?? row.id),
+                disabled: row.id === editor.record?.id
+              })),
+              filterable: true,
+              checkStrictly: true
+            }
+          : {})
+      }
+    };
+  });
+});
 /**
  * 详情：表单里的字段 + 列表里有、表单里没有的字段（如创建时间），
  * 类型取列表列的类型（没有列时按表单组件推断），和列表显示一致。
@@ -310,10 +386,10 @@ function imageUrl(value: unknown) {
 function readCell(row: CrudRecord, field: string) {
   return (props.cell ?? defaultCell)(row, field);
 }
-function writable(item) {
+function writable(item: CrudSchema["form"][number]): boolean {
   return (
     !editor.readOnly &&
-    schema.value?.actions[editor.mode]?.writable.includes(item.field) &&
+    !!schema.value?.actions[editor.mode]?.writable.includes(item.field) &&
     (item.edit === "both" || (item.edit === "add" && editor.mode === "add")) &&
     (!editor.record || readCell(editor.record, item.field).state === "visible")
   );
@@ -1067,29 +1143,23 @@ defineExpose({
               </el-descriptions>
             </slot>
           </template>
-          <el-form
-            v-else
-            class="crud-editor-form"
-            :label-position="mobile ? 'top' : 'right'"
-            label-width="110px"
-            @submit.prevent="view.save"
-          >
-            <el-form-item
-              v-for="item in formItems"
-              :key="item.field"
-              :label="
-                formPresentation(schema, item.field).group
-                  ? `${formPresentation(schema, item.field).group} / ${item.label}`
-                  : item.label
-              "
-              :class="{
-                'half-field': formPresentation(schema, item.field).span === 12
-              }"
-              :required="item.required && writable(item)"
-              :error="fields[item.field]?.map(message => t(message)).join('；')"
+          <div v-else @submit.prevent="view.save">
+            <PlusForm
+              :key="editor.mode"
+              v-model="editor.values"
+              class="crud-editor-form"
+              :columns="formColumns"
+              label-position="top"
+              label-suffix=""
+              :row-props="{ gutter: 16 }"
+              :has-footer="!!slots['form-extra']"
             >
-              <template v-if="!writable(item)"
-                ><span>{{
+              <template
+                v-for="item in formSlotItems"
+                :key="item.field"
+                #[`plus-field-${item.field}`]
+              >
+                <span v-if="!writable(item)">{{
                   editor.record
                     ? cellText(
                         readCell(editor.record, item.field),
@@ -1098,89 +1168,29 @@ defineExpose({
                     : item.generated
                       ? item.generatedHint || t("crud.generatedHint")
                       : "—"
-                }}</span></template
-              >
-              <slot
-                v-else
-                :name="`form-${item.field}`"
-                :options="schema.dictionaries[item.dict] ?? []"
-                :values="editor.values"
-                :field="item.field"
-                :disabled="saving"
-              >
-                <el-tree-select
-                  v-if="item.component === 'tree-select' && schema.tree"
-                  v-model="editor.values[item.field]"
-                  :data="
-                    view.treeOptions.value.map(row => ({
-                      value: row.id,
-                      label: String(row[schema.tree.nameField] ?? row.id),
-                      disabled: row.id === editor.record?.id
-                    }))
-                  "
-                  :aria-label="item.label"
-                  :disabled="saving"
-                  clearable
-                  filterable
-                  check-strictly
-                />
-                <el-input-number
-                  v-else-if="item.component === 'number'"
-                  v-model="editor.values[item.field] as number"
-                  :aria-label="item.label"
-                  :disabled="saving"
-                />
-                <el-switch
-                  v-else-if="item.component === 'switch'"
-                  v-model="editor.values[item.field] as boolean"
-                  :aria-label="item.label"
-                  :disabled="saving"
-                />
-                <el-select
-                  v-else-if="item.component === 'select'"
-                  v-model="editor.values[item.field]"
-                  :aria-label="item.label"
-                  :disabled="saving"
-                  clearable
-                  ><el-option
-                    v-for="option in schema.dictionaries[item.dict] ?? []"
-                    :key="String(option.value)"
-                    :label="option.label"
-                    :value="option.value"
-                /></el-select>
-                <el-date-picker
-                  v-else-if="
-                    item.component === 'date' || item.component === 'datetime'
-                  "
-                  v-model="editor.values[item.field] as string"
-                  :type="item.component"
-                  :value-format="
-                    item.component === 'date'
-                      ? 'YYYY-MM-DD'
-                      : 'YYYY-MM-DDTHH:mm:ssZ'
-                  "
-                  :aria-label="item.label"
-                  :disabled="saving"
-                />
-                <el-input
+                }}</span>
+                <slot
                   v-else
-                  v-model="editor.values[item.field] as string"
-                  :type="item.component === 'textarea' ? 'textarea' : 'text'"
-                  :aria-label="item.label"
-                  :placeholder="item.placeholder"
+                  :name="`form-${item.field}`"
+                  :options="schema.dictionaries[item.dict] ?? []"
+                  :values="editor.values"
+                  :field="item.field"
                   :disabled="saving"
                 />
-              </slot>
-            </el-form-item>
-            <!-- 不在实体上的额外输入（例如新建租户时的管理员账号），由页面自己提交 -->
-            <slot
-              name="form-extra"
-              :mode="editor.mode"
-              :values="editor.values"
-              :errors="fields"
-              :disabled="saving"
-            />
-          </el-form>
+              </template>
+              <template v-if="slots['form-extra']" #footer>
+                <div class="crud-editor-extra">
+                  <slot
+                    name="form-extra"
+                    :mode="editor.mode"
+                    :values="editor.values"
+                    :errors="fields"
+                    :disabled="saving"
+                  />
+                </div>
+              </template>
+            </PlusForm>
+          </div>
           <el-tabs
             v-if="schema?.children?.length"
             v-model="activeChild"
@@ -1262,12 +1272,6 @@ defineExpose({
 }
 
 @media (width <= 760px) {
-  .crud-editor-form :deep(.el-form-item.half-field) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (width <= 760px) {
   .crud-main {
     padding: 12px;
   }
@@ -1299,24 +1303,18 @@ defineExpose({
 }
 
 .crud-editor-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
   padding: 8px 8px 0 0;
+}
+
+.crud-editor-extra {
+  width: 100%;
+  min-width: 0;
 }
 
 .crud-editor-form :deep(.el-select),
 .crud-editor-form :deep(.el-input-number),
 .crud-editor-form :deep(.el-date-editor) {
   width: 100%;
-}
-
-.crud-editor-form :deep(.el-form-item) {
-  grid-column: 1 / -1;
-}
-
-.crud-editor-form :deep(.el-form-item.half-field) {
-  grid-column: auto;
 }
 
 /* 整体：撑满内容区，只有表格内部滚动（cool 结构：左侧树卡片 + 右侧一张卡片） */

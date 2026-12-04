@@ -137,6 +137,7 @@ crud:
   clear: Clear
   keyword: Keyword
   keywordHint: Search {fields}
+  chooseValue: Select an option
   resetSearch: Reset
   booleanYes: Yes
   booleanNo: No

@@ -65,6 +65,7 @@
     "path-browserify": "^1.0.1",
     "pinia": "^3.0.4",
     "pinyin-pro": "^3.29.5",
+    "plus-pro-components": "0.1.31",
     "qs": "^6.17.1",
     "responsive-storage": "^2.2.0",
     "sortablejs": "^1.15.7",
@@ -136,6 +137,7 @@
     "overrides": {
       "@form-create/designer>@form-create/component-wangeditor": "-",
       "@vueuse/motion@3.0.3>@nuxt/kit": "-",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.0",
       "minimatch@>=9.0.0 <9.0.9": "9.0.9",
       "brace-expansion@>=2.0.0 <2.1.8": "2.1.8"
     },
