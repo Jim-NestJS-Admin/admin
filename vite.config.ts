@@ -16,6 +16,8 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
   return {
     base: VITE_PUBLIC_PATH,
     root,
+    // 避免测试启动的独立 Vite 实例覆盖开发服务器正在使用的依赖缓存。
+    cacheDir: "node_modules/.vite-admin",
     resolve: {
       alias: [
         // 上游默认产物内嵌旧编辑器/依赖，改用同版本源码让安全覆盖实际进入构建。

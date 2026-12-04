@@ -5,6 +5,7 @@ import { createServer } from "vite";
 async function load(path) {
   const server = await createServer({
     configFile: false,
+    optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, ws: false }
   });
   try {
