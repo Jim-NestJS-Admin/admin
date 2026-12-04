@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-defineProps<{ count: number; group?: boolean }>();
+defineProps<{ count: number; group?: boolean; labelKey: string }>();
 defineEmits<{ activate: [] }>();
 const { t } = useI18n();
 </script>
@@ -12,8 +12,8 @@ const { t } = useI18n();
     v-if="count > 0"
     class="sidebar-count"
     :type="group ? 'button' : undefined"
-    :aria-label="t('notifications.pending', { count })"
-    :title="t('notifications.pending', { count })"
+    :aria-label="t(labelKey, { count })"
+    :title="t(labelKey, { count })"
     @click.stop.prevent="$emit('activate')"
     @keydown.enter.stop
     @keydown.space.stop

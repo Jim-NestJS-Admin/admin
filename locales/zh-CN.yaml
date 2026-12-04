@@ -285,6 +285,10 @@ system:
   changePassword: 修改密码
   oldPassword: 原密码
   newPassword: 新密码
+  confirmNewPassword: 确认新密码
+  passwordMismatch: 两次输入的新密码不一致
+  confirmPasswordChange: 确认修改
+  passwordChangeConfirmMessage: 修改密码后需要重新登录，确定继续吗？
   filterDefaultOrg: 组织架构
   filterScope: 作用范围
   filterDictionary: 字典类型
@@ -1109,6 +1113,7 @@ memberPicker:
   cancel: "取消"
   confirm: "确定"
 notifications:
+  menuCount: "{count} 条未读消息和待办"
   inbox: 站内信中心
   all: 全部
   unreadStatus: 未读
@@ -1195,7 +1200,41 @@ aiCapability:
   failed: 未完成
   uncertain: 结果不确定，预占待核对
   loading: 加载中
+profile:
+  fullName: 用户姓名
+  fullNamePlaceholder: 可填写中文或英文姓名
+  avatarCrop: 裁剪头像
+  avatarCropArea: 头像裁剪区域
+  avatarCropHelp: 拖动图片或裁剪框来调整位置，拖动边角调整范围。也可用方向键移动图片。
+  zoomIn: 放大
+  zoomOut: 缩小
+  resetCrop: 重置裁剪
+  chooseAvatar: 更换头像
+  resetAvatar: 恢复默认头像
+  avatarPreview: 预览头像
+  avatarInvalidFile: 无法处理这张图片，请选择 10 MB 以内的 JPG、PNG 或 WebP。
+  nickname: 昵称
+  email: 联系邮箱
+  phone: 联系电话
+  bio: 个人简介
+  saveInfo: 保存个人资料
+  infoSaved: 个人资料已保存
+  personalInfo: 个人资料
+  backToWorkspace: 返回工作台
+  openAccountMenu: 打开 {name} 的账户菜单
+  title: 个人中心
+  username: 登录账号
+  tenant: 租户
+  organization: 当前组织
+  avatar: 头像
+  saveAvatar: 保存头像
+  avatarSaved: 头像已更新
+  security: 账号安全
+  passwordHelp: 修改密码需要验证当前密码，保存后需要重新登录。
+
 oauth:
+  scopeTotal: "{count} 项权限"
+  grantDetails: 授权详情
   businessTenantRequired: 当前是平台管理。请切换到业务租户后创建应用；应用只能使用普通业务角色，不能使用内置超级管理员角色。
   disabled: OAuth授权服务尚未启用；应用可先登记，部署密钥配置后再开放授权。
   newClient: 登记应用
@@ -1223,6 +1262,7 @@ oauth:
   serviceHint: 服务账号没有登录密码。创建后请在用户角色分配中配置最小权限，再绑定应用。
   createdService: "服务账号已创建，编号：{id}。请分配角色。"
   myGrants: 我的授权
+  myGrantsDescription: 查看已授权的应用、权限范围和状态，按需撤销访问。
   revokeConfirm: 撤销后，此授权的访问和刷新令牌将失效。确定撤销？
   refresh: 刷新
   audience: 使用对象
@@ -1233,6 +1273,51 @@ oauth:
   consent: 应用请求授权
   request: "应用「{name}」申请访问租户「{tenant}」的组织 {org}。"
   consentHint: 默认只勾选只读范围。应用实际权限还受你的当前角色、数据和字段权限限制；授权固定组织。
+  consentContext: 申请访问「{tenant}」下的「{organization}」
+  consentOrganization: 组织 {id}
+  consentLoading: 正在加载授权请求…
+  consentEmpty: 此请求没有可授予的业务权限。
+  permissionUnknown: 其他业务模块
+  permissionLevels:
+    read: 只读
+    write: 可编辑
+    risk: 敏感操作
+    other: 其他权限
+  permissionFallback:
+    read: 查看你有权限读取的{module}数据。
+    write: 创建或修改你有权限操作的{module}数据。
+    risk: 请求对{module}执行敏感操作，执行时仍需确认。
+    other: 申请权限 {code}，请核对来源后决定是否授权。
+  permissionModules:
+    ai: AI 任务
+    file: 文件与附件
+    form: 表单
+    integration: 外部平台接入
+    mcp: MCP 调用记录
+    notify: 站内消息
+    oauth: 应用与授权
+    order: 订单
+    system: 系统管理
+    workflow: 审批流程
+  permissionDetails:
+    ai:
+      read: 查看可访问的 AI 任务、模板和使用记录。
+    file:
+      read: 查看你有权限访问的文件与附件信息。
+    form:
+      read: 查看你有权限访问的表单定义、版本和提交记录。
+    integration:
+      read: 查看外部平台的接入和同步状态。
+    mcp:
+      read: 查看你有权限访问的 MCP 调用和待确认操作。
+    notify:
+      read: 查看你可访问的站内通知。
+    oauth:
+      read: 查看可访问的应用和授权记录。
+    system:
+      read: 查看你有权限访问的组织、用户、角色及系统字典等资料。
+    workflow:
+      read: 查看你有权限访问的流程、审批申请及办理记录。
   approve: 同意所选范围
   deny: 拒绝
   invalidResume: 授权返回地址无效

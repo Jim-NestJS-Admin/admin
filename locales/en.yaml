@@ -285,6 +285,10 @@ system:
   changePassword: Change password
   oldPassword: Current password
   newPassword: New password
+  confirmNewPassword: Confirm new password
+  passwordMismatch: The new passwords do not match
+  confirmPasswordChange: Confirm password change
+  passwordChangeConfirmMessage: You will need to sign in again after changing your password. Continue?
   filterDefaultOrg: Organizations
   filterScope: Scopes
   filterDictionary: Dictionaries
@@ -1109,6 +1113,7 @@ memberPicker:
   cancel: "Cancel"
   confirm: "Confirm"
 notifications:
+  menuCount: "{count} unread messages and pending tasks"
   inbox: Message center
   all: All
   unreadStatus: Unread
@@ -1195,7 +1200,41 @@ aiCapability:
   failed: Failed
   uncertain: Uncertain result, reservation retained
   loading: Loading
+profile:
+  fullName: Full name
+  fullNamePlaceholder: Enter your full name
+  avatarCrop: Crop avatar
+  avatarCropArea: Avatar crop area
+  avatarCropHelp: Drag the image or crop box to reposition it, and drag the corners to resize the crop. You can also move the image with the arrow keys.
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  resetCrop: Reset crop
+  chooseAvatar: Change avatar
+  resetAvatar: Restore default avatar
+  avatarPreview: Preview avatar
+  avatarInvalidFile: Choose a valid JPG, PNG, or WebP up to 10 MB.
+  nickname: Display name
+  email: Contact email
+  phone: Contact phone
+  bio: Bio
+  saveInfo: Save personal information
+  infoSaved: Personal information saved
+  personalInfo: Personal information
+  backToWorkspace: Back to workspace
+  openAccountMenu: Open account menu for {name}
+  title: My profile
+  username: Username
+  tenant: Tenant
+  organization: Current organization
+  avatar: Avatar
+  saveAvatar: Save avatar
+  avatarSaved: Avatar updated
+  security: Account security
+  passwordHelp: Confirm your current password to make changes. You will need to sign in again.
+
 oauth:
+  scopeTotal: "{count} permission | {count} permissions"
+  grantDetails: Authorization details
   businessTenantRequired: You are managing the platform. Sign in to a business tenant to create applications. Use ordinary business roles; built-in super administrator roles cannot be assigned to applications.
   disabled: OAuth is disabled. Register applications first, then configure deployment keys to enable authorization.
   newClient: Register application
@@ -1223,6 +1262,7 @@ oauth:
   serviceHint: Service accounts have no login password. Assign minimal roles before binding an application.
   createdService: "Service account {id} created. Assign its roles next."
   myGrants: My authorizations
+  myGrantsDescription: Review the apps you authorized, their permissions, and their status.
   revokeConfirm: Revoke this authorization? Its access and refresh tokens will stop working.
   refresh: Refresh
   audience: Audience
@@ -1233,6 +1273,51 @@ oauth:
   consent: Application authorization
   request: 'Application "{name}" requests access to tenant "{tenant}", organization {org}.'
   consentHint: Only read scopes are selected by default. Access also depends on your current role, data and field permissions. The organization is fixed.
+  consentContext: Requests access to “{organization}” in “{tenant}”
+  consentOrganization: Organization {id}
+  consentLoading: Loading authorization request…
+  consentEmpty: No business permissions are available for this request.
+  permissionUnknown: Other business module
+  permissionLevels:
+    read: Read only
+    write: Edit access
+    risk: Sensitive actions
+    other: Other access
+  permissionFallback:
+    read: View data you can access in {module}.
+    write: Create or modify data you can manage in {module}.
+    risk: Request sensitive actions in {module}. Execution still requires confirmation.
+    other: Requests permission {code}. Check the source before granting it.
+  permissionModules:
+    ai: AI tasks
+    file: Files and attachments
+    form: Forms
+    integration: External integrations
+    mcp: MCP activity
+    notify: Notifications
+    oauth: Apps and authorizations
+    order: Orders
+    system: System administration
+    workflow: Approval workflows
+  permissionDetails:
+    ai:
+      read: View available AI tasks, templates, and usage records.
+    file:
+      read: View information about files and attachments you can access.
+    form:
+      read: View form definitions, versions, and submissions you can access.
+    integration:
+      read: View connection and synchronization status for external platforms.
+    mcp:
+      read: View MCP calls and pending confirmations you can access.
+    notify:
+      read: View in-app notifications available to you.
+    oauth:
+      read: View apps and authorization records you can access.
+    system:
+      read: View organizations, users, roles, and system dictionaries you can access.
+    workflow:
+      read: View workflows, approval requests, and decision records you can access.
   approve: Approve selected scopes
   deny: Deny
   invalidResume: Invalid authorization resume URL

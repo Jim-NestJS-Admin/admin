@@ -69,10 +69,6 @@ export function useNav() {
     };
   });
 
-  const avatarsStyle = computed(() => {
-    return username.value ? { marginRight: "10px" } : "";
-  });
-
   const isCollapse = computed(() => {
     return !pureApp.getSidebarStatus;
   });
@@ -181,7 +177,6 @@ export function useNav() {
     pureApp,
     username,
     userAvatar,
-    avatarsStyle,
     tooltipEffect,
     getDropdownItemStyle,
     getDropdownItemClass

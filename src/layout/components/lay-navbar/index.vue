@@ -1,22 +1,7 @@
 <script setup lang="ts">
 import { useNav } from "@/layout/hooks/useNav";
+import NavAccountMenu from "../NavAccountMenu.vue";
 import LaySearch from "../lay-search/index.vue";
-import OrganizationSwitch from "@/views/system/OrganizationSwitch.vue";
-import PasswordDialog from "@/views/system/PasswordDialog.vue";
-import { computed, ref } from "vue";
-import { useUserStoreHook } from "@/store/modules/user";
-import ExchangeIcon from "~icons/ri/exchange-line";
-import LockIcon from "~icons/ri/lock-password-line";
-const passwordDialogOpen = ref(false);
-const organizationOpen = ref(false);
-const account = useUserStoreHook();
-/** 头像菜单里显示的当前组织 */
-const currentOrganization = computed(() => {
-  const org = account.organizations.find(
-    item => item.id === account.organizationId
-  );
-  return org ? org.path.join(" / ") || org.name : "";
-});
 import LayNotice from "../lay-notice/index.vue";
 import LayNavMix from "../lay-sidebar/NavMix.vue";
 import { useTranslationLang } from "@/layout/hooks/useTranslationLang";
@@ -25,19 +10,14 @@ import LaySidebarBreadCrumb from "../lay-sidebar/components/SidebarBreadCrumb.vu
 import LaySidebarTopCollapse from "../lay-sidebar/components/SidebarTopCollapse.vue";
 
 import GlobalizationIcon from "@/assets/svg/globalization.svg?component";
-import LogoutCircleRLine from "~icons/ri/logout-circle-r-line";
 import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
 
 const {
   layout,
   device,
-  logout,
   onPanel,
   pureApp,
-  username,
-  userAvatar,
-  avatarsStyle,
   toggleSideBar,
   getDropdownItemStyle,
   getDropdownItemClass
@@ -101,48 +81,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
       <LaySidebarFullScreen id="full-screen" />
       <!-- 消息通知 -->
       <LayNotice id="header-notice" />
-      <!-- 退出登录 -->
-      <el-dropdown trigger="click">
-        <span class="el-dropdown-link navbar-bg-hover select-none">
-          <img :src="userAvatar" :style="avatarsStyle" />
-          <p v-if="username" class="dark:text-white">{{ username }}</p>
-        </span>
-        <template #dropdown>
-          <el-dropdown-menu class="logout">
-            <div class="user-card">
-              <p class="user-card-name">{{ username }}</p>
-              <p v-if="account.tenant" class="user-card-org">
-                {{ account.tenant.name }}
-              </p>
-              <p v-if="currentOrganization" class="user-card-org">
-                {{ currentOrganization }}
-              </p>
-            </div>
-            <el-dropdown-item
-              v-if="account.organizations.length > 1"
-              divided
-              @click="organizationOpen = true"
-            >
-              <IconifyIconOffline :icon="ExchangeIcon" style="margin: 5px" />
-              {{ t("system.switchOrganization") }}
-            </el-dropdown-item>
-            <el-dropdown-item
-              :divided="account.organizations.length <= 1"
-              @click="passwordDialogOpen = true"
-            >
-              <IconifyIconOffline :icon="LockIcon" style="margin: 5px" />
-              {{ t("system.changePassword") }}
-            </el-dropdown-item>
-            <el-dropdown-item divided @click="logout">
-              <IconifyIconOffline
-                :icon="LogoutCircleRLine"
-                style="margin: 5px"
-              />
-              {{ t("buttons.pureLoginOut") }}
-            </el-dropdown-item>
-          </el-dropdown-menu>
-        </template>
-      </el-dropdown>
+      <NavAccountMenu />
       <span
         class="set-icon navbar-bg-hover"
         :title="t('buttons.pureOpenSystemSet')"
@@ -152,8 +91,6 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
       </span>
     </div>
   </div>
-  <PasswordDialog v-model="passwordDialogOpen" />
-  <OrganizationSwitch v-model="organizationOpen" />
 </template>
 
 <style lang="scss" scoped>
@@ -176,26 +113,6 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
     min-width: 280px;
     height: 48px;
     color: #000000d9;
-
-    .el-dropdown-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      height: 48px;
-      padding: 10px;
-      color: #000000d9;
-      cursor: pointer;
-
-      p {
-        font-size: 14px;
-      }
-
-      img {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-      }
-    }
   }
 
   .breadcrumb-container {
@@ -217,35 +134,6 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
   .check-en {
     position: absolute;
     left: 20px;
-  }
-}
-
-.logout {
-  min-width: 160px;
-  max-width: 240px;
-
-  .user-card {
-    padding: 6px 16px 4px;
-    line-height: 1.5;
-  }
-
-  .user-card-name {
-    font-weight: 600;
-    color: var(--el-text-color-primary);
-  }
-
-  .user-card-org {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-    white-space: nowrap;
-  }
-
-  ::v-deep(.el-dropdown-menu__item) {
-    display: inline-flex;
-    flex-wrap: wrap;
-    min-width: 100%;
   }
 }
 </style>

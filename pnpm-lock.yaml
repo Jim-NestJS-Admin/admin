@@ -46,6 +46,9 @@ importers:
       axios:
         specifier: ^1.21.0
         version: 1.21.0
+      cropperjs:
+        specifier: 1.7.0
+        version: 1.7.0
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -1963,6 +1966,9 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  cropperjs@1.7.0:
+    resolution: {integrity: sha512-AkGnZxr7xAJBa63ObXq5ZKLkh9c8wisC+Ym8VzIDn3KZ+6qRTbBnOl2w2dFOTMzLP5IcfOpEK9PICDywNXhncg==}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -5708,6 +5714,8 @@ snapshots:
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.9.3
+
+  cropperjs@1.7.0: {}
 
   cross-spawn@7.0.6:
     dependencies:

@@ -40,6 +40,7 @@ export function createBackendGateway(
             url,
             headers,
             signal: config.signal,
+            responseType: config.responseType,
             withCredentials: true
           });
           if (config.responseMode !== "raw" && response.data?.code !== 1000)
@@ -94,10 +95,14 @@ export function createBackendGateway(
       !Number.isSafeInteger(access.authVersion)
     )
       throw new RequestFailure(normalizeFailure(null));
+    const avatar =
+      data.user.avatar === "/admin/system/user/avatar"
+        ? await authenticated.systemUserAvatar().catch(() => null)
+        : data.user.avatar;
     return {
       accessToken: token.accessToken,
       expiresAt,
-      user: data.user,
+      user: { ...data.user, avatar },
       superAdmin: data.superAdmin === true,
       tenant: data.tenant
         ? {

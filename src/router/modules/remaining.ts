@@ -2,7 +2,32 @@ import { $t } from "@/plugins/i18n";
 import Login from "@/views/login/index.vue";
 const Layout = () => import("@/layout/index.vue");
 
+const AccountSettings = () => import("@/views/system/AccountSettings.vue");
+
 export default [
+  {
+    path: "/profile",
+    name: "MyProfile",
+    component: AccountSettings,
+    meta: { title: $t("profile.title"), showLink: false }
+  },
+  {
+    path: "/profile/security",
+    name: "MyAccountSecurity",
+    component: AccountSettings,
+    meta: { title: $t("profile.security"), showLink: false }
+  },
+  {
+    path: "/authorizations",
+    redirect: "/profile/authorizations",
+    meta: { title: $t("oauth.myGrants"), showLink: false }
+  },
+  {
+    path: "/profile/authorizations",
+    name: "MyAuthorizations",
+    component: AccountSettings,
+    meta: { title: $t("oauth.myGrants"), showLink: false }
+  },
   {
     path: "/automation/confirm",
     name: "McpConfirm",
@@ -14,12 +39,6 @@ export default [
     name: "OAuthConsent",
     component: () => import("@/views/oauth/consent.vue"),
     meta: { title: "OAuth授权", showLink: false }
-  },
-  {
-    path: "/authorizations",
-    name: "MyAuthorizations",
-    component: () => import("@/views/oauth/grant.vue"),
-    meta: { title: "我的授权", showLink: false }
   },
   {
     path: "/login",
