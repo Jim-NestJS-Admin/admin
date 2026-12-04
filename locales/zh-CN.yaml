@@ -137,6 +137,7 @@ crud:
   clear: 清空
   keyword: 关键字
   keywordHint: 搜索{fields}
+  chooseValue: 请选择
   resetSearch: 重置
   booleanYes: 是
   booleanNo: 否
