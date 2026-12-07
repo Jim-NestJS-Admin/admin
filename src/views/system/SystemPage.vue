@@ -85,6 +85,32 @@ const treeFields: Partial<Record<SystemResource, string>> = {
   "dict-item": "typeId"
 };
 const treeField = computed(() => treeFields[props.resource] ?? "");
+const scopeLabel = computed(() => {
+  if (!treeField.value || props.fixed) return;
+  const items =
+    props.resource === "dict-item" ? dictionaries.value : orgs.value;
+  return (
+    items.find(item => item.id === treeSelected.value)?.label ??
+    t("system.showAll")
+  );
+});
+const quickFilter = computed(() => {
+  if (props.resource === "user")
+    return {
+      field: "enabled",
+      label: t("crud.quickStatus"),
+      on: t("crud.quickEnabled"),
+      off: t("crud.quickDisabled")
+    };
+  if (props.resource === "operation-log" || props.resource === "login-log")
+    return {
+      field: "success",
+      label: t("crud.quickResult"),
+      on: t("crud.quickSuccess"),
+      off: t("crud.quickFailure")
+    };
+  return undefined;
+});
 type TreeNode = { id: string; label: string; children: TreeNode[] };
 const treeNodes = computed(() => {
   const items =
@@ -239,6 +265,9 @@ const stop = onSessionReset(() => {
   orgs.value = [];
   menus.value = [];
   dictionaries.value = [];
+  treeSelected.value = "";
+  treeSearch.value = "";
+  treeRef.value?.setCurrentKey(undefined);
   dialog.value = "";
   form.password = "";
   reset.password = "";
@@ -403,6 +432,8 @@ function cell(row: CrudRecord, field: string): CrudCell {
       :collapse-tree="menuPage"
       :batch-remove-limit="menuPage ? menuBatchRemoveLimit : undefined"
       :page-key="`system/${resource}`"
+      :scope-label="scopeLabel"
+      :quick-filter="quickFilter"
       :permissions="
         noRemove
           ? { ...definition.permissions, remove: '' }
@@ -515,6 +546,7 @@ function cell(row: CrudRecord, field: string): CrudCell {
             <el-tree
               ref="treeRef"
               :data="treeNodes"
+              :current-node-key="treeSelected || undefined"
               node-key="id"
               default-expand-all
               highlight-current

@@ -138,6 +138,16 @@ crud:
   keyword: 关键字
   keywordHint: 搜索{fields}
   chooseValue: 请选择
+  quickStatus: 状态
+  quickEnabled: 启用
+  quickDisabled: 停用
+  quickResult: 结果
+  quickSuccess: 成功
+  quickFailure: 失败
+  appliedKeyword: "关键词：{keyword}"
+  currentScope: "范围：{scope}"
+  selectionCount: "已选 {count} 条"
+  clearSelection: 取消选择
   resetSearch: 重置
   booleanYes: 是
   booleanNo: 否

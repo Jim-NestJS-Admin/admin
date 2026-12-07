@@ -138,6 +138,16 @@ crud:
   keyword: Keyword
   keywordHint: Search {fields}
   chooseValue: Select an option
+  quickStatus: Status
+  quickEnabled: Enabled
+  quickDisabled: Disabled
+  quickResult: Result
+  quickSuccess: Succeeded
+  quickFailure: Failed
+  appliedKeyword: "Keyword: {keyword}"
+  currentScope: "Scope: {scope}"
+  selectionCount: "{count} selected"
+  clearSelection: Clear selection
   resetSearch: Reset
   booleanYes: Yes
   booleanNo: No
