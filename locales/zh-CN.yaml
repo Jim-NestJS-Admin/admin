@@ -147,7 +147,6 @@ crud:
   appliedKeyword: "关键词：{keyword}"
   currentScope: "范围：{scope}"
   batchActionCount: "{action}（{count}）"
-  clearSelection: 取消选择
   resetSearch: 重置
   booleanYes: 是
   booleanNo: 否

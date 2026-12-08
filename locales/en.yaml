@@ -147,7 +147,6 @@ crud:
   appliedKeyword: "Keyword: {keyword}"
   currentScope: "Scope: {scope}"
   batchActionCount: "{action} ({count})"
-  clearSelection: Clear selection
   resetSearch: Reset
   booleanYes: Yes
   booleanNo: No

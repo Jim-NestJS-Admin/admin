@@ -23,8 +23,7 @@ import {
   ElDrawer,
   ElDialog,
   ElSplitter,
-  ElSplitterPanel,
-  type TableInstance
+  ElSplitterPanel
 } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import SearchIcon from "~icons/ri/search-line";
@@ -133,7 +132,6 @@ const treeOpen = ref(false);
 const activeChild = ref("");
 const keywordDraft = ref("");
 const advancedReset = ref(0);
-const table = ref<TableInstance>();
 const stopReset = onSessionReset(() => {
   treeOpen.value = false;
   keywordDraft.value = "";
@@ -212,10 +210,6 @@ function submitKeyword(value: string) {
   query.search = value.trim();
   keywordDraft.value = query.search;
   void view.search();
-}
-function clearSelection() {
-  table.value?.clearSelection();
-  selected.value = [];
 }
 function batchActionLabel(action: string) {
   const label = t(action);
@@ -910,12 +904,6 @@ defineExpose({
                   @click="confirmRecycle('purge')"
                   >{{ batchActionLabel("crud.purge") }}</el-button
                 >
-                <el-button
-                  v-if="selected.length"
-                  link
-                  @click="clearSelection"
-                  >{{ t("crud.clearSelection") }}</el-button
-                >
                 <slot name="toolbar" :query="query" :reload="view.load" />
                 <el-dropdown
                   v-if="port.export && !recycledView"
@@ -1025,7 +1013,6 @@ defineExpose({
               </CrudVirtualTable>
               <el-table
                 v-else
-                ref="table"
                 v-loading="loading"
                 :data="rows"
                 row-key="id"
