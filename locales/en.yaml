@@ -146,7 +146,7 @@ crud:
   quickFailure: Failed
   appliedKeyword: "Keyword: {keyword}"
   currentScope: "Scope: {scope}"
-  selectionCount: "{count} selected"
+  batchActionCount: "{action} ({count})"
   clearSelection: Clear selection
   resetSearch: Reset
   booleanYes: Yes

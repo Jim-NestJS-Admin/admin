@@ -146,7 +146,7 @@ crud:
   quickFailure: 失败
   appliedKeyword: "关键词：{keyword}"
   currentScope: "范围：{scope}"
-  selectionCount: "已选 {count} 条"
+  batchActionCount: "{action}（{count}）"
   clearSelection: 取消选择
   resetSearch: 重置
   booleanYes: 是

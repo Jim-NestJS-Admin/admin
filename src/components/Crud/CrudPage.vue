@@ -217,6 +217,15 @@ function clearSelection() {
   table.value?.clearSelection();
   selected.value = [];
 }
+function batchActionLabel(action: string) {
+  const label = t(action);
+  return selected.value.length
+    ? t("crud.batchActionCount", {
+        action: label,
+        count: selected.value.length
+      })
+    : label;
+}
 function clearAdvanced() {
   query.advanced = undefined;
   advancedReset.value++;
@@ -864,6 +873,49 @@ defineExpose({
                   @click="view.edit()"
                   >{{ t("crud.add") }}</el-button
                 >
+                <el-button
+                  v-if="
+                    port.remove &&
+                    schema.api.includes('delete') &&
+                    !recycledView
+                  "
+                  v-perm="permissions?.remove ?? []"
+                  type="danger"
+                  plain
+                  :icon="useRenderIcon(DeleteIcon)"
+                  :disabled="saving || !selected.length"
+                  @click="confirmRemove([...selected])"
+                  >{{ batchActionLabel("crud.batchRemove") }}</el-button
+                >
+                <el-button
+                  v-if="
+                    recycledView &&
+                    port.restore &&
+                    schema.api.includes('restore')
+                  "
+                  v-perm="permissions?.restore ?? []"
+                  type="primary"
+                  :disabled="saving || !selected.length || retrySeconds > 0"
+                  @click="confirmRecycle('restore')"
+                  >{{ batchActionLabel("crud.restore") }}</el-button
+                >
+                <el-button
+                  v-if="
+                    recycledView && port.purge && schema.api.includes('purge')
+                  "
+                  v-perm="permissions?.purge ?? []"
+                  type="danger"
+                  plain
+                  :disabled="saving || !selected.length || retrySeconds > 0"
+                  @click="confirmRecycle('purge')"
+                  >{{ batchActionLabel("crud.purge") }}</el-button
+                >
+                <el-button
+                  v-if="selected.length"
+                  link
+                  @click="clearSelection"
+                  >{{ t("crud.clearSelection") }}</el-button
+                >
                 <slot name="toolbar" :query="query" :reload="view.load" />
                 <el-dropdown
                   v-if="port.export && !recycledView"
@@ -928,45 +980,6 @@ defineExpose({
                   @save="value => view.saveChoices(value)"
                 />
               </div>
-            </div>
-            <div v-if="selected.length" class="crud-batch">
-              <span role="status">{{
-                t("crud.selectionCount", { count: selected.length })
-              }}</span>
-              <el-button link @click="clearSelection">{{
-                t("crud.clearSelection")
-              }}</el-button>
-              <el-button
-                v-if="
-                  port.remove && schema.api.includes('delete') && !recycledView
-                "
-                v-perm="permissions?.remove ?? []"
-                type="danger"
-                :icon="useRenderIcon(DeleteIcon)"
-                :disabled="saving || !selected.length"
-                @click="confirmRemove([...selected])"
-                >{{ t("crud.batchRemove") }}</el-button
-              >
-              <el-button
-                v-if="
-                  recycledView && port.restore && schema.api.includes('restore')
-                "
-                v-perm="permissions?.restore ?? []"
-                type="primary"
-                :disabled="saving || !selected.length || retrySeconds > 0"
-                @click="confirmRecycle('restore')"
-                >{{ t("crud.restore") }}</el-button
-              >
-              <el-button
-                v-if="
-                  recycledView && port.purge && schema.api.includes('purge')
-                "
-                v-perm="permissions?.purge ?? []"
-                type="danger"
-                :disabled="saving || !selected.length || retrySeconds > 0"
-                @click="confirmRecycle('purge')"
-                >{{ t("crud.purge") }}</el-button
-              >
             </div>
             <el-alert
               v-if="error"
@@ -1047,7 +1060,7 @@ defineExpose({
                   :min-width="column.width ?? autoWidth(column)"
                   :fixed="column.fixed"
                   :align="column.align ?? columnAlign(column)"
-                  :header-align="column.headerAlign ?? columnAlign(column)"
+                  :header-align="column.headerAlign ?? 'center'"
                   show-overflow-tooltip
                   :sortable="sortable(column) ? 'custom' : false"
                 >
@@ -1060,6 +1073,7 @@ defineExpose({
                   :key="column.field"
                   :label="column.label"
                   :min-width="column.width ?? 160"
+                  header-align="center"
                   show-overflow-tooltip
                 >
                   <template #default="{ row }">
@@ -1567,8 +1581,7 @@ defineExpose({
   border-inline-start: 1px solid var(--el-border-color-lighter);
 }
 
-.crud-actions,
-.crud-batch {
+.crud-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1579,20 +1592,8 @@ defineExpose({
   display: none;
 }
 
-.crud-actions :deep(.el-button + .el-button),
-.crud-batch :deep(.el-button + .el-button) {
+.crud-actions :deep(.el-button + .el-button) {
   margin-left: 0;
-}
-
-.crud-batch {
-  flex: none;
-  min-height: var(--crud-control-height, 32px);
-  padding: 4px 10px;
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-  background: var(--el-fill-color-light);
-  border-radius: var(--el-border-radius-base);
 }
 
 .crud-caret {

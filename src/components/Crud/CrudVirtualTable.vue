@@ -128,7 +128,7 @@ const tableColumns = computed(() => {
       "center"
         ? TableV2Alignment.CENTER
         : TableV2Alignment.LEFT,
-    headerClass: `crud-virtual-header-${column.headerAlign ?? (centeredTypes.has(column.type) ? "center" : "left")}`,
+    headerClass: `crud-virtual-header-${column.headerAlign ?? "center"}`,
     sortable: column.sortable,
     source: column
   }));
