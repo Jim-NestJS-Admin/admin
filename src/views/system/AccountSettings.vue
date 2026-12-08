@@ -11,6 +11,7 @@ import SecurityIcon from "~icons/ri/lock-password-line";
 import AuthorizationIcon from "~icons/ri/shield-keyhole-line";
 import Profile from "./Profile.vue";
 import PasswordDialog from "./PasswordDialog.vue";
+import SocialBindings from "./SocialBindings.vue";
 import Grants from "../oauth/grant.vue";
 
 const { t } = useI18n();
@@ -110,6 +111,7 @@ const section = computed(
             </el-button>
           </div>
         </el-card>
+        <div class="mt-4"><SocialBindings /></div>
         <PasswordDialog v-model="passwordOpen" />
       </template>
       <Grants v-else personal />

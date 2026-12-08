@@ -2395,6 +2395,159 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/social/binding": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看本人第三方账号绑定 */
+    get: operations["socialBindingList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/binding/exchange": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 确认本人第三方账号绑定 */
+    post: operations["socialBindingExchange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/binding/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 发起本人第三方账号绑定 */
+    post: operations["socialBindingStart"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/binding/unlink": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 解除本人第三方账号绑定 */
+    post: operations["socialBindingUnlink"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看该租户的第三方登录配置 */
+    get: operations["socialConfigList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/config/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 验证并保存第三方登录配置 */
+    post: operations["socialConfigSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/login/exchange": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 完成平台登录 */
+    post: operations["socialLoginExchange"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/login/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 列出当前租户已启用的登录方式 */
+    get: operations["socialLoginOptions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/social/login/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 发起平台登录 */
+    post: operations["socialLoginStart"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/system/code-rule/add": {
     parameters: {
       query?: never;
@@ -7315,6 +7468,7 @@ export type components = {
       clientName: string;
       orgId: string;
       scopes: string[];
+      sso: boolean;
       tenantName: string;
       uid: string;
     };
@@ -7977,6 +8131,65 @@ export type components = {
       archived: boolean;
       id: string;
       version: number;
+    };
+    SocialAppsResult: {
+      list: components["schemas"]["SocialAppView"][];
+    };
+    SocialAppView: {
+      bindCallback: string;
+      callback: string;
+      clientId: string;
+      companyId: string;
+      enabled: boolean;
+      origin: string;
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+      version: number;
+    };
+    SocialBindingsResult: {
+      list: components["schemas"]["SocialBindingView"][];
+    };
+    SocialBindingView: {
+      directoryManaged: boolean;
+      enabled: boolean;
+      linked: boolean;
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+    };
+    SocialConfigBody: {
+      clientId: string;
+      companyId: string;
+      enabled: boolean;
+      origin: string;
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+      secret?: string;
+      version?: number;
+    };
+    SocialExchangeBody: {
+      code: string;
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+      state: string;
+    };
+    SocialOptionsResult: {
+      legacyWecom: boolean;
+      platforms: ("wecom" | "dingtalk" | "feishu")[];
+    };
+    SocialPlatformBody: {
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+    };
+    SocialSavedResult: {
+      ok: boolean;
+    };
+    SocialStartBody: {
+      embedded?: boolean;
+      /** @enum {string} */
+      platform: "wecom" | "dingtalk" | "feishu";
+    };
+    SocialStartResult: {
+      url: string;
     };
     SpecBody: {
       spec: components["schemas"]["ModuleSpec"];
@@ -16669,6 +16882,255 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  socialBindingList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialBindingsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialBindingExchange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialExchangeBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialSavedResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialBindingStart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialStartBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialStartResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialBindingUnlink: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialPlatformBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialSavedResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialConfigList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialAppsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialConfigSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialConfigBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialSavedResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialLoginExchange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialExchangeBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["TokenResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialLoginOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialOptionsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  socialLoginStart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SocialStartBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocialStartResult"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };

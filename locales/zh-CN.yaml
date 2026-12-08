@@ -93,7 +93,34 @@ login:
   pureUsernameReg: 请输入账号
   purePassWordReg: 请输入密码
   purePassWordRuleReg: 密码格式应为8-18位数字、字母、符号的任意两种组合
+social:
+  signIn: 第三方账号登录
+  wecom: 企业微信
+  dingtalk: 钉钉
+  feishu: 飞书
+  configuration: 第三方登录配置
+  companyId: 企业 ID
+  clientId: 应用 ID
+  secret: 应用密钥
+  origin: 后台 HTTPS 地址
+  callback_login: 登录回调地址
+  callback_bind: 绑定回调地址
+  enabled: 启用登录
+  disabled: 未启用
+  verifyAndSave: 验证并保存
+  saved: 已保存平台配置
+  bindings: 第三方账号
+  linked: 已绑定
+  directoryManaged: 通讯录同步
+  link: 绑定
+  unlink: 解绑
+  unlinkConfirm: "确定解除 {platform} 账号绑定吗？"
+  failed: 平台授权未完成，请重新发起
+  sso: 新增 SSO 应用
+  ssoConsent: 此应用仅用于验证你的登录身份。
+  ssoLabel: SSO 应用（仅身份）
 admin:
+  darkMode: 深色模式
   retryAfter: 请在 {seconds} 秒后重试
   title: 管理后台
   account: 账号

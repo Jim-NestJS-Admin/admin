@@ -22,6 +22,10 @@ import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
 import { routerArrays } from "@/layout/types";
 import { onSessionReset } from "@/platform/lifecycle";
 import { OPERATION_PERMISSIONS } from "@/api/constants";
+import {
+  socialCallbackFlow,
+  takeSocialCallback
+} from "@/platform/social-login";
 const modules = import.meta.glob(
   ["./modules/**/*.ts", "!./modules/**/remaining.ts"],
   { eager: true }
@@ -67,6 +71,14 @@ onSessionReset(() => {
 });
 router.beforeEach(async to => {
   NProgress.start();
+  const socialFlow = socialCallbackFlow();
+  if (socialFlow === "login" && to.path !== "/login") return "/login";
+  if (
+    socialFlow === "bind" &&
+    to.name !== "MyAccountSecurity" &&
+    to.path !== "/login"
+  )
+    return { name: "MyAccountSecurity" };
   if (mcpOperation) {
     const id = mcpOperation;
     mcpOperation = null;
@@ -90,7 +102,13 @@ router.beforeEach(async to => {
     restored = true;
     await user.restoreSession();
   }
-  if (to.path === "/login") return user.isAuthenticated ? "/welcome" : true;
+  if (to.path === "/login") {
+    if (user.isAuthenticated) {
+      takeSocialCallback("login");
+      return "/welcome";
+    }
+    return true;
+  }
   if (!user.accessToken)
     return { path: "/login", query: { next: to.fullPath } };
   if (user.transitioning) return false;

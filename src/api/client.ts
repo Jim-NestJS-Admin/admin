@@ -1814,6 +1814,117 @@ export function createApiClient(
         config
       );
     },
+    socialBindingList(
+      input: OperationInput<"socialBindingList"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialBindingList">>(
+        "get",
+        interpolate("/admin/social/binding", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialBindingExchange(
+      input: OperationInput<"socialBindingExchange"> & {
+        body: OperationBody<"socialBindingExchange">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialBindingExchange">>(
+        "post",
+        interpolate("/admin/social/binding/exchange", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialBindingStart(
+      input: OperationInput<"socialBindingStart"> & {
+        body: OperationBody<"socialBindingStart">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialBindingStart">>(
+        "post",
+        interpolate("/admin/social/binding/start", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialBindingUnlink(
+      input: OperationInput<"socialBindingUnlink"> & {
+        body: OperationBody<"socialBindingUnlink">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialBindingUnlink">>(
+        "post",
+        interpolate("/admin/social/binding/unlink", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialConfigList(
+      input: OperationInput<"socialConfigList"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialConfigList">>(
+        "get",
+        interpolate("/admin/social/config", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialConfigSave(
+      input: OperationInput<"socialConfigSave"> & {
+        body: OperationBody<"socialConfigSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialConfigSave">>(
+        "post",
+        interpolate("/admin/social/config/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialLoginExchange(
+      input: OperationInput<"socialLoginExchange"> & {
+        body: OperationBody<"socialLoginExchange">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialLoginExchange">>(
+        "post",
+        interpolate("/admin/social/login/exchange", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialLoginOptions(
+      input: OperationInput<"socialLoginOptions"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialLoginOptions">>(
+        "get",
+        interpolate("/admin/social/login/options", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    socialLoginStart(
+      input: OperationInput<"socialLoginStart"> & {
+        body: OperationBody<"socialLoginStart">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"socialLoginStart">>(
+        "post",
+        interpolate("/admin/social/login/start", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     systemCodeRuleAdd(
       input: OperationInput<"systemCodeRuleAdd"> & {
         body: OperationBody<"systemCodeRuleAdd">;

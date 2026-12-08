@@ -63,6 +63,9 @@ export interface AdminGateway {
   signInWecom?(
     input: import("@/api/schema").components["schemas"]["IntegrationLoginBody"]
   ): Promise<SessionSnapshot>;
+  signInSocial?(
+    input: import("@/api/schema").components["schemas"]["SocialExchangeBody"]
+  ): Promise<SessionSnapshot>;
   signIn(input: SignInInput): Promise<SessionSnapshot>;
   resume(): Promise<SessionSnapshot | null>;
   refresh(): Promise<SessionSnapshot>;

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount, onMounted } from "vue";
-import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import { useTranslationLang } from "@/layout/hooks/useTranslationLang";
+import { useDataThemeChange } from "@/layout/hooks/useDataThemeChange";
 import { gatewayReady, getAdminGateway } from "@/platform/gateway";
 import type { TenantHint } from "@/platform/contracts";
 import { readTenantCode, writeTenantCode } from "@/platform/tenant-code";
@@ -15,8 +16,18 @@ import Illustration from "@/assets/login/illustration.svg?component";
 import User from "~icons/ri/user-3-fill";
 import Lock from "~icons/ri/lock-fill";
 import Building from "~icons/ri/building-line";
+import Sun from "~icons/ri/sun-line";
+import Moon from "~icons/ri/moon-line";
+import Check from "~icons/ep/check";
+import Globalization from "@/assets/svg/globalization.svg?component";
 import { getConfig } from "@/config";
 import { message } from "@/utils/message";
+import { api } from "@/api/client";
+import {
+  followSocialAuthorization,
+  takeSocialCallback,
+  type SocialPlatform
+} from "@/platform/social-login";
 const TITLE = getConfig("Title");
 /** 记住账号：只在本机保存账号，不保存密码（密码交给浏览器自带的密码管理） */
 const REMEMBER_KEY = "jna-remember-account";
@@ -35,7 +46,8 @@ function writeRemembered(value: string) {
     // 浏览器禁用本地存储时忽略
   }
 }
-const { t, locale } = useI18n();
+const { t, locale, translationCh, translationEn } = useTranslationLang();
+const { dataTheme, overallStyle, dataThemeChange } = useDataThemeChange();
 const router = useRouter();
 const account = ref(readRemembered());
 const remember = ref(!!account.value);
@@ -52,7 +64,35 @@ onBeforeUnmount(() => clearInterval(timer));
 /** 租户：域名绑定了租户就不用填；否则填租户编码（不填为默认租户），验证码绑定租户，改了要重新出题 */
 const hint = ref<TenantHint | null>(null);
 const tenantCode = ref(readTenantCode());
+const options = ref<{ platforms: SocialPlatform[]; legacyWecom: boolean }>();
+const returnKey = "jna-social-login-return";
+const embedded = /wxwork/i.test(navigator.userAgent);
+watch(
+  tenantCode,
+  (_code, _old, cleanup) => {
+    options.value = undefined;
+    if (!gatewayReady()) return;
+    const request = new AbortController();
+    const delay = setTimeout(async () => {
+      try {
+        const response = await api.socialLoginOptions(
+          {},
+          { signal: request.signal }
+        );
+        if (!request.signal.aborted) options.value = response.data;
+      } catch {
+        if (!request.signal.aborted) options.value = undefined;
+      }
+    }, 280);
+    cleanup(() => {
+      clearTimeout(delay);
+      request.abort();
+    });
+  },
+  { immediate: true }
+);
 onMounted(async () => {
+  dataThemeChange(overallStyle.value);
   if (!gatewayReady()) return;
   try {
     hint.value = await getAdminGateway().tenantHint();
@@ -62,6 +102,27 @@ onMounted(async () => {
   if (hint.value.mode === "domain") {
     tenantCode.value = "";
     writeTenantCode("");
+  }
+  const social = takeSocialCallback("login");
+  if (social !== undefined) {
+    const next = safeReturnPath(sessionStorage.getItem(returnKey));
+    sessionStorage.removeItem(returnKey);
+    if (!social) {
+      message(t("social.failed"), { type: "warning" });
+      return;
+    }
+    busy.value = true;
+    try {
+      await useUserStoreHook().loginBySocial(social);
+      await router.replace(next ?? "/welcome");
+    } catch (reason) {
+      message(reason instanceof Error ? reason.message : t("social.failed"), {
+        type: "error"
+      });
+    } finally {
+      busy.value = false;
+    }
+    return;
   }
   const url = new URL(window.location.href);
   const next = safeReturnPath(url.searchParams.get("next"));
@@ -87,8 +148,35 @@ onMounted(async () => {
     } finally {
       busy.value = false;
     }
-  } else if (/wxwork/i.test(navigator.userAgent)) await wecomLogin();
+  } else if (embedded) {
+    try {
+      options.value = (await api.socialLoginOptions({})).data;
+      if (options.value.platforms.includes("wecom")) await socialLogin("wecom");
+      else if (options.value.legacyWecom) await wecomLogin();
+    } catch {
+      // 无法获取该租户的外部登录方式时，继续允许账号密码登录。
+    }
+  }
 });
+async function socialLogin(platform: SocialPlatform) {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    const result = await api.socialLoginStart({
+      body: { platform, embedded: platform === "wecom" && embedded }
+    });
+    const next = safeReturnPath(router.currentRoute.value.query.next);
+    if (next) sessionStorage.setItem(returnKey, next);
+    else sessionStorage.removeItem(returnKey);
+    followSocialAuthorization(platform, result.data.url);
+  } catch (reason) {
+    message(reason instanceof Error ? reason.message : t("social.failed"), {
+      type: "error"
+    });
+  } finally {
+    busy.value = false;
+  }
+}
 async function wecomLogin() {
   if (busy.value) return;
   busy.value = true;
@@ -198,11 +286,30 @@ async function signIn() {
 <template>
   <main class="pure-login">
     <img :src="bg" class="wave" alt="" aria-hidden="true" />
-    <div class="login-language">
-      <el-select v-model="locale" aria-label="Language" size="small">
-        <el-option label="简体中文" value="zh" />
-        <el-option label="English" value="en" />
-      </el-select>
+    <div class="login-controls">
+      <el-switch
+        v-model="dataTheme"
+        inline-prompt
+        :active-icon="Moon"
+        :inactive-icon="Sun"
+        :aria-label="t('admin.darkMode')"
+        @change="dataThemeChange(overallStyle)"
+      />
+      <el-dropdown trigger="click">
+        <button type="button" class="login-language" aria-label="Language">
+          <Globalization />
+        </button>
+        <template #dropdown>
+          <el-dropdown-menu class="translation">
+            <el-dropdown-item @click="translationCh">
+              <Check v-if="locale === 'zh'" />简体中文
+            </el-dropdown-item>
+            <el-dropdown-item @click="translationEn">
+              <Check v-if="locale === 'en'" />English
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </div>
     <div class="login-container">
       <div class="img" aria-hidden="true">
@@ -291,9 +398,27 @@ async function signIn() {
               >{{ t("admin.signIn") }}</el-button
             >
           </form>
-          <el-button link :disabled="busy" @click="wecomLogin">{{
-            t("notifications.login")
-          }}</el-button>
+          <template v-if="options?.platforms.length || options?.legacyWecom">
+            <el-divider>{{ t("social.signIn") }}</el-divider>
+            <div class="login-platforms">
+              <el-button
+                v-for="platform in options.platforms"
+                :key="platform"
+                link
+                :disabled="busy"
+                @click="socialLogin(platform)"
+                >{{ t(`social.${platform}`) }}</el-button
+              >
+              <el-button
+                v-if="options.legacyWecom"
+                link
+                :disabled="busy"
+                @click="wecomLogin"
+              >
+                {{ t("social.wecom") }}
+              </el-button>
+            </div>
+          </template>
         </div>
       </section>
     </div>
@@ -325,11 +450,46 @@ async function signIn() {
   isolation: isolate;
 }
 
-.login-language {
+.login-controls {
   position: absolute;
-  top: 20px;
-  right: 24px;
-  width: 110px;
+  top: 12px;
+  right: 20px;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.login-language {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.login-language:hover {
+  color: var(--el-color-primary);
+}
+
+.login-language svg {
+  width: 20px;
+  height: 20px;
+}
+
+.login-platforms {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.login-form :deep(.el-divider__text) {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 
 .login-illustration {

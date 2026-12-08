@@ -129,6 +129,11 @@ export function createBackendGateway(
     async signInWecom(body) {
       return hydrate((await client().integrationLoginExchange({ body })).data);
     },
+    async signInSocial(
+      body: import("@/api/schema").components["schemas"]["SocialExchangeBody"]
+    ) {
+      return hydrate((await client().socialLoginExchange({ body })).data);
+    },
     async signIn(input) {
       const result = await client().authLogin({
         body: {

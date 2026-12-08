@@ -93,7 +93,34 @@ login:
   pureUsernameReg: Please enter username
   purePassWordReg: Please enter password
   purePassWordRuleReg: The password format should be any combination of 8-18 digits
+social:
+  signIn: Sign in with
+  wecom: WeCom
+  dingtalk: DingTalk
+  feishu: Feishu
+  configuration: External sign-in settings
+  companyId: Company ID
+  clientId: Application ID
+  secret: Application secret
+  origin: Admin HTTPS address
+  callback_login: Sign-in callback URL
+  callback_bind: Account-linking callback URL
+  enabled: Enable sign-in
+  disabled: Disabled
+  verifyAndSave: Verify and save
+  saved: Platform settings saved
+  bindings: Linked accounts
+  linked: Linked
+  directoryManaged: Managed by directory sync
+  link: Link
+  unlink: Unlink
+  unlinkConfirm: "Unlink your {platform} account?"
+  failed: Authorization was not completed. Try again.
+  sso: New SSO application
+  ssoConsent: This application only verifies your sign-in identity.
+  ssoLabel: SSO application (identity only)
 admin:
+  darkMode: Dark mode
   retryAfter: Try again in {seconds} seconds
   title: Administration
   account: Account
