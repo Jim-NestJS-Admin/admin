@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -23,7 +24,9 @@ import {
   ElDrawer,
   ElDialog,
   ElSplitter,
-  ElSplitterPanel
+  ElSplitterPanel,
+  useLockscreen,
+  useZIndex
 } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import SearchIcon from "~icons/ri/search-line";
@@ -36,6 +39,9 @@ import ViewIcon from "~icons/ri/eye-line";
 import EditIcon from "~icons/ri/edit-line";
 import FilterIcon from "~icons/ri/filter-3-line";
 import RefreshIcon from "@/assets/table-bar/refresh.svg?component";
+import DensityIcon from "@/assets/table-bar/collapse.svg?component";
+import FullscreenIcon from "~icons/ri/fullscreen-fill";
+import ExitFullscreenIcon from "~icons/ri/fullscreen-exit-fill";
 import { useFillHeight } from "./useFillHeight";
 import { useHeadStyle } from "./useHeadStyle";
 import DictionaryValue from "./DictionaryValue.vue";
@@ -95,6 +101,13 @@ const props = withDefaults(
     collapseTree?: boolean;
     extraColumns?: readonly CrudExtraColumn[];
     batchRemoveLimit?: number;
+    scopeLabel?: string;
+    quickFilter?: {
+      field: string;
+      label: string;
+      on: string;
+      off: string;
+    };
   }>(),
   { fill: true }
 );
@@ -123,8 +136,26 @@ const compact = computed(
 );
 const treeOpen = ref(false);
 const activeChild = ref("");
+const keywordDraft = ref("");
+const advancedReset = ref(0);
+const resultFullscreen = ref(false);
+const fullscreenButton = ref<HTMLButtonElement>();
+const fullscreenZIndex = ref<number>();
+const { nextZIndex } = useZIndex();
+const densityOptions = ["large", "default", "small"] as const;
+useLockscreen(resultFullscreen);
+async function setResultFullscreen(value: boolean) {
+  if (value === resultFullscreen.value) return;
+  if (value) fullscreenZIndex.value = nextZIndex();
+  resultFullscreen.value = value;
+  await nextTick();
+  fullscreenButton.value?.focus({ preventScroll: true });
+}
 const stopReset = onSessionReset(() => {
   treeOpen.value = false;
+  resultFullscreen.value = false;
+  keywordDraft.value = "";
+  advancedReset.value++;
 });
 onBeforeUnmount(stopReset);
 const view = useCrud(
@@ -168,6 +199,52 @@ const {
   visibleColumns,
   retryUntil
 } = view;
+watch(
+  () => query.search,
+  value => (keywordDraft.value = value)
+);
+watch(recycledView, () => (keywordDraft.value = query.search));
+const quickFilter = computed(() => {
+  const filter = props.quickFilter;
+  if (!filter || recycledView.value) return undefined;
+  const permission = schema.value?.fieldPerms?.[filter.field]?.state;
+  if (
+    schema.value?.actions.page?.filterable.includes(filter.field) &&
+    permission !== "hidden" &&
+    permission !== "masked"
+  )
+    return filter;
+  return undefined;
+});
+const quickFilterValue = computed(() => {
+  const field = quickFilter.value?.field;
+  const value = field && query.equality[field];
+  return typeof value === "boolean" ? value : undefined;
+});
+function setQuickFilter(value: unknown) {
+  const field = quickFilter.value?.field;
+  if (field)
+    void view.filter(field, typeof value === "boolean" ? value : undefined);
+}
+function submitKeyword(value: string) {
+  query.search = value.trim();
+  keywordDraft.value = query.search;
+  void view.search();
+}
+function batchActionLabel(action: string) {
+  const label = t(action);
+  return selected.value.length
+    ? t("crud.batchActionCount", {
+        action: label,
+        count: selected.value.length
+      })
+    : label;
+}
+function clearAdvanced() {
+  query.advanced = undefined;
+  advancedReset.value++;
+  void view.search();
+}
 const rowTree = computed(() =>
   recycledView.value ? undefined : schema.value?.tree
 );
@@ -674,151 +751,63 @@ defineExpose({
       <el-splitter-panel>
         <div
           ref="mainEl"
-          class="crud-main crud-card"
-          :class="{ 'is-compact': compact }"
+          class="crud-main"
+          :class="{ 'is-compact': compact, 'is-embedded': !fill }"
         >
-          <!-- 工具栏（cool 结构）：左边操作按钮，右边关键字搜索、高级搜索、列设置 -->
-          <div class="crud-toolbar">
-            <div class="crud-actions">
-              <el-button
-                v-if="slots.tree && treeInDrawer && !recycledView"
-                :icon="useRenderIcon(FilterIcon)"
-                @click="treeOpen = true"
-                >{{ t("crud.filter") }}</el-button
-              >
-              <el-button
-                v-if="
-                  port.create && schema.api.includes('add') && !recycledView
-                "
-                v-perm="permissions?.create ?? []"
-                type="primary"
-                :icon="useRenderIcon(AddIcon)"
-                :disabled="saving"
-                @click="view.edit()"
-                >{{ t("crud.add") }}</el-button
-              >
-              <slot name="toolbar" :query="query" :reload="view.load" />
-              <el-button
-                v-if="
-                  port.remove && schema.api.includes('delete') && !recycledView
-                "
-                v-perm="permissions?.remove ?? []"
-                type="danger"
-                :icon="useRenderIcon(DeleteIcon)"
-                :disabled="saving || !selected.length"
-                @click="confirmRemove([...selected])"
-                >{{ t("crud.remove") }}</el-button
-              >
-              <el-button
-                v-if="
-                  recycledView && port.restore && schema.api.includes('restore')
-                "
-                v-perm="permissions?.restore ?? []"
-                type="primary"
-                :disabled="saving || !selected.length || retrySeconds > 0"
-                @click="confirmRecycle('restore')"
-                >{{ t("crud.restore") }}</el-button
-              >
-              <el-button
-                v-if="
-                  recycledView && port.purge && schema.api.includes('purge')
-                "
-                v-perm="permissions?.purge ?? []"
-                type="danger"
-                :disabled="saving || !selected.length || retrySeconds > 0"
-                @click="confirmRecycle('purge')"
-                >{{ t("crud.purge") }}</el-button
-              >
-              <el-dropdown
-                v-if="port.export && !recycledView"
-                v-perm="permissions?.export ?? []"
-                trigger="click"
-                :disabled="exporting"
-                @command="exportRows"
-              >
-                <el-button
-                  :icon="useRenderIcon(DownloadIcon)"
-                  :loading="exporting"
-                  >{{ t("query.export")
-                  }}<component :is="ArrowDownIcon" class="crud-caret"
-                /></el-button>
-                <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="xlsx">{{
-                      t("query.exportExcel")
-                    }}</el-dropdown-item>
-                    <el-dropdown-item command="csv">{{
-                      t("query.exportCsv")
-                    }}</el-dropdown-item>
-                  </el-dropdown-menu>
-                </template>
-              </el-dropdown>
-              <el-button
-                v-if="
-                  port.recycled &&
-                  schema.deleteMode === 'soft' &&
-                  schema.api.includes('recycle')
-                "
-                v-perm="permissions?.recycle ?? []"
-                :icon="useRenderIcon(recycledView ? BackIcon : RecycleIcon)"
-                :disabled="saving"
-                @click="view.showRecycled(!recycledView)"
-                >{{
-                  t(recycledView ? "crud.activeList" : "crud.recycle")
-                }}</el-button
-              >
-              <el-tag v-if="recycledView" type="warning" effect="plain">{{
-                t("crud.recycle")
-              }}</el-tag>
-            </div>
-            <div class="crud-flex1" />
-            <!-- 右侧（参考 xinliwei）：关键字搜索 + 刷新、高级查询、列设置，拼成一组 -->
-            <form class="crud-search" @submit.prevent="view.search">
-              <el-input
+          <div
+            v-if="
+              schema.actions.page?.keyWords.length ||
+              quickFilter ||
+              (!recycledView && (schema.query.length || slots.advanced))
+            "
+            class="crud-query-panel"
+          >
+            <div class="crud-search">
+              <form
                 v-if="schema.actions.page?.keyWords.length"
-                v-model="query.search"
+                class="crud-keyword-form"
                 :aria-label="t('crud.search')"
-                :placeholder="keywordHint"
-                class="crud-keyword"
+                @submit.prevent="submitKeyword(keywordDraft)"
               >
-                <template #suffix>
-                  <button
-                    v-if="query.search"
-                    type="button"
-                    class="crud-input-btn is-clear"
-                    :aria-label="t('crud.clear')"
-                    @click="
-                      () => {
-                        query.search = '';
-                        view.search();
-                      }
-                    "
-                  >
-                    <component :is="ClearIcon" />
-                  </button>
-                  <button
-                    type="submit"
-                    class="crud-input-btn"
-                    :aria-label="t('crud.search')"
-                    :title="t('crud.search')"
-                  >
-                    <component :is="SearchIcon" />
-                  </button>
-                </template>
-              </el-input>
-              <div class="crud-addons">
-                <el-tooltip :content="t('crud.refresh')" placement="top">
-                  <button
-                    type="button"
-                    class="crud-addon"
-                    :class="{ 'is-loading': loading }"
-                    :disabled="loading"
-                    :aria-label="t('crud.refresh')"
-                    @click="view.load"
-                  >
-                    <component :is="RefreshIcon" class="crud-addon-icon" />
-                  </button>
-                </el-tooltip>
+                <el-input
+                  v-model="keywordDraft"
+                  :aria-label="t('crud.search')"
+                  :placeholder="keywordHint"
+                  class="crud-keyword"
+                >
+                  <template #prefix><component :is="SearchIcon" /></template>
+                  <template #suffix>
+                    <button
+                      v-if="keywordDraft || query.search"
+                      type="button"
+                      class="crud-input-btn is-clear"
+                      :aria-label="t('crud.clear')"
+                      @click="submitKeyword('')"
+                    >
+                      <component :is="ClearIcon" />
+                    </button>
+                  </template>
+                </el-input>
+                <el-button native-type="submit" :loading="loading">{{
+                  t("crud.search")
+                }}</el-button>
+              </form>
+              <el-select
+                v-if="quickFilter"
+                :model-value="quickFilterValue"
+                class="crud-quick-filter"
+                :placeholder="quickFilter.label"
+                :aria-label="quickFilter.label"
+                clearable
+                @change="setQuickFilter"
+              >
+                <el-option :label="quickFilter.on" :value="true" />
+                <el-option :label="quickFilter.off" :value="false" />
+              </el-select>
+              <div
+                v-if="!recycledView && (schema.query.length || slots.advanced)"
+                class="crud-addons"
+              >
                 <slot
                   v-if="!recycledView"
                   name="advanced"
@@ -830,6 +819,7 @@ defineExpose({
                   "
                 >
                   <AdvancedQuery
+                    :key="advancedReset"
                     :schema="schema"
                     @apply="
                       value => {
@@ -839,162 +829,397 @@ defineExpose({
                     "
                   />
                 </slot>
-                <ColumnSettings
-                  :schema="schema"
-                  :choices="choices"
-                  :baseline="baselineChoices"
-                  :disabled="saving"
-                  @save="value => view.saveChoices(value)"
-                />
               </div>
-            </form>
+            </div>
+            <div
+              v-if="query.search || (!recycledView && query.advanced)"
+              class="crud-query-tags"
+            >
+              <el-tag
+                v-if="query.search"
+                closable
+                effect="plain"
+                :aria-label="
+                  t('crud.appliedKeyword', { keyword: query.search })
+                "
+                @close="submitKeyword('')"
+              >
+                {{
+                  t("crud.appliedKeyword", { keyword: query.search })
+                }}</el-tag
+              >
+              <el-tag
+                v-if="!recycledView && query.advanced"
+                closable
+                effect="plain"
+                @close="clearAdvanced"
+              >
+                {{ t("query.title") }}</el-tag
+              >
+            </div>
           </div>
-          <el-alert
-            v-if="error"
-            :title="t(error)"
-            type="error"
-            show-icon
-            :closable="false"
-            class="crud-error"
-          />
-          <div
-            class="crud-table"
-            :class="{ 'crud-table-bounded': virtualTable && !fill }"
-          >
-            <CrudVirtualTable
-              v-if="virtualTable"
-              v-model:selected="selected"
-              :rows="rows"
-              :columns="virtualColumns"
-              :name-field="rowTree?.nameField"
-              :selectable="showSelection"
-              :action-width="showActions ? actionWidth : 0"
-              :density="choices.density"
-              :loading="loading"
-              :expand-all="expandTree"
-              :sort="sortRequested ? query.sorting[0] : undefined"
-              @sort="view.sort"
-            >
-              <template #cell="{ row, column }">
-                <span v-if="column.extra" class="crud-virtual-cell">
-                  <slot :name="`extra-cell-${column.field}`" :row="row" />
-                </span>
-                <span
-                  v-else
-                  class="crud-virtual-cell"
-                  :title="String(display(row, column))"
-                >
-                  <RenderListCell :row="row" :column="column" />
-                </span>
-              </template>
-              <template #actions="{ row }">
-                <RenderRowActions :row="row" />
-              </template>
-            </CrudVirtualTable>
-            <el-table
-              v-else
-              v-loading="loading"
-              :data="rows"
-              row-key="id"
-              :default-expand-all="expandTree"
-              :tree-props="{
-                children: '__crudTreeChildren',
-                hasChildren: '__crudTreeHasChildren'
-              }"
-              height="100%"
-              :size="
-                choices.density === 'default' ? undefined : choices.density
+          <Teleport to="body" :disabled="!resultFullscreen">
+            <section
+              class="crud-results crud-card"
+              :class="{ 'is-fullscreen': resultFullscreen }"
+              :style="
+                resultFullscreen ? { zIndex: fullscreenZIndex } : undefined
               "
-              :header-cell-style="{
-                background: 'var(--el-fill-color-light)',
-                color: 'var(--el-text-color-primary)'
-              }"
-              @selection-change="selected = $event.map(row => String(row.id))"
-              @sort-change="view.sort($event.prop, $event.order)"
+              :aria-label="schema.label"
+              @keydown.esc="setResultFullscreen(false)"
             >
-              <el-table-column
-                v-if="showSelection"
-                type="selection"
-                width="48"
-                align="center"
-                fixed="left"
+              <div class="crud-toolbar">
+                <div class="crud-result-identity">
+                  <h2>{{ schema.label }}</h2>
+                  <span
+                    v-if="scopeLabel && !recycledView"
+                    class="crud-scope"
+                    :title="t('crud.currentScope', { scope: scopeLabel })"
+                    >{{ t("crud.currentScope", { scope: scopeLabel }) }}</span
+                  >
+                </div>
+                <div class="crud-actions">
+                  <el-button
+                    v-if="slots.tree && treeInDrawer && !recycledView"
+                    :icon="useRenderIcon(FilterIcon)"
+                    @click="treeOpen = true"
+                    >{{ t("crud.filter") }}</el-button
+                  >
+                  <el-button
+                    v-if="
+                      port.create && schema.api.includes('add') && !recycledView
+                    "
+                    v-perm="permissions?.create ?? []"
+                    type="primary"
+                    :icon="useRenderIcon(AddIcon)"
+                    :disabled="saving"
+                    @click="view.edit()"
+                    >{{ t("crud.add") }}</el-button
+                  >
+                  <el-button
+                    v-if="
+                      port.remove &&
+                      schema.api.includes('delete') &&
+                      !recycledView
+                    "
+                    v-perm="permissions?.remove ?? []"
+                    type="danger"
+                    plain
+                    :icon="useRenderIcon(DeleteIcon)"
+                    :disabled="saving || !selected.length"
+                    @click="confirmRemove([...selected])"
+                    >{{ batchActionLabel("crud.batchRemove") }}</el-button
+                  >
+                  <el-button
+                    v-if="
+                      recycledView &&
+                      port.restore &&
+                      schema.api.includes('restore')
+                    "
+                    v-perm="permissions?.restore ?? []"
+                    type="primary"
+                    :disabled="saving || !selected.length || retrySeconds > 0"
+                    @click="confirmRecycle('restore')"
+                    >{{ batchActionLabel("crud.restore") }}</el-button
+                  >
+                  <el-button
+                    v-if="
+                      recycledView && port.purge && schema.api.includes('purge')
+                    "
+                    v-perm="permissions?.purge ?? []"
+                    type="danger"
+                    plain
+                    :disabled="saving || !selected.length || retrySeconds > 0"
+                    @click="confirmRecycle('purge')"
+                    >{{ batchActionLabel("crud.purge") }}</el-button
+                  >
+                  <slot name="toolbar" :query="query" :reload="view.load" />
+                  <el-dropdown
+                    v-if="port.export && !recycledView"
+                    v-perm="permissions?.export ?? []"
+                    trigger="click"
+                    :disabled="exporting"
+                    @command="exportRows"
+                  >
+                    <el-button
+                      :icon="useRenderIcon(DownloadIcon)"
+                      :loading="exporting"
+                      >{{ t("query.export")
+                      }}<component :is="ArrowDownIcon" class="crud-caret"
+                    /></el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="xlsx">{{
+                          t("query.exportExcel")
+                        }}</el-dropdown-item>
+                        <el-dropdown-item command="csv">{{
+                          t("query.exportCsv")
+                        }}</el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                  <el-button
+                    v-if="
+                      port.recycled &&
+                      schema.deleteMode === 'soft' &&
+                      schema.api.includes('recycle')
+                    "
+                    v-perm="permissions?.recycle ?? []"
+                    :icon="useRenderIcon(recycledView ? BackIcon : RecycleIcon)"
+                    :disabled="saving"
+                    @click="view.showRecycled(!recycledView)"
+                    >{{
+                      t(recycledView ? "crud.activeList" : "crud.recycle")
+                    }}</el-button
+                  >
+                  <el-tag v-if="recycledView" type="warning" effect="plain">{{
+                    t("crud.recycle")
+                  }}</el-tag>
+                </div>
+                <div class="crud-table-tools">
+                  <el-tooltip :content="t('crud.refresh')" placement="top">
+                    <button
+                      type="button"
+                      class="crud-addon"
+                      :class="{ 'is-loading': loading }"
+                      :disabled="loading"
+                      :aria-label="t('crud.refresh')"
+                      @click="view.load"
+                    >
+                      <component :is="RefreshIcon" class="crud-addon-icon" />
+                    </button>
+                  </el-tooltip>
+                  <el-divider direction="vertical" />
+                  <el-dropdown
+                    trigger="click"
+                    placement="bottom-end"
+                    :disabled="saving"
+                    @command="
+                      (density: CrudChoices['density']) =>
+                        view.saveChoices({ ...choices, density })
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="crud-addon"
+                      :aria-label="t('crud.density')"
+                      :title="t('crud.density')"
+                      :disabled="saving"
+                    >
+                      <component :is="DensityIcon" class="crud-addon-icon" />
+                    </button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item
+                          v-for="density in densityOptions"
+                          :key="density"
+                          :command="density"
+                          :class="{
+                            'crud-density-active': choices.density === density
+                          }"
+                        >
+                          {{ t(`crud.${density}`) }}
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                  <el-divider direction="vertical" />
+                  <ColumnSettings
+                    :schema="schema"
+                    :choices="choices"
+                    :baseline="baselineChoices"
+                    :disabled="saving"
+                    @save="value => view.saveChoices(value)"
+                  />
+                  <el-divider direction="vertical" />
+                  <el-tooltip
+                    :content="
+                      t(
+                        resultFullscreen
+                          ? 'crud.exitFullscreen'
+                          : 'crud.fullscreen'
+                      )
+                    "
+                    placement="top"
+                  >
+                    <button
+                      ref="fullscreenButton"
+                      type="button"
+                      class="crud-addon"
+                      :aria-label="
+                        t(
+                          resultFullscreen
+                            ? 'crud.exitFullscreen'
+                            : 'crud.fullscreen'
+                        )
+                      "
+                      :aria-pressed="resultFullscreen"
+                      @click="setResultFullscreen(!resultFullscreen)"
+                    >
+                      <component
+                        :is="
+                          resultFullscreen ? ExitFullscreenIcon : FullscreenIcon
+                        "
+                        class="crud-addon-icon"
+                      />
+                    </button>
+                  </el-tooltip>
+                </div>
+              </div>
+              <el-alert
+                v-if="error"
+                :title="t(error)"
+                type="error"
+                show-icon
+                :closable="false"
+                class="crud-error"
               />
-              <el-table-column
-                v-for="column in visibleColumns"
-                :key="column.field"
-                :prop="column.field"
-                :label="column.label"
-                :min-width="column.width ?? autoWidth(column)"
-                :fixed="column.fixed"
-                :align="column.align ?? columnAlign(column)"
-                :header-align="column.headerAlign ?? columnAlign(column)"
-                show-overflow-tooltip
-                :sortable="sortable(column) ? 'custom' : false"
+              <div
+                class="crud-table"
+                :class="{
+                  'crud-table-bounded':
+                    virtualTable && !fill && !resultFullscreen
+                }"
               >
-                <template #default="{ row }">
-                  <RenderListCell :row="row" :column="column" />
-                </template>
-              </el-table-column>
-              <el-table-column
-                v-for="column in extraColumns"
-                :key="column.field"
-                :label="column.label"
-                :min-width="column.width ?? 160"
-                show-overflow-tooltip
-              >
-                <template #default="{ row }">
-                  <slot :name="`extra-cell-${column.field}`" :row="row" />
-                </template>
-              </el-table-column>
-              <slot name="table-columns" />
-              <el-table-column
-                v-if="recycledView"
-                prop="deletedAt"
-                :label="t('crud.deletedAt')"
-                min-width="170"
-                align="center"
-              >
-                <template #default="{ row }">{{
-                  formatValue(row.deletedAt, "datetime")
-                }}</template>
-              </el-table-column>
-              <el-table-column
-                v-if="showActions"
-                :label="t('crud.actions')"
-                fixed="right"
-                :width="actionWidth"
-                align="center"
-              >
-                <template #default="{ row }">
-                  <RenderRowActions :row="row" />
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-          <footer class="crud-pagination">
-            <el-pagination
-              v-if="!fullTree"
-              v-model:current-page="query.pageNumber"
-              v-model:page-size="query.pageSize"
-              background
-              :page-sizes="
-                [...new Set([10, 20, 50, 100, query.pageSize])]
-                  .filter(size => size <= schema.maxSize)
-                  .sort((a, b) => a - b)
-              "
-              :total="total"
-              :size="choices.density === 'small' ? 'small' : 'default'"
-              :layout="
-                mobile
-                  ? 'prev, pager, next'
-                  : compact
-                    ? 'total, prev, pager, next'
-                    : 'total, sizes, prev, pager, next, jumper'
-              "
-              @size-change="view.search"
-              @current-change="view.load"
-            />
-          </footer>
+                <CrudVirtualTable
+                  v-if="virtualTable"
+                  v-model:selected="selected"
+                  :rows="rows"
+                  :columns="virtualColumns"
+                  :name-field="rowTree?.nameField"
+                  :selectable="showSelection"
+                  :action-width="showActions ? actionWidth : 0"
+                  :density="choices.density"
+                  :loading="loading"
+                  :expand-all="expandTree"
+                  :sort="sortRequested ? query.sorting[0] : undefined"
+                  @sort="view.sort"
+                >
+                  <template #cell="{ row, column }">
+                    <span v-if="column.extra" class="crud-virtual-cell">
+                      <slot :name="`extra-cell-${column.field}`" :row="row" />
+                    </span>
+                    <span
+                      v-else
+                      class="crud-virtual-cell"
+                      :title="String(display(row, column))"
+                    >
+                      <RenderListCell :row="row" :column="column" />
+                    </span>
+                  </template>
+                  <template #actions="{ row }">
+                    <RenderRowActions :row="row" />
+                  </template>
+                </CrudVirtualTable>
+                <el-table
+                  v-else
+                  v-loading="loading"
+                  :data="rows"
+                  row-key="id"
+                  :default-expand-all="expandTree"
+                  :tree-props="{
+                    children: '__crudTreeChildren',
+                    hasChildren: '__crudTreeHasChildren'
+                  }"
+                  :height="fill || resultFullscreen ? '100%' : undefined"
+                  :size="
+                    choices.density === 'default' ? undefined : choices.density
+                  "
+                  :header-cell-style="{
+                    background: 'var(--el-fill-color-light)',
+                    color: 'var(--el-text-color-primary)'
+                  }"
+                  @selection-change="
+                    selected = $event.map(row => String(row.id))
+                  "
+                  @sort-change="view.sort($event.prop, $event.order)"
+                >
+                  <el-table-column
+                    v-if="showSelection"
+                    type="selection"
+                    width="48"
+                    align="center"
+                    fixed="left"
+                  />
+                  <el-table-column
+                    v-for="column in visibleColumns"
+                    :key="column.field"
+                    :prop="column.field"
+                    :label="column.label"
+                    :min-width="column.width ?? autoWidth(column)"
+                    :fixed="column.fixed"
+                    :align="column.align ?? columnAlign(column)"
+                    :header-align="column.headerAlign ?? 'center'"
+                    show-overflow-tooltip
+                    :sortable="sortable(column) ? 'custom' : false"
+                  >
+                    <template #default="{ row }">
+                      <RenderListCell :row="row" :column="column" />
+                    </template>
+                  </el-table-column>
+                  <el-table-column
+                    v-for="column in extraColumns"
+                    :key="column.field"
+                    :label="column.label"
+                    :min-width="column.width ?? 160"
+                    header-align="center"
+                    show-overflow-tooltip
+                  >
+                    <template #default="{ row }">
+                      <slot :name="`extra-cell-${column.field}`" :row="row" />
+                    </template>
+                  </el-table-column>
+                  <slot name="table-columns" />
+                  <el-table-column
+                    v-if="recycledView"
+                    prop="deletedAt"
+                    :label="t('crud.deletedAt')"
+                    min-width="170"
+                    align="center"
+                  >
+                    <template #default="{ row }">{{
+                      formatValue(row.deletedAt, "datetime")
+                    }}</template>
+                  </el-table-column>
+                  <el-table-column
+                    v-if="showActions"
+                    :label="t('crud.actions')"
+                    fixed="right"
+                    :width="actionWidth"
+                    align="center"
+                  >
+                    <template #default="{ row }">
+                      <RenderRowActions :row="row" />
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </div>
+              <footer class="crud-pagination">
+                <el-pagination
+                  v-if="!fullTree"
+                  v-model:current-page="query.pageNumber"
+                  v-model:page-size="query.pageSize"
+                  background
+                  :page-sizes="
+                    [...new Set([10, 20, 50, 100, query.pageSize])]
+                      .filter(size => size <= schema.maxSize)
+                      .sort((a, b) => a - b)
+                  "
+                  :total="total"
+                  :size="choices.density === 'small' ? 'small' : 'default'"
+                  :layout="
+                    mobile
+                      ? 'prev, pager, next'
+                      : compact
+                        ? 'total, prev, pager, next'
+                        : 'total, sizes, prev, pager, next, jumper'
+                  "
+                  @size-change="view.search"
+                  @current-change="view.load"
+                />
+              </footer>
+            </section>
+          </Teleport>
         </div>
       </el-splitter-panel>
     </el-splitter>
@@ -1010,6 +1235,7 @@ defineExpose({
     </div>
     <el-drawer
       v-model="treeOpen"
+      :append-to-body="resultFullscreen"
       :title="t('crud.filter')"
       direction="ltr"
       :size="mobile ? '85%' : '320px'"
@@ -1018,6 +1244,7 @@ defineExpose({
     <component
       :is="formPresentation(schema).mode === 'dialog' ? ElDialog : ElDrawer"
       :model-value="editor.open"
+      :append-to-body="resultFullscreen"
       :width="
         schema?.children?.length ||
         slots['editor-related'] ||
@@ -1271,21 +1498,6 @@ defineExpose({
   }
 }
 
-@media (width <= 760px) {
-  .crud-main {
-    padding: 12px;
-  }
-
-  .crud-search {
-    width: 100%;
-  }
-
-  .crud-keyword {
-    flex: 1;
-    width: auto;
-  }
-}
-
 /* 详情：标签列固定宽度、浅灰底，值列铺满；下面的页签（关联数据）留出间距 */
 .crud-info {
   margin-bottom: 20px;
@@ -1332,24 +1544,13 @@ defineExpose({
   overflow: hidden;
 }
 
-/* 紧凑排版：搜索组独占一行并撑满，输入框随宽度伸缩 */
-.crud-main.is-compact .crud-search {
-  width: 100%;
-}
-
-.crud-main.is-compact .crud-keyword {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-
 .crud-splitter :deep(.el-splitter-bar) {
   width: 8px !important;
 }
 
 .crud-card {
   background: var(--el-bg-color);
-  border-radius: 4px;
+  border-radius: var(--el-border-radius-base);
 }
 
 .crud-tree {
@@ -1360,24 +1561,122 @@ defineExpose({
 .crud-main {
   display: flex;
   flex-direction: column;
+  gap: 12px;
   min-width: 0;
   height: 100%;
   min-height: 0;
-  padding: 0 16px 12px;
 }
 
-/* 工具栏：左按钮、中间撑开、右搜索，一行放下，放不下时右侧整体换行。
-   高度和底边线与左侧树的标题栏一致（--crud-head-height） */
-.crud-toolbar {
+.crud-query-panel {
   display: flex;
-  flex-shrink: 0;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--el-border-radius-base);
+}
+
+.crud-main.is-embedded {
+  gap: 8px;
+}
+
+.crud-main.is-embedded .crud-query-panel {
+  padding-block: 8px;
+}
+
+.crud-search {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  min-height: var(--crud-head-height, 49px);
-  padding: 8px 16px;
-  margin: 0 -16px 12px;
-  border-bottom: 1px solid var(--el-border-color-extra-light);
+  min-width: 0;
+}
+
+.crud-keyword-form {
+  display: flex;
+  flex: 0 1 408px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.crud-keyword {
+  flex: 1;
+  min-width: 0;
+}
+
+.crud-quick-filter {
+  width: 116px;
+}
+
+.crud-query-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.crud-query-tags :deep(.el-tag) {
+  max-width: 100%;
+}
+
+.crud-query-tags :deep(.el-tag__content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crud-results {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 16px 12px;
+  border: 1px solid var(--el-border-color-lighter);
+}
+
+.crud-results.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+}
+
+.crud-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+}
+
+.crud-result-identity {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.crud-result-identity h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.crud-scope {
+  min-width: 0;
+  padding-inline-start: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+  border-inline-start: 1px solid var(--el-border-color-lighter);
 }
 
 .crud-actions {
@@ -1387,47 +1686,24 @@ defineExpose({
   align-items: center;
 }
 
-/* 搜索框和右侧按钮拼成一组：两边都用 1px 内阴影画边框、同一个高度，边线才不会错位 */
-.crud-search {
-  display: flex;
-  align-items: stretch;
-  height: var(--crud-control-height, 32px);
-}
-
-.crud-flex1 {
-  flex: 1;
+.crud-actions:empty {
+  display: none;
 }
 
 .crud-actions :deep(.el-button + .el-button) {
   margin-left: 0;
 }
 
-/* 导出按钮右侧的下拉箭头 */
 .crud-caret {
   width: 14px;
   height: 14px;
   margin-left: 4px;
 }
 
-.crud-keyword {
-  width: 220px;
-  height: 100%;
+.crud-main.is-compact .crud-keyword-form {
+  flex: 1 1 200px;
 }
 
-.crud-keyword :deep(.el-input__wrapper) {
-  padding-right: 4px;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-/* 获得焦点或悬停时输入框的边框盖在按钮组左边线上面 */
-.crud-keyword :deep(.el-input__wrapper.is-focus),
-.crud-keyword :deep(.el-input__wrapper:hover) {
-  position: relative;
-  z-index: 1;
-}
-
-/* 输入框里的清空、搜索小按钮 */
 .crud-input-btn {
   display: inline-flex;
   align-items: center;
@@ -1453,12 +1729,11 @@ defineExpose({
   color: var(--el-text-color-placeholder);
 }
 
-/* 刷新、高级查询、列设置：一组图标按钮，有搜索框时接在它右边。
-   外框画在 ::after 上并盖住按钮，悬停底色不会把边线遮掉 */
 .crud-addons {
   position: relative;
   display: flex;
-  height: 100%;
+  flex: none;
+  height: var(--crud-control-height, 32px);
   overflow: hidden;
   background: var(--el-fill-color-blank);
   border-radius: var(--el-border-radius-base);
@@ -1471,12 +1746,6 @@ defineExpose({
   content: "";
   border-radius: inherit;
   box-shadow: 0 0 0 1px var(--el-border-color) inset;
-}
-
-.crud-keyword + .crud-addons {
-  margin-left: -1px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
 }
 
 .crud-addons :deep(.crud-addon) {
@@ -1492,18 +1761,6 @@ defineExpose({
   cursor: pointer;
   background: transparent;
   border: none;
-}
-
-.crud-addons :deep(.crud-addon:not(:first-child)) {
-  border-left: 1px solid var(--el-border-color);
-}
-
-.crud-addons :deep(.crud-addon:disabled) {
-  cursor: default;
-}
-
-.crud-addons :deep(.crud-addon.is-loading .crud-addon-icon) {
-  animation: crud-spin 1s linear infinite;
 }
 
 .crud-addons :deep(.crud-addon:hover) {
@@ -1526,8 +1783,52 @@ defineExpose({
   font-weight: 600;
 }
 
-.crud-density-active {
+.crud-table-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.crud-table-tools :deep(.el-divider--vertical) {
+  margin: 0 3px;
+}
+
+.crud-table-tools :deep(.crud-addon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--crud-control-height, 32px);
+  padding: 0;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: var(--el-border-radius-base);
+}
+
+.crud-table-tools :deep(.crud-addon:hover),
+.crud-table-tools :deep(.crud-addon:focus-visible) {
   color: var(--el-color-primary);
+}
+
+.crud-table-tools :deep(.crud-addon:disabled) {
+  color: var(--el-text-color-placeholder);
+  cursor: default;
+}
+
+.crud-table-tools :deep(.crud-addon-icon) {
+  width: 16px;
+  height: 16px;
+}
+
+.crud-table-tools :deep(.crud-addon.is-loading .crud-addon-icon) {
+  animation: crud-spin 1s linear infinite;
+}
+
+.crud-density-active {
+  color: var(--el-color-primary) !important;
+  background: var(--el-color-primary-light-9);
 }
 
 .crud-error {
@@ -1593,6 +1894,27 @@ defineExpose({
 }
 
 @media (width <= 760px) {
+  .crud-main {
+    gap: 8px;
+  }
+
+  .crud-query-panel,
+  .crud-results {
+    padding-inline: 10px;
+  }
+
+  .crud-query-panel {
+    padding-block: 8px;
+  }
+
+  .crud-result-identity {
+    flex-basis: 100%;
+  }
+
+  .crud-quick-filter {
+    width: 100px;
+  }
+
   .crud-editor-layout {
     grid-template-columns: minmax(0, 1fr);
   }

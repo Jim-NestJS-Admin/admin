@@ -69,7 +69,7 @@ test("列设置只保存和模块配置不同的部分", async () => {
   );
   const schema = {
     columns: [
-      { field: "name" },
+      { field: "name", fixed: "left" },
       { field: "phone" },
       { field: "id", hidden: true }
     ],
@@ -99,4 +99,15 @@ test("列设置只保存和模块配置不同的部分", async () => {
       ["id", false]
     ]
   );
+  assert.equal(
+    loaded.columns.find(column => column.field === "name").fixed,
+    "left"
+  );
+  const unpinned = columnChoices(schema, {
+    columns: [{ field: "name", fixed: false }]
+  });
+  assert.deepEqual(choiceDifference(unpinned, baseline).columns, [
+    { field: "name", fixed: false }
+  ]);
+  assert.equal(unpinned.columns[0].fixed, false);
 });

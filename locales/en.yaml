@@ -138,6 +138,15 @@ crud:
   keyword: Keyword
   keywordHint: Search {fields}
   chooseValue: Select an option
+  quickStatus: Status
+  quickEnabled: Enabled
+  quickDisabled: Disabled
+  quickResult: Result
+  quickSuccess: Succeeded
+  quickFailure: Failed
+  appliedKeyword: "Keyword: {keyword}"
+  currentScope: "Scope: {scope}"
+  batchActionCount: "{action} ({count})"
   resetSearch: Reset
   booleanYes: Yes
   booleanNo: No
@@ -145,10 +154,14 @@ crud:
   columnsShown: "Columns ({count}/{total})"
   columnsTip: Drag to reorder; saved to your account
   columns: Columns
+  pinColumnLeft: "Pin left: {column}"
+  pinColumnRight: "Pin right: {column}"
   actions: Actions
   selectAllRows: Select all rows
   selectRow: Select record {id}
   density: Table density
+  fullscreen: Fullscreen table
+  exitFullscreen: Exit table fullscreen
   small: Compact
   default: Standard
   large: Spacious

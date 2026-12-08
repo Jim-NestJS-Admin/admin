@@ -8,6 +8,7 @@ export function columnChoices(schema, saved) {
   for (const choice of Array.isArray(saved?.columns) ? saved.columns : []) {
     if (!byName.has(choice?.field) || seen.has(choice.field)) continue;
     const column = byName.get(choice.field);
+    const fixed = choice.fixed ?? column.fixed;
     output.push({
       field: choice.field,
       // 没保存显示状态的列跟随模块配置
@@ -16,7 +17,7 @@ export function columnChoices(schema, saved) {
           ? choice.visible
           : column.hidden !== true,
       width: width(choice.width ?? column.width),
-      fixed: ["left", "right"].includes(choice.fixed) ? choice.fixed : false
+      fixed: ["left", "right"].includes(fixed) ? fixed : false
     });
     seen.add(choice.field);
   }
@@ -65,8 +66,7 @@ export function choiceDifference(choices, baseline) {
     if (column.visible !== original.visible) out.visible = column.visible;
     if (column.width !== original.width && typeof column.width === "number")
       out.width = column.width;
-    if (column.fixed !== original.fixed && column.fixed)
-      out.fixed = column.fixed;
+    if (column.fixed !== original.fixed) out.fixed = column.fixed;
     return out;
   };
   const changed = columns
