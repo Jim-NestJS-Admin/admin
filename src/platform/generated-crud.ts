@@ -188,7 +188,7 @@ export function generatedCrud(prefix: string, resource = "") {
             field: string;
             width?: number;
             hidden?: boolean;
-            fixed?: string;
+            fixed?: "left" | "right" | false;
           }[];
         };
         return {
@@ -219,7 +219,7 @@ export function generatedCrud(prefix: string, resource = "") {
                   ...(typeof column.visible === "boolean"
                     ? { hidden: !column.visible }
                     : {}),
-                  ...(column.fixed ? { fixed: column.fixed } : {})
+                  ...(column.fixed === undefined ? {} : { fixed: column.fixed })
                 }))
               }
             } as unknown as OperationBody<"sessionPreferenceSave">

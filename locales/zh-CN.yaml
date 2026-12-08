@@ -154,10 +154,14 @@ crud:
   columnsShown: "列显示（{count}/{total}）"
   columnsTip: 拖动调整顺序，按账号保存，换电脑也保留
   columns: 列设置
+  pinColumnLeft: "固定到左侧：{column}"
+  pinColumnRight: "固定到右侧：{column}"
   actions: 操作
   selectAllRows: 选择全部行
   selectRow: 选择记录 {id}
   density: 表格密度
+  fullscreen: 表格全屏
+  exitFullscreen: 退出表格全屏
   small: 紧凑
   default: 标准
   large: 宽松

@@ -154,10 +154,14 @@ crud:
   columnsShown: "Columns ({count}/{total})"
   columnsTip: Drag to reorder; saved to your account
   columns: Columns
+  pinColumnLeft: "Pin left: {column}"
+  pinColumnRight: "Pin right: {column}"
   actions: Actions
   selectAllRows: Select all rows
   selectRow: Select record {id}
   density: Table density
+  fullscreen: Fullscreen table
+  exitFullscreen: Exit table fullscreen
   small: Compact
   default: Standard
   large: Spacious

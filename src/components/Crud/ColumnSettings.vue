@@ -2,14 +2,15 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Sortable from "sortablejs";
-import SettingIcon from "~icons/ri/list-settings-line";
-import DragIcon from "~icons/ri/draggable";
+import SettingIcon from "@/assets/table-bar/settings.svg?component";
+import DragIcon from "@/assets/table-bar/drag.svg?component";
+import PinIcon from "~icons/bi/pin-angle";
+import PinnedIcon from "~icons/bi/pin-angle-fill";
 import { columnChoices } from "./model.mjs";
 import type { CrudChoices, CrudSchema } from "./types";
 
 /**
- * 列设置（参考 xinliwei 后台的列设置）：勾选显示、拖动排序、表格紧凑程度，改了马上生效并按用户保存。
- * 列宽和固定列沿用已保存的值（拖表头可以调列宽）。
+ * 列设置：勾选显示、拖动排序和固定列，改了马上生效并按用户保存。
  */
 const props = defineProps<{
   schema: CrudSchema;
@@ -27,6 +28,10 @@ let sortable: Sortable | undefined;
 
 const label = (field: string) =>
   props.schema.columns.find(column => column.field === field)?.label ?? field;
+const pinLabel = (field: string, side: "left" | "right") =>
+  t(side === "left" ? "crud.pinColumnLeft" : "crud.pinColumnRight", {
+    column: label(field)
+  });
 const checked = computed(
   () => draft.value.columns.filter(column => column.visible).length
 );
@@ -50,13 +55,16 @@ function reset() {
   draft.value = props.baseline?.columns.length
     ? JSON.parse(JSON.stringify(props.baseline))
     : columnChoices(props.schema);
+  draft.value.density = props.choices.density;
   apply();
 }
-function density(value: CrudChoices["density"]) {
-  draft.value.density = value;
+function toggleFixed(
+  column: CrudChoices["columns"][number],
+  side: "left" | "right"
+) {
+  column.fixed = column.fixed === side ? false : side;
   apply();
 }
-
 watch(visible, async open => {
   if (!open) {
     sortable?.destroy();
@@ -100,20 +108,6 @@ watch(visible, async open => {
       </button>
     </template>
     <div class="column-settings">
-      <div class="column-density">
-        <span>{{ t("crud.density") }}</span>
-        <el-radio-group
-          :model-value="draft.density"
-          size="small"
-          @update:model-value="density($event as CrudChoices['density'])"
-        >
-          <el-radio-button value="small">{{ t("crud.small") }}</el-radio-button>
-          <el-radio-button value="default">{{
-            t("crud.default")
-          }}</el-radio-button>
-          <el-radio-button value="large">{{ t("crud.large") }}</el-radio-button>
-        </el-radio-group>
-      </div>
       <div class="column-head">
         <el-checkbox
           :model-value="allChecked"
@@ -138,9 +132,32 @@ watch(visible, async open => {
             class="column-item"
           >
             <component :is="DragIcon" class="column-drag" />
-            <el-checkbox v-model="column.visible" @change="apply">{{
-              label(column.field)
-            }}</el-checkbox>
+            <el-checkbox
+              v-model="column.visible"
+              class="column-label"
+              @change="apply"
+            >
+              <span :title="label(column.field)">{{
+                label(column.field)
+              }}</span>
+            </el-checkbox>
+            <el-tooltip
+              v-for="side in ['left', 'right'] as const"
+              :key="side"
+              :content="pinLabel(column.field, side)"
+              placement="top"
+            >
+              <button
+                type="button"
+                class="column-pin"
+                :class="{ 'pin-right': side === 'right' }"
+                :aria-label="pinLabel(column.field, side)"
+                :aria-pressed="column.fixed === side"
+                @click="toggleFixed(column, side)"
+              >
+                <component :is="column.fixed === side ? PinnedIcon : PinIcon" />
+              </button>
+            </el-tooltip>
           </div>
         </div>
       </el-scrollbar>
@@ -149,17 +166,6 @@ watch(visible, async open => {
   </el-popover>
 </template>
 <style scoped>
-.column-density {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 8px;
-  margin-bottom: 6px;
-  font-size: 13px;
-  color: var(--el-text-color-regular);
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
-
 .column-head {
   display: flex;
   align-items: center;
@@ -188,6 +194,39 @@ watch(visible, async open => {
   height: 14px;
   color: var(--el-text-color-placeholder);
   cursor: move;
+}
+
+.column-label {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0;
+}
+
+.column-label :deep(.el-checkbox__label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.column-pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+  padding: 0;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.column-pin.pin-right svg {
+  transform: scaleX(-1);
+}
+
+.column-pin:hover,
+.column-pin[aria-pressed="true"] {
+  color: var(--el-color-primary);
 }
 
 .column-tip {
