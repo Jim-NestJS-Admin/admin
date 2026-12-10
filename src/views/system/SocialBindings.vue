@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { api } from "@/api/client";
+import type { components } from "@/api/schema";
+import {
+  followSocialAuthorization,
+  takeSocialCallback,
+  type SocialPlatform
+} from "@/platform/social-login";
+import { onSessionReset } from "@/platform/lifecycle";
+import { useRequestScope } from "../workflow/model";
+
+const { t } = useI18n();
+const { busy, error, run, reset } = useRequestScope();
+const bindings = ref<components["schemas"]["SocialBindingView"][]>([]);
+async function load() {
+  await run(async signal => {
+    const result = await api.socialBindingList({}, { signal });
+    if (!signal.aborted) bindings.value = result.data.list;
+  });
+}
+async function start(platform: SocialPlatform) {
+  await run(async (signal, key) => {
+    const body = {
+      platform,
+      embedded: platform === "wecom" && /wxwork/i.test(navigator.userAgent)
+    };
+    const result = await api.socialBindingStart(
+      { body },
+      { signal, headers: { "Idempotency-Key": key(body) } }
+    );
+    if (!signal.aborted) followSocialAuthorization(platform, result.data.url);
+  });
+}
+async function unlink(platform: SocialPlatform) {
+  try {
+    await ElMessageBox.confirm(
+      t("social.unlinkConfirm", { platform: t(`social.${platform}`) }),
+      t("social.unlink")
+    );
+  } catch {
+    return;
+  }
+  await run(async (signal, key) => {
+    const body = { platform };
+    await api.socialBindingUnlink(
+      { body },
+      { signal, headers: { "Idempotency-Key": key(body) } }
+    );
+    if (!signal.aborted)
+      bindings.value = bindings.value.map(item =>
+        item.platform === platform ? { ...item, linked: false } : item
+      );
+  });
+}
+const stop = onSessionReset(() => {
+  reset();
+  bindings.value = [];
+});
+onBeforeUnmount(() => {
+  stop();
+  reset();
+});
+onMounted(async () => {
+  await load();
+  const addressed = takeSocialCallback("bind");
+  if (addressed === null) ElMessage.warning(t("social.failed"));
+  if (addressed) {
+    await run(async (signal, key) => {
+      await api.socialBindingExchange(
+        { body: addressed },
+        { signal, headers: { "Idempotency-Key": key(addressed) } }
+      );
+      if (!signal.aborted) {
+        bindings.value = bindings.value.map(item =>
+          item.platform === addressed.platform
+            ? { ...item, linked: true }
+            : item
+        );
+        ElMessage.success(t("social.linked"));
+      }
+    });
+  }
+});
+</script>
+
+<template>
+  <el-card v-loading="busy" shadow="never">
+    <template #header>{{ t("social.bindings") }}</template>
+    <el-alert v-if="error" :title="error" type="error" :closable="false" />
+    <div
+      v-for="binding in bindings"
+      :key="binding.platform"
+      class="flex items-center gap-3 py-2"
+    >
+      <span class="flex-1">{{ t(`social.${binding.platform}`) }}</span>
+      <el-tag v-if="binding.linked" type="success">{{
+        t(
+          binding.directoryManaged ? "social.directoryManaged" : "social.linked"
+        )
+      }}</el-tag>
+      <span v-if="!binding.enabled">{{ t("social.disabled") }}</span>
+      <el-button
+        v-if="binding.linked && !binding.directoryManaged"
+        link
+        type="danger"
+        :disabled="busy"
+        @click="unlink(binding.platform)"
+      >
+        {{ t("social.unlink") }}
+      </el-button>
+      <el-button
+        v-else-if="!binding.linked"
+        link
+        type="primary"
+        :disabled="busy || !binding.enabled"
+        @click="start(binding.platform)"
+      >
+        {{ t("social.link") }}
+      </el-button>
+    </div>
+  </el-card>
+</template>

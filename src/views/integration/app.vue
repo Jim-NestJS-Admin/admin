@@ -10,6 +10,7 @@ import { onSessionReset } from "@/platform/lifecycle";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudRecord } from "@/components/Crud/types";
 import ResourceSelect from "../workflow/ResourceSelect.vue";
+import SocialLoginSettings from "./SocialLoginSettings.vue";
 import { useRequestScope } from "../workflow/model";
 const { t } = useI18n();
 type Save = components["schemas"]["IntegrationSaveBody"];
@@ -18,6 +19,7 @@ const generated = generatedCrud("integrationApp");
 const list = ref<InstanceType<typeof CrudPage>>();
 const open = ref(false);
 const logs = ref(false);
+const socialSettings = ref(false);
 const logPort = generatedCrud("integrationSyncLog").port;
 const defaults = (): Save => ({
   corpId: "",
@@ -94,15 +96,22 @@ async function sync(row: CrudRecord) {
 const stop = onSessionReset(() => {
   logs.value = false;
   open.value = false;
+  socialSettings.value = false;
   Object.assign(form, defaults());
 });
 onBeforeUnmount(stop);
 </script>
 <template>
   <div>
+    <SocialLoginSettings v-model="socialSettings" />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <CrudPage ref="list" :port="generated.port" page-key="integration:app">
       <template #toolbar
+        ><el-button
+          v-perm="permission('integrationAppSave')"
+          @click="socialSettings = true"
+        >
+          {{ t("social.configuration") }} </el-button
         ><el-button
           v-perm="permission('integrationAppSave')"
           :disabled="busy"

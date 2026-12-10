@@ -100,7 +100,8 @@ onMounted(load);
       <p v-if="busy && !detail" role="status">
         {{ t("oauth.consentLoading") }}
       </p>
-      <fieldset v-if="detail" class="consent-scopes" :disabled="busy">
+      <p v-if="detail?.sso">{{ t("social.ssoConsent") }}</p>
+      <fieldset v-else-if="detail" class="consent-scopes" :disabled="busy">
         <legend>{{ t("oauth.scopes") }}</legend>
         <p class="consent-hint">{{ t("oauth.consentHint") }}</p>
         <p v-if="!permissions.length">{{ t("oauth.consentEmpty") }}</p>

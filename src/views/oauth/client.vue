@@ -36,6 +36,7 @@ const list = ref<InstanceType<typeof CrudPage>>(),
   generated = generatedCrud("oauthClient");
 const integrationOpen = ref(false),
   integrationId = ref<string>();
+const ssoOnly = ref(false);
 function newIntegration() {
   if (!businessTenant.value) return;
   integrationId.value = undefined;
@@ -53,7 +54,7 @@ async function initialize() {
     }
   });
 }
-async function edit(row?: CrudRecord) {
+async function edit(row?: CrudRecord, sso = false) {
   if (!businessTenant.value) return;
   if (
     row?.serviceUserId &&
@@ -70,6 +71,8 @@ async function edit(row?: CrudRecord) {
     secret: undefined,
     jwks: undefined
   });
+  ssoOnly.value = sso;
+  if (sso) form.authMethod = "client_secret_basic";
   redirects.value = "";
   publicKeys.value = "";
   if (row)
@@ -80,6 +83,11 @@ async function edit(row?: CrudRecord) {
       );
       if (signal.aborted) return;
       const value = response.data;
+      ssoOnly.value =
+        value.authMethod !== "none" &&
+        !value.serviceUserId &&
+        value.redirectUris.length > 0 &&
+        value.scopes.length === 0;
       Object.assign(form, {
         id: value.id,
         version: value.version,
@@ -165,6 +173,11 @@ onMounted(initialize);
           v-perm="permission('oauthClientSave')"
           @click="edit()"
           >{{ t("oauth.newUserApp") }}</el-button
+        ><el-button
+          v-if="businessTenant"
+          v-perm="permission('oauthClientSave')"
+          @click="edit(undefined, true)"
+          >{{ t("social.sso") }}</el-button
         ></template
       ><template #row-actions="{ row }"
         ><el-button
@@ -179,7 +192,7 @@ onMounted(initialize);
     >
     <el-dialog
       v-model="open"
-      :title="t('oauth.client')"
+      :title="t(ssoOnly ? 'social.ssoLabel' : 'oauth.client')"
       width="min(800px,96vw)"
       :close-on-click-modal="false"
       @closed="form.secret = undefined"
@@ -192,7 +205,10 @@ onMounted(initialize);
         /></el-form-item>
         <el-form-item :label="t('oauth.authMethod')"
           ><el-select v-model="form.authMethod"
-            ><el-option value="none" :label="t('oauth.public')" /><el-option
+            ><el-option
+              v-if="!ssoOnly"
+              value="none"
+              :label="t('oauth.public')" /><el-option
               value="private_key_jwt"
               :label="t('oauth.privateKey')" /><el-option
               value="client_secret_basic"
@@ -219,7 +235,7 @@ onMounted(initialize);
           :label="t('oauth.jwks')"
           ><el-input v-model="publicKeys" type="textarea" :rows="6"
         /></el-form-item>
-        <el-form-item :label="t('oauth.scopes')"
+        <el-form-item v-if="!ssoOnly" :label="t('oauth.scopes')"
           ><el-select v-model="form.scopes" multiple
             ><el-option
               v-for="scope in scopes"

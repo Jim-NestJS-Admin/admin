@@ -323,6 +323,15 @@ export const OPERATION_PERMISSIONS = {
   sessionPreferenceSave: [],
   sessionProfile: [],
   sessionSwitchOrg: [],
+  socialBindingExchange: [],
+  socialBindingList: [],
+  socialBindingStart: [],
+  socialBindingUnlink: [],
+  socialConfigList: ["integration:app:page"],
+  socialConfigSave: ["integration:app:update"],
+  socialLoginExchange: [],
+  socialLoginOptions: [],
+  socialLoginStart: [],
   systemCodeRuleAdd: ["system:code-rule:add"],
   systemCodeRuleDelete: ["system:code-rule:delete"],
   systemCodeRuleInfo: ["system:code-rule:info"],
@@ -968,6 +977,41 @@ export const ENUMS = {
     "notNull"
   ],
   "components.schemas.QueryGroupDto.properties.op": ["and", "or"],
+  "components.schemas.SocialAppView.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialBindingView.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialConfigBody.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialExchangeBody.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialOptionsResult.properties.platforms.items": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialPlatformBody.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
+  "components.schemas.SocialStartBody.properties.platform": [
+    "wecom",
+    "dingtalk",
+    "feishu"
+  ],
   "components.schemas.SpecField.properties.codeCharset": [
     "upper_alnum",
     "lower_slug",
