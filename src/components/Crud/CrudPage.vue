@@ -758,40 +758,14 @@ defineExpose({
             v-if="
               schema.actions.page?.keyWords.length ||
               quickFilter ||
-              (!recycledView && (schema.query.length || slots.advanced))
+              (!recycledView && query.advanced)
             "
             class="crud-query-panel"
           >
-            <div class="crud-search">
-              <form
-                v-if="schema.actions.page?.keyWords.length"
-                class="crud-keyword-form"
-                :aria-label="t('crud.search')"
-                @submit.prevent="submitKeyword(keywordDraft)"
-              >
-                <el-input
-                  v-model="keywordDraft"
-                  :aria-label="t('crud.search')"
-                  :placeholder="keywordHint"
-                  class="crud-keyword"
-                >
-                  <template #prefix><component :is="SearchIcon" /></template>
-                  <template #suffix>
-                    <button
-                      v-if="keywordDraft || query.search"
-                      type="button"
-                      class="crud-input-btn is-clear"
-                      :aria-label="t('crud.clear')"
-                      @click="submitKeyword('')"
-                    >
-                      <component :is="ClearIcon" />
-                    </button>
-                  </template>
-                </el-input>
-                <el-button native-type="submit" :loading="loading">{{
-                  t("crud.search")
-                }}</el-button>
-              </form>
+            <div
+              v-if="schema.actions.page?.keyWords.length || quickFilter"
+              class="crud-search"
+            >
               <el-select
                 v-if="quickFilter"
                 :model-value="quickFilterValue"
@@ -804,32 +778,39 @@ defineExpose({
                 <el-option :label="quickFilter.on" :value="true" />
                 <el-option :label="quickFilter.off" :value="false" />
               </el-select>
-              <div
-                v-if="!recycledView && (schema.query.length || slots.advanced)"
-                class="crud-addons"
+              <form
+                v-if="schema.actions.page?.keyWords.length"
+                class="crud-keyword-form"
+                :aria-label="t('crud.search')"
+                @submit.prevent="submitKeyword(keywordDraft)"
               >
-                <slot
-                  v-if="!recycledView"
-                  name="advanced"
-                  :apply="
-                    (value: unknown) => {
-                      query.advanced = value;
-                      view.search();
-                    }
-                  "
+                <el-input
+                  v-model="keywordDraft"
+                  :aria-label="t('crud.search')"
+                  :placeholder="keywordHint"
+                  class="crud-keyword"
                 >
-                  <AdvancedQuery
-                    :key="advancedReset"
-                    :schema="schema"
-                    @apply="
-                      value => {
-                        query.advanced = value;
-                        view.search();
-                      }
-                    "
-                  />
-                </slot>
-              </div>
+                  <template #suffix>
+                    <button
+                      v-if="keywordDraft || query.search"
+                      type="button"
+                      class="crud-input-btn is-clear"
+                      :aria-label="t('crud.clear')"
+                      @click="submitKeyword('')"
+                    >
+                      <component :is="ClearIcon" />
+                    </button>
+                  </template>
+                </el-input>
+                <el-button
+                  type="primary"
+                  native-type="submit"
+                  :icon="useRenderIcon(SearchIcon)"
+                  :loading="loading"
+                >
+                  {{ t("crud.search") }}
+                </el-button>
+              </form>
             </div>
             <div
               v-if="query.search || (!recycledView && query.advanced)"
@@ -989,6 +970,29 @@ defineExpose({
                       <component :is="RefreshIcon" class="crud-addon-icon" />
                     </button>
                   </el-tooltip>
+                  <slot
+                    v-if="
+                      !recycledView && (schema.query.length || slots.advanced)
+                    "
+                    name="advanced"
+                    :apply="
+                      (value: unknown) => {
+                        query.advanced = value;
+                        view.search();
+                      }
+                    "
+                  >
+                    <AdvancedQuery
+                      :key="advancedReset"
+                      :schema="schema"
+                      @apply="
+                        value => {
+                          query.advanced = value;
+                          view.search();
+                        }
+                      "
+                    />
+                  </slot>
                   <el-divider direction="vertical" />
                   <el-dropdown
                     trigger="click"
@@ -1561,7 +1565,7 @@ defineExpose({
 .crud-main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
   min-width: 0;
   height: 100%;
   min-height: 0;
@@ -1579,10 +1583,6 @@ defineExpose({
   border-radius: var(--el-border-radius-base);
 }
 
-.crud-main.is-embedded {
-  gap: 8px;
-}
-
 .crud-main.is-embedded .crud-query-panel {
   padding-block: 8px;
 }
@@ -1597,7 +1597,7 @@ defineExpose({
 
 .crud-keyword-form {
   display: flex;
-  flex: 0 1 408px;
+  flex: 0 1 auto;
   gap: 8px;
   align-items: center;
   min-width: 0;
@@ -1605,6 +1605,7 @@ defineExpose({
 
 .crud-keyword {
   flex: 1;
+  width: 340px;
   min-width: 0;
 }
 
@@ -1729,60 +1730,6 @@ defineExpose({
   color: var(--el-text-color-placeholder);
 }
 
-.crud-addons {
-  position: relative;
-  display: flex;
-  flex: none;
-  height: var(--crud-control-height, 32px);
-  overflow: hidden;
-  background: var(--el-fill-color-blank);
-  border-radius: var(--el-border-radius-base);
-}
-
-.crud-addons::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  border-radius: inherit;
-  box-shadow: 0 0 0 1px var(--el-border-color) inset;
-}
-
-.crud-addons :deep(.crud-addon) {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  height: 100%;
-  padding: 0 10px;
-  font-size: 14px;
-  color: var(--el-text-color-regular);
-  cursor: pointer;
-  background: transparent;
-  border: none;
-}
-
-.crud-addons :deep(.crud-addon:hover) {
-  color: var(--el-color-primary);
-  background: var(--el-fill-color-light);
-}
-
-.crud-addons :deep(.crud-addon.is-active) {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.crud-addons :deep(.crud-addon-icon) {
-  width: 15px;
-  height: 15px;
-}
-
-.crud-addons :deep(.crud-addon-count) {
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .crud-table-tools {
   display: flex;
   flex: none;
@@ -1894,10 +1841,6 @@ defineExpose({
 }
 
 @media (width <= 760px) {
-  .crud-main {
-    gap: 8px;
-  }
-
   .crud-query-panel,
   .crud-results {
     padding-inline: 10px;
