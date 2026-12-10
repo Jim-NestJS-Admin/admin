@@ -158,23 +158,20 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
+  <el-divider v-if="fields.length" direction="vertical" />
   <el-tooltip
     v-if="fields.length"
     :content="count ? `${t('query.title')}（${count}）` : t('query.title')"
+    :trigger-keys="[]"
     placement="top"
   >
     <button
       type="button"
       class="crud-addon"
-      :class="{ 'is-active': count }"
       :aria-label="t('query.title')"
       @click="show"
     >
-      <component :is="FilterIcon" class="crud-addon-icon" /><span
-        v-if="count"
-        class="crud-addon-count"
-        >{{ count }}</span
-      >
+      <component :is="FilterIcon" class="crud-addon-icon" />
     </button>
   </el-tooltip>
   <el-drawer
