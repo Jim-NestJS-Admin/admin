@@ -7057,6 +7057,10 @@ export type components = {
       code: "phone" | "email" | "idcard" | "last4" | "all";
       label: string;
     };
+    McpApproverResult: {
+      approverId: string;
+      clientId: string;
+    };
     McpConfigBody: {
       blocked: string[];
       confirmPermissions: string[];
@@ -7065,10 +7069,14 @@ export type components = {
     McpConfigResult: {
       blocked: string[];
       confirmPermissions: string[];
+      /** @description 默认需要确认的写操作权限，不含按请求数量判定的批量操作 */
+      defaultConfirmPermissions: string[];
       deployed: boolean;
       enabled: boolean;
       permissions: string[];
       resources: string[];
+      /** @description 已注册且进入 MCP 写操作确认流程的权限 */
+      writePermissions: string[];
     };
     McpDecisionBody: {
       approve: boolean;
@@ -7081,8 +7089,8 @@ export type components = {
       permission?: string;
     };
     McpDelegationResult: {
-      approvers: Record<string, never>[];
-      exemptions: Record<string, never>[];
+      approvers: components["schemas"]["McpApproverResult"][];
+      exemptions: components["schemas"]["McpExemptionResult"][];
     };
     McpEventInfoBody: {
       /** @example 1 */
@@ -7170,6 +7178,13 @@ export type components = {
       updatedBy: string | null;
       /** @description 版本号，修改时原样带回 */
       version: number;
+    };
+    McpExemptionResult: {
+      clientId: string;
+      enabled: boolean;
+      orgId: string | null;
+      permission: string;
+      serviceUserId: string;
     };
     McpOperationList: {
       list: components["schemas"]["McpReceipt"][];
