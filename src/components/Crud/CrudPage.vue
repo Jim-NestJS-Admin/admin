@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  defineAsyncComponent,
   computed,
   nextTick,
   onBeforeUnmount,
@@ -44,6 +45,10 @@ import FullscreenIcon from "~icons/ri/fullscreen-fill";
 import ExitFullscreenIcon from "~icons/ri/fullscreen-exit-fill";
 import { useFillHeight } from "./useFillHeight";
 import { useHeadStyle } from "./useHeadStyle";
+import type { Rule } from "../SchedulePicker/rule";
+const SchedulePicker = defineAsyncComponent(
+  () => import("../SchedulePicker/index.vue")
+);
 import DictionaryValue from "./DictionaryValue.vue";
 import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
@@ -331,10 +336,32 @@ const formItems = computed(
           readCell(editor.record, item.field).state !== "hidden"
     ) ?? []
 );
+const scheduleValidity = ref<Record<string, boolean>>({});
+watch(
+  () => editor.open,
+  () => {
+    scheduleValidity.value = {};
+  }
+);
+const invalidSchedule = computed(() =>
+  formItems.value.some(
+    item =>
+      item.component === "schedule" &&
+      writable(item) &&
+      !slots[`form-${item.field}`] &&
+      !scheduleValidity.value[item.field]
+  )
+);
 const formSlotItems = computed(() =>
-  formItems.value.filter(item => !writable(item) || slots[`form-${item.field}`])
+  formItems.value.filter(
+    item =>
+      item.component === "schedule" ||
+      !writable(item) ||
+      slots[`form-${item.field}`]
+  )
 );
 const formValueTypes = {
+  schedule: "input",
   input: "input",
   textarea: "input",
   number: "input-number",
@@ -362,7 +389,7 @@ const formColumns = computed<PlusColumn[]>(() => {
           ? "input"
           : formValueTypes[item.component],
       options: current.dictionaries[item.dict] ?? [],
-      colProps: { span: mobile.value ? 24 : span },
+      colProps: { span: mobile.value || component === "schedule" ? 24 : span },
       formItemProps: {
         required: item.required && writable(item),
         error: fields.value[item.field]?.map(message => t(message)).join("；")
@@ -1374,7 +1401,7 @@ defineExpose({
               </el-descriptions>
             </slot>
           </template>
-          <div v-else @submit.prevent="view.save">
+          <div v-else @submit.prevent="!invalidSchedule && view.save()">
             <PlusForm
               :key="editor.mode"
               v-model="editor.values"
@@ -1400,6 +1427,16 @@ defineExpose({
                       ? item.generatedHint || t("crud.generatedHint")
                       : "—"
                 }}</span>
+                <SchedulePicker
+                  v-else-if="
+                    item.component === 'schedule' &&
+                    !slots[`form-${item.field}`]
+                  "
+                  :model-value="editor.values[item.field] as Rule"
+                  :disabled="saving"
+                  @update:model-value="editor.values[item.field] = $event"
+                  @valid="scheduleValidity[item.field] = $event"
+                />
                 <slot
                   v-else
                   :name="`form-${item.field}`"
@@ -1486,7 +1523,7 @@ defineExpose({
           v-if="!editor.readOnly"
           type="primary"
           :loading="saving"
-          :disabled="editor.unavailable || retrySeconds > 0"
+          :disabled="editor.unavailable || retrySeconds > 0 || invalidSchedule"
           @click="view.save"
           >{{ t("crud.save") }}</el-button
         ></template

@@ -40,7 +40,16 @@ function browserTimeZone(): { timeZone?: string } {
     return {};
   }
 }
-export function generatedCrud(prefix: string, resource = "") {
+// 固定前缀须对应分页接口。当前版本等列表可以复用其他资源的页面描述。
+type CrudPrefix<P extends string> = string extends P
+  ? P
+  : `${P}Page` extends Operation
+    ? P
+    : never;
+export function generatedCrud<P extends string>(
+  prefix: P & CrudPrefix<P>,
+  resource = ""
+) {
   const operation = (suffix: string) => `${prefix}${suffix}` as Operation;
   const available = (suffix: string) => Object.hasOwn(api, operation(suffix));
   const call = async (

@@ -7,6 +7,7 @@ import LanguageIcon from "@/assets/svg/globalization.svg?raw";
 // https://icon-sets.iconify.design/ri/?keyword=ri
 import RiSearchLine from "~icons/ri/search-line?raw";
 import RiInformationLine from "~icons/ri/information-line?raw";
+import RiTimeLine from "~icons/ri/time-line?raw";
 import RiRobotLine from "~icons/ri/robot-line?raw";
 import RiShieldKeyholeLine from "~icons/ri/shield-keyhole-line?raw";
 import RiFolderLine from "~icons/ri/folder-line?raw";
@@ -47,6 +48,7 @@ const localIcons = [
   ["ri/bar-chart-line", "report", RiBarChartLine],
   ["ri/settings-3-line", "settings", RiSettings3Line],
   ["ri/notification-3-line", "notification", RiNotification3Line],
+  ["ri/time-line", "schedule", RiTimeLine],
   ["ri/robot-line", "assistant", RiRobotLine],
   ["ri/sparkling-line", "sparkling", RiSparklingLine],
   ["ri/global-line", "site", RiGlobalLine],

@@ -66,6 +66,8 @@ export const PERMISSIONS = [
   "platform:package:info",
   "platform:package:page",
   "platform:package:update",
+  "platform:realtime:info",
+  "platform:realtime:save",
   "platform:tenant:add",
   "platform:tenant:delete",
   "platform:tenant:export",
@@ -155,6 +157,11 @@ export const PERMISSIONS = [
   "system:user:page",
   "system:user:reset-password",
   "system:user:update",
+  "task:plan:page",
+  "task:plan:run",
+  "task:plan:save",
+  "task:queue:info",
+  "task:run:page",
   "workflow:definition:add",
   "workflow:definition:info",
   "workflow:definition:page",
@@ -309,6 +316,10 @@ export const OPERATION_PERMISSIONS = {
   platformPackagePage: ["platform:package:page"],
   platformPackageSchema: ["platform:package:page"],
   platformPackageUpdate: ["platform:package:update"],
+  platformRealtimeInfo: ["platform:realtime:info"],
+  platformRealtimeSave: ["platform:realtime:save"],
+  platformRealtimeStatus: ["platform:realtime:info"],
+  platformRealtimeTest: ["platform:realtime:info"],
   platformTenantAdd: ["platform:tenant:add"],
   platformTenantDelete: ["platform:tenant:delete"],
   platformTenantExport: ["platform:tenant:export"],
@@ -317,6 +328,7 @@ export const OPERATION_PERMISSIONS = {
   platformTenantSchema: ["platform:tenant:page"],
   platformTenantUpdate: ["platform:tenant:update"],
   platformTenantUsage: ["platform:tenant:info"],
+  realtimeTicket: [],
   sessionMenu: [],
   sessionPreferenceDelete: [],
   sessionPreferenceGet: [],
@@ -448,6 +460,17 @@ export const OPERATION_PERMISSIONS = {
   systemUserUpdate: ["system:user:update"],
   systemUserUpdateProfile: [],
   systemUserUploadAvatar: [],
+  taskPlanDetail: ["task:plan:page"],
+  taskPlanOptions: ["task:plan:page"],
+  taskPlanPage: ["task:plan:page"],
+  taskPlanPreview: ["task:plan:page"],
+  taskPlanRun: ["task:plan:run"],
+  taskPlanSave: ["task:plan:save"],
+  taskPlanSchema: ["task:plan:page"],
+  taskPlanToggle: ["task:plan:save"],
+  taskRunPage: ["task:run:page"],
+  taskRunSchema: ["task:run:page"],
+  taskRunStats: ["task:queue:info"],
   workflowDefinitionAdd: ["workflow:definition:add"],
   workflowDefinitionAvailable: ["workflow:instance:add"],
   workflowDefinitionInfo: ["workflow:definition:info"],
@@ -504,6 +527,8 @@ export const SCOPES = [
   "system:read",
   "system:risk",
   "system:write",
+  "task:read",
+  "task:risk",
   "workflow:read",
   "workflow:risk",
   "workflow:write"
@@ -603,6 +628,7 @@ export const ENUMS = {
     "switch",
     "date",
     "datetime",
+    "schedule",
     "tree-select"
   ],
   "components.schemas.CrudSchemaFormItem.properties.edit": [
@@ -934,6 +960,10 @@ export const ENUMS = {
     "button"
   ],
   "components.schemas.PermissionItem.properties.risk": ["normal", "high"],
+  "components.schemas.PlanDetail.properties.missed": ["skip", "once"],
+  "components.schemas.PlanDetail.properties.overlap": ["skip", "parallel"],
+  "components.schemas.PlanInput.properties.missed": ["skip", "once"],
+  "components.schemas.PlanInput.properties.overlap": ["skip", "parallel"],
   "components.schemas.PlatformPackageExportBody.properties.format": [
     "csv",
     "xlsx"
@@ -977,6 +1007,20 @@ export const ENUMS = {
     "notNull"
   ],
   "components.schemas.QueryGroupDto.properties.op": ["and", "or"],
+  "components.schemas.ScheduleRule.properties.mode": [
+    "once",
+    "interval",
+    "daily",
+    "weekly",
+    "monthly",
+    "cron"
+  ],
+  "components.schemas.ScheduleRule.properties.unit": [
+    "second",
+    "minute",
+    "hour",
+    "day"
+  ],
   "components.schemas.SocialAppView.properties.platform": [
     "wecom",
     "dingtalk",
@@ -1423,6 +1467,55 @@ export const ENUMS = {
   ],
   "components.schemas.SystemUserSupervisorRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.TaskPlanPageEq.properties.enabled": [true, false],
+  "components.schemas.TaskPlanPageEq.properties.kind": ["wecom", "health"],
+  "components.schemas.TaskPlanPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt"
+  ],
+  "components.schemas.TaskPlanPageSort.properties.order": ["asc", "desc"],
+  "components.schemas.TaskPlanRow.properties._fieldState.additionalProperties":
+    ["readonly", "masked", "hidden"],
+  "components.schemas.TaskPlanRow.properties.enabled": [true, false],
+  "components.schemas.TaskPlanRow.properties.kind": ["wecom", "health"],
+  "components.schemas.TaskPlanRow.properties.lastState": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "skipped"
+  ],
+  "components.schemas.TaskRunPageEq.properties.status": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "skipped"
+  ],
+  "components.schemas.TaskRunPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt"
+  ],
+  "components.schemas.TaskRunPageSort.properties.order": ["asc", "desc"],
+  "components.schemas.TaskRunRow.properties._fieldState.additionalProperties": [
+    "readonly",
+    "masked",
+    "hidden"
+  ],
+  "components.schemas.TaskRunRow.properties.status": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "skipped"
+  ],
+  "components.schemas.TaskRunRow.properties.trigger": [
+    "manual",
+    "scheduled",
+    "catchup"
+  ],
   "components.schemas.TenantHintResult.properties.mode": ["domain", "code"],
   "components.schemas.TokenResult.properties.tokenType": ["Bearer"],
   "components.schemas.WorkflowActor.properties.type": [

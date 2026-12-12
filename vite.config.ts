@@ -49,6 +49,11 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       // 本地跨域代理 https://cn.vitejs.dev/config/server-options.html#server-proxy
       proxy: proxyTarget
         ? {
+            "/admin/realtime/ws": {
+              target: proxyTarget,
+              ws: true,
+              changeOrigin: false
+            },
             "/admin": { target: proxyTarget, changeOrigin: false },
             "/oauth": { target: proxyTarget, changeOrigin: false },
             "/mcp": { target: proxyTarget, changeOrigin: false },
