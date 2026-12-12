@@ -863,6 +863,7 @@ export const ENUMS = {
   ],
   "components.schemas.IntegrationSyncLogRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.LoginDto.properties.rememberDays": [1, 7, 30],
   "components.schemas.MaskRuleDto.properties.code": [
     "phone",
     "email",

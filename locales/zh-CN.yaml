@@ -251,6 +251,10 @@ admin:
   confirmSignOut: 确定要退出登录吗？
   captchaAfterAccount: 输入账号后显示
   rememberAccount: 记住账号
+  loginDuration: 保持登录时长
+  sessionOnly: 仅本次会话
+  keepSignedIn: "保持登录 {days} 天"
+  loginHttpsRequired: 请使用 HTTPS 安全连接打开登录页。
   requiredAccount: 请输入账号
   requiredPassword: 请输入密码
   retry: 重试

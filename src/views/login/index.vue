@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount, onMounted } from "vue";
+import { computed, ref, watch, onBeforeUnmount, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useTranslationLang } from "@/layout/hooks/useTranslationLang";
 import { useDataThemeChange } from "@/layout/hooks/useDataThemeChange";
 import { gatewayReady, getAdminGateway } from "@/platform/gateway";
-import type { TenantHint } from "@/platform/contracts";
+import {
+  readLoginAccount,
+  rememberLoginAccount,
+  secureLoginOrigin
+} from "@/platform/login-preferences";
+import type { LoginDays, TenantHint } from "@/platform/contracts";
 import { readTenantCode, writeTenantCode } from "@/platform/tenant-code";
 import { useUserStoreHook } from "@/store/modules/user";
 import Verification from "./verification.vue";
@@ -29,28 +34,13 @@ import {
   type SocialPlatform
 } from "@/platform/social-login";
 const TITLE = getConfig("Title");
-/** 记住账号：只在本机保存账号，不保存密码（密码交给浏览器自带的密码管理） */
-const REMEMBER_KEY = "jna-remember-account";
-function readRemembered() {
-  try {
-    return localStorage.getItem(REMEMBER_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-function writeRemembered(value: string) {
-  try {
-    if (value) localStorage.setItem(REMEMBER_KEY, value);
-    else localStorage.removeItem(REMEMBER_KEY);
-  } catch {
-    // 浏览器禁用本地存储时忽略
-  }
-}
+const secure = secureLoginOrigin(window.location);
+const duration = ref<0 | LoginDays>(0);
 const { t, locale, translationCh, translationEn } = useTranslationLang();
 const { dataTheme, overallStyle, dataThemeChange } = useDataThemeChange();
 const router = useRouter();
-const account = ref(readRemembered());
-const remember = ref(!!account.value);
+const account = ref("");
+const remember = ref(false);
 const password = ref("");
 const proof = ref("");
 const captchaId = ref("");
@@ -64,6 +54,18 @@ onBeforeUnmount(() => clearInterval(timer));
 /** 租户：域名绑定了租户就不用填；否则填租户编码（不填为默认租户），验证码绑定租户，改了要重新出题 */
 const hint = ref<TenantHint | null>(null);
 const tenantCode = ref(readTenantCode());
+const loginTenant = computed(() =>
+  hint.value?.mode === "domain"
+    ? hint.value.tenant.code
+    : tenantCode.value.trim().toLowerCase() || "default"
+);
+function restoreAccount() {
+  account.value = readLoginAccount(loginTenant.value);
+  remember.value = !!account.value;
+}
+function forgetIfUnchecked(checked: unknown) {
+  if (!checked) rememberLoginAccount(loginTenant.value, "");
+}
 const options = ref<{ platforms: SocialPlatform[]; legacyWecom: boolean }>();
 const returnKey = "jna-social-login-return";
 const embedded = /wxwork/i.test(navigator.userAgent);
@@ -103,6 +105,7 @@ onMounted(async () => {
     tenantCode.value = "";
     writeTenantCode("");
   }
+  if (!account.value && !password.value) restoreAccount();
   const social = takeSocialCallback("login");
   if (social !== undefined) {
     const next = safeReturnPath(sessionStorage.getItem(returnKey));
@@ -220,6 +223,11 @@ function safeReturnPath(value: unknown): string | undefined {
     : undefined;
 }
 watch(tenantCode, value => writeTenantCode(value));
+watch(loginTenant, () => {
+  password.value = "";
+  duration.value = 0;
+  restoreAccount();
+});
 watch([account, locale, tenantCode], () => {
   proof.value = "";
   captchaId.value = "";
@@ -244,12 +252,16 @@ async function signIn() {
   let keepPassword = false;
   try {
     await useUserStoreHook().loginByUsername({
+      rememberDays: duration.value || undefined,
       account: account.value.trim(),
       password: password.value,
       captchaId: captchaId.value,
       captchaCode: proof.value
     });
-    writeRemembered(remember.value ? account.value.trim() : "");
+    rememberLoginAccount(
+      loginTenant.value,
+      remember.value ? account.value : ""
+    );
     await router.replace(
       safeReturnPath(router.currentRoute.value.query.next) ?? "/welcome"
     );
@@ -320,7 +332,14 @@ async function signIn() {
           <Avatar class="avatar" aria-hidden="true" />
           <h2 id="login-title">{{ TITLE }}</h2>
           <el-alert
-            v-if="!gatewayReady()"
+            v-if="!secure"
+            :title="t('admin.loginHttpsRequired')"
+            type="warning"
+            :closable="false"
+            show-icon
+          />
+          <el-alert
+            v-else-if="!gatewayReady()"
             :title="t('admin.serviceUnavailable')"
             type="info"
             :closable="false"
@@ -329,15 +348,21 @@ async function signIn() {
           <p v-if="hint?.mode === 'domain'" class="login-tenant">
             {{ hint.tenant.name }}
           </p>
-          <form @submit.prevent="signIn">
+          <form
+            v-if="secure"
+            method="post"
+            autocomplete="on"
+            @submit.prevent="signIn"
+          >
             <el-input
               v-if="hint?.mode !== 'domain'"
               id="tenant-code"
               v-model="tenantCode"
+              name="tenant"
               :aria-label="t('admin.tenantCode')"
               :placeholder="t('admin.tenantCode')"
               :prefix-icon="Building"
-              autocomplete="organization"
+              autocomplete="off"
               :disabled="busy"
               maxlength="32"
               size="large"
@@ -346,6 +371,7 @@ async function signIn() {
             <el-input
               id="account"
               v-model="account"
+              name="username"
               :aria-label="t('admin.account')"
               :placeholder="t('admin.account')"
               :prefix-icon="User"
@@ -358,6 +384,7 @@ async function signIn() {
             <el-input
               id="password"
               v-model="password"
+              name="password"
               :aria-label="t('admin.password')"
               :placeholder="t('admin.password')"
               :prefix-icon="Lock"
@@ -375,13 +402,31 @@ async function signIn() {
               @challenge="captchaId = $event"
             />
             <div class="login-options">
-              <el-checkbox v-model="remember">{{
-                t("admin.rememberAccount")
-              }}</el-checkbox>
-              <span v-if="retry > 0" class="login-retry" role="status">{{
-                t("admin.retryAfter", { seconds: retry })
-              }}</span>
+              <el-checkbox
+                v-model="remember"
+                :disabled="busy"
+                @change="forgetIfUnchecked"
+                >{{ t("admin.rememberAccount") }}</el-checkbox
+              >
+              <el-select
+                v-if="hint?.rememberDays?.length"
+                v-model="duration"
+                :aria-label="t('admin.loginDuration')"
+                :disabled="busy"
+                class="login-duration"
+              >
+                <el-option :value="0" :label="t('admin.sessionOnly')" />
+                <el-option
+                  v-for="days in hint.rememberDays"
+                  :key="days"
+                  :value="days"
+                  :label="t('admin.keepSignedIn', { days }, days)"
+                />
+              </el-select>
             </div>
+            <span v-if="retry > 0" class="login-retry" role="status">{{
+              t("admin.retryAfter", { seconds: retry })
+            }}</span>
             <el-button
               class="login-submit"
               native-type="submit"
@@ -502,17 +547,53 @@ form {
   gap: 22px;
 }
 
+.login-form {
+  max-width: 100%;
+
+  .avatar {
+    max-width: 100%;
+  }
+
+  h2 {
+    font-size: clamp(20px, 7vw, 28px);
+  }
+}
+
 .login-submit {
   width: 100%;
 }
 
-/* 记住账号一行（参考 Pure 的「记住密码 / 忘记密码」行）：贴近上方输入框 */
+/* 账号回填与浏览器会话期限独立设置。 */
 .login-options {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   align-items: center;
   justify-content: space-between;
-  height: 20px;
-  margin-top: -8px;
+  margin-block: -10px -8px;
+
+  .login-duration {
+    width: 134px;
+  }
+
+  :deep(.el-checkbox) {
+    margin-right: 0;
+  }
+
+  :deep(.el-select__wrapper) {
+    padding-inline: 4px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :deep(.el-select__wrapper.is-focused) {
+    box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+  }
+
+  :deep(.el-select__placeholder) {
+    color: var(--el-text-color-regular);
+    text-align: right;
+  }
 }
 
 .login-retry {
