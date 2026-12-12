@@ -19,6 +19,8 @@ export const PERMISSIONS = [
   "file:asset:page",
   "file:asset:read",
   "file:asset:upload",
+  "file:storage:info",
+  "file:storage:update",
   "form:definition:add",
   "form:definition:info",
   "form:definition:page",
@@ -237,6 +239,8 @@ export const OPERATION_PERMISSIONS = {
   fileAssetPage: ["file:asset:page"],
   fileAssetSchema: ["file:asset:page"],
   fileAssetUpload: ["file:asset:upload"],
+  fileStorageInfo: ["file:storage:info"],
+  fileStorageSave: ["file:storage:update"],
   formDefinitionAdd: ["form:definition:add"],
   formDefinitionCurrentPage: ["form:definition:page"],
   formDefinitionInfo: ["form:definition:info"],
@@ -510,6 +514,7 @@ export const SCOPES = [
   "ai:risk",
   "ai:write",
   "file:read",
+  "file:risk",
   "file:write",
   "form:read",
   "form:write",
@@ -1104,6 +1109,18 @@ export const ENUMS = {
     "generated",
     "modified",
     "invalid"
+  ],
+  "components.schemas.StorageInfo.properties.provider": [
+    "local",
+    "cos",
+    "oss",
+    "s3"
+  ],
+  "components.schemas.StorageSaveBody.properties.provider": [
+    "local",
+    "cos",
+    "oss",
+    "s3"
   ],
   "components.schemas.SystemCodeRuleAddData.properties.resetPeriod": [
     "never",

@@ -2,6 +2,8 @@ import { adaptNavigation } from "./policy.mjs";
 import { useUserStoreHook } from "@/store/modules/user";
 // 只注册实际实现的业务页，T14/T13 添加页面时显式扩展，禁止任意组件路径。
 export const navigationViews = new Map<string, () => Promise<unknown>>([
+  ["file/asset", () => import("@/views/file/asset.vue")],
+  ["file/storage", () => import("@/views/file/storage.vue")],
   ["mcp/config", () => import("@/views/mcp/config.vue")],
   ["mcp/operation", () => import("@/views/mcp/operation.vue")],
   ["mcp/event", () => import("@/views/mcp/event.vue")],

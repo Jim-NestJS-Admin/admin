@@ -900,6 +900,39 @@ forms:
     password: Password
     email: Email
     url: URL
+fileCenter:
+  cos: Tencent COS
+  oss: Alibaba Cloud OSS
+  title: Files
+  name: File name
+  mime: Type
+  bytes: Size
+  upload: Upload file
+  uploaded: Uploaded
+  limit: "JPG, PNG, WebP or PDF, up to 10 MB"
+  download: Download
+  preview: Preview
+  failed: Preview unavailable. Download the file to view it locally.
+  password: Download this protected document to open it locally.
+  rotate: Rotate
+  print: Print
+  printFailed: Could not print the document
+  all: All pages
+  single: Single page
+  pageCount: "{total} pages"
+  storage: Upload storage
+  active: Current storage
+  local: Local disk
+  provider: Store new uploads in
+  bucket: Bucket
+  region: Region
+  notice: Switching storage only affects new uploads. Keep previous buckets and credentials available for existing files.
+  privacy: Use a private bucket. Both keys are encrypted and will not be displayed after saving.
+  keyRequired: Set INTEGRATION_MASTER_KEY on the server to enable cloud storage.
+  save: Save settings
+  confirm: "Store new uploads for this tenant in {name}? This does not move any files."
+  saved: Storage settings saved
+  retry: Reload
 codeRules:
   validation:
     emptySegments: Add at least one segment and place the sequence last.

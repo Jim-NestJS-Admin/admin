@@ -811,6 +811,40 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/file/storage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查询当前租户上传存储设置（无密钥） */
+    get: operations["fileStorageInfo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/storage/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 切换当前租户新文件的存储位置 */
+    post: operations["fileStorageSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/form/definition/add": {
     parameters: {
       query?: never;
@@ -6283,7 +6317,7 @@ export type components = {
     FileAssetPageBody: {
       /** @description 按等于筛选 */
       eq?: components["schemas"]["FileAssetPageEq"];
-      /** @description 这个资源没有配置搜索字段，传了也不生效 */
+      /** @description 搜索框，模糊匹配：name */
       keyword?: string;
       /** @default 1 */
       page: number;
@@ -6293,7 +6327,10 @@ export type components = {
       /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
       where?: components["schemas"]["QueryGroupDto"];
     };
-    FileAssetPageEq: Record<string, never>;
+    FileAssetPageEq: {
+      /** @description 类型 */
+      mime?: string;
+    };
     FileAssetPageResult: {
       list: components["schemas"]["FileAssetRow"][];
       page: number;
@@ -8729,6 +8766,23 @@ export type components = {
       };
       /** @description 本人已保存的正式表单提交记录，不重复创建填写数据 */
       submissionId: string;
+    };
+    StorageInfo: {
+      bucket: string;
+      encryptionReady: boolean;
+      /** @enum {string} */
+      provider: "local" | "cos" | "oss" | "s3";
+      region: string;
+      revision: number;
+    };
+    StorageSaveBody: {
+      bucket?: string;
+      /** @enum {string} */
+      provider: "local" | "cos" | "oss" | "s3";
+      region?: string;
+      revision: number;
+      secretId?: string;
+      secretKey?: string;
     };
     SwitchOrgDto: {
       /** @description 要切换到的组织编号 */
@@ -13990,6 +14044,60 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  fileStorageInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["StorageInfo"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileStorageSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StorageSaveBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["StorageInfo"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };

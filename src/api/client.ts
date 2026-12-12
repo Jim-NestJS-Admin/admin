@@ -653,6 +653,30 @@ export function createApiClient(
         config
       );
     },
+    fileStorageInfo(
+      input: OperationInput<"fileStorageInfo"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileStorageInfo">>(
+        "get",
+        interpolate("/admin/file/storage", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileStorageSave(
+      input: OperationInput<"fileStorageSave"> & {
+        body: OperationBody<"fileStorageSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileStorageSave">>(
+        "post",
+        interpolate("/admin/file/storage/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     formDefinitionAdd(
       input: OperationInput<"formDefinitionAdd"> & {
         body: OperationBody<"formDefinitionAdd">;
