@@ -1441,6 +1441,8 @@ oauth:
     risk: Request sensitive actions in {module}. Execution still requires confirmation.
     other: Requests permission {code}. Check the source before granting it.
   permissionModules:
+    task: Task center
+    social: Third-party sign-in
     ai: AI tasks
     file: Files and attachments
     form: Forms
@@ -1490,6 +1492,114 @@ oauth:
   copied: Copied
   copyManually: Automatic copying failed. Select and copy the value manually.
 mcp:
+  specific:
+    notify_message_info: "Mark as read"
+    form_definition_page: "List current versions"
+    form_submission_page: "List my submissions"
+    system_code_rule_info: "View change history"
+    system_code_rule_page: "View time zones and bindings"
+    system_page_config_info: "View revisions"
+    system_page_config_update: "Save, reset or restore"
+    workflow_directory_page: "View organization tree"
+    task_plan_page: "View schedule details"
+    task_plan_save: "Save, pause or resume"
+    workflow_instance_add: "Drafts and submissions"
+    oauth_client_update: "Register or update"
+  access: "Access & confirmation"
+  readOnly: "Only business tenant administrators with super admin access can edit these settings. Switch to the appropriate tenant to make changes."
+  switchHint: "Applications still need user authorization and a role with MCP access."
+  blockHint: "Blocking a module also blocks its current and future resources."
+  extraHint: "Require approval for selected writes. Default approvals and batch operations are already covered."
+  wholeModule: "Entire module"
+  legacy: "Previous settings"
+  defaultActions: "Default approvals ({count})"
+  defaultBadge: "By default"
+  searchResource: "Search modules, resources or codes"
+  searchAction: "Search resources, actions or codes"
+  noMatch: "No matches"
+  savePolicy: "Save access settings"
+  revokeOnly: "This legacy permission is no longer available. Saving updates the approver and revokes the exemption."
+  revoke: "Update approver and revoke exemption"
+  grantSave: "Save approval settings"
+  saved: "Settings saved"
+  noCatalog: "Update the server to load the action catalog."
+  admins: "Approvers"
+  exceptions: "Exemptions"
+  grantIntro: "Service accounts only. Each exemption applies to one app, account, organization and action. No extra access is granted."
+  grantHint: "Leave empty to update only the approver. To revoke an exemption, select the action, turn the switch off and save."
+  clientHint: "Enter the client ID linked to the service account"
+  on: "Enabled"
+  off: "Disabled"
+  grantState: "Exemption"
+  fallback: "Some existing choices are outside the current catalog. Their original values have been kept."
+  resources:
+    ai_config: "AI settings"
+    ai_reconciliation: "Billing reconciliation"
+    ai_task: "AI tasks"
+    ai_template: "Prompt templates"
+    file_asset: "Files and attachments"
+    form_definition: "Form definitions"
+    form_submission: "Submissions"
+    integration_app: "Connected apps"
+    integration_sync_log: "Sync logs"
+    notify_message: "Messages"
+    oauth_client: "OAuth clients"
+    oauth_event: "Authorization audit"
+    oauth_grant: "Grants"
+    oauth_service_account: "Service accounts"
+    order_test: "Test orders"
+    social_config: "Third-party sign-in"
+    system_code_rule: "Numbering rules"
+    system_code_sequence: "Number sequences"
+    system_dict_item: "Dictionary entries"
+    system_dict_type: "Dictionaries"
+    system_field: "Fields"
+    system_field_perm: "Field permissions"
+    system_login_log: "Sign-in logs"
+    system_menu: "Menus"
+    system_operation_log: "Operation logs"
+    system_org: "Organizations"
+    system_page_config: "Page settings"
+    system_parameter: "System parameters"
+    system_permission: "Permissions"
+    system_role: "Roles"
+    system_role_field: "Role field permissions"
+    system_user: "Users"
+    system_user_role: "User roles"
+    system_user_supervisor: "Direct managers"
+    task_plan: "Scheduled tasks"
+    task_run: "Run history"
+    task_queue: "Queue monitor"
+    workflow_definition: "Workflow definitions"
+    workflow_directory: "Approval directory"
+    workflow_instance: "Approval requests"
+    workflow_record: "Approval history"
+    workflow_task: "Approval tasks"
+  actions:
+    add: "Create"
+    update: "Edit"
+    delete: "Delete"
+    read: "Read"
+    info: "View details"
+    list: "List"
+    page: "Search"
+    export: "Export"
+    approve: "Approve"
+    reject: "Reject"
+    publish: "Publish"
+    withdraw: "Withdraw"
+    revoke: "Revoke"
+    save: "Save"
+    transfer: "Transfer"
+    resubmit: "Resubmit"
+    preview: "Preview"
+    sync: "Sync directory"
+    bind: "Bind"
+    reset-password: "Reset password"
+    run: "Run"
+    urge: "Remind"
+    validate: "Validate"
+    upload: "Upload"
   pending: MCP pending operations
   operationId: Operation ID
   review: Review operation
@@ -1506,11 +1616,11 @@ mcp:
   rejectWarning: Rejection permanently invalidates this operation.
   settings: MCP settings
   disabled: MCP is not enabled for this deployment. Tenant settings are not yet effective.
-  enabled: Enable MCP for this tenant (roles also require MCP access permission)
-  blocked: Disabled modules or resources
-  extraConfirm: Additional permissions requiring confirmation (built-in high risk remains protected)
+  enabled: Enable MCP
+  blocked: Blocked modules or resources
+  extraConfirm: Additional approvals
   configWarning: Changes affect subsequent calls and pending operations. Save?
-  delegations: Service account approval and exemptions
+  delegations: Service accounts
   delegationWarning: Tenant administrators only. Exemptions bind an application, service account, organization and exact permission, without adding business access. Every execution creates an audit and notification. Leave permission empty to update only the approver.
-  exemptPermission: Exact permission exempt from confirmation
-  exemptEnabled: Enable exemption (turn off to revoke)
+  exemptPermission: Exempt action
+  exemptEnabled: Skip manual approval

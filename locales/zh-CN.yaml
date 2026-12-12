@@ -1441,6 +1441,8 @@ oauth:
     risk: 请求对{module}执行敏感操作，执行时仍需确认。
     other: 申请权限 {code}，请核对来源后决定是否授权。
   permissionModules:
+    task: 任务中心
+    social: 第三方登录
     ai: AI 任务
     file: 文件与附件
     form: 表单
@@ -1490,6 +1492,114 @@ oauth:
   copied: 已复制
   copyManually: 自动复制失败，请手动选择并复制。
 mcp:
+  specific:
+    notify_message_info: "标为已读"
+    form_definition_page: "查看当前版本列表"
+    form_submission_page: "查看我的提交"
+    system_code_rule_info: "查看历史快照"
+    system_code_rule_page: "查看时区与用途"
+    system_page_config_info: "查看历史版本"
+    system_page_config_update: "保存、重置或恢复"
+    workflow_directory_page: "查看组织树"
+    task_plan_page: "查看计划配置"
+    task_plan_save: "保存、暂停或恢复"
+    workflow_instance_add: "草稿与发起申请"
+    oauth_client_update: "登记或更新"
+  access: "访问与确认"
+  readOnly: "仅业务租户的超级管理员可修改设置。请切换到相应租户后操作。"
+  switchHint: "开启后，应用仍需用户授权和角色的 MCP 准入权限。"
+  blockHint: "关闭整个模块会同时限制其中现有和新增的资源。"
+  extraHint: "选中的写操作需要人工确认。默认需确认的操作和批量操作已受保护。"
+  wholeModule: "整个模块"
+  legacy: "历史配置"
+  defaultActions: "默认需确认的操作（{count}）"
+  defaultBadge: "默认需确认"
+  searchResource: "搜索模块、资源或编码"
+  searchAction: "搜索资源、操作或权限码"
+  noMatch: "未找到匹配项"
+  savePolicy: "保存访问设置"
+  revokeOnly: "这项历史权限已不在可选操作中，保存时会更新确认人并撤销免确认。"
+  revoke: "更新确认人并撤销免确认"
+  grantSave: "保存审批设置"
+  saved: "设置已保存"
+  noCatalog: "服务端尚未提供操作目录，请更新服务端后重试。"
+  admins: "指定确认人"
+  exceptions: "免确认记录"
+  grantIntro: "仅适用于服务账号。每次免确认只对指定应用、账号、组织和操作生效，不会增加业务权限。"
+  grantHint: "留空仅更新确认人。选择操作后，关闭开关并保存可撤销该项免确认。"
+  clientHint: "输入绑定服务账号的应用 ID"
+  on: "已启用"
+  off: "已关闭"
+  grantState: "免确认状态"
+  fallback: "历史配置包含当前目录以外的选项，已保留原值。"
+  resources:
+    ai_config: "AI 配置"
+    ai_reconciliation: "异常账单核对"
+    ai_task: "AI 任务"
+    ai_template: "提示词模板"
+    file_asset: "文件与附件"
+    form_definition: "表单定义"
+    form_submission: "提交记录"
+    integration_app: "接入应用"
+    integration_sync_log: "同步记录"
+    notify_message: "站内消息"
+    oauth_client: "授权应用"
+    oauth_event: "授权审计"
+    oauth_grant: "授权记录"
+    oauth_service_account: "服务账号"
+    order_test: "测试订单"
+    social_config: "第三方登录配置"
+    system_code_rule: "编码规则"
+    system_code_sequence: "序号记录"
+    system_dict_item: "字典项"
+    system_dict_type: "字典分类"
+    system_field: "字段管理"
+    system_field_perm: "字段权限"
+    system_login_log: "登录日志"
+    system_menu: "菜单管理"
+    system_operation_log: "操作日志"
+    system_org: "组织管理"
+    system_page_config: "页面配置"
+    system_parameter: "系统参数"
+    system_permission: "权限管理"
+    system_role: "角色管理"
+    system_role_field: "角色字段权限"
+    system_user: "用户管理"
+    system_user_role: "用户角色"
+    system_user_supervisor: "直属上级"
+    task_plan: "定时任务"
+    task_run: "执行记录"
+    task_queue: "队列监控"
+    workflow_definition: "流程管理"
+    workflow_directory: "审批通讯录"
+    workflow_instance: "审批申请"
+    workflow_record: "审批记录"
+    workflow_task: "审批待办"
+  actions:
+    add: "新增"
+    update: "修改"
+    delete: "删除"
+    read: "读取"
+    info: "查看详情"
+    list: "查看列表"
+    page: "查询列表"
+    export: "导出"
+    approve: "通过"
+    reject: "驳回"
+    publish: "发布"
+    withdraw: "撤回"
+    revoke: "撤销"
+    save: "保存"
+    transfer: "转交"
+    resubmit: "重新提交"
+    preview: "预览"
+    sync: "同步通讯录"
+    bind: "绑定"
+    reset-password: "重置密码"
+    run: "执行"
+    urge: "催办"
+    validate: "校验"
+    upload: "上传"
   pending: MCP待确认操作
   operationId: 操作编号
   review: 核对操作
@@ -1506,11 +1616,11 @@ mcp:
   rejectWarning: 拒绝后本次操作永久失效。
   settings: MCP设置
   disabled: 部署尚未启用MCP，租户开关暂不生效。
-  enabled: 允许本租户使用MCP（角色还需MCP准入权限）
+  enabled: 启用 MCP
   blocked: 关闭的模块或资源
-  extraConfirm: 追加需要确认的权限（内置高风险始终需要确认）
+  extraConfirm: 追加确认的操作
   configWarning: 设置会影响之后的调用和待确认操作，确定保存？
-  delegations: 服务账号审批与免确认
+  delegations: 服务账号审批
   delegationWarning: 仅租户管理员可配置。免确认精确绑定应用、服务账号、组织和权限码；不增加业务权限，执行后留审计和站内提醒。留空权限只修改审批人。
-  exemptPermission: 免确认的具体权限码
-  exemptEnabled: 启用免确认（关闭即撤销该权限）
+  exemptPermission: 免确认操作
+  exemptEnabled: 免除人工确认
