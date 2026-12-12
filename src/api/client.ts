@@ -371,6 +371,169 @@ export function createApiClient(
         config
       );
     },
+    cmsLocaleAdd(
+      input: OperationInput<"cmsLocaleAdd"> & {
+        body: OperationBody<"cmsLocaleAdd">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocaleAdd">>(
+        "post",
+        interpolate("/admin/cms/locale/add", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsLocaleDelete(
+      input: OperationInput<"cmsLocaleDelete"> & {
+        body: OperationBody<"cmsLocaleDelete">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocaleDelete">>(
+        "post",
+        interpolate("/admin/cms/locale/delete", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsLocaleInfo(
+      input: OperationInput<"cmsLocaleInfo"> & {
+        body: OperationBody<"cmsLocaleInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocaleInfo">>(
+        "post",
+        interpolate("/admin/cms/locale/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsLocalePage(
+      input: OperationInput<"cmsLocalePage"> & {
+        body: OperationBody<"cmsLocalePage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocalePage">>(
+        "post",
+        interpolate("/admin/cms/locale/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsLocaleSchema(
+      input: OperationInput<"cmsLocaleSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocaleSchema">>(
+        "get",
+        interpolate("/admin/cms/locale/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsLocaleUpdate(
+      input: OperationInput<"cmsLocaleUpdate"> & {
+        body: OperationBody<"cmsLocaleUpdate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsLocaleUpdate">>(
+        "post",
+        interpolate("/admin/cms/locale/update", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteAdd(
+      input: OperationInput<"cmsSiteAdd"> & {
+        body: OperationBody<"cmsSiteAdd">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteAdd">>(
+        "post",
+        interpolate("/admin/cms/site/add", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteDelete(
+      input: OperationInput<"cmsSiteDelete"> & {
+        body: OperationBody<"cmsSiteDelete">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteDelete">>(
+        "post",
+        interpolate("/admin/cms/site/delete", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteInfo(
+      input: OperationInput<"cmsSiteInfo"> & {
+        body: OperationBody<"cmsSiteInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteInfo">>(
+        "post",
+        interpolate("/admin/cms/site/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSitePage(
+      input: OperationInput<"cmsSitePage"> & {
+        body: OperationBody<"cmsSitePage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSitePage">>(
+        "post",
+        interpolate("/admin/cms/site/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteSchema(
+      input: OperationInput<"cmsSiteSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteSchema">>(
+        "get",
+        interpolate("/admin/cms/site/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteTimeZones(
+      input: OperationInput<"cmsSiteTimeZones"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteTimeZones">>(
+        "post",
+        interpolate("/admin/cms/site/timezones", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsSiteUpdate(
+      input: OperationInput<"cmsSiteUpdate"> & {
+        body: OperationBody<"cmsSiteUpdate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsSiteUpdate">>(
+        "post",
+        interpolate("/admin/cms/site/update", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenDelete(
       input: OperationInput<"devCodegenDelete"> & {
         body: OperationBody<"devCodegenDelete">;

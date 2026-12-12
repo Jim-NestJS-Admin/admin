@@ -27,7 +27,10 @@ export function matchesTimeZone(item: TimeZoneOption, query: string) {
     normalize(query)
   );
 }
-export function useTimeZones(client = api) {
+export function useTimeZones(
+  client = api,
+  operation: "codeRuleTimeZones" | "cmsSiteTimeZones" = "codeRuleTimeZones"
+) {
   const options = ref<TimeZoneOption[]>([]),
     loading = ref(false),
     error = ref("");
@@ -45,10 +48,7 @@ export function useTimeZones(client = api) {
     loading.value = true;
     error.value = "";
     try {
-      const response = await client.codeRuleTimeZones(
-        {},
-        { signal: current.signal }
-      );
+      const response = await client[operation]({}, { signal: current.signal });
       if (!current.signal.aborted) options.value = response.data.list;
     } catch (reason) {
       if (!current.signal.aborted) error.value = ruleError(reason);
