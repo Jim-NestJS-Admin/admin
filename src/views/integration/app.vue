@@ -10,6 +10,10 @@ import { onSessionReset } from "@/platform/lifecycle";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudRecord } from "@/components/Crud/types";
 import ResourceSelect from "../workflow/ResourceSelect.vue";
+import PlanEditor from "../task/PlanEditor.vue";
+import { useUserStoreHook } from "@/store/modules/user";
+const user = useUserStoreHook();
+const plan = ref<InstanceType<typeof PlanEditor>>();
 import SocialLoginSettings from "./SocialLoginSettings.vue";
 import { useRequestScope } from "../workflow/model";
 const { t } = useI18n();
@@ -103,6 +107,7 @@ onBeforeUnmount(stop);
 </script>
 <template>
   <div>
+    <PlanEditor ref="plan" />
     <SocialLoginSettings v-model="socialSettings" />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <CrudPage ref="list" :port="generated.port" page-key="integration:app">
@@ -118,6 +123,15 @@ onBeforeUnmount(stop);
           type="primary"
           @click="edit()"
           >{{ t("notifications.configure") }}</el-button
+        ><el-button
+          v-if="
+            (['taskPlanPage', 'integrationAppSync'] as const).every(op =>
+              user.permissions.includes(permission(op))
+            )
+          "
+          v-perm="permission('taskPlanSave')"
+          @click="plan?.open(undefined, true)"
+          >{{ t("scheduler.sync") }}</el-button
         ><el-button
           v-perm="permission('integrationSyncLogPage')"
           @click="logs = true"

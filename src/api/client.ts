@@ -1638,6 +1638,30 @@ export function createApiClient(
         config
       );
     },
+    platformRealtimeInfo(
+      input: OperationInput<"platformRealtimeInfo"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformRealtimeInfo">>(
+        "get",
+        interpolate("/admin/platform/realtime/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformRealtimeSave(
+      input: OperationInput<"platformRealtimeSave"> & {
+        body: OperationBody<"platformRealtimeSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformRealtimeSave">>(
+        "post",
+        interpolate("/admin/platform/realtime/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     platformTenantAdd(
       input: OperationInput<"platformTenantAdd"> & {
         body: OperationBody<"platformTenantAdd">;
@@ -1736,6 +1760,17 @@ export function createApiClient(
       return transport.request<OperationResponse<"platformTenantUsage">>(
         "post",
         interpolate("/admin/platform/tenant/usage", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    realtimeTicket(
+      input: OperationInput<"realtimeTicket"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"realtimeTicket">>(
+        "post",
+        interpolate("/admin/realtime/ticket", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -3464,6 +3499,141 @@ export function createApiClient(
           headers: input.headers,
           data: multipart(input.body)
         },
+        config
+      );
+    },
+    taskPlanDetail(
+      input: OperationInput<"taskPlanDetail"> & {
+        body: OperationBody<"taskPlanDetail">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanDetail">>(
+        "post",
+        interpolate("/admin/task/plan/detail", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanOptions(
+      input: OperationInput<"taskPlanOptions"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanOptions">>(
+        "get",
+        interpolate("/admin/task/plan/options", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanPage(
+      input: OperationInput<"taskPlanPage"> & {
+        body: OperationBody<"taskPlanPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanPage">>(
+        "post",
+        interpolate("/admin/task/plan/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanPreview(
+      input: OperationInput<"taskPlanPreview"> & {
+        body: OperationBody<"taskPlanPreview">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanPreview">>(
+        "post",
+        interpolate("/admin/task/plan/preview", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanRun(
+      input: OperationInput<"taskPlanRun"> & {
+        body: OperationBody<"taskPlanRun">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanRun">>(
+        "post",
+        interpolate("/admin/task/plan/run", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanSave(
+      input: OperationInput<"taskPlanSave"> & {
+        body: OperationBody<"taskPlanSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanSave">>(
+        "post",
+        interpolate("/admin/task/plan/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanSchema(
+      input: OperationInput<"taskPlanSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanSchema">>(
+        "get",
+        interpolate("/admin/task/plan/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskPlanToggle(
+      input: OperationInput<"taskPlanToggle"> & {
+        body: OperationBody<"taskPlanToggle">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskPlanToggle">>(
+        "post",
+        interpolate("/admin/task/plan/toggle", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskRunPage(
+      input: OperationInput<"taskRunPage"> & {
+        body: OperationBody<"taskRunPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskRunPage">>(
+        "post",
+        interpolate("/admin/task/run/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskRunSchema(
+      input: OperationInput<"taskRunSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskRunSchema">>(
+        "get",
+        interpolate("/admin/task/run/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskRunStats(
+      input: OperationInput<"taskRunStats"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskRunStats">>(
+        "get",
+        interpolate("/admin/task/run/stats", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
         config
       );
     },

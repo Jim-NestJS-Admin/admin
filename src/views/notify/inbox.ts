@@ -13,6 +13,7 @@ export type InboxTab = (typeof inboxTabs)[number]["key"];
 
 const securityEvent = "mcp.exempt";
 export const notificationEventLabels = new Map<string, string>([
+  ["task.failed", "scheduler.failure"],
   ["task.created", "notifications.event.taskCreated"],
   ["task.reminder", "notifications.event.taskReminder"],
   ["task.cancelled", "notifications.event.taskCancelled"],
@@ -23,7 +24,7 @@ export const notificationEventLabels = new Map<string, string>([
   [securityEvent, "notifications.event.mcpExempt"]
 ]);
 const workflowEvents = [...notificationEventLabels.keys()].filter(
-  event => event !== securityEvent
+  event => event !== securityEvent && event !== "task.failed"
 );
 const todoEvents = ["task.created", "task.reminder"];
 const eventFilters = {

@@ -2154,6 +2154,40 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/platform/realtime/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 读取实时通信设置 */
+    get: operations["platformRealtimeInfo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/realtime/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 调整实时通信设置 */
+    post: operations["platformRealtimeSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/platform/tenant/add": {
     parameters: {
       query?: never;
@@ -2284,6 +2318,23 @@ export type paths = {
     put?: never;
     /** 只读查看租户用户数、存储与配额 */
     post: operations["platformTenantUsage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/realtime/ticket": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 申请一次性实时通信票据 */
+    post: operations["realtimeTicket"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4622,6 +4673,193 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/task/plan/detail": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 读取计划配置 */
+    post: operations["taskPlanDetail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 可选任务 */
+    get: operations["taskPlanOptions"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 定时任务分页列表 */
+    post: operations["taskPlanPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 预览未来五次执行时间 */
+    post: operations["taskPlanPreview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 立即执行一次 */
+    post: operations["taskPlanRun"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 保存定时任务 */
+    post: operations["taskPlanSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/schema": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 定时任务页面描述 */
+    get: operations["taskPlanSchema"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/plan/toggle": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 暂停或恢复定时任务 */
+    post: operations["taskPlanToggle"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/run/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 执行记录分页列表 */
+    post: operations["taskRunPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/run/schema": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 执行记录页面描述 */
+    get: operations["taskRunSchema"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/run/stats": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 当前租户的队列状态 */
+    get: operations["taskRunStats"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/definition/add": {
     parameters: {
       query?: never;
@@ -5826,6 +6064,7 @@ export type components = {
         | "switch"
         | "date"
         | "datetime"
+        | "schedule"
         | "tree-select";
       dict?: string;
       /**
@@ -6751,6 +6990,15 @@ export type components = {
       users?: number;
       /** @description 版本号，修改时原样带回 */
       version: number;
+    };
+    JobOption: {
+      kind: string;
+      minSeconds: number;
+      parallel: boolean;
+      title: string;
+    };
+    JobOptions: {
+      items: components["schemas"]["JobOption"][];
     };
     LoginDto: {
       /** @description 用户看图输入的验证码，不区分大小写 */
@@ -7685,6 +7933,45 @@ export type components = {
     PermissionList: {
       list: components["schemas"]["PermissionItem"][];
     };
+    PlanDetail: {
+      enabled: boolean;
+      id: string;
+      kind: string;
+      /** @enum {string} */
+      missed: "skip" | "once";
+      name: string;
+      notify: boolean;
+      /** @enum {string} */
+      overlap: "skip" | "parallel";
+      retries: number;
+      retryDelay: number;
+      rule: components["schemas"]["ScheduleRule"];
+      timeout: number;
+      version: number;
+    };
+    PlanInput: {
+      enabled: boolean;
+      id?: string;
+      kind: string;
+      /** @enum {string} */
+      missed: "skip" | "once";
+      name: string;
+      notify: boolean;
+      /** @enum {string} */
+      overlap: "skip" | "parallel";
+      retries: number;
+      retryDelay: number;
+      rule: components["schemas"]["ScheduleRule"];
+      timeout: number;
+      version?: number;
+    };
+    PlanRef: {
+      id: string;
+      version: number;
+    };
+    PlanResult: {
+      id: string;
+    };
     PlatformPackageAddBody: {
       data: components["schemas"]["PlatformPackageAddData"];
     };
@@ -8061,6 +8348,22 @@ export type components = {
       /** @enum {string} */
       op: "and" | "or";
     };
+    QueueStats: {
+      failed: number;
+      queued: number;
+      running: number;
+      skipped: number;
+      succeeded: number;
+    };
+    RealtimeConfig: {
+      approvals: boolean;
+      enabled: boolean;
+      heartbeat: number;
+      messages: boolean;
+      reconnect: boolean;
+      tasks: boolean;
+      version: number;
+    };
     ResetSystemPassword: {
       id: string;
       password: string;
@@ -8127,6 +8430,30 @@ export type components = {
       spec: components["schemas"]["ModuleSpec"];
       version?: number;
     };
+    SchedulePreview: {
+      dates: string[];
+      summary: string;
+    };
+    ScheduleRule: {
+      afterFinish: boolean;
+      clamp: boolean;
+      cron: string;
+      /** @description 0 表示月末 */
+      dates: number[];
+      end?: string;
+      limit?: number;
+      /** @enum {string} */
+      mode: "once" | "interval" | "daily" | "weekly" | "monthly" | "cron";
+      ordinal: number;
+      /** @description 指定时区的本地起点 */
+      start: string;
+      step: number;
+      times: string[];
+      /** @enum {string} */
+      unit: "second" | "minute" | "hour" | "day";
+      weekdays: number[];
+      zone: string;
+    };
     SetFormVersionArchivedBody: {
       archived: boolean;
       id: string;
@@ -8190,6 +8517,12 @@ export type components = {
     };
     SocialStartResult: {
       url: string;
+    };
+    SocketTicket: {
+      approvals: boolean;
+      messages: boolean;
+      reconnect: boolean;
+      ticket: string;
     };
     SpecBody: {
       spec: components["schemas"]["ModuleSpec"];
@@ -10466,6 +10799,209 @@ export type components = {
       /** @example crm_customer */
       table: string;
     };
+    TaskPlanPageBody: {
+      /** @description 按等于筛选 */
+      eq?: components["schemas"]["TaskPlanPageEq"];
+      /** @description 搜索框，模糊匹配：name、summary */
+      keyword?: string;
+      /** @default 1 */
+      page: number;
+      /** @default 20 */
+      size: number;
+      sort?: components["schemas"]["TaskPlanPageSort"][];
+      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
+      where?: components["schemas"]["QueryGroupDto"];
+    };
+    TaskPlanPageEq: {
+      /**
+       * @description 启用
+       * @enum {boolean}
+       */
+      enabled?: true | false;
+      /**
+       * @description 任务类型
+       * @enum {string}
+       */
+      kind?: "wecom" | "health";
+    };
+    TaskPlanPageResult: {
+      list: components["schemas"]["TaskPlanRow"][];
+      page: number;
+      size: number;
+      total: number;
+    };
+    TaskPlanPageSort: {
+      /**
+       * @description 排序字段
+       * @enum {string}
+       */
+      field: "id" | "createdAt" | "updatedAt";
+      /** @enum {string} */
+      order: "asc" | "desc";
+    };
+    TaskPlanRow: {
+      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
+      _display?: {
+        [key: string]: string;
+      };
+      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
+      _fieldState?: {
+        [key: string]: "readonly" | "masked" | "hidden";
+      };
+      /**
+       * Format: date-time
+       * @description 创建时间
+       */
+      createdAt: string;
+      /** @description 创建人 */
+      createdBy: string | null;
+      /**
+       * @description 启用
+       * @enum {boolean}
+       */
+      enabled?: true | false;
+      /**
+       * @description 编号
+       * @example 1
+       */
+      id: string;
+      /**
+       * @description 任务类型
+       * @enum {string}
+       */
+      kind?: "wecom" | "health";
+      /**
+       * @description 上次状态
+       * @enum {string|null}
+       */
+      lastState?:
+        | "queued"
+        | "running"
+        | "succeeded"
+        | "failed"
+        | "skipped"
+        | null;
+      /** @description 任务名称 */
+      name?: string;
+      /**
+       * Format: date-time
+       * @description 下次执行
+       */
+      nextAt?: string | null;
+      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
+      orgId: string | null;
+      /** @description 执行周期 */
+      summary?: string;
+      /**
+       * Format: date-time
+       * @description 修改时间
+       */
+      updatedAt: string;
+      /** @description 修改人 */
+      updatedBy: string | null;
+      /** @description 版本号，修改时原样带回 */
+      version: number;
+      /** @description 时区 */
+      zone?: string;
+    };
+    TaskRunPageBody: {
+      /** @description 按等于筛选 */
+      eq?: components["schemas"]["TaskRunPageEq"];
+      /** @description 搜索框，模糊匹配：name、detail */
+      keyword?: string;
+      /** @default 1 */
+      page: number;
+      /** @default 20 */
+      size: number;
+      sort?: components["schemas"]["TaskRunPageSort"][];
+      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
+      where?: components["schemas"]["QueryGroupDto"];
+    };
+    TaskRunPageEq: {
+      /** @description 任务编号 */
+      planId?: string;
+      /**
+       * @description 状态
+       * @enum {string}
+       */
+      status?: "queued" | "running" | "succeeded" | "failed" | "skipped";
+    };
+    TaskRunPageResult: {
+      list: components["schemas"]["TaskRunRow"][];
+      page: number;
+      size: number;
+      total: number;
+    };
+    TaskRunPageSort: {
+      /**
+       * @description 排序字段
+       * @enum {string}
+       */
+      field: "id" | "createdAt" | "updatedAt";
+      /** @enum {string} */
+      order: "asc" | "desc";
+    };
+    TaskRunRow: {
+      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
+      _display?: {
+        [key: string]: string;
+      };
+      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
+      _fieldState?: {
+        [key: string]: "readonly" | "masked" | "hidden";
+      };
+      /** @description 执行次数 */
+      attempts?: number;
+      /**
+       * Format: date-time
+       * @description 创建时间
+       */
+      createdAt: string;
+      /** @description 创建人 */
+      createdBy: string | null;
+      /** @description 结果说明 */
+      detail?: string;
+      /**
+       * Format: date-time
+       * @description 完成时间
+       */
+      finishedAt?: string | null;
+      /**
+       * @description 编号
+       * @example 1
+       */
+      id: string;
+      /** @description 任务名称 */
+      name?: string;
+      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
+      orgId: string | null;
+      /** @description 任务编号 */
+      planId?: string;
+      /**
+       * Format: date-time
+       * @description 计划时间
+       */
+      scheduledAt?: string;
+      /**
+       * @description 状态
+       * @enum {string}
+       */
+      status?: "queued" | "running" | "succeeded" | "failed" | "skipped";
+      /**
+       * @description 触发方式
+       * @enum {string}
+       */
+      trigger?: "manual" | "scheduled" | "catchup";
+      /**
+       * Format: date-time
+       * @description 修改时间
+       */
+      updatedAt: string;
+      /** @description 修改人 */
+      updatedBy: string | null;
+      /** @description 版本号，修改时原样带回 */
+      version: number;
+    };
     TenantCreationResult: {
       /**
        * @description 编号
@@ -10811,7 +11347,7 @@ export type components = {
       keyword: string;
       /** @enum {string} */
       kind: "users" | "roles" | "orgs";
-      /** @description 按成员的组织角色归属筛选，仅用于成员目录 */
+      /** @description 按成员的默认组织或有效的组织角色归属筛选，仅用于成员目录 */
       orgId?: string;
       /** @default 1 */
       page: number;
@@ -16236,6 +16772,60 @@ export interface operations {
       };
     };
   };
+  platformRealtimeInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["RealtimeConfig"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformRealtimeSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RealtimeConfig"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["RealtimeConfig"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   platformTenantAdd: {
     parameters: {
       query?: never;
@@ -16591,6 +17181,31 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  realtimeTicket: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SocketTicket"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };
@@ -22394,6 +23009,327 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  taskPlanDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanRef"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PlanDetail"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["JobOptions"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaskPlanPageBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["TaskPlanPageResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  taskPlanPreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ScheduleRule"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SchedulePreview"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanRun: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanRef"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PlanResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanInput"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PlanResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanSchema: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskPlanToggle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanRef"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PlanResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskRunPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaskRunPageBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["TaskRunPageResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  taskRunSchema: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskRunStats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["QueueStats"];
+            /** @example ok */
+            message: string;
+          };
+        };
       };
     };
   };

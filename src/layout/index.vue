@@ -7,8 +7,7 @@ import { useI18n } from "vue-i18n";
 import { useLayout } from "./hooks/useLayout";
 import { useAppStoreHook } from "@/store/modules/app";
 import { useSettingStoreHook } from "@/store/modules/settings";
-import { useWorkflowCounts } from "@/store/modules/workflow-counts";
-import { useEventListener, useIntervalFn } from "@vueuse/core";
+import { useRealtime } from "./useRealtime";
 import { useDataThemeChange } from "@/layout/hooks/useDataThemeChange";
 import {
   h,
@@ -41,12 +40,7 @@ const { layout } = useLayout();
 const isMobile = deviceDetection();
 const pureSetting = useSettingStoreHook();
 const { $storage } = useGlobal<GlobalPropertiesApi>();
-const workflowCounts = useWorkflowCounts();
-onMounted(workflowCounts.refresh);
-useIntervalFn(() => {
-  if (!document.hidden) workflowCounts.refresh();
-}, 15000);
-useEventListener(window, "focus", workflowCounts.refresh);
+useRealtime();
 
 const set: setType = reactive({
   sidebar: computed(() => {
