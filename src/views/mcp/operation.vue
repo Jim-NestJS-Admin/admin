@@ -15,7 +15,7 @@ const { t } = useI18n(),
 const rows = ref<components["schemas"]["McpReceipt"][]>([]),
   detail = ref<components["schemas"]["McpOperationResult"]>();
 const list = ref<InstanceType<typeof CrudPage>>(),
-  generated = generatedCrud("mcpOperation"),
+  generated = generatedCrud("mcpOperationList"),
   personal = computed(() => route.path === "/automation/confirm");
 async function load() {
   await run(async signal => {
