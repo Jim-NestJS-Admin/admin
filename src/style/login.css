@@ -38,9 +38,11 @@
   width: 360px;
 }
 
-.avatar {
-  width: 350px;
+.login-logo {
+  display: block;
+  width: 80px;
   height: 80px;
+  margin: 0 auto;
 }
 
 .login-form h2 {
