@@ -1,4 +1,5 @@
 import Axios, { type AxiosInstance } from "axios";
+import { ENUMS } from "@/api/constants";
 import { createApiClient } from "@/api/client";
 import type { components } from "@/api/schema";
 import { RequestFailure } from "@/utils/http";
@@ -137,6 +138,7 @@ export function createBackendGateway(
     async signIn(input) {
       const result = await client().authLogin({
         body: {
+          ...(input.rememberDays ? { rememberDays: input.rememberDays } : {}),
           username: input.account,
           password: input.password,
           captchaId: input.captchaId,
@@ -172,12 +174,16 @@ export function createBackendGateway(
     async tenantHint(signal) {
       const result = await client().authTenantHint({}, { signal });
       const data = result.data;
+      const rememberDays = ENUMS[
+        "components.schemas.LoginDto.properties.rememberDays"
+      ].filter(day => data?.rememberDays?.includes(day));
       return data?.mode === "domain" && data.tenant?.code
         ? {
             mode: "domain",
+            rememberDays,
             tenant: { code: data.tenant.code, name: data.tenant.name }
           }
-        : { mode: "code" };
+        : { mode: "code", rememberDays };
     },
     async challenge(account, _language, signal) {
       const result = await client().authCaptcha(
