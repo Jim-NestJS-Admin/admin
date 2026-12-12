@@ -2188,6 +2188,40 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/platform/realtime/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看当前实例实时通信状态 */
+    get: operations["platformRealtimeStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/realtime/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 向本人的当前连接发送测试信号 */
+    post: operations["platformRealtimeTest"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/platform/tenant/add": {
     parameters: {
       query?: never;
@@ -8319,6 +8353,9 @@ export type components = {
       id: string;
       version: number;
     };
+    PushAccepted: {
+      accepted: boolean;
+    };
     QueryConditionDto: {
       /** @description 可筛选字段（页面描述 query[].field） */
       field: string;
@@ -8363,6 +8400,11 @@ export type components = {
       reconnect: boolean;
       tasks: boolean;
       version: number;
+    };
+    RealtimeStatus: {
+      connections: number;
+      running: boolean;
+      subscribed: boolean;
     };
     ResetSystemPassword: {
       id: string;
@@ -8520,6 +8562,7 @@ export type components = {
     };
     SocketTicket: {
       approvals: boolean;
+      connectionId: string;
       messages: boolean;
       reconnect: boolean;
       ticket: string;
@@ -11044,6 +11087,12 @@ export type components = {
       storageBytes: string;
       tenantId: string;
       users: number;
+    };
+    TestPush: {
+      /** Format: uuid */
+      connectionId: string;
+      /** Format: uuid */
+      requestId: string;
     };
     TokenResult: {
       /** @description 访问令牌，只放内存，放在 Authorization: Bearer 头里 */
@@ -16819,6 +16868,60 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["RealtimeConfig"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformRealtimeStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["RealtimeStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformRealtimeTest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestPush"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PushAccepted"];
             /** @example ok */
             message: string;
           };

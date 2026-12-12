@@ -318,6 +318,8 @@ export const OPERATION_PERMISSIONS = {
   platformPackageUpdate: ["platform:package:update"],
   platformRealtimeInfo: ["platform:realtime:info"],
   platformRealtimeSave: ["platform:realtime:save"],
+  platformRealtimeStatus: ["platform:realtime:info"],
+  platformRealtimeTest: ["platform:realtime:info"],
   platformTenantAdd: ["platform:tenant:add"],
   platformTenantDelete: ["platform:tenant:delete"],
   platformTenantExport: ["platform:tenant:export"],

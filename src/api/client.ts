@@ -1662,6 +1662,30 @@ export function createApiClient(
         config
       );
     },
+    platformRealtimeStatus(
+      input: OperationInput<"platformRealtimeStatus"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformRealtimeStatus">>(
+        "get",
+        interpolate("/admin/platform/realtime/status", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformRealtimeTest(
+      input: OperationInput<"platformRealtimeTest"> & {
+        body: OperationBody<"platformRealtimeTest">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformRealtimeTest">>(
+        "post",
+        interpolate("/admin/platform/realtime/test", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     platformTenantAdd(
       input: OperationInput<"platformTenantAdd"> & {
         body: OperationBody<"platformTenantAdd">;
