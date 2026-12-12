@@ -7,6 +7,7 @@ import { gatewayReady, getAdminGateway } from "@/platform/gateway";
 import {
   readLoginAccount,
   rememberLoginAccount,
+  offerBrowserPasswordSave,
   secureLoginOrigin
 } from "@/platform/login-preferences";
 import type { LoginDays, TenantHint } from "@/platform/contracts";
@@ -272,6 +273,8 @@ async function signIn() {
       captchaId: captchaId.value,
       captchaCode: proof.value
     });
+    if (remember.value)
+      void offerBrowserPasswordSave(account.value.trim(), password.value);
     rememberLoginAccount(
       loginTenant.value,
       remember.value ? account.value : ""
@@ -416,6 +419,13 @@ async function signIn() {
               @challenge="captchaId = $event"
             />
             <div class="login-options">
+              <el-checkbox
+                v-model="remember"
+                :disabled="busy"
+                @change="forgetIfUnchecked"
+              >
+                {{ t("admin.rememberAccount") }}
+              </el-checkbox>
               <div v-if="hint?.rememberDays?.length" class="login-remember">
                 <el-checkbox v-model="keepSignedIn" :disabled="busy">
                   <span class="login-period">
@@ -436,7 +446,12 @@ async function signIn() {
                     >{{ t("admin.keepSignedIn") }}
                   </span>
                 </el-checkbox>
-                <el-popover trigger="click" placement="top-start" :width="260">
+                <el-popover
+                  trigger="click"
+                  placement="top-end"
+                  :width="260"
+                  :content="t('admin.rememberHelp')"
+                >
                   <template #reference>
                     <button
                       class="login-info"
@@ -446,36 +461,8 @@ async function signIn() {
                       <Info />
                     </button>
                   </template>
-                  <p>{{ t("admin.rememberHelp") }}</p>
-                  <el-checkbox
-                    v-model="remember"
-                    :disabled="busy"
-                    @change="forgetIfUnchecked"
-                  >
-                    {{ t("admin.rememberAccount") }}
-                  </el-checkbox>
                 </el-popover>
               </div>
-              <el-checkbox
-                v-else-if="hint"
-                v-model="remember"
-                :disabled="busy"
-                @change="forgetIfUnchecked"
-              >
-                {{ t("admin.rememberAccount") }}
-              </el-checkbox>
-              <el-popover
-                trigger="click"
-                placement="top-end"
-                :width="240"
-                :content="t('admin.forgotHelp')"
-              >
-                <template #reference>
-                  <el-button link type="primary" native-type="button">{{
-                    t("admin.forgotPassword")
-                  }}</el-button>
-                </template>
-              </el-popover>
             </div>
             <span v-if="retry > 0" class="login-retry" role="status">{{
               t("admin.retryAfter", { seconds: retry })
@@ -632,13 +619,10 @@ form {
 
 .login-options {
   flex-wrap: wrap;
+  gap: 6px;
   justify-content: space-between;
   min-height: 20px;
   margin-bottom: -6px;
-
-  > .el-button {
-    margin-left: auto;
-  }
 
   :deep(.el-checkbox) {
     height: 20px;

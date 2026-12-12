@@ -250,13 +250,11 @@ admin:
   signOut: 退出
   confirmSignOut: 确定要退出登录吗？
   captchaAfterAccount: 输入账号后显示
-  rememberAccount: 记住账号
+  rememberAccount: 记住账号密码
   loginDuration: 保持登录时长
   keepSignedIn: 天内免登录
-  rememberSettings: 免登录说明与记住账号设置
-  rememberHelp: 点击数字可切换天数，勾选后生效。公共设备请勿勾选。记住账号仅回填账号，密码由浏览器管理。
-  forgotPassword: 忘记密码？
-  forgotHelp: 请联系管理员，在「组织与权限 → 用户管理」中重置密码。
+  rememberSettings: 记住账号密码与免登录说明
+  rememberHelp: 点击数字可切换免登录天数。密码由浏览器保存和回填，取消勾选不会删除浏览器中已保存的密码。公共设备请勿勾选。
   loginHttpsRequired: 请使用 HTTPS 安全连接打开登录页。
   requiredAccount: 请输入账号
   requiredPassword: 请输入密码

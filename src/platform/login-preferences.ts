@@ -40,6 +40,22 @@ export function rememberLoginAccount(tenant: string, account: string) {
   }
 }
 
+// 仅在登录成功后交给浏览器，浏览器不支持时仍可用表单的自动填充。
+export async function offerBrowserPasswordSave(id: string, password: string) {
+  try {
+    const { PasswordCredential, navigator } = window as Window & {
+      PasswordCredential?: new (data: {
+        id: string;
+        password: string;
+      }) => Credential;
+    };
+    if (!PasswordCredential || !navigator.credentials?.store) return;
+    await navigator.credentials.store(new PasswordCredential({ id, password }));
+  } catch {
+    // 密码管理器被禁用或用户拒绝时，不影响登录，也不另行保存密码。
+  }
+}
+
 export function secureLoginOrigin({
   protocol,
   hostname
