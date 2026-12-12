@@ -17,6 +17,7 @@ import Verification from "./verification.vue";
 import { RequestFailure } from "@/utils/http";
 import { failureView } from "@/platform/failure-view.mjs";
 import bg from "@/assets/login/bg.png";
+import logoUrl from "@/assets/jim-logo.svg?url";
 import Illustration from "@/assets/login/illustration.svg?component";
 import User from "~icons/ri/user-3-fill";
 import Lock from "~icons/ri/lock-fill";
@@ -345,7 +346,7 @@ async function signIn() {
       </div>
       <section class="login-box" aria-labelledby="login-title">
         <div class="login-form">
-          <img class="login-logo" src="/jim-logo.svg" alt="" />
+          <img class="login-logo" :src="logoUrl" alt="" />
           <h2 id="login-title">{{ TITLE }}</h2>
           <el-alert
             v-if="!secure"
