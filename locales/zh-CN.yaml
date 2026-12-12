@@ -900,6 +900,31 @@ forms:
     password: 密码
     email: 邮箱
     url: 网址
+cms:
+  site:
+    title: 站点管理
+    code: 站点编码
+    name: 站点名称
+    domains: 绑定域名
+    locales: 支持语言
+    defaultLocale: 默认语言
+    timezone: 站点时区
+  locale:
+    title: 语言管理
+    code: 语言代码
+    name: 语言名称
+    fallback: 回退语言
+  tagHint: 例如 en-AU、zh-CN
+  tagError: 请输入有效的语言代码，例如 en-AU
+  siteHint: 例如 AU、SG
+  domainHint: 输入域名后按回车，可添加多个，例如 au.example.com
+  empty: 请先在「语言管理」中添加语言
+  chooseFirst: 请先选择支持语言
+  loadError: 语言列表加载失败
+  retry: 重试
+  noFallback: 不回退
+  required: 请至少选择一种语言
+  domainRequired: 请至少添加一个域名
 codeRules:
   validation:
     emptySegments: 请至少添加一个编码段，并将流水号放在最后。
