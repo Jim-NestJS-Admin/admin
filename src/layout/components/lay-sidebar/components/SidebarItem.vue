@@ -291,22 +291,13 @@ const compactBadge = computed(
         <component :is="useRenderIcon(item.meta && toRaw(item.meta.icon))" />
       </div>
       <div
+        v-if="!compactBadge || !item.meta.icon"
         class="sidebar-title-row"
         :class="{
           'sidebar-title-row-with-arrow': menuCount > 0 && !compactBadge
         }"
       >
         <ReText
-          v-if="
-            layout === 'mix' && toRaw(item.meta.icon)
-              ? !isCollapse || item?.pathList?.length !== 2
-              : !(
-                  layout === 'vertical' &&
-                  isCollapse &&
-                  toRaw(item.meta.icon) &&
-                  item.parentId === null
-                )
-          "
           :tippyProps="{
             offset: [0, -10],
             theme: tooltipEffect
