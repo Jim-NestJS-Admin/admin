@@ -23,6 +23,10 @@ import Lock from "~icons/ri/lock-fill";
 import Building from "~icons/ri/building-line";
 import Sun from "~icons/ri/sun-line";
 import Moon from "~icons/ri/moon-line";
+import Info from "~icons/ri/information-line";
+import WeCom from "~icons/ant-design/wechat-work-filled";
+import DingTalk from "~icons/ri/dingding-fill";
+import Feishu from "~icons/icon-park-solid/lark-one";
 import Check from "~icons/ep/check";
 import Globalization from "@/assets/svg/globalization.svg?component";
 import { getConfig } from "@/config";
@@ -35,7 +39,9 @@ import {
 } from "@/platform/social-login";
 const TITLE = getConfig("Title");
 const secure = secureLoginOrigin(window.location);
-const duration = ref<0 | LoginDays>(0);
+const keepSignedIn = ref(false);
+const loginDay = ref<LoginDays>(7);
+const platformIcons = { wecom: WeCom, dingtalk: DingTalk, feishu: Feishu };
 const { t, locale, translationCh, translationEn } = useTranslationLang();
 const { dataTheme, overallStyle, dataThemeChange } = useDataThemeChange();
 const router = useRouter();
@@ -101,6 +107,8 @@ onMounted(async () => {
   } catch {
     hint.value = { mode: "code" };
   }
+  const days = hint.value.rememberDays;
+  if (days?.length) loginDay.value = days.includes(7) ? 7 : days[0];
   if (hint.value.mode === "domain") {
     tenantCode.value = "";
     writeTenantCode("");
@@ -225,7 +233,7 @@ function safeReturnPath(value: unknown): string | undefined {
 watch(tenantCode, value => writeTenantCode(value));
 watch(loginTenant, () => {
   password.value = "";
-  duration.value = 0;
+  keepSignedIn.value = false;
   restoreAccount();
 });
 watch([account, locale, tenantCode], () => {
@@ -239,12 +247,18 @@ async function signIn() {
     message(t("admin.serviceUnavailable"), { type: "error" });
     return;
   }
-  if (
-    !account.value.trim() ||
-    !password.value ||
-    !proof.value ||
-    !captchaId.value
-  ) {
+  if (!account.value.trim() || !password.value) {
+    message(
+      t(
+        account.value.trim()
+          ? "admin.requiredPassword"
+          : "admin.requiredAccount"
+      ),
+      { type: "warning" }
+    );
+    return;
+  }
+  if (!proof.value || !captchaId.value) {
     message(t("admin.verificationRequired"), { type: "warning" });
     return;
   }
@@ -252,7 +266,7 @@ async function signIn() {
   let keepPassword = false;
   try {
     await useUserStoreHook().loginByUsername({
-      rememberDays: duration.value || undefined,
+      rememberDays: keepSignedIn.value ? loginDay.value : undefined,
       account: account.value.trim(),
       password: password.value,
       captchaId: captchaId.value,
@@ -402,27 +416,66 @@ async function signIn() {
               @challenge="captchaId = $event"
             />
             <div class="login-options">
+              <div v-if="hint?.rememberDays?.length" class="login-remember">
+                <el-checkbox v-model="keepSignedIn" :disabled="busy">
+                  <span class="login-period">
+                    <select
+                      v-model.number="loginDay"
+                      :aria-label="t('admin.loginDuration')"
+                      :disabled="busy"
+                      :style="{ width: loginDay < 10 ? '10px' : '18px' }"
+                      @click.stop
+                    >
+                      <option
+                        v-for="day in hint.rememberDays"
+                        :key="day"
+                        :value="day"
+                      >
+                        {{ day }}
+                      </option></select
+                    >{{ t("admin.keepSignedIn") }}
+                  </span>
+                </el-checkbox>
+                <el-popover trigger="click" placement="top-start" :width="260">
+                  <template #reference>
+                    <button
+                      class="login-info"
+                      type="button"
+                      :aria-label="t('admin.rememberSettings')"
+                    >
+                      <Info />
+                    </button>
+                  </template>
+                  <p>{{ t("admin.rememberHelp") }}</p>
+                  <el-checkbox
+                    v-model="remember"
+                    :disabled="busy"
+                    @change="forgetIfUnchecked"
+                  >
+                    {{ t("admin.rememberAccount") }}
+                  </el-checkbox>
+                </el-popover>
+              </div>
               <el-checkbox
+                v-else-if="hint"
                 v-model="remember"
                 :disabled="busy"
                 @change="forgetIfUnchecked"
-                >{{ t("admin.rememberAccount") }}</el-checkbox
               >
-              <el-select
-                v-if="hint?.rememberDays?.length"
-                v-model="duration"
-                :aria-label="t('admin.loginDuration')"
-                :disabled="busy"
-                class="login-duration"
+                {{ t("admin.rememberAccount") }}
+              </el-checkbox>
+              <el-popover
+                trigger="click"
+                placement="top-end"
+                :width="240"
+                :content="t('admin.forgotHelp')"
               >
-                <el-option :value="0" :label="t('admin.sessionOnly')" />
-                <el-option
-                  v-for="days in hint.rememberDays"
-                  :key="days"
-                  :value="days"
-                  :label="t('admin.keepSignedIn', { days }, days)"
-                />
-              </el-select>
+                <template #reference>
+                  <el-button link type="primary" native-type="button">{{
+                    t("admin.forgotPassword")
+                  }}</el-button>
+                </template>
+              </el-popover>
             </div>
             <span v-if="retry > 0" class="login-retry" role="status">{{
               t("admin.retryAfter", { seconds: retry })
@@ -432,14 +485,7 @@ async function signIn() {
               native-type="submit"
               type="primary"
               :loading="busy"
-              :disabled="
-                !gatewayReady() ||
-                !proof ||
-                !captchaId ||
-                !account.trim() ||
-                !password ||
-                retry > 0
-              "
+              :disabled="!gatewayReady() || retry > 0"
               >{{ t("admin.signIn") }}</el-button
             >
           </form>
@@ -451,16 +497,21 @@ async function signIn() {
                 :key="platform"
                 link
                 :disabled="busy"
+                :title="t(`social.${platform}`)"
+                :aria-label="t(`social.${platform}`)"
                 @click="socialLogin(platform)"
-                >{{ t(`social.${platform}`) }}</el-button
               >
+                <component :is="platformIcons[platform]" />
+              </el-button>
               <el-button
                 v-if="options.legacyWecom"
                 link
                 :disabled="busy"
+                :title="t('social.wecom')"
+                :aria-label="t('social.wecom')"
                 @click="wecomLogin"
               >
-                {{ t("social.wecom") }}
+                <WeCom />
               </el-button>
             </div>
           </template>
@@ -475,12 +526,6 @@ async function signIn() {
 </style>
 
 <style scoped lang="scss">
-@media screen and (height <= 600px) {
-  .login-container {
-    min-height: 600px;
-  }
-}
-
 .login-tenant {
   margin: -8px 0 12px;
   font-size: 14px;
@@ -530,6 +575,21 @@ async function signIn() {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
+
+  .el-button {
+    margin: 0;
+    font-size: 20px;
+    color: var(--el-text-color-regular);
+
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
 }
 
 .login-form :deep(.el-divider__text) {
@@ -563,37 +623,61 @@ form {
   width: 100%;
 }
 
-/* 账号回填与浏览器会话期限独立设置。 */
-.login-options {
+.login-options,
+.login-remember,
+.login-period {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
   align-items: center;
-  justify-content: space-between;
-  margin-block: -10px -8px;
+}
 
-  .login-duration {
-    width: 134px;
+.login-options {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: 20px;
+  margin-bottom: -6px;
+
+  > .el-button {
+    margin-left: auto;
   }
 
   :deep(.el-checkbox) {
+    height: 20px;
     margin-right: 0;
   }
+}
 
-  :deep(.el-select__wrapper) {
-    padding-inline: 4px;
-    background: transparent;
-    box-shadow: none;
+.login-period select {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:focus-visible {
+    outline: 1px solid var(--el-color-primary);
   }
 
-  :deep(.el-select__wrapper.is-focused) {
-    box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+  option {
+    color: var(--el-text-color-primary);
+    background: var(--el-bg-color-overlay);
   }
+}
 
-  :deep(.el-select__placeholder) {
-    color: var(--el-text-color-regular);
-    text-align: right;
-  }
+.login-info {
+  display: inline-flex;
+  padding: 3px 4px;
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.is-checked + .login-info,
+.login-info:hover {
+  color: var(--el-color-primary);
 }
 
 .login-retry {

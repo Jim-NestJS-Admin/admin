@@ -9,12 +9,12 @@
 
 .login-container {
   width: 100vw;
-  height: 100vh;
+  min-height: 100dvh;
   max-width: 100%;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-gap: 18rem;
-  padding: 0 2rem;
+  padding: 48px min(2rem, 5vw);
 }
 
 .img {
@@ -58,22 +58,8 @@
     grid-gap: 9rem;
   }
 
-  .login-form {
-    width: 290px;
-  }
-
-  .login-form h2 {
-    font-size: 2.4rem;
-    margin: 8px 0;
-  }
-
   .img img {
     width: 360px;
-  }
-
-  .avatar {
-    width: 280px;
-    height: 80px;
   }
 }
 
@@ -87,7 +73,7 @@
   }
 
   .login-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .login-box {

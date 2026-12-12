@@ -252,8 +252,11 @@ admin:
   captchaAfterAccount: Enter account first
   rememberAccount: Remember account
   loginDuration: Sign-in duration
-  sessionOnly: Session only
-  keepSignedIn: "{days}-day sign-in"
+  keepSignedIn: "-day sign-in"
+  rememberSettings: Sign-in help and account preferences
+  rememberHelp: Select the number of days, then check the box to stay signed in. Avoid this on shared devices. Remember account only fills in your username. Your browser manages passwords.
+  forgotPassword: Forgot password?
+  forgotHelp: Ask your administrator to reset your password in User Management.
   loginHttpsRequired: Open the sign-in page over HTTPS to continue.
   requiredAccount: Enter your account
   requiredPassword: Enter your password
