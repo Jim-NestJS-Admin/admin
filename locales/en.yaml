@@ -250,7 +250,12 @@ admin:
   signOut: Sign out
   confirmSignOut: Are you sure you want to sign out?
   captchaAfterAccount: Enter account first
-  rememberAccount: Remember account
+  rememberAccount: Remember login
+  loginDuration: Sign-in duration
+  keepSignedIn: "-day sign-in"
+  rememberSettings: About saved logins and sign-in duration
+  rememberHelp: Select the number of days to stay signed in. Your browser saves and fills passwords. Unchecking the box does not delete saved passwords. Avoid both options on shared devices.
+  loginHttpsRequired: Open the sign-in page over HTTPS to continue.
   requiredAccount: Enter your account
   requiredPassword: Enter your password
   retry: Retry

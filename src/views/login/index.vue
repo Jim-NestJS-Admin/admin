@@ -1,23 +1,32 @@
 <script setup lang="ts">
-import { ref, watch, onBeforeUnmount, onMounted } from "vue";
+import { computed, ref, watch, onBeforeUnmount, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useTranslationLang } from "@/layout/hooks/useTranslationLang";
 import { useDataThemeChange } from "@/layout/hooks/useDataThemeChange";
 import { gatewayReady, getAdminGateway } from "@/platform/gateway";
-import type { TenantHint } from "@/platform/contracts";
+import {
+  readLoginAccount,
+  rememberLoginAccount,
+  offerBrowserPasswordSave,
+  secureLoginOrigin
+} from "@/platform/login-preferences";
+import type { LoginDays, TenantHint } from "@/platform/contracts";
 import { readTenantCode, writeTenantCode } from "@/platform/tenant-code";
 import { useUserStoreHook } from "@/store/modules/user";
 import Verification from "./verification.vue";
 import { RequestFailure } from "@/utils/http";
 import { failureView } from "@/platform/failure-view.mjs";
 import bg from "@/assets/login/bg.png";
-import Avatar from "@/assets/login/avatar.svg?component";
 import Illustration from "@/assets/login/illustration.svg?component";
 import User from "~icons/ri/user-3-fill";
 import Lock from "~icons/ri/lock-fill";
 import Building from "~icons/ri/building-line";
 import Sun from "~icons/ri/sun-line";
 import Moon from "~icons/ri/moon-line";
+import Info from "~icons/ri/information-line";
+import WeCom from "~icons/ant-design/wechat-work-filled";
+import DingTalk from "~icons/ri/dingding-fill";
+import Feishu from "~icons/icon-park-solid/lark-one";
 import Check from "~icons/ep/check";
 import Globalization from "@/assets/svg/globalization.svg?component";
 import { getConfig } from "@/config";
@@ -29,28 +38,15 @@ import {
   type SocialPlatform
 } from "@/platform/social-login";
 const TITLE = getConfig("Title");
-/** 记住账号：只在本机保存账号，不保存密码（密码交给浏览器自带的密码管理） */
-const REMEMBER_KEY = "jna-remember-account";
-function readRemembered() {
-  try {
-    return localStorage.getItem(REMEMBER_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-function writeRemembered(value: string) {
-  try {
-    if (value) localStorage.setItem(REMEMBER_KEY, value);
-    else localStorage.removeItem(REMEMBER_KEY);
-  } catch {
-    // 浏览器禁用本地存储时忽略
-  }
-}
+const secure = secureLoginOrigin(window.location);
+const keepSignedIn = ref(false);
+const loginDay = ref<LoginDays>(7);
+const platformIcons = { wecom: WeCom, dingtalk: DingTalk, feishu: Feishu };
 const { t, locale, translationCh, translationEn } = useTranslationLang();
 const { dataTheme, overallStyle, dataThemeChange } = useDataThemeChange();
 const router = useRouter();
-const account = ref(readRemembered());
-const remember = ref(!!account.value);
+const account = ref("");
+const remember = ref(false);
 const password = ref("");
 const proof = ref("");
 const captchaId = ref("");
@@ -64,6 +60,18 @@ onBeforeUnmount(() => clearInterval(timer));
 /** 租户：域名绑定了租户就不用填；否则填租户编码（不填为默认租户），验证码绑定租户，改了要重新出题 */
 const hint = ref<TenantHint | null>(null);
 const tenantCode = ref(readTenantCode());
+const loginTenant = computed(() =>
+  hint.value?.mode === "domain"
+    ? hint.value.tenant.code
+    : tenantCode.value.trim().toLowerCase() || "default"
+);
+function restoreAccount() {
+  account.value = readLoginAccount(loginTenant.value);
+  remember.value = !!account.value;
+}
+function forgetIfUnchecked(checked: unknown) {
+  if (!checked) rememberLoginAccount(loginTenant.value, "");
+}
 const options = ref<{ platforms: SocialPlatform[]; legacyWecom: boolean }>();
 const returnKey = "jna-social-login-return";
 const embedded = /wxwork/i.test(navigator.userAgent);
@@ -99,10 +107,13 @@ onMounted(async () => {
   } catch {
     hint.value = { mode: "code" };
   }
+  const days = hint.value.rememberDays;
+  if (days?.length) loginDay.value = days.includes(7) ? 7 : days[0];
   if (hint.value.mode === "domain") {
     tenantCode.value = "";
     writeTenantCode("");
   }
+  if (!account.value && !password.value) restoreAccount();
   const social = takeSocialCallback("login");
   if (social !== undefined) {
     const next = safeReturnPath(sessionStorage.getItem(returnKey));
@@ -220,6 +231,11 @@ function safeReturnPath(value: unknown): string | undefined {
     : undefined;
 }
 watch(tenantCode, value => writeTenantCode(value));
+watch(loginTenant, () => {
+  password.value = "";
+  keepSignedIn.value = false;
+  restoreAccount();
+});
 watch([account, locale, tenantCode], () => {
   proof.value = "";
   captchaId.value = "";
@@ -231,12 +247,18 @@ async function signIn() {
     message(t("admin.serviceUnavailable"), { type: "error" });
     return;
   }
-  if (
-    !account.value.trim() ||
-    !password.value ||
-    !proof.value ||
-    !captchaId.value
-  ) {
+  if (!account.value.trim() || !password.value) {
+    message(
+      t(
+        account.value.trim()
+          ? "admin.requiredPassword"
+          : "admin.requiredAccount"
+      ),
+      { type: "warning" }
+    );
+    return;
+  }
+  if (!proof.value || !captchaId.value) {
     message(t("admin.verificationRequired"), { type: "warning" });
     return;
   }
@@ -244,12 +266,18 @@ async function signIn() {
   let keepPassword = false;
   try {
     await useUserStoreHook().loginByUsername({
+      rememberDays: keepSignedIn.value ? loginDay.value : undefined,
       account: account.value.trim(),
       password: password.value,
       captchaId: captchaId.value,
       captchaCode: proof.value
     });
-    writeRemembered(remember.value ? account.value.trim() : "");
+    if (remember.value)
+      void offerBrowserPasswordSave(account.value.trim(), password.value);
+    rememberLoginAccount(
+      loginTenant.value,
+      remember.value ? account.value : ""
+    );
     await router.replace(
       safeReturnPath(router.currentRoute.value.query.next) ?? "/welcome"
     );
@@ -317,10 +345,17 @@ async function signIn() {
       </div>
       <section class="login-box" aria-labelledby="login-title">
         <div class="login-form">
-          <Avatar class="avatar" aria-hidden="true" />
+          <img class="login-logo" src="/jim-logo.svg" alt="" />
           <h2 id="login-title">{{ TITLE }}</h2>
           <el-alert
-            v-if="!gatewayReady()"
+            v-if="!secure"
+            :title="t('admin.loginHttpsRequired')"
+            type="warning"
+            :closable="false"
+            show-icon
+          />
+          <el-alert
+            v-else-if="!gatewayReady()"
             :title="t('admin.serviceUnavailable')"
             type="info"
             :closable="false"
@@ -329,15 +364,21 @@ async function signIn() {
           <p v-if="hint?.mode === 'domain'" class="login-tenant">
             {{ hint.tenant.name }}
           </p>
-          <form @submit.prevent="signIn">
+          <form
+            v-if="secure"
+            method="post"
+            autocomplete="on"
+            @submit.prevent="signIn"
+          >
             <el-input
               v-if="hint?.mode !== 'domain'"
               id="tenant-code"
               v-model="tenantCode"
+              name="tenant"
               :aria-label="t('admin.tenantCode')"
               :placeholder="t('admin.tenantCode')"
               :prefix-icon="Building"
-              autocomplete="organization"
+              autocomplete="off"
               :disabled="busy"
               maxlength="32"
               size="large"
@@ -346,6 +387,7 @@ async function signIn() {
             <el-input
               id="account"
               v-model="account"
+              name="username"
               :aria-label="t('admin.account')"
               :placeholder="t('admin.account')"
               :prefix-icon="User"
@@ -358,6 +400,7 @@ async function signIn() {
             <el-input
               id="password"
               v-model="password"
+              name="password"
               :aria-label="t('admin.password')"
               :placeholder="t('admin.password')"
               :prefix-icon="Lock"
@@ -375,26 +418,60 @@ async function signIn() {
               @challenge="captchaId = $event"
             />
             <div class="login-options">
-              <el-checkbox v-model="remember">{{
-                t("admin.rememberAccount")
-              }}</el-checkbox>
-              <span v-if="retry > 0" class="login-retry" role="status">{{
-                t("admin.retryAfter", { seconds: retry })
-              }}</span>
+              <el-checkbox
+                v-model="remember"
+                :disabled="busy"
+                @change="forgetIfUnchecked"
+              >
+                {{ t("admin.rememberAccount") }}
+              </el-checkbox>
+              <div v-if="hint?.rememberDays?.length" class="login-remember">
+                <el-checkbox v-model="keepSignedIn" :disabled="busy">
+                  <span class="login-period">
+                    <select
+                      v-model.number="loginDay"
+                      :aria-label="t('admin.loginDuration')"
+                      :disabled="busy"
+                      :style="{ width: loginDay < 10 ? '10px' : '18px' }"
+                      @click.stop
+                    >
+                      <option
+                        v-for="day in hint.rememberDays"
+                        :key="day"
+                        :value="day"
+                      >
+                        {{ day }}
+                      </option></select
+                    >{{ t("admin.keepSignedIn") }}
+                  </span>
+                </el-checkbox>
+                <el-popover
+                  trigger="click"
+                  placement="top-end"
+                  :width="260"
+                  :content="t('admin.rememberHelp')"
+                >
+                  <template #reference>
+                    <button
+                      class="login-info"
+                      type="button"
+                      :aria-label="t('admin.rememberSettings')"
+                    >
+                      <Info />
+                    </button>
+                  </template>
+                </el-popover>
+              </div>
             </div>
+            <span v-if="retry > 0" class="login-retry" role="status">{{
+              t("admin.retryAfter", { seconds: retry })
+            }}</span>
             <el-button
               class="login-submit"
               native-type="submit"
               type="primary"
               :loading="busy"
-              :disabled="
-                !gatewayReady() ||
-                !proof ||
-                !captchaId ||
-                !account.trim() ||
-                !password ||
-                retry > 0
-              "
+              :disabled="!gatewayReady() || retry > 0"
               >{{ t("admin.signIn") }}</el-button
             >
           </form>
@@ -406,16 +483,21 @@ async function signIn() {
                 :key="platform"
                 link
                 :disabled="busy"
+                :title="t(`social.${platform}`)"
+                :aria-label="t(`social.${platform}`)"
                 @click="socialLogin(platform)"
-                >{{ t(`social.${platform}`) }}</el-button
               >
+                <component :is="platformIcons[platform]" />
+              </el-button>
               <el-button
                 v-if="options.legacyWecom"
                 link
                 :disabled="busy"
+                :title="t('social.wecom')"
+                :aria-label="t('social.wecom')"
                 @click="wecomLogin"
               >
-                {{ t("social.wecom") }}
+                <WeCom />
               </el-button>
             </div>
           </template>
@@ -430,12 +512,6 @@ async function signIn() {
 </style>
 
 <style scoped lang="scss">
-@media screen and (height <= 600px) {
-  .login-container {
-    min-height: 600px;
-  }
-}
-
 .login-tenant {
   margin: -8px 0 12px;
   font-size: 14px;
@@ -485,6 +561,21 @@ async function signIn() {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
+
+  .el-button {
+    margin: 0;
+    font-size: 20px;
+    color: var(--el-text-color-regular);
+
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
 }
 
 .login-form :deep(.el-divider__text) {
@@ -502,17 +593,70 @@ form {
   gap: 22px;
 }
 
+.login-form {
+  max-width: 100%;
+
+  h2 {
+    font-size: clamp(20px, 7vw, 28px);
+  }
+}
+
 .login-submit {
   width: 100%;
 }
 
-/* 记住账号一行（参考 Pure 的「记住密码 / 忘记密码」行）：贴近上方输入框 */
-.login-options {
+.login-options,
+.login-remember,
+.login-period {
   display: flex;
   align-items: center;
+}
+
+.login-options {
+  flex-wrap: wrap;
+  gap: 6px;
   justify-content: space-between;
-  height: 20px;
-  margin-top: -8px;
+  min-height: 20px;
+  margin-bottom: -6px;
+
+  :deep(.el-checkbox) {
+    height: 20px;
+    margin-right: 0;
+  }
+}
+
+.login-period select {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:focus-visible {
+    outline: 1px solid var(--el-color-primary);
+  }
+
+  option {
+    color: var(--el-text-color-primary);
+    background: var(--el-bg-color-overlay);
+  }
+}
+
+.login-info {
+  display: inline-flex;
+  padding: 3px 4px;
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.is-checked + .login-info,
+.login-info:hover {
+  color: var(--el-color-primary);
 }
 
 .login-retry {

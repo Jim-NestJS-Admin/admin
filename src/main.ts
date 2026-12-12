@@ -2,6 +2,7 @@ import App from "./App.vue";
 import router from "./router";
 import { setupStore } from "@/store";
 import { useUserStoreHook } from "@/store/modules/user";
+import { secureLoginOrigin } from "@/platform/login-preferences";
 import { configureAdminGateway } from "@/platform/gateway";
 import { createBackendGateway } from "@/platform/backend-gateway";
 import { useI18n } from "@/plugins/i18n";
@@ -61,9 +62,10 @@ app.use(VueTippy);
 
 getPlatformConfig(app).then(async config => {
   setupStore(app);
-  configureAdminGateway(
-    createBackendGateway(() => useUserStoreHook().accessToken)
-  );
+  if (secureLoginOrigin(window.location))
+    configureAdminGateway(
+      createBackendGateway(() => useUserStoreHook().accessToken)
+    );
   app.use(router);
   await router.isReady();
   injectResponsiveStorage(app, config);

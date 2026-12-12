@@ -21,9 +21,13 @@ export interface TenantInfo {
 }
 
 /** 登录页提示：domain 表示域名已绑定租户，不用填租户编码 */
-export type TenantHint =
+export type LoginDays = NonNullable<
+  import("@/api/schema").components["schemas"]["LoginDto"]["rememberDays"]
+>;
+export type TenantHint = (
   | { mode: "domain"; tenant: { code: string; name: string } }
-  | { mode: "code" };
+  | { mode: "code" }
+) & { rememberDays?: LoginDays[] };
 
 export interface SessionSnapshot {
   accessToken: string;
@@ -47,6 +51,7 @@ export interface SessionSnapshot {
 
 /** 登录页内部输入，生成客户端适配层负责转换成正式请求 DTO。 */
 export interface SignInInput {
+  rememberDays?: LoginDays;
   account: string;
   password: string;
   captchaId: string;

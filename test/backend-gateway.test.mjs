@@ -39,6 +39,13 @@ test("正式生成客户端的认证适配与会话边界", async t => {
             response: { status: 401, data: { code: 4001, message: "登录失效" } }
           };
         let data = token;
+        if (config.url.endsWith("/tenant-hint"))
+          return {
+            data: {
+              code: 1000,
+              data: { mode: "code", rememberDays: [1, 7, 30, 90] }
+            }
+          };
         if (config.url.endsWith("/captcha"))
           return {
             data: {
@@ -141,6 +148,24 @@ test("正式生成客户端的认证适配与会话边界", async t => {
         error => error.message === "admin.requestCanceled"
       );
     });
+    await t.test(
+      "期限只展示服务端和客户端共同支持的选项，按选择提交",
+      async () => {
+        assert.deepEqual(await gateway.tenantHint(), {
+          mode: "code",
+          rememberDays: [1, 7, 30]
+        });
+        const index = calls.length;
+        await gateway.signIn({
+          account: "tester",
+          password: "仅测试输入",
+          captchaId: "image-id",
+          captchaCode: "aB12",
+          rememberDays: 30
+        });
+        assert.equal(calls[index].data.rememberDays, 30);
+      }
+    );
     await t.test(
       "刷新失效只请求一次；退出携带现有令牌或明确使用Cookie",
       async () => {

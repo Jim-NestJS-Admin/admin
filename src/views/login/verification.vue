@@ -2,7 +2,7 @@
 import { ref, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { gatewayReady, getAdminGateway } from "@/platform/gateway";
-import KeyholeIcon from "~icons/ri/shield-keyhole-fill";
+import KeyholeIcon from "~icons/ri/shield-keyhole-line";
 import RefreshIcon from "~icons/ri/refresh-line";
 import LoadingIcon from "~icons/ri/loader-4-line";
 const props = defineProps<{ account: string; language: string }>();
