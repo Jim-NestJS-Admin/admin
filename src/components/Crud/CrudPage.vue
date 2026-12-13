@@ -1450,6 +1450,7 @@ defineExpose({
                   :name="`form-${item.field}`"
                   :options="schema.dictionaries[item.dict] ?? []"
                   :values="editor.values"
+                  :record="editor.record"
                   :field="item.field"
                   :disabled="saving"
                 />

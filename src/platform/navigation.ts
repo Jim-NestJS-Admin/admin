@@ -4,6 +4,8 @@ import { useUserStoreHook } from "@/store/modules/user";
 export const navigationViews = new Map<string, () => Promise<unknown>>([
   ["file/asset", () => import("@/views/file/asset.vue")],
   ["file/storage", () => import("@/views/file/storage.vue")],
+  ["cms/site", () => import("@/views/cms/site.vue")],
+  ["cms/locale", () => import("@/views/cms/locale.vue")],
   ["mcp/config", () => import("@/views/mcp/config.vue")],
   ["mcp/operation", () => import("@/views/mcp/operation.vue")],
   ["mcp/event", () => import("@/views/mcp/event.vue")],
