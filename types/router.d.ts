@@ -28,6 +28,8 @@ declare global {
     auths?: Array<string>;
     /** 路由组件缓存（开启 `true`、关闭 `false`）`可选` */
     keepAlive?: boolean;
+    /** 仅查询参数变化时保留页面实例，页面自行响应参数变化 */
+    reuseOnQueryChange?: boolean;
     /** 内嵌的`iframe`链接 `可选` */
     frameSrc?: string;
     /** `iframe`页是否开启首次加载动画（默认`true`）`可选` */

@@ -24,7 +24,7 @@
   }
 
   .sub-menu-icon {
-    margin-right: 5px;
+    margin-right: 10px;
     font-size: 18px;
 
     svg {
@@ -48,7 +48,7 @@
     height: 100vh;
     min-height: 100%;
     margin-left: $sideBarWidth;
-    background: #f0f2f5;
+    background: #f6f8fb;
 
     /* main-content 属性动画 */
     transition: margin-left var(--pure-transition-duration);
@@ -147,7 +147,7 @@
 
     .el-menu-item,
     .el-sub-menu__title {
-      height: 50px;
+      height: 40px;
       color: var(--pure-theme-menu-text);
       background-color: transparent !important;
 
@@ -157,8 +157,8 @@
 
       div,
       span {
-        height: 50px;
-        line-height: 50px;
+        height: 40px;
+        line-height: 40px;
       }
     }
 
@@ -181,17 +181,18 @@
 
     .el-menu-item.is-active.nest-menu > * {
       z-index: 1;
-      color: #fff;
+      font-weight: 600;
+      color: var(--nav-selected-text);
     }
 
     .el-menu-item.is-active.nest-menu::before {
       position: absolute;
       inset: 0 8px;
       clear: both;
-      margin: 4px 0;
+      margin: 2px 0;
       content: "";
-      background: var(--el-color-primary) !important;
-      border-radius: 3px;
+      background: var(--nav-selected-bg) !important;
+      border-radius: 7px;
     }
 
     .el-menu .el-menu--inline .el-sub-menu__title,
@@ -230,17 +231,46 @@
     /* 无子集的激活菜单背景 */
     .is-active.submenu-title-noDropdown.outer-most > * {
       z-index: 1;
-      color: #fff;
+      font-weight: 600;
+      color: var(--nav-selected-text);
     }
 
     .is-active.submenu-title-noDropdown.outer-most::before {
       position: absolute;
       inset: 0 8px;
       clear: both;
-      margin: 4px 0;
+      margin: 2px 0;
       content: "";
-      background: var(--el-color-primary) !important;
-      border-radius: 3px;
+      background: var(--nav-selected-bg) !important;
+      border-radius: 7px;
+    }
+  }
+
+  .sidebar-container,
+  .el-menu--popup {
+    .el-menu-item:not(.is-active),
+    .el-sub-menu__title {
+      isolation: isolate;
+
+      &:hover::after {
+        position: absolute;
+        inset: 2px 8px;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+        background: var(--pure-theme-menu-hover);
+        border-radius: 7px;
+      }
+    }
+
+    .el-menu-item:focus-visible,
+    .el-sub-menu:focus-visible > .el-sub-menu__title {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -3px;
+    }
+
+    .is-active > .el-sub-menu__title {
+      font-weight: 600;
     }
   }
 
@@ -277,8 +307,8 @@
 
     .el-menu-item,
     .el-sub-menu__title {
-      height: 50px;
-      line-height: 50px;
+      height: 40px;
+      line-height: 40px;
       color: var(--pure-theme-menu-text);
       background-color: var(--pure-theme-sub-menu-bg);
 
@@ -294,16 +324,17 @@
 
     .el-menu-item.is-active.nest-menu > * {
       z-index: 1;
-      color: #fff;
+      font-weight: 600;
+      color: var(--nav-selected-text);
     }
 
     .el-menu-item.is-active.nest-menu::before {
       position: absolute;
-      inset: 0 8px;
+      inset: 2px 8px;
       clear: both;
       content: "";
-      background: var(--el-color-primary) !important;
-      border-radius: 3px;
+      background: var(--nav-selected-bg) !important;
+      border-radius: 7px;
     }
 
     .el-menu-item,
@@ -382,16 +413,17 @@
 
     .el-menu-item.is-active.nest-menu > * {
       z-index: 1;
-      color: #fff;
+      font-weight: 600;
+      color: var(--nav-selected-text);
     }
 
     .el-menu-item.is-active.nest-menu::before {
       position: absolute;
-      inset: 0 5px;
+      inset: 2px 5px;
       clear: both;
       content: "";
-      background: var(--el-color-primary) !important;
-      border-radius: 3px;
+      background: var(--nav-selected-bg) !important;
+      border-radius: 7px;
     }
   }
 
@@ -640,7 +672,7 @@ body[layout="vertical"] {
   /* 设置 */
   .set-icon {
     &:hover {
-      background: #f6f6f6;
+      background: var(--el-fill-color-light);
     }
   }
 }

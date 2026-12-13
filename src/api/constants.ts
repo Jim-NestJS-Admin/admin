@@ -317,6 +317,7 @@ export const OPERATION_PERMISSIONS = {
   notifyMessageInfo: ["notify:message:info"],
   notifyMessagePage: ["notify:message:page"],
   notifyMessageRead: ["notify:message:info"],
+  notifyMessageReadAll: ["notify:message:info"],
   notifyMessageSchema: ["notify:message:page"],
   notifyMessageUnread: ["notify:message:page"],
   oauthClientDelete: ["oauth:client:delete"],

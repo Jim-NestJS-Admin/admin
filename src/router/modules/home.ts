@@ -26,7 +26,11 @@ export default {
       path: "/notify/message",
       name: "NotificationCenter",
       component: () => import("@/views/notify/message.vue"),
-      meta: { title: $t("notifications.inbox"), showLink: false }
+      meta: {
+        title: $t("notifications.inbox"),
+        showLink: false,
+        reuseOnQueryChange: true
+      }
     },
     {
       path: "/workflow/definition/new",

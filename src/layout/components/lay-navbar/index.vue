@@ -27,7 +27,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
 </script>
 
 <template>
-  <div class="navbar bg-[#fff] shadow-xs shadow-[rgba(0,21,41,0.08)]">
+  <div class="navbar">
     <LaySidebarTopCollapse
       v-if="device === 'mobile'"
       class="hamburger-container"
@@ -98,6 +98,8 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
   width: 100%;
   height: 48px;
   overflow: hidden;
+  background: var(--el-bg-color);
+  box-shadow: inset 0 -1px var(--pure-border-color);
 
   .hamburger-container {
     float: left;
@@ -112,7 +114,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
     justify-content: flex-end;
     min-width: 280px;
     height: 48px;
-    color: #000000d9;
+    color: var(--el-text-color-regular);
   }
 
   .breadcrumb-container {

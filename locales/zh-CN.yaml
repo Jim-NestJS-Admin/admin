@@ -1362,6 +1362,25 @@ notifications:
   viewMore: 查看更多
   markRead: 标为已读
   markPreviewRead: 将当前列表中的消息标为已读
+  mailbox: 收件箱
+  find: 搜索消息
+  readAll: 全部已读
+  readAllConfirm: 将收件箱所有分类的消息标为已读？待办状态不会改变。
+  empty: 暂时没有消息
+  emptyNote: 新的通知、消息和审批待办会显示在这里。
+  nothingUnread: 没有未读消息
+  noResults: 没有匹配的消息
+  clear: 清除筛选
+  choose: 选择一条消息查看详情
+  approval: 查看审批单
+  operation: 查看操作记录
+  runs: 查看执行记录
+  reference: 业务编号
+  loadFailed: 无法加载消息，请重试
+  readFailed: 未能更新已读状态，请重试
+  category: 消息分类
+  onlyUnread: 只看未读
+  other: 系统消息
   event:
     taskCreated: 新审批待办
     taskReminder: 审批催办

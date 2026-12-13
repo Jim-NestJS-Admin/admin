@@ -1362,6 +1362,25 @@ notifications:
   viewMore: View more
   markRead: Mark as read
   markPreviewRead: Mark the displayed messages as read
+  mailbox: Inbox
+  find: Search messages
+  readAll: Mark all as read
+  readAllConfirm: Mark messages in all categories as read? Approval tasks will stay unchanged.
+  empty: No messages yet
+  emptyNote: New notifications, messages and approval tasks will appear here.
+  nothingUnread: No unread messages
+  noResults: No matching messages
+  clear: Clear filters
+  choose: Select a message to read
+  approval: View approval
+  operation: View operation
+  runs: View task history
+  reference: Reference
+  loadFailed: Could not load messages. Try again.
+  readFailed: Could not update read status. Try again.
+  category: Category
+  onlyUnread: Unread only
+  other: System message
   event:
     taskCreated: New approval task
     taskReminder: Approval reminder

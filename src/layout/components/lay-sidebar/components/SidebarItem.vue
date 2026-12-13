@@ -60,10 +60,10 @@ const getSubMenuIconStyle = computed((): CSSProperties => {
     alignItems: "center",
     margin:
       layout.value === "horizontal"
-        ? "0 5px 0 0"
+        ? "0 10px 0 0"
         : isCollapse.value
           ? "0 auto"
-          : "0 5px 0 0"
+          : "0 10px 0 0"
   };
 });
 
@@ -263,10 +263,6 @@ const compactBadge = computed(
 </template>
 
 <style scoped>
-.sidebar-count-group:not(.sidebar-count-compact) {
-  margin-inline-end: 16px;
-}
-
 .sidebar-count-compact {
   position: absolute;
   inset-block: 1px auto;
