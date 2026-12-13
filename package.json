@@ -139,7 +139,9 @@
       "@form-create/designer>@form-create/component-wangeditor": "-",
       "@vueuse/motion@3.0.3>@nuxt/kit": "-",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
-      "minimatch@>=9.0.0 <9.0.9": "9.0.9",
+      "glob@<14.0.6": "14.0.9",
+      "minimatch@>=7.0.0 <11.0.10": "11.0.13",
+      "css-what@>=3.0.0 <8.1.0": "8.1.0",
       "brace-expansion@>=2.0.0 <2.1.8": "2.1.8"
     },
     "allowedDeprecatedVersions": {

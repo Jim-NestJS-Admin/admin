@@ -1,5 +1,7 @@
 name: 前端检查
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
