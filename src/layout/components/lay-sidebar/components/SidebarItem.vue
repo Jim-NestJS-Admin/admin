@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
 import { getConfig } from "@/config";
 import { posix } from "path-browserify";
 import { menuType } from "@/layout/types";
@@ -25,6 +26,7 @@ import ArrowLeft from "~icons/ep/arrow-left-bold";
 import ArrowRight from "~icons/ep/arrow-right-bold";
 
 const attrs = useAttrs();
+const { t } = useI18n();
 const { layout, isCollapse, tooltipEffect, getDivStyle } = useNav();
 
 const props = defineProps({
@@ -135,7 +137,14 @@ const compactBadge = computed(
       (!onlyOneChild.children || onlyOneChild.noShowingChildren)
     "
     :to="item"
-    :aria-label="transformI18n(onlyOneChild.meta.title)"
+    :aria-label="
+      [
+        transformI18n(onlyOneChild.meta.title),
+        menuCount ? t(badgeLabel, { count: menuCount }) : null
+      ]
+        .filter(Boolean)
+        .join(' ')
+    "
   >
     <el-menu-item
       :index="resolvePath(onlyOneChild.path)"
@@ -260,10 +269,11 @@ const compactBadge = computed(
 
 .sidebar-count-compact {
   position: absolute;
-  inset-block: 4px auto;
-  inset-inline-end: 4px;
-  height: auto;
+  inset-block: 1px auto;
+  inset-inline-end: 2px;
   margin: 0;
+  transform: scale(0.8);
+  transform-origin: top right;
 }
 
 .sidebar-menu-group.is-opened
