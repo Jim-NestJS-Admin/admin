@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElConfigProvider } from "element-plus";
 import { ReDialog } from "@/components/ReDialog";
@@ -12,6 +12,9 @@ const { $storage } = useGlobal<GlobalPropertiesApi>();
 const size = computed(() => $storage?.configure?.size ?? "default");
 const user = useUserStoreHook();
 const { locale } = useI18n();
+watchEffect(() => {
+  document.documentElement.lang = locale.value === "zh" ? "zh-CN" : "en";
+});
 const currentLocale = computed(() => (locale.value === "zh" ? zhCn : en));
 </script>
 <template>

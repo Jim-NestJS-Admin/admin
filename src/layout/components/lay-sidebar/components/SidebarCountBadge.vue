@@ -38,6 +38,13 @@ const { t } = useI18n();
   border: 0;
 }
 
+/* Pure 菜单给所有 div/span 设置了 50px 行高，徽标应按自身内容布局。 */
+.sidebar-count,
+.sidebar-count-value {
+  height: auto !important;
+  line-height: normal !important;
+}
+
 .sidebar-count-value {
   display: flex;
   align-items: center;

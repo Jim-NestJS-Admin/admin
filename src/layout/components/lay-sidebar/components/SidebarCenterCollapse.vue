@@ -44,6 +44,14 @@ const toggleClick = () => {
       placement: 'right'
     }"
     class="center-collapse"
+    role="button"
+    tabindex="0"
+    :aria-expanded="isActive"
+    :aria-label="
+      isActive ? t('buttons.pureClickCollapse') : t('buttons.pureClickExpand')
+    "
+    @keydown.enter.prevent="toggleClick"
+    @keydown.space.prevent="toggleClick"
     @click="toggleClick"
   >
     <IconifyIconOffline

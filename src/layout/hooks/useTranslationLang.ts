@@ -4,7 +4,13 @@ import { useRoute } from "vue-router";
 import { watch, onBeforeMount, type Ref } from "vue";
 
 export function useTranslationLang(ref?: Ref) {
-  const { $storage, changeTitle, handleResize } = useNav();
+  const {
+    $storage,
+    changeTitle,
+    handleResize,
+    getDropdownItemStyle,
+    getDropdownItemClass
+  } = useNav();
   const { locale, t } = useI18n();
   const route = useRoute();
 
@@ -29,10 +35,13 @@ export function useTranslationLang(ref?: Ref) {
 
   onBeforeMount(() => {
     locale.value = $storage.locale?.locale ?? "zh";
+    if (route.name === "Login") changeTitle(route.meta);
   });
 
   return {
     t,
+    getDropdownItemStyle,
+    getDropdownItemClass,
     route,
     locale,
     translationCh,

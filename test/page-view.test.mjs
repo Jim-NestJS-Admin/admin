@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   applyPageView,
+  fitColumnWidths,
+  canPinColumns,
   constrainFieldSchema,
   formPresentation,
   tableModeOf
@@ -110,4 +112,20 @@ test("列设置只保存和模块配置不同的部分", async () => {
     { field: "name", fixed: false }
   ]);
   assert.equal(unpinned.columns[0].fixed, false);
+});
+
+test("虚拟表按普通表格比例分配空间，余数计入首列且不压缩最小宽度", () => {
+  const minimums = [150, 100, 100];
+  assert.deepEqual(fitColumnWidths(minimums, 603.5), [259, 172, 172]);
+  assert.deepEqual(fitColumnWidths(minimums, 300), [150, 100, 100]);
+  assert.deepEqual(fitColumnWidths([], 600), []);
+  assert.deepEqual(fitColumnWidths([120], 480), [480]);
+  assert.deepEqual(minimums, [150, 100, 100]);
+});
+
+test("普通与虚拟表都按实际面板宽度决定是否固定，给数据列留出空间", () => {
+  assert.equal(canPinColumns(375, true, 300, 0), false);
+  assert.equal(canPinColumns(540, true, 300, 80), false);
+  assert.equal(canPinColumns(540, false, 300, 80), true);
+  assert.equal(canPinColumns(820, true, 300, 160), true);
 });

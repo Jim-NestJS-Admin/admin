@@ -210,6 +210,12 @@ const transitionMain = defineComponent({
 }
 
 .main-content {
-  margin: 12px;
+  margin: 24px;
+}
+
+@media (width <= 760px) {
+  .main-content {
+    margin: 12px;
+  }
 }
 </style>

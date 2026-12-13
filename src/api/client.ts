@@ -371,6 +371,95 @@ export function createApiClient(
         config
       );
     },
+    cmsChannelAdd(
+      input: OperationInput<"cmsChannelAdd"> & {
+        body: OperationBody<"cmsChannelAdd">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelAdd">>(
+        "post",
+        interpolate("/admin/cms/channel/add", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelDelete(
+      input: OperationInput<"cmsChannelDelete"> & {
+        body: OperationBody<"cmsChannelDelete">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelDelete">>(
+        "post",
+        interpolate("/admin/cms/channel/delete", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelInfo(
+      input: OperationInput<"cmsChannelInfo"> & {
+        body: OperationBody<"cmsChannelInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelInfo">>(
+        "post",
+        interpolate("/admin/cms/channel/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelPage(
+      input: OperationInput<"cmsChannelPage"> & {
+        body: OperationBody<"cmsChannelPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelPage">>(
+        "post",
+        interpolate("/admin/cms/channel/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelSchema(
+      input: OperationInput<"cmsChannelSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelSchema">>(
+        "get",
+        interpolate("/admin/cms/channel/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelTree(
+      input: OperationInput<"cmsChannelTree"> & {
+        body: OperationBody<"cmsChannelTree">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelTree">>(
+        "post",
+        interpolate("/admin/cms/channel/tree", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsChannelUpdate(
+      input: OperationInput<"cmsChannelUpdate"> & {
+        body: OperationBody<"cmsChannelUpdate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsChannelUpdate">>(
+        "post",
+        interpolate("/admin/cms/channel/update", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     cmsLocaleAdd(
       input: OperationInput<"cmsLocaleAdd"> & {
         body: OperationBody<"cmsLocaleAdd">;

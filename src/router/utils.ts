@@ -6,6 +6,7 @@ import {
   createWebHashHistory
 } from "vue-router";
 import { router } from "./index";
+import { firstPage, restoreTabs, visibleTree } from "./menu";
 import { isProxy, toRaw } from "vue";
 import { useTimeoutFn } from "@vueuse/core";
 import { cloneDeep, isAllEmpty, intersection } from "@pureadmin/utils";
@@ -45,24 +46,9 @@ function ascending(arr: any[]) {
   );
 }
 
-/** 过滤meta中showLink为false的菜单 */
+/** 菜单与原始路由分开，隐藏页保留直达能力。 */
 function filterTree(data: RouteComponent[]) {
-  const newTree = cloneDeep(data).filter(
-    (v: { meta: { showLink: boolean } }) => v.meta?.showLink !== false
-  );
-  newTree.forEach(
-    (v: { children }) => v.children && (v.children = filterTree(v.children))
-  );
-  return newTree;
-}
-
-/** 过滤children长度为0的的目录，当目录下没有菜单时，会过滤此目录，目录没有赋予roles权限，当目录下只要有一个菜单有显示权限，那么此目录就会显示 */
-function filterChildrenTree(data: RouteComponent[]) {
-  const newTree = cloneDeep(data).filter((v: any) => v?.children?.length !== 0);
-  newTree.forEach(
-    (v: { children }) => v.children && (v.children = filterTree(v.children))
-  );
-  return newTree;
+  return visibleTree(cloneDeep(data) as RouteRecordRaw[]);
 }
 
 /** 判断两个数组彼此是否存在相同值 */
@@ -72,11 +58,6 @@ function isOneOfArray(a: Array<string>, b: Array<string>) {
       ? true
       : false
     : true;
-}
-
-/** 从localStorage里取出当前登录用户的角色roles，过滤无权限的菜单 */
-function filterNoPermissionTree(data: RouteComponent[]) {
-  return filterChildrenTree(data);
 }
 
 /** 通过指定 `key` 获取父级路径集合，默认 `key` 为 `path` */
@@ -124,61 +105,38 @@ function findRouteByPath(path: string, routes: RouteRecordRaw[]) {
   }
 }
 
-/** 动态路由注册完成后，再添加全屏404（页面不存在）页面，避免刷新动态路由页面时误跳转到404页面 */
-function addPathMatch() {
-  if (!router.hasRoute("pathMatch")) {
-    router.addRoute({
-      path: "/:pathMatch(.*)*",
-      name: "PageNotFound",
-      component: () => import("@/views/error/404.vue"),
-      meta: {
-        title: "menus.purePageNotFound",
-        showLink: false
-      }
-    });
-  }
-}
-
 /** 处理动态路由（后端返回的路由） */
 function handleAsyncRoutes(routeList) {
-  if (routeList.length === 0) {
-    usePermissionStoreHook().handleWholeMenus(routeList);
-  } else {
-    formatFlatteningRoutes(addAsyncRoutes(routeList)).map(
-      (v: RouteRecordRaw) => {
-        // 防止重复添加路由
-        if (
-          router.options.routes[0].children.findIndex(
-            value => value.path === v.path
-          ) !== -1
-        ) {
-          return;
-        } else {
-          // 切记将路由push到routes后还需要使用addRoute，这样路由才能正常跳转
-          router.options.routes[0].children.push(v);
-          // 最终路由进行升序
-          ascending(router.options.routes[0].children);
-          if (!router.hasRoute(v?.name)) router.addRoute(v);
-          const flattenRouters: any = router
-            .getRoutes()
-            .find(n => n.path === "/");
-          // 保持router.options.routes[0].children与path为"/"的children一致，防止数据不一致导致异常
-          flattenRouters.children = router.options.routes[0].children;
-          router.addRoute(flattenRouters);
-        }
-      }
-    );
-    usePermissionStoreHook().handleWholeMenus(routeList);
+  const permissions = usePermissionStoreHook();
+  const tags = useMultiTagsStoreHook();
+  const routes = addAsyncRoutes(routeList);
+  // 菜单保留层级，实际页面只挂在 Home 下，避免反复重建整个布局。
+  const registered = new Set(router.getRoutes().map(route => route.path));
+  for (const route of formatFlatteningRoutes(routes)) {
+    if (registered.has(route.path)) {
+      // 站内信等静态页面同时有菜单入口，复用已注册的名称和守卫。
+      route.name = router.resolve(route.path).name;
+      continue;
+    }
+    if (router.hasRoute(route.name)) continue;
+    const record = { ...route };
+    delete record.children;
+    router.addRoute("Home", record);
+    registered.add(route.path);
   }
-  if (!useMultiTagsStoreHook().getMultiTagsCache) {
-    useMultiTagsStoreHook().handleTags("equal", [
-      ...routerArrays,
-      ...usePermissionStoreHook().flatteningRoutes.filter(
-        v => v?.meta?.fixedTag
-      )
-    ]);
-  }
-  addPathMatch();
+  permissions.handleWholeMenus(routes);
+  const fixed = [
+    ...routerArrays,
+    ...permissions.flatteningRoutes.filter(route => route.meta?.fixedTag)
+  ];
+  tags.handleTags(
+    "equal",
+    restoreTabs(
+      fixed,
+      tags.getMultiTagsCache ? tags.multiTags : [],
+      permissions.wholeMenus
+    )
+  );
 }
 
 /** 初始化路由（`new Promise` 写法防止在异步请求中造成无限循环）*/
@@ -195,15 +153,15 @@ async function initRouter() {
  */
 function formatFlatteningRoutes(routesList: RouteRecordRaw[]) {
   if (routesList.length === 0) return routesList;
-  let hierarchyList = buildHierarchyTree(routesList);
-  for (let i = 0; i < hierarchyList.length; i++) {
-    if (hierarchyList[i].children) {
-      hierarchyList = hierarchyList
-        .slice(0, i + 1)
-        .concat(hierarchyList[i].children, hierarchyList.slice(i + 1));
+  const result: RouteRecordRaw[] = [];
+  function visit(nodes: RouteRecordRaw[]) {
+    for (const node of nodes) {
+      result.push(node);
+      if (node.children?.length) visit(node.children);
     }
   }
-  return hierarchyList;
+  visit(buildHierarchyTree(routesList));
+  return result;
 }
 
 /**
@@ -275,7 +233,7 @@ function addAsyncRoutes(arrRoutes: Array<RouteRecordRaw>) {
     if (route.children?.length) {
       // 目录只分组，不渲染RouterView；由布局的插槽直接缓存、过渡实际业务页。
       delete route.component;
-      route.redirect ??= route.children[0].path;
+      route.redirect ??= firstPage(route)?.path ?? route.children[0].path;
       addAsyncRoutes(route.children);
     } else {
       route.component = navigationViews.get(
@@ -319,24 +277,10 @@ function hasAuth(value: string | Array<string>): boolean {
   return hasPerms(value);
 }
 
-function handleTopMenu(route) {
-  if (route?.children && route.children.length > 1) {
-    if (route.redirect) {
-      return route.children.filter(cur => cur.path === route.redirect)[0];
-    } else {
-      return route.children[0];
-    }
-  } else {
-    return route;
-  }
-}
-
-/** 获取所有菜单中的第一个菜单（顶级菜单）*/
+/** 获取所有菜单中的第一个可见页面 */
 function getTopMenu(tag = false): menuType {
-  const topMenu = handleTopMenu(
-    usePermissionStoreHook().wholeMenus[0]?.children[0]
-  );
-  tag && useMultiTagsStoreHook().handleTags("push", topMenu);
+  const topMenu = firstPage(usePermissionStoreHook().wholeMenus[0]) as menuType;
+  if (tag && topMenu) useMultiTagsStoreHook().handleTags("push", topMenu);
   return topMenu;
 }
 
@@ -347,7 +291,6 @@ export {
   filterTree,
   initRouter,
   getTopMenu,
-  addPathMatch,
   isOneOfArray,
   getHistoryMode,
   addAsyncRoutes,
@@ -355,6 +298,5 @@ export {
   findRouteByPath,
   handleAliveRoute,
   formatTwoStageRoutes,
-  formatFlatteningRoutes,
-  filterNoPermissionTree
+  formatFlatteningRoutes
 };

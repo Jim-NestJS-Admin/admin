@@ -71,7 +71,7 @@ export function defaultLanguage(selected: string[], current: unknown) {
 }
 export function useCmsPort(
   source: CrudPort,
-  kind: "site" | "locale",
+  kind: "site" | "locale" | "channel",
   validate: CrudPort["validate"]
 ): CrudPort {
   const { t, te } = useI18n();

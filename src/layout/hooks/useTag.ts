@@ -117,7 +117,7 @@ export function useTags() {
     const currentName = route.name || "";
     const itemName = item.name || "";
 
-    if (isBoolean(route?.meta?.showLink) && route?.meta?.showLink === false) {
+    if (item.query || item.params) {
       if (Object.keys(route.query).length > 0) {
         return currentName === itemName && isEqual(route.query, item.query)
           ? previous

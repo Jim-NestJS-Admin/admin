@@ -326,3 +326,24 @@ export function requiredFields(schema, mode, values, record, cell) {
     )
     .map(item => item.field);
 }
+
+/** 对齐 Element Plus 普通表格的 min-width 算法。多余像素按比例分配，余数给第一列。 */
+export function fitColumnWidths(minimums, available) {
+  const total = minimums.reduce((sum, width) => sum + width, 0);
+  const extra = Math.floor(available) - total;
+  if (!total || extra <= 0) return minimums;
+  let rest = extra;
+  const widths = minimums.map((width, index) => {
+    if (index === 0) return width;
+    const added = Math.floor((width * extra) / total);
+    rest -= added;
+    return width + added;
+  });
+  widths[0] += rest;
+  return widths;
+}
+
+/** 窄面板优先保证数据可滚动查看，临时解除固定，不修改列偏好。 */
+export function canPinColumns(width, selection, actions, pinned) {
+  return width >= 520 && width - (selection ? 48 : 0) - actions - pinned >= 160;
+}

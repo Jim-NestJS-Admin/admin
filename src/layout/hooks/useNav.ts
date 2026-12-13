@@ -19,9 +19,6 @@ import { usePermissionStoreHook } from "@/store/modules/permission";
 import ExitFullscreen from "~icons/ri/fullscreen-exit-fill";
 import Fullscreen from "~icons/ri/fullscreen-fill";
 
-const errorInfo =
-  "The current routing configuration is incorrect, please check the configuration";
-
 export function useNav() {
   const pureApp = useAppStoreHook();
   const routers = useRouter().options.routes;
@@ -80,7 +77,7 @@ export function useNav() {
 
   const { $storage, $config } = useGlobal<GlobalPropertiesApi>();
   const layout = computed(() => {
-    return $storage?.layout?.layout;
+    return pureApp.getLayout;
   });
 
   const title = computed(() => {
@@ -128,17 +125,6 @@ export function useNav() {
     menuRef?.handleResize();
   }
 
-  function resolvePath(route) {
-    if (!route.children) return console.error(errorInfo);
-    const httpReg = /^http(s?):\/\//;
-    const routeChildPath = route.children[0]?.path;
-    if (httpReg.test(routeChildPath)) {
-      return route.path + "/" + routeChildPath;
-    } else {
-      return routeChildPath;
-    }
-  }
-
   function menuSelect(indexPath: string) {
     if (wholeMenus.value.length === 0 || isRemaining(indexPath)) return;
     emitter.emit("changLayoutRoute", indexPath);
@@ -172,7 +158,6 @@ export function useNav() {
     toggleSideBar,
     menuSelect,
     handleResize,
-    resolvePath,
     getLogo,
     isCollapse,
     pureApp,

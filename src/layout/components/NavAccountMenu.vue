@@ -6,19 +6,16 @@ import { useNav } from "@/layout/hooks/useNav";
 import { useUserStoreHook } from "@/store/modules/user";
 import OrganizationSwitch from "@/views/system/OrganizationSwitch.vue";
 import DefaultAvatar from "@/assets/user.jpg";
-import ChevronDown from "~icons/ri/arrow-down-s-line";
 import ProfileIcon from "~icons/ri/user-line";
 import ExchangeIcon from "~icons/ri/exchange-line";
 import LogoutIcon from "~icons/ri/logout-circle-r-line";
-
-defineProps<{ themed?: boolean }>();
 
 const { t } = useI18n();
 const router = useRouter();
 const { logout, username, userAvatar } = useNav();
 const account = useUserStoreHook();
 const organizationOpen = ref(false);
-const expanded = ref(false);
+
 const failedAvatar = ref("");
 const avatar = computed(() =>
   failedAvatar.value === userAvatar.value ? DefaultAvatar : userAvatar.value
@@ -26,20 +23,11 @@ const avatar = computed(() =>
 </script>
 
 <template>
-  <el-dropdown
-    class="nav-account"
-    :class="{ 'nav-account--themed': themed }"
-    trigger="click"
-    placement="bottom-end"
-    popper-class="nav-account-popper"
-    :show-arrow="false"
-    @visible-change="expanded = $event"
-  >
+  <el-dropdown trigger="click" placement="bottom-end">
     <button
-      class="nav-account-trigger"
+      class="el-dropdown-link navbar-bg-hover select-none"
       type="button"
       :aria-label="t('profile.openAccountMenu', { name: username })"
-      :aria-expanded="expanded"
     >
       <img
         :key="avatar"
@@ -48,8 +36,7 @@ const avatar = computed(() =>
         referrerpolicy="no-referrer"
         @error="failedAvatar = userAvatar"
       />
-      <span class="nav-account-name">{{ username }}</span>
-      <ChevronDown class="nav-account-chevron" aria-hidden="true" />
+      <p v-if="username" class="dark:text-white">{{ username }}</p>
     </button>
     <template #dropdown>
       <el-dropdown-menu class="nav-account-menu">
@@ -75,101 +62,48 @@ const avatar = computed(() =>
 </template>
 
 <style scoped>
-.nav-account {
-  flex: 0 0 auto;
-  margin-inline: 4px;
-  color: var(--el-text-color-primary);
-}
-
-.nav-account--themed {
-  color: var(--pure-theme-sub-menu-active-text);
-}
-
-.nav-account-trigger {
+.el-dropdown-link {
   display: flex;
-  gap: 7px;
+  gap: 10px;
   align-items: center;
-  min-width: 0;
-  height: 36px;
-  padding-inline: 6px 8px;
-  color: inherit;
+  height: 48px;
+  padding: 10px;
+  color: var(--el-text-color-primary);
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 0;
 }
 
-.nav-account-trigger:hover,
-.nav-account-trigger[aria-expanded="true"] {
-  background: color-mix(in srgb, currentcolor 7%, transparent);
-  border-color: color-mix(in srgb, currentcolor 10%, transparent);
-}
-
-.nav-account-trigger:focus-visible {
+.el-dropdown-link:focus-visible {
   outline: 2px solid var(--el-color-primary);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
-.nav-account-trigger img {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+.el-dropdown-link img {
+  width: 22px;
+  height: 22px;
   object-fit: cover;
-  background: var(--el-fill-color-light);
   border-radius: 50%;
 }
 
-.nav-account-name {
-  max-width: clamp(48px, 9vw, 112px);
+.el-dropdown-link p {
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
   white-space: nowrap;
 }
 
-.nav-account-chevron,
+.nav-account-menu {
+  min-width: 120px;
+}
+
 .nav-account-icon {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-}
-
-.nav-account-trigger[aria-expanded="true"] .nav-account-chevron {
-  transform: rotate(180deg);
-}
-
-:global(.nav-account-popper.el-popper) {
-  padding: 6px;
-  overflow: hidden;
-  border-radius: 12px;
-  box-shadow: var(--el-box-shadow-light);
-}
-
-.nav-account-menu.el-dropdown-menu {
-  width: min(236px, calc(100vw - 36px));
-}
-
-.nav-account-menu :deep(.el-dropdown-menu__item) {
-  gap: 9px;
-  min-height: 36px;
-  padding: 5px 10px;
-  font-size: 13px;
-  border-radius: 6px;
-}
-
-.nav-account-menu
-  :deep(.el-dropdown-menu__item:not(.is-disabled):is(:hover, :focus)) {
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-}
-
-.nav-account-menu :deep(.el-dropdown-menu__item--divided) {
-  margin: 4px 3px;
+  margin-inline-end: 8px;
 }
 
 @media (width <= 480px) {
-  .nav-account-name {
+  .el-dropdown-link p {
     display: none;
   }
 }

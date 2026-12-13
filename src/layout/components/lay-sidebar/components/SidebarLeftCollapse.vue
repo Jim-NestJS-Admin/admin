@@ -43,7 +43,18 @@ const toggleClick = () => {
 </script>
 
 <template>
-  <div class="left-collapse">
+  <div
+    class="left-collapse"
+    role="button"
+    tabindex="0"
+    :aria-expanded="isActive"
+    :aria-label="
+      isActive ? t('buttons.pureClickCollapse') : t('buttons.pureClickExpand')
+    "
+    @keydown.enter.prevent="toggleClick"
+    @keydown.space.prevent="toggleClick"
+    @click="toggleClick"
+  >
     <IconifyIconOffline
       v-tippy="{
         content: isActive
@@ -56,7 +67,6 @@ const toggleClick = () => {
       :icon="MenuFold"
       :class="[iconClass, themeColor === 'light' ? '' : 'text-primary']"
       :style="{ transform: isActive ? 'none' : 'rotateY(180deg)' }"
-      @click="toggleClick"
     />
   </div>
 </template>
@@ -68,6 +78,7 @@ const toggleClick = () => {
   width: 100%;
   height: 40px;
   line-height: 40px;
+  cursor: pointer;
   box-shadow: 0 0 6px -3px var(--el-color-primary);
 }
 </style>
