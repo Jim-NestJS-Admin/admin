@@ -13,12 +13,15 @@ import { resetSessionViews } from "@/platform/lifecycle";
 import { RequestFailure } from "@/utils/http";
 import description from "./fixtures/t03-user-schema.json";
 const user = useUserStoreHook();
+const params = new URLSearchParams(location.search);
 user.applySession({
   accessToken: "synthetic-browser-only",
   expiresAt: Date.now() + 3600000,
   user: { id: "test", username: "合成测试" },
   organizationId: "test",
-  permissions: ["test-create", "test-update", "test-remove"],
+  permissions: params.has("readonly")
+    ? []
+    : ["test-create", "test-update", "test-remove"],
   menus: []
 });
 const page = ref(),
@@ -36,6 +39,7 @@ let records: CrudRecord[] = Array.from({ length: 32 }, (_, i) => ({
   remark: "仅用于组件验证"
 }));
 const schema = structuredClone(description) as CrudSchema;
+if (params.get("mode") === "virtual") schema.defaultTableMode = "virtual";
 schema.label = "成员列表";
 schema.columns = schema.columns.filter(column =>
   ["username", "nickname", "status"].includes(column.field)

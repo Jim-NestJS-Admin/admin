@@ -18,6 +18,7 @@ import {
   useMediaQuery,
   useNow
 } from "@vueuse/core";
+import { hasPerms } from "@/utils/auth";
 import { onSessionReset } from "@/platform/lifecycle";
 import {
   ElMessage,
@@ -57,6 +58,7 @@ import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
+  canPinColumns,
   cellText,
   columnChoices,
   defaultCell,
@@ -143,10 +145,10 @@ const mobile = useMediaQuery("(max-width: 760px)");
 /** 平板及更窄时左侧树收进「分类筛选」抽屉，让表格占满宽度 */
 const treeInDrawer = useMediaQuery("(max-width: 1024px)");
 /** 列表区本身变窄（窗口窄、左侧面板拉宽）时按紧凑排版：搜索整行、分页精简 */
-const mainEl = ref<HTMLElement>();
-const { width: mainWidth } = useElementSize(mainEl);
+const tableEl = ref<HTMLElement>();
+const { width: tableWidth } = useElementSize(tableEl);
 const compact = computed(
-  () => mobile.value || (mainWidth.value > 0 && mainWidth.value < 640)
+  () => mobile.value || (tableWidth.value > 0 && tableWidth.value < 640)
 );
 const treeOpen = ref(false);
 const activeChild = ref("");
@@ -558,23 +560,32 @@ function autoWidth(column) {
     [...String(column.label ?? "")].length * 14 + (column.sortable ? 52 : 32);
   return Math.max(base, title);
 }
+function allowedAction(
+  action: "info" | "update" | "remove" | "restore" | "purge"
+) {
+  const permission = props.permissions?.[action];
+  return !!(
+    permission &&
+    (action === "info" || props.port[action]) &&
+    schema.value?.api.includes(action === "remove" ? "delete" : action) &&
+    hasPerms(permission)
+  );
+}
+const canRemove = computed(() => allowedAction("remove"));
 const showSelection = computed(() =>
   recycledView.value
-    ? !!(
-        (props.port.restore && props.permissions?.restore) ||
-        (props.port.purge && props.permissions?.purge)
-      )
-    : !!(props.port.remove && props.permissions?.remove)
+    ? allowedAction("restore") || allowedAction("purge")
+    : canRemove.value
+);
+const customActions = !!(slots["row-actions"] || slots["row-actions-extra"]);
+const actionCount = computed(
+  () =>
+    [allowedAction("info"), allowedAction("update"), canRemove.value].filter(
+      Boolean
+    ).length
 );
 const showActions = computed(
-  () =>
-    !recycledView.value &&
-    !!(
-      slots["row-actions"] ||
-      props.port.update ||
-      props.port.remove ||
-      props.permissions?.info
-    )
+  () => !recycledView.value && (customActions || actionCount.value > 0)
 );
 function sortable(column: CrudColumn) {
   return (
@@ -610,16 +621,24 @@ const virtualColumns = computed(() => [
       ]
     : [])
 ]);
-/** 操作列宽度：按实际会出现的按钮数 */
+/** 保留专用插槽的宽度约定，默认操作按当前可用按钮数留位。 */
 const actionWidth = computed(() => {
-  if (slots["row-actions"] || slots["row-actions-extra"])
-    return props.rowActionsWidth ?? 300;
-  const count =
-    (props.permissions?.info && schema.value?.api.includes("info") ? 1 : 0) +
-    (props.port.update && schema.value?.api.includes("update") ? 1 : 0) +
-    (props.port.remove && schema.value?.api.includes("delete") ? 1 : 0);
-  return Math.max(90, count * 66 + 14);
+  if (!showActions.value) return 0;
+  if (customActions) return props.rowActionsWidth ?? 300;
+  return Math.max(90, actionCount.value * 66 + 14);
 });
+const pinColumns = computed(() =>
+  canPinColumns(
+    tableWidth.value,
+    showSelection.value,
+    actionWidth.value,
+    visibleColumns.value.reduce(
+      (sum, column) =>
+        sum + (column.fixed ? (column.width ?? autoWidth(column)) : 0),
+      0
+    )
+  )
+);
 async function confirmRemove(ids: string[]) {
   if (props.batchRemoveLimit && ids.length > props.batchRemoveLimit) {
     ElMessage.warning(
@@ -738,11 +757,18 @@ defineExpose({
       <span v-else class="crud-muted">{{ display(row, column) }}</span>
     </DefineListCell>
     <DefineRowActions v-slot="{ row }">
-      <slot name="row-actions" :row="row" :disabled="saving">
+      <slot
+        name="row-actions"
+        :row="row"
+        :disabled="saving"
+        :size="choices.density"
+      >
         <el-button
           v-if="permissions?.info && schema.api.includes('info')"
           v-perm="permissions.info"
           link
+          class="reset-margin"
+          :size="choices.density"
           type="primary"
           :icon="useRenderIcon(ViewIcon)"
           :disabled="saving"
@@ -753,6 +779,8 @@ defineExpose({
           v-if="port.update && schema.api.includes('update')"
           v-perm="permissions?.update ?? []"
           link
+          class="reset-margin"
+          :size="choices.density"
           type="primary"
           :icon="useRenderIcon(EditIcon)"
           :disabled="saving"
@@ -763,6 +791,8 @@ defineExpose({
           v-if="port.remove && schema.api.includes('delete')"
           v-perm="permissions?.remove ?? []"
           link
+          class="reset-margin"
+          :size="choices.density"
           type="danger"
           :icon="useRenderIcon(DeleteIcon)"
           :disabled="saving"
@@ -770,7 +800,12 @@ defineExpose({
           >{{ t("crud.remove") }}</el-button
         >
       </slot>
-      <slot name="row-actions-extra" :row="row" :disabled="saving" />
+      <slot
+        name="row-actions-extra"
+        :row="row"
+        :disabled="saving"
+        :size="choices.density"
+      />
     </DefineRowActions>
     <el-splitter
       v-if="schema"
@@ -791,7 +826,6 @@ defineExpose({
       </el-splitter-panel>
       <el-splitter-panel>
         <div
-          ref="mainEl"
           class="crud-main"
           :class="{ 'is-compact': compact, 'is-embedded': !fill }"
         >
@@ -1121,6 +1155,7 @@ defineExpose({
                 class="crud-error"
               />
               <div
+                ref="tableEl"
                 class="crud-table"
                 :class="{
                   'crud-table-bounded':
@@ -1134,7 +1169,8 @@ defineExpose({
                   :columns="virtualColumns"
                   :name-field="rowTree?.nameField"
                   :selectable="showSelection"
-                  :action-width="showActions ? actionWidth : 0"
+                  :action-width="actionWidth"
+                  :pin-columns="pinColumns"
                   :density="choices.density"
                   :loading="loading"
                   :expand-all="expandTree"
@@ -1168,9 +1204,7 @@ defineExpose({
                     hasChildren: '__crudTreeHasChildren'
                   }"
                   :height="fill || resultFullscreen ? '100%' : undefined"
-                  :size="
-                    choices.density === 'default' ? undefined : choices.density
-                  "
+                  :size="choices.density"
                   :header-cell-style="{
                     background: 'var(--el-fill-color-light)',
                     color: 'var(--el-text-color-primary)'
@@ -1193,7 +1227,7 @@ defineExpose({
                     :prop="column.field"
                     :label="column.label"
                     :min-width="column.width ?? autoWidth(column)"
-                    :fixed="column.fixed"
+                    :fixed="pinColumns && column.fixed"
                     :align="column.align ?? columnAlign(column)"
                     :header-align="column.headerAlign ?? 'center'"
                     show-overflow-tooltip
@@ -1230,7 +1264,7 @@ defineExpose({
                   <el-table-column
                     v-if="showActions"
                     :label="t('crud.actions')"
-                    fixed="right"
+                    :fixed="pinColumns ? 'right' : false"
                     :width="actionWidth"
                     align="center"
                   >
@@ -1240,9 +1274,8 @@ defineExpose({
                   </el-table-column>
                 </el-table>
               </div>
-              <footer class="crud-pagination">
+              <footer v-if="!fullTree" class="crud-pagination">
                 <el-pagination
-                  v-if="!fullTree"
                   v-model:current-page="query.pageNumber"
                   v-model:page-size="query.pageSize"
                   background
@@ -1252,7 +1285,8 @@ defineExpose({
                       .sort((a, b) => a - b)
                   "
                   :total="total"
-                  :size="choices.density === 'small' ? 'small' : 'default'"
+                  :size="choices.density"
+                  :pager-count="compact ? 5 : 7"
                   :layout="
                     mobile
                       ? 'prev, pager, next'
@@ -1561,6 +1595,24 @@ defineExpose({
   }
 }
 
+/* 窄面板把工具放回标题右侧，业务按钮另起一行，给数据多留一行空间。 */
+@container (width < 560px) {
+  .crud-toolbar .crud-result-identity {
+    flex: 1;
+  }
+
+  .crud-result-identity h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .crud-actions {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
 /* 详情：标签列固定宽度、浅灰底，值列铺满；下面的页签（关联数据）留出间距 */
 .crud-info {
   margin-bottom: 20px;
@@ -1592,7 +1644,7 @@ defineExpose({
   width: 100%;
 }
 
-/* 整体：撑满内容区，只有表格内部滚动（cool 结构：左侧树卡片 + 右侧一张卡片） */
+/* 整体撑满内容区，树、查询区和结果卡独立布局。 */
 .crud-page {
   min-height: 0;
   overflow: hidden;
@@ -1694,7 +1746,8 @@ defineExpose({
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: 0 16px 12px;
+  padding: 0 8px 8px;
+  container-type: inline-size;
   border: 1px solid var(--el-border-color-lighter);
 }
 
@@ -1711,7 +1764,7 @@ defineExpose({
   gap: 8px;
   align-items: center;
   min-height: 60px;
-  padding: 8px 0;
+  padding: 8px;
 }
 
 .crud-result-identity {
@@ -1724,8 +1777,8 @@ defineExpose({
 
 .crud-result-identity h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--el-font-size-medium);
+  font-weight: bold;
 }
 
 .crud-scope {
@@ -1867,8 +1920,8 @@ defineExpose({
 .crud-pagination {
   display: flex;
   flex-shrink: 0;
-  justify-content: flex-end;
-  padding-top: 12px;
+  justify-content: safe flex-end;
+  padding: 12px 8px 4px;
   overflow-x: auto;
 }
 
@@ -1900,17 +1953,12 @@ defineExpose({
 }
 
 @media (width <= 760px) {
-  .crud-query-panel,
-  .crud-results {
-    padding-inline: 10px;
-  }
-
   .crud-query-panel {
-    padding-block: 8px;
+    padding: 8px 10px;
   }
 
-  .crud-result-identity {
-    flex-basis: 100%;
+  .crud-toolbar {
+    padding-inline: 2px;
   }
 
   .crud-quick-filter {

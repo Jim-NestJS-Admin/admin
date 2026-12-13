@@ -12,6 +12,8 @@ import {
   type ColumnSortParams,
   type TableV2Instance
 } from "element-plus";
+import DCaret from "~icons/ep/d-caret";
+import { fitColumnWidths } from "./model.mjs";
 import { treeSelection, walkTreeRows } from "./tree.mjs";
 import type {
   CrudChoices,
@@ -32,6 +34,7 @@ const props = defineProps<{
   loading: boolean;
   selectable: boolean;
   actionWidth: number;
+  pinColumns: boolean;
   expandAll?: boolean;
   sort?: { field: string; direction: "asc" | "desc" };
 }>();
@@ -44,7 +47,7 @@ const { t: elementText } = useLocale();
 const host = ref<HTMLElement>();
 const table = ref<TableV2Instance>();
 const { width, height } = useElementSize(host);
-const densityHeight = { small: 36, default: 44, large: 52 };
+const densityHeight = { small: 32, default: 42, large: 50 };
 const scrollbarSize = 8;
 const selectionKey = "__selection";
 const actionsKey = "__actions";
@@ -117,12 +120,22 @@ const fixedDirections = {
   right: TableV2FixedDir.RIGHT
 };
 const tableColumns = computed(() => {
-  const columns: Column[] = props.columns.map(column => ({
+  const widths = fitColumnWidths(
+    props.columns.map(column => column.width),
+    width.value -
+      scrollbarSize -
+      (props.selectable ? 48 : 0) -
+      props.actionWidth
+  );
+  const columns: Column[] = props.columns.map((column, index) => ({
     key: column.field,
     dataKey: column.field,
     title: column.label,
-    width: column.width,
-    fixed: column.fixed ? fixedDirections[column.fixed] : undefined,
+    width: widths[index],
+    fixed:
+      props.pinColumns && column.fixed
+        ? fixedDirections[column.fixed]
+        : undefined,
     align:
       (column.align ?? (centeredTypes.has(column.type) ? "center" : "left")) ===
       "center"
@@ -145,18 +158,9 @@ const tableColumns = computed(() => {
       key: actionsKey,
       title: t("crud.actions"),
       width: props.actionWidth,
-      fixed: width.value >= 520 ? TableV2FixedDir.RIGHT : undefined,
+      fixed: props.pinColumns ? TableV2FixedDir.RIGHT : undefined,
       align: TableV2Alignment.CENTER
     });
-  const total = columns.reduce((sum, column) => sum + column.width, 0);
-  const flexible =
-    columns.find(column => !column.fixed && column.source) ??
-    columns.find(column => column.key === treeKey);
-  if (flexible)
-    flexible.width += Math.max(
-      0,
-      Math.floor(width.value) - scrollbarSize - total
-    );
   return columns;
 });
 
@@ -200,6 +204,7 @@ function headerCellProps({ column }: { column: Column }) {
       v-if="width > 0 && height > densityHeight[density]"
       ref="table"
       fixed
+      :class="density === 'small' ? 'is-compact-density' : ''"
       row-key="id"
       :columns="tableColumns"
       :data="data"
@@ -233,6 +238,11 @@ function headerCellProps({ column }: { column: Column }) {
         >
           {{ column.title }}
         </span>
+        <DCaret
+          v-if="column.sortable && column.key !== sortBy.key"
+          aria-hidden="true"
+          class="sort-hint"
+        />
       </template>
       <template #cell="{ column, rowData }">
         <el-checkbox
@@ -279,6 +289,23 @@ function headerCellProps({ column }: { column: Column }) {
   --el-table-header-text-color: var(--el-text-color-primary);
 
   color: var(--el-table-text-color);
+}
+
+.crud-virtual-table :deep(.el-table-v2.is-compact-density) {
+  font-size: var(--el-font-size-extra-small);
+}
+
+.sort-hint,
+.crud-virtual-table :deep(.el-table-v2__sort-icon.is-sorting) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 4px;
+  color: var(--el-color-primary);
+}
+
+.sort-hint {
+  color: var(--el-text-color-placeholder);
 }
 
 .crud-tree-empty {
