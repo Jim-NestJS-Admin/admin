@@ -263,6 +263,8 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  basicInfo: Basic information
+  recordInfo: Record information
   generatedHint: Generated when saved
   title: Records
   add: Add

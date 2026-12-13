@@ -263,6 +263,8 @@ admin:
   accountPlaceholder: 请输入账号
   passwordPlaceholder: 请输入密码
 crud:
+  basicInfo: 基本信息
+  recordInfo: 记录信息
   generatedHint: 保存后自动生成
   title: 数据列表
   add: 新增

@@ -833,13 +833,18 @@ function cell(row: CrudRecord, field: string): CrudCell {
 }
 
 .side-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: var(--el-font-size-base);
-  font-weight: normal;
+  font-weight: 600;
   color: var(--el-text-color-primary);
+  white-space: nowrap;
 }
 
 .side-actions {
   display: flex;
+  flex: none;
   align-items: center;
 }
 
@@ -862,6 +867,12 @@ function cell(row: CrudRecord, field: string): CrudCell {
 .side-tree :deep(.el-tree-node__content) {
   height: 36px;
   border-radius: 6px;
+}
+
+.side-tree :deep(.el-tree-node.is-current > .el-tree-node__content) {
+  font-weight: 600;
+  color: var(--nav-tab-text, var(--el-color-primary));
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
 }
 
 .system-resource :deep(.el-dialog .el-select),

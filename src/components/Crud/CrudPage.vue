@@ -54,6 +54,7 @@ import DictionaryValue from "./DictionaryValue.vue";
 import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
+import CrudRecordDetails from "./CrudRecordDetails.vue";
 import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
@@ -127,7 +128,7 @@ const props = withDefaults(
   }>(),
   { fill: true }
 );
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const slots = useSlots();
 const [DefineListCell, RenderListCell] = createReusableTemplate<{
   row: CrudRecord;
@@ -143,7 +144,11 @@ const headStyle = useHeadStyle();
 const treePaneSize = "220px";
 const mobile = useMediaQuery("(max-width: 760px)");
 /** 平板及更窄时左侧树收进「分类筛选」抽屉，让表格占满宽度 */
-const treeInDrawer = useMediaQuery("(max-width: 1024px)");
+const tablet = useMediaQuery("(max-width: 1024px)");
+const { width: pageWidth } = useElementSize(pageEl);
+const treeInDrawer = computed(
+  () => tablet.value || (pageWidth.value > 0 && pageWidth.value < 760)
+);
 /** 列表区本身变窄（窗口窄、左侧面板拉宽）时按紧凑排版：搜索整行、分页精简 */
 const tableEl = ref<HTMLElement>();
 const { width: tableWidth } = useElementSize(tableEl);
@@ -151,6 +156,9 @@ const compact = computed(
   () => mobile.value || (tableWidth.value > 0 && tableWidth.value < 640)
 );
 const treeOpen = ref(false);
+watch(treeInDrawer, inDrawer => {
+  if (!inDrawer) treeOpen.value = false;
+});
 const activeChild = ref("");
 const keywordDraft = ref("");
 const advancedReset = ref(0);
@@ -220,6 +228,10 @@ watch(
   value => (keywordDraft.value = value)
 );
 watch(recycledView, () => (keywordDraft.value = query.search));
+const selectedIds = computed(() => new Set(selected.value));
+function rowClass({ row }: { row: CrudRecord }) {
+  return selectedIds.value.has(String(row.id)) ? "crud-selected" : "";
+}
 const quickFilter = computed(() => {
   const filter = props.quickFilter;
   if (!filter || recycledView.value) return undefined;
@@ -241,6 +253,25 @@ function setQuickFilter(value: unknown) {
   const field = quickFilter.value?.field;
   if (field)
     void view.filter(field, typeof value === "boolean" ? value : undefined);
+}
+const appliedFilters = computed(
+  () =>
+    [
+      !!query.search,
+      !recycledView.value && !!query.advanced,
+      quickFilterValue.value !== undefined
+    ].filter(Boolean).length
+);
+function resetSearch() {
+  keywordDraft.value = "";
+  query.search = "";
+  if (!recycledView.value) {
+    query.advanced = undefined;
+    advancedReset.value++;
+  }
+  // 仅清理查询栏的条件，保留左侧树和业务插槽的范围。
+  if (quickFilter.value) delete query.equality[quickFilter.value.field];
+  void view.search();
 }
 function submitKeyword(value: string) {
   query.search = value.trim();
@@ -625,7 +656,8 @@ const virtualColumns = computed(() => [
 const actionWidth = computed(() => {
   if (!showActions.value) return 0;
   if (customActions) return props.rowActionsWidth ?? 300;
-  return Math.max(90, actionCount.value * 66 + 14);
+  const perAction = locale.value.startsWith("en") ? 78 : 66;
+  return Math.max(90, actionCount.value * perAction + 14);
 });
 const pinColumns = computed(() =>
   canPinColumns(
@@ -835,7 +867,7 @@ defineExpose({
               quickFilter ||
               (!recycledView && query.advanced)
             "
-            class="crud-query-panel"
+            class="crud-query-panel crud-card"
           >
             <div
               v-if="schema.actions.page?.keyWords.length || quickFilter"
@@ -888,14 +920,20 @@ defineExpose({
                 </el-button>
               </form>
             </div>
-            <div
-              v-if="query.search || (!recycledView && query.advanced)"
-              class="crud-query-tags"
-            >
+            <div v-if="appliedFilters" class="crud-query-tags">
+              <el-tag
+                v-if="quickFilter && quickFilterValue !== undefined"
+                closable
+                effect="light"
+                @close="setQuickFilter(undefined)"
+              >
+                {{ quickFilter.label }} ·
+                {{ quickFilterValue ? quickFilter.on : quickFilter.off }}
+              </el-tag>
               <el-tag
                 v-if="query.search"
                 closable
-                effect="plain"
+                effect="light"
                 :aria-label="
                   t('crud.appliedKeyword', { keyword: query.search })
                 "
@@ -908,10 +946,17 @@ defineExpose({
               <el-tag
                 v-if="!recycledView && query.advanced"
                 closable
-                effect="plain"
+                effect="light"
                 @close="clearAdvanced"
               >
                 {{ t("query.title") }}</el-tag
+              >
+              <el-button
+                v-if="appliedFilters > 1"
+                link
+                type="primary"
+                @click="resetSearch"
+                >{{ t("crud.resetSearch") }}</el-button
               >
             </div>
           </div>
@@ -927,7 +972,7 @@ defineExpose({
             >
               <div class="crud-toolbar">
                 <div class="crud-result-identity">
-                  <h2>{{ schema.label }}</h2>
+                  <h2 :title="schema.label">{{ schema.label }}</h2>
                   <span
                     v-if="scopeLabel && !recycledView"
                     class="crud-scope"
@@ -1060,6 +1105,7 @@ defineExpose({
                   >
                     <AdvancedQuery
                       :key="advancedReset"
+                      :active="!!query.advanced"
                       :schema="schema"
                       @apply="
                         value => {
@@ -1205,10 +1251,7 @@ defineExpose({
                   }"
                   :height="fill || resultFullscreen ? '100%' : undefined"
                   :size="choices.density"
-                  :header-cell-style="{
-                    background: 'var(--el-fill-color-light)',
-                    color: 'var(--el-text-color-primary)'
-                  }"
+                  :row-class-name="rowClass"
                   @selection-change="
                     selected = $event.map(row => String(row.id))
                   "
@@ -1288,7 +1331,7 @@ defineExpose({
                   :size="choices.density"
                   :pager-count="compact ? 5 : 7"
                   :layout="
-                    mobile
+                    mobile || (tableWidth > 0 && tableWidth < 440)
                       ? 'prev, pager, next'
                       : compact
                         ? 'total, prev, pager, next'
@@ -1335,6 +1378,9 @@ defineExpose({
             : 'min(720px, 96vw)'
       "
       class="crud-editor"
+      :class="{
+        'crud-default-detail': editor.readOnly && !slots['detail-content']
+      }"
       :title="
         editor.readOnly && detailTitle
           ? detailTitle
@@ -1388,7 +1434,6 @@ defineExpose({
         }"
       >
         <div class="crud-editor-main">
-          <!-- 详情：两列描述列表（Pure / Element 的 Descriptions），值和列表显示一致 -->
           <template v-if="editor.readOnly && editor.record">
             <slot
               name="detail-content"
@@ -1397,63 +1442,56 @@ defineExpose({
               :items="infoItems"
               :display="display"
             >
-              <el-descriptions
-                class="crud-info"
-                :column="mobile ? 1 : 2"
-                border
-              >
-                <el-descriptions-item
-                  v-for="item in infoItems"
-                  :key="item.field"
-                  :label="item.label"
-                  :span="item.wide && !mobile ? 2 : 1"
-                  label-class-name="crud-info-label"
+              <CrudRecordDetails v-slot="{ item }" :items="infoItems">
+                <span
+                  v-if="readCell(editor.record, item.field).state === 'masked'"
+                  class="crud-muted"
+                  >{{ display(editor.record, item) }}</span
                 >
-                  <slot
-                    v-if="slots[`detail-${item.field}`]"
-                    :name="`detail-${item.field}`"
-                    :record="editor.record"
-                    :field="item.field"
-                  />
-                  <DictionaryValue
-                    v-else-if="item.dict"
-                    :cell="readCell(editor.record, item.field)"
-                    :options="schema.dictionaries[item.dict]"
-                    :text="display(editor.record, item)"
-                  />
-                  <el-tag
-                    v-else-if="
-                      item.type === 'boolean' &&
-                      readCell(editor.record, item.field).state === 'visible' &&
-                      typeof readCell(editor.record, item.field).display ===
-                        'boolean'
-                    "
-                    size="small"
-                    effect="light"
-                    :type="
-                      readCell(editor.record, item.field).display
-                        ? 'success'
-                        : 'info'
-                    "
-                    >{{ display(editor.record, item) }}</el-tag
-                  >
-                  <el-avatar
-                    v-else-if="
-                      imageUrl(readCell(editor.record, item.field).display)
-                    "
-                    :size="40"
-                    :src="imageUrl(readCell(editor.record, item.field).display)"
-                  />
-                  <span
-                    v-else
-                    :class="{
-                      'crud-muted':
-                        readCell(editor.record, item.field).state !== 'visible'
-                    }"
-                    >{{ display(editor.record, item) }}</span
-                  >
-                </el-descriptions-item>
-              </el-descriptions>
+                <slot
+                  v-else-if="slots[`detail-${item.field}`]"
+                  :name="`detail-${item.field}`"
+                  :record="editor.record"
+                  :field="item.field"
+                />
+                <DictionaryValue
+                  v-else-if="item.dict"
+                  :cell="readCell(editor.record, item.field)"
+                  :options="schema.dictionaries[item.dict]"
+                  :text="display(editor.record, item)"
+                />
+                <el-tag
+                  v-else-if="
+                    item.type === 'boolean' &&
+                    readCell(editor.record, item.field).state === 'visible' &&
+                    typeof readCell(editor.record, item.field).display ===
+                      'boolean'
+                  "
+                  size="small"
+                  effect="light"
+                  :type="
+                    readCell(editor.record, item.field).display
+                      ? 'success'
+                      : 'info'
+                  "
+                  >{{ display(editor.record, item) }}</el-tag
+                >
+                <el-avatar
+                  v-else-if="
+                    imageUrl(readCell(editor.record, item.field).display)
+                  "
+                  :size="40"
+                  :src="imageUrl(readCell(editor.record, item.field).display)"
+                />
+                <span
+                  v-else
+                  :class="{
+                    'crud-muted':
+                      readCell(editor.record, item.field).display == null
+                  }"
+                  >{{ display(editor.record, item) }}</span
+                >
+              </CrudRecordDetails>
             </slot>
           </template>
           <div v-else @submit.prevent="!invalidSchedule && view.save()">
@@ -1597,36 +1635,30 @@ defineExpose({
 
 /* 窄面板把工具放回标题右侧，业务按钮另起一行，给数据多留一行空间。 */
 @container (width < 560px) {
+  .crud-results .crud-toolbar {
+    padding-inline: 2px;
+  }
+
   .crud-toolbar .crud-result-identity {
     flex: 1;
   }
 
   .crud-result-identity h2 {
+    flex-shrink: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .crud-results .crud-pagination {
+    justify-content: safe center;
   }
 
   .crud-actions {
     flex-basis: 100%;
     order: 1;
   }
-}
-
-/* 详情：标签列固定宽度、浅灰底，值列铺满；下面的页签（关联数据）留出间距 */
-.crud-info {
-  margin-bottom: 20px;
-}
-
-.crud-info :deep(.crud-info-label) {
-  width: 120px;
-  font-weight: normal;
-  color: var(--el-text-color-secondary);
-  white-space: nowrap;
-}
-
-.crud-info :deep(.el-descriptions__content) {
-  word-break: break-all;
 }
 
 .crud-editor-form {
@@ -1665,7 +1697,8 @@ defineExpose({
 
 .crud-card {
   background: var(--el-bg-color);
-  border-radius: var(--el-border-radius-base);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
 }
 
 .crud-tree {
@@ -1676,7 +1709,7 @@ defineExpose({
 .crud-main {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   height: 100%;
   min-height: 0;
@@ -1688,10 +1721,13 @@ defineExpose({
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 12px 16px;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--el-border-radius-base);
+  padding: 9px 16px;
+
+  :deep(.el-input__wrapper),
+  :deep(.el-select__wrapper),
+  :deep(.el-button) {
+    border-radius: 6px;
+  }
 }
 
 .crud-main.is-embedded .crud-query-panel {
@@ -1708,15 +1744,16 @@ defineExpose({
 
 .crud-keyword-form {
   display: flex;
-  flex: 0 1 auto;
+  flex: 1 1 268px;
   gap: 8px;
   align-items: center;
   min-width: 0;
+  max-width: 438px;
 }
 
 .crud-keyword {
   flex: 1;
-  width: 340px;
+  width: auto;
   min-width: 0;
 }
 
@@ -1728,6 +1765,7 @@ defineExpose({
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  align-items: center;
   min-width: 0;
 }
 
@@ -1748,7 +1786,6 @@ defineExpose({
   min-height: 0;
   padding: 0 8px 8px;
   container-type: inline-size;
-  border: 1px solid var(--el-border-color-lighter);
 }
 
 .crud-results.is-fullscreen {
@@ -1763,8 +1800,8 @@ defineExpose({
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  min-height: 60px;
-  padding: 8px;
+  min-height: calc(var(--crud-control-height, 32px) + 24px);
+  padding: 10px 8px;
 }
 
 .crud-result-identity {
@@ -1778,18 +1815,21 @@ defineExpose({
 .crud-result-identity h2 {
   margin: 0;
   font-size: var(--el-font-size-medium);
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
 }
 
 .crud-scope {
   min-width: 0;
-  padding-inline-start: 10px;
+  padding: 3px 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 12px;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-regular);
   white-space: nowrap;
-  border-inline-start: 1px solid var(--el-border-color-lighter);
+  background: var(--el-fill-color-light);
+  border-radius: 5px;
 }
 
 .crud-actions {
@@ -1797,6 +1837,10 @@ defineExpose({
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.crud-actions :deep(.el-button:not(.is-link)) {
+  border-radius: 6px;
 }
 
 .crud-actions:empty {
@@ -1814,7 +1858,8 @@ defineExpose({
 }
 
 .crud-main.is-compact .crud-keyword-form {
-  flex: 1 1 200px;
+  flex: 1 1 235px;
+  max-width: none;
 }
 
 .crud-input-btn {
@@ -1856,19 +1901,21 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
+  width: 28px;
   height: var(--crud-control-height, 32px);
   padding: 0;
-  color: var(--el-text-color-primary);
+  color: var(--el-text-color-regular);
   cursor: pointer;
   background: transparent;
   border: none;
   border-radius: var(--el-border-radius-base);
 }
 
-.crud-table-tools :deep(.crud-addon:hover),
+.crud-table-tools :deep(.crud-addon.has-filter),
+.crud-table-tools :deep(.crud-addon:hover:not(:disabled)),
 .crud-table-tools :deep(.crud-addon:focus-visible) {
-  color: var(--el-color-primary);
+  color: var(--nav-tab-text, var(--el-color-primary));
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
 }
 
 .crud-table-tools :deep(.crud-addon:disabled) {
@@ -1899,6 +1946,44 @@ defineExpose({
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  border-radius: 6px 6px 0 0;
+
+  /* 共用表头、行反馈及固定列底色，不干预虚拟列表的定位和高度。 */
+  :deep(.el-table),
+  :deep(.el-table-v2) {
+    --el-table-header-bg-color: var(--el-fill-color-light);
+    --el-table-header-text-color: var(--el-text-color-regular);
+    --el-table-border-color: var(--el-border-color-lighter);
+    --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
+    --crud-row-selected: var(--nav-tab-bg, var(--el-color-primary-light-9));
+  }
+
+  :deep(.el-table-v2__header-wrapper),
+  :deep(.el-table-v2__header-row) {
+    background-color: var(--el-table-header-bg-color);
+  }
+
+  :deep(.el-table th.el-table__cell),
+  :deep(.el-table-v2__header-row .el-table-v2__header-cell) {
+    font-weight: 600;
+    background-color: var(--el-table-header-bg-color);
+  }
+
+  :deep(.el-table__row.crud-selected > td.el-table__cell),
+  :deep(.el-table-v2__row.crud-selected) {
+    --el-table-row-hover-bg-color: var(--crud-row-selected);
+
+    background-color: var(--crud-row-selected);
+  }
+
+  :deep(.el-table__inner-wrapper::before) {
+    display: none;
+  }
+
+  :deep(.el-table-v2__header-cell:focus-visible) {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: -2px;
+  }
 }
 
 .crud-table-bounded {
@@ -1907,7 +1992,7 @@ defineExpose({
 }
 
 .crud-muted {
-  color: var(--el-text-color-placeholder);
+  color: var(--el-text-color-secondary);
 }
 
 .crud-virtual-cell {
@@ -1921,8 +2006,25 @@ defineExpose({
   display: flex;
   flex-shrink: 0;
   justify-content: safe flex-end;
-  padding: 12px 8px 4px;
+  padding: 10px 8px 2px;
   overflow-x: auto;
+  border-top: 1px solid var(--el-border-color-lighter);
+
+  :deep(.el-pagination.is-background .el-pager li),
+  :deep(.el-pagination.is-background button) {
+    background: transparent;
+    border-radius: 6px;
+  }
+
+  :deep(.el-pagination.is-background .el-pager li.is-active) {
+    font-weight: 600;
+    color: var(--nav-tab-text, var(--el-color-primary));
+    background: var(--nav-tab-bg, var(--el-color-primary-light-9));
+  }
+}
+
+.crud-main.is-compact .crud-query-panel {
+  padding: 8px 10px;
 }
 
 .crud-unavailable {
@@ -1932,6 +2034,44 @@ defineExpose({
   align-items: flex-start;
   padding: 16px;
   background: var(--el-bg-color);
+}
+</style>
+
+<style lang="scss">
+.crud-default-detail {
+  .el-dialog__title,
+  .el-drawer__title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  &.el-dialog {
+    --el-dialog-padding-primary: 20px;
+
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - min(8vh, 48px) - 24px);
+    margin-block: min(8vh, 48px) 24px;
+    border-radius: 12px;
+  }
+
+  > .el-dialog__body {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  > .el-dialog__header {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  > .el-dialog__footer {
+    padding-top: 14px;
+    margin-top: 6px;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
 }
 </style>
 
@@ -1953,16 +2093,8 @@ defineExpose({
 }
 
 @media (width <= 760px) {
-  .crud-query-panel {
-    padding: 8px 10px;
-  }
-
-  .crud-toolbar {
-    padding-inline: 2px;
-  }
-
   .crud-quick-filter {
-    width: 100px;
+    flex: 1 0 112px;
   }
 
   .crud-editor-layout {
