@@ -13,6 +13,7 @@ import CrudPage from "@/components/Crud/CrudPage.vue";
 import { defaultCell } from "@/components/Crud/model.mjs";
 import type { CrudCell, CrudRecord, CrudPort } from "@/components/Crud/types";
 import { formats, previewType, readableSize } from "./model";
+import FileDetail from "./FileDetail.vue";
 defineOptions({ name: "FileAssets" });
 const PdfPreview = defineAsyncComponent(() => import("./PdfPreview.vue"));
 const { t } = useI18n();
@@ -93,16 +94,18 @@ function download(target: string, name: string) {
   link.download = name;
   link.click();
 }
-async function open(row: CrudRecord, preview: boolean) {
+async function open(row: CrudRecord, preview: boolean, cached?: Blob) {
   close();
   const controller = (downloadRequest = new AbortController());
   const id = String(row.id);
   pending.value = id;
   try {
-    const data = await api.fileAssetDownload(
-      { body: { id } },
-      { signal: controller.signal }
-    );
+    const data =
+      cached ??
+      (await api.fileAssetDownload(
+        { body: { id } },
+        { signal: controller.signal }
+      ));
     if (controller.signal.aborted) return;
     const name = String(cell(row, "name").display ?? "file");
     if (!preview) {
@@ -130,6 +133,9 @@ async function open(row: CrudRecord, preview: boolean) {
     :port="port"
     :permissions="generated.permissions"
     page-key="file:asset"
+    :detail-title="t('fileCenter.detail')"
+    detail-width="min(800px, 96vw)"
+    hide-detail-footer
     :cell="cell"
     :row-actions-width="236"
   >
@@ -147,6 +153,16 @@ async function open(row: CrudRecord, preview: boolean) {
           }}</el-button></el-tooltip
         >
       </el-upload>
+    </template>
+    <template #detail-content="{ record, items, display }">
+      <FileDetail
+        :key="String(record.id)"
+        :record="record"
+        :items="items"
+        :display="display"
+        @preview="open(record, true, $event)"
+        @download="open(record, false, $event)"
+      />
     </template>
     <template #row-actions-extra="{ row }">
       <el-button

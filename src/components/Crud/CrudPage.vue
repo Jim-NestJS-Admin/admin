@@ -102,6 +102,8 @@ const props = withDefaults(
     rowActionsWidth?: number;
     /** 只读详情可省略底部关闭，仍保留右上角关闭与Esc。 */
     hideDetailFooter?: boolean;
+    detailTitle?: string;
+    detailWidth?: string;
     /** 树形列表默认折叠，筛选命中的分支仍自动展开。 */
     collapseTree?: boolean;
     extraColumns?: readonly CrudExtraColumn[];
@@ -1277,31 +1279,37 @@ defineExpose({
       :model-value="editor.open"
       :append-to-body="resultFullscreen"
       :width="
-        schema?.children?.length ||
-        slots['editor-related'] ||
-        slots['detail-content']
-          ? 'min(1080px, 96vw)'
-          : 'min(720px, 96vw)'
+        editor.readOnly && detailWidth
+          ? detailWidth
+          : schema?.children?.length ||
+              slots['editor-related'] ||
+              slots['detail-content']
+            ? 'min(1080px, 96vw)'
+            : 'min(720px, 96vw)'
       "
       class="crud-editor"
       :title="
-        t(
-          editor.readOnly
-            ? 'crud.infoOf'
-            : editor.mode === 'add'
-              ? 'crud.addOf'
-              : 'crud.editOf',
-          { name: schema?.label ?? '' }
-        )
+        editor.readOnly && detailTitle
+          ? detailTitle
+          : t(
+              editor.readOnly
+                ? 'crud.infoOf'
+                : editor.mode === 'add'
+                  ? 'crud.addOf'
+                  : 'crud.editOf',
+              { name: schema?.label ?? '' }
+            )
       "
       :size="
         mobile
           ? '100%'
-          : schema?.children?.length ||
-              slots['editor-related'] ||
-              slots['detail-content']
-            ? 'min(1080px, 92vw)'
-            : '560px'
+          : editor.readOnly && detailWidth
+            ? detailWidth
+            : schema?.children?.length ||
+                slots['editor-related'] ||
+                slots['detail-content']
+              ? 'min(1080px, 92vw)'
+              : '560px'
       "
       :close-on-click-modal="!saving"
       :close-on-press-escape="!saving"

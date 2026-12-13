@@ -901,6 +901,9 @@ forms:
     email: Email
     url: URL
 fileCenter:
+  detail: File details
+  more: More information
+  enlarge: Open full preview
   cos: Tencent COS
   oss: Alibaba Cloud OSS
   title: Files

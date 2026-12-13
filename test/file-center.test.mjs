@@ -10,9 +10,34 @@ const vite = await createServer({
 });
 after(() => vite.close());
 
-const { previewType, readableSize, storageBody } = await vite.ssrLoadModule(
-  "/src/views/file/model.ts"
-);
+const { previewType, readableSize, storageBody, detailFields } =
+  await vite.ssrLoadModule("/src/views/file/model.ts");
+test("详情只使用可见字段的展示值，隐藏空组织并折叠审计信息", () => {
+  const values = {
+    name: "***.png",
+    createdBy: "管理员",
+    createdAt: "2026-12-13",
+    orgId: "—",
+    updatedAt: "2026-12-14",
+    id: "3",
+    version: "1"
+  };
+  const fields = detailFields(
+    Object.keys(values).map(field => ({ field, label: field })),
+    item => values[item.field]
+  );
+  assert.equal(fields.name, "***.png");
+  assert.equal(fields.size, undefined);
+  assert.equal(fields.format, undefined);
+  assert.deepEqual(
+    fields.primary.map(item => item.value),
+    ["管理员", "2026-12-13"]
+  );
+  assert.deepEqual(
+    fields.more.map(item => item.field),
+    ["updatedAt", "id", "version"]
+  );
+});
 test("仅预览文件策略允许的图片和 PDF，不信任文件名或脚本", () => {
   for (const mime of ["image/png", "image/jpeg", "image/webp"])
     assert.equal(previewType(mime), "image");

@@ -11,6 +11,7 @@ import RiTimeLine from "~icons/ri/time-line?raw";
 import RiRobotLine from "~icons/ri/robot-line?raw";
 import RiShieldKeyholeLine from "~icons/ri/shield-keyhole-line?raw";
 import RiFolderLine from "~icons/ri/folder-line?raw";
+import RiFolder3Line from "~icons/ri/folder-3-line?raw";
 import RiFlowChart from "~icons/ri/flow-chart?raw";
 import RiFileList3Line from "~icons/ri/file-list-3-line?raw";
 import RiCheckboxCircleLine from "~icons/ri/checkbox-circle-line?raw";
@@ -38,6 +39,7 @@ export interface MenuIconOption {
 
 const localIcons = [
   ["ri/folder-line", "folder", RiFolderLine],
+  ["ri/folder-3-line", "folder", RiFolder3Line],
   ["ri/flow-chart", "workflow", RiFlowChart],
   ["ri/file-list-3-line", "form", RiFileList3Line],
   ["ri/checkbox-circle-line", "approval", RiCheckboxCircleLine],

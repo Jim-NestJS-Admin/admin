@@ -14,6 +14,28 @@ export function previewType(mime: unknown) {
   if (typeof mime !== "string" || !Object.hasOwn(formats, mime)) return;
   return mime === "application/pdf" ? "pdf" : "image";
 }
+
+/** 只消费 CRUD 详情已授权的字段和格式化后的值。 */
+export function detailFields<T extends { field: string; label: string }>(
+  items: T[],
+  display: (item: T) => string
+) {
+  const rows = items.map(item => ({ ...item, value: display(item) }));
+  const value = (field: string) =>
+    rows.find(item => item.field === field)?.value;
+  const primary = ["createdBy", "createdAt", "orgId"];
+  return {
+    name: value("name"),
+    format: value("mime"),
+    size: value("bytes"),
+    primary: rows.filter(
+      item => primary.includes(item.field) && item.value !== "—"
+    ),
+    more: rows.filter(
+      item => !["name", "mime", "bytes", ...primary].includes(item.field)
+    )
+  };
+}
 export type StorageForm = OperationBody<"fileStorageSave">;
 export const regions = {
   cos: "ap-guangzhou",
