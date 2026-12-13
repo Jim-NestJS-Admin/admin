@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount, onMounted } from "vue";
+import { usePreferredDark } from "@vueuse/core";
+import { useLayout } from "@/layout/hooks/useLayout";
 import { useRouter } from "vue-router";
 import { useTranslationLang } from "@/layout/hooks/useTranslationLang";
 import { useDataThemeChange } from "@/layout/hooks/useDataThemeChange";
@@ -22,8 +24,8 @@ import Illustration from "@/assets/login/illustration.svg?component";
 import User from "~icons/ri/user-3-fill";
 import Lock from "~icons/ri/lock-fill";
 import Building from "~icons/ri/building-line";
-import Sun from "~icons/ri/sun-line";
-import Moon from "~icons/ri/moon-line";
+import DayIcon from "@/assets/svg/day.svg?component";
+import DarkIcon from "@/assets/svg/dark.svg?component";
 import Info from "~icons/ri/information-line";
 import WeCom from "~icons/ant-design/wechat-work-filled";
 import DingTalk from "~icons/ri/dingding-fill";
@@ -43,8 +45,29 @@ const secure = secureLoginOrigin(window.location);
 const keepSignedIn = ref(false);
 const loginDay = ref<LoginDays>(7);
 const platformIcons = { wecom: WeCom, dingtalk: DingTalk, feishu: Feishu };
-const { t, locale, translationCh, translationEn } = useTranslationLang();
+useLayout().initStorage();
+const {
+  t,
+  locale,
+  translationCh,
+  translationEn,
+  getDropdownItemStyle,
+  getDropdownItemClass
+} = useTranslationLang();
+const languages = [
+  { code: "zh", label: "简体中文", select: translationCh },
+  { code: "en", label: "English", select: translationEn }
+] as const;
 const { dataTheme, overallStyle, dataThemeChange } = useDataThemeChange();
+// 沿用后台的跟随系统设置。手动切换后，明确保存新的整体风格。
+const preferredDark = usePreferredDark();
+watch(preferredDark, dark => {
+  if (overallStyle.value !== "system") return;
+  dataTheme.value = dark;
+  dataThemeChange("system");
+});
+if (overallStyle.value === "system") dataTheme.value = preferredDark.value;
+dataThemeChange(overallStyle.value);
 const router = useRouter();
 const account = ref("");
 const remember = ref(false);
@@ -101,7 +124,6 @@ watch(
   { immediate: true }
 );
 onMounted(async () => {
-  dataThemeChange(overallStyle.value);
   if (!gatewayReady()) return;
   try {
     hint.value = await getAdminGateway().tenantHint();
@@ -319,22 +341,37 @@ async function signIn() {
       <el-switch
         v-model="dataTheme"
         inline-prompt
-        :active-icon="Moon"
-        :inactive-icon="Sun"
+        :active-icon="DayIcon"
+        :inactive-icon="DarkIcon"
         :aria-label="t('admin.darkMode')"
-        @change="dataThemeChange(overallStyle)"
+        @change="dataThemeChange(dataTheme ? 'dark' : 'light')"
       />
       <el-dropdown trigger="click">
-        <button type="button" class="login-language" aria-label="Language">
+        <button
+          type="button"
+          class="login-language"
+          :aria-label="t('admin.switchLanguage')"
+        >
           <Globalization />
         </button>
         <template #dropdown>
           <el-dropdown-menu class="translation">
-            <el-dropdown-item @click="translationCh">
-              <Check v-if="locale === 'zh'" />简体中文
-            </el-dropdown-item>
-            <el-dropdown-item @click="translationEn">
-              <Check v-if="locale === 'en'" />English
+            <el-dropdown-item
+              v-for="language in languages"
+              :key="language.code"
+              :style="getDropdownItemStyle(locale, language.code)"
+              :class="[
+                'dark:text-white!',
+                getDropdownItemClass(locale, language.code)
+              ]"
+              @click="language.select"
+            >
+              <IconifyIconOffline
+                v-show="locale === language.code"
+                class="login-language-check"
+                :icon="Check"
+              />
+              {{ language.label }}
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -428,23 +465,31 @@ async function signIn() {
               </el-checkbox>
               <div v-if="hint?.rememberDays?.length" class="login-remember">
                 <el-checkbox v-model="keepSignedIn" :disabled="busy">
-                  <span class="login-period">
-                    <select
-                      v-model.number="loginDay"
-                      :aria-label="t('admin.loginDuration')"
-                      :disabled="busy"
-                      :style="{ width: loginDay < 10 ? '10px' : '18px' }"
-                      @click.stop
-                    >
-                      <option
-                        v-for="day in hint.rememberDays"
-                        :key="day"
-                        :value="day"
+                  <i18n-t
+                    keypath="admin.keepSignedIn"
+                    scope="global"
+                    tag="span"
+                    class="login-period"
+                    :plural="loginDay"
+                  >
+                    <template #days>
+                      <select
+                        v-model.number="loginDay"
+                        :aria-label="t('admin.loginDuration')"
+                        :disabled="busy"
+                        :style="{ width: loginDay < 10 ? '1ch' : '2ch' }"
+                        @click.stop
                       >
-                        {{ day }}
-                      </option></select
-                    >{{ t("admin.keepSignedIn") }}
-                  </span>
+                        <option
+                          v-for="day in hint.rememberDays"
+                          :key="day"
+                          :value="day"
+                        >
+                          {{ day }}
+                        </option>
+                      </select>
+                    </template>
+                  </i18n-t>
                 </el-checkbox>
                 <el-popover
                   trigger="click"
@@ -549,6 +594,17 @@ async function signIn() {
   border: none;
 }
 
+.translation {
+  :deep(.el-dropdown-menu__item) {
+    padding: 5px 40px;
+  }
+
+  .login-language-check {
+    position: absolute;
+    left: 20px;
+  }
+}
+
 .login-language:hover {
   color: var(--el-color-primary);
 }
@@ -602,13 +658,23 @@ form {
   }
 }
 
+@media (height <= 600px) {
+  .login-container {
+    padding-bottom: 24px;
+  }
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
 .login-submit {
   width: 100%;
 }
 
 .login-options,
-.login-remember,
-.login-period {
+.login-remember {
   display: flex;
   align-items: center;
 }
@@ -626,9 +692,17 @@ form {
   }
 }
 
+@media (width <= 370px) {
+  .login-options :deep(.el-checkbox__label) {
+    padding-left: 5px;
+    font-size: var(--el-font-size-small);
+  }
+}
+
 .login-period select {
   padding: 0;
   font: inherit;
+  font-variant-numeric: tabular-nums;
   color: inherit;
   appearance: none;
   cursor: pointer;

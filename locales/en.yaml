@@ -231,6 +231,7 @@ social:
   ssoConsent: This application only verifies your sign-in identity.
   ssoLabel: SSO application (identity only)
 admin:
+  switchLanguage: Switch language
   darkMode: Dark mode
   retryAfter: Try again in {seconds} seconds
   title: Administration
@@ -252,7 +253,7 @@ admin:
   captchaAfterAccount: Enter account first
   rememberAccount: Remember login
   loginDuration: Sign-in duration
-  keepSignedIn: "-day sign-in"
+  keepSignedIn: "Stay signed in for {days} day | Stay signed in for {days} days"
   rememberSettings: About saved logins and sign-in duration
   rememberHelp: Select the number of days to stay signed in. Your browser saves and fills passwords. Unchecking the box does not delete saved passwords. Avoid both options on shared devices.
   loginHttpsRequired: Open the sign-in page over HTTPS to continue.

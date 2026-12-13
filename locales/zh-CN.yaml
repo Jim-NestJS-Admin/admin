@@ -231,6 +231,7 @@ social:
   ssoConsent: 此应用仅用于验证你的登录身份。
   ssoLabel: SSO 应用（仅身份）
 admin:
+  switchLanguage: 切换语言
   darkMode: 深色模式
   retryAfter: 请在 {seconds} 秒后重试
   title: 管理后台
@@ -252,7 +253,7 @@ admin:
   captchaAfterAccount: 输入账号后显示
   rememberAccount: 记住账号密码
   loginDuration: 保持登录时长
-  keepSignedIn: 天内免登录
+  keepSignedIn: "{days}天内免登录"
   rememberSettings: 记住账号密码与免登录说明
   rememberHelp: 点击数字可切换免登录天数。密码由浏览器保存和回填，取消勾选不会删除浏览器中已保存的密码。公共设备请勿勾选。
   loginHttpsRequired: 请使用 HTTPS 安全连接打开登录页。
