@@ -937,6 +937,29 @@ fileCenter:
   saved: 存储设置已保存
   retry: 重新加载
 cms:
+  channel:
+    goToSites: 前往站点管理
+    record: 栏目
+    title: 栏目管理
+    name: 栏目名称
+    siteId: 所属站点
+    parentId: 上级栏目
+    type: 栏目类型
+    slug: 路径标识
+    linkUrl: 外链地址
+    sort: 排序
+    list: 列表
+    page: 单页
+    external: 外链
+    addChild: 新增下级
+    root: 顶级栏目
+    slugError: 请输入字母或数字开头的路径，可含连字符和下划线
+    urlError: 请输入完整的 HTTP 或 HTTPS 地址
+    empty: 请先在站点管理中创建站点
+    loadError: 站点加载失败
+    chooseSite: 请选择站点
+    site: 站点
+    slugHint: 例如 company-news
   site:
     title: 站点管理
     code: 站点编码

@@ -937,6 +937,29 @@ fileCenter:
   saved: Storage settings saved
   retry: Reload
 cms:
+  channel:
+    goToSites: Go to sites
+    record: Channel
+    title: Channels
+    name: Name
+    siteId: Site
+    parentId: Parent channel
+    type: Channel type
+    slug: Slug
+    linkUrl: External URL
+    sort: Order
+    list: List
+    page: Page
+    external: External
+    addChild: Add child
+    root: Top level
+    slugError: Start with a letter or digit and use only letters, digits, hyphens or underscores
+    urlError: Enter an absolute HTTP or HTTPS URL
+    empty: Create a site in Sites first
+    loadError: Could not load sites
+    chooseSite: Select a site
+    site: Site
+    slugHint: e.g. company-news
   site:
     title: Site management
     code: Site code

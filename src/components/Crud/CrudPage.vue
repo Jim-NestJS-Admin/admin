@@ -96,6 +96,12 @@ const props = withDefaults(
     fill?: boolean;
     /** 新增时表单的初始值，例如 { enabled: true } */
     addDefaults?: CrudRecord;
+    /** 按业务联动隐藏编辑项，不影响字段权限与提交白名单。 */
+    showFormField?: (
+      field: string,
+      values: CrudRecord,
+      record?: CrudRecord
+    ) => boolean;
     /** 新增接口独立 DTO 上的额外字段，由 form-extra 插槽采集。 */
     addExtraFields?: readonly string[];
     /** 自定义行操作插槽的列宽；默认操作仍按按钮数量计算。 */
@@ -103,6 +109,7 @@ const props = withDefaults(
     /** 只读详情可省略底部关闭，仍保留右上角关闭与Esc。 */
     hideDetailFooter?: boolean;
     detailTitle?: string;
+    recordLabel?: string;
     detailWidth?: string;
     /** 树形列表默认折叠，筛选命中的分支仍自动展开。 */
     collapseTree?: boolean;
@@ -331,11 +338,14 @@ const retrySeconds = computed(() =>
 );
 const formItems = computed(
   () =>
-    schema.value?.form.filter(item =>
-      editor.mode === "add"
-        ? item.generated || item.edit !== "none"
-        : editor.record &&
-          readCell(editor.record, item.field).state !== "hidden"
+    schema.value?.form.filter(
+      item =>
+        props.showFormField?.(item.field, editor.values, editor.record) !==
+          false &&
+        (editor.mode === "add"
+          ? item.generated || item.edit !== "none"
+          : editor.record &&
+            readCell(editor.record, item.field).state !== "hidden")
     ) ?? []
 );
 const scheduleValidity = ref<Record<string, boolean>>({});
@@ -418,7 +428,9 @@ const formColumns = computed<PlusColumn[]>(() => {
                   : "YYYY-MM-DDTHH:mm:ssZ"
             }
           : {}),
-        ...(item.component === "tree-select" && current.tree
+        ...(item.component === "tree-select" &&
+        current.tree &&
+        !slots[`form-${item.field}`]
           ? {
               data: view.treeOptions.value.map(row => ({
                 value: row.id,
@@ -795,6 +807,7 @@ defineExpose({
               v-if="schema.actions.page?.keyWords.length || quickFilter"
               class="crud-search"
             >
+              <slot name="query-before" />
               <el-select
                 v-if="quickFilter"
                 :model-value="quickFilterValue"
@@ -1297,7 +1310,7 @@ defineExpose({
                 : editor.mode === 'add'
                   ? 'crud.addOf'
                   : 'crud.editOf',
-              { name: schema?.label ?? '' }
+              { name: recordLabel ?? schema?.label ?? '' }
             )
       "
       :size="

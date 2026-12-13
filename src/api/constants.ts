@@ -11,6 +11,11 @@ export const PERMISSIONS = [
   "ai:template:add",
   "ai:template:info",
   "ai:template:page",
+  "cms:channel:add",
+  "cms:channel:delete",
+  "cms:channel:info",
+  "cms:channel:page",
+  "cms:channel:update",
   "cms:locale:add",
   "cms:locale:delete",
   "cms:locale:info",
@@ -221,6 +226,13 @@ export const OPERATION_PERMISSIONS = {
   authLogout: [],
   authRefresh: [],
   authTenantHint: [],
+  cmsChannelAdd: ["cms:channel:add"],
+  cmsChannelDelete: ["cms:channel:delete"],
+  cmsChannelInfo: ["cms:channel:info"],
+  cmsChannelPage: ["cms:channel:page"],
+  cmsChannelSchema: ["cms:channel:page"],
+  cmsChannelTree: ["cms:channel:page"],
+  cmsChannelUpdate: ["cms:channel:update"],
   cmsLocaleAdd: ["cms:locale:add"],
   cmsLocaleDelete: ["cms:locale:delete"],
   cmsLocaleInfo: ["cms:locale:info"],
@@ -611,6 +623,35 @@ export const ENUMS = {
     "generate",
     "rewrite",
     "translate"
+  ],
+  "components.schemas.CmsChannelAddData.properties.type": [
+    "list",
+    "page",
+    "external"
+  ],
+  "components.schemas.CmsChannelPageEq.properties.type": [
+    "list",
+    "page",
+    "external"
+  ],
+  "components.schemas.CmsChannelPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "sort"
+  ],
+  "components.schemas.CmsChannelPageSort.properties.order": ["asc", "desc"],
+  "components.schemas.CmsChannelRow.properties._fieldState.additionalProperties":
+    ["readonly", "masked", "hidden"],
+  "components.schemas.CmsChannelRow.properties.type": [
+    "list",
+    "page",
+    "external"
+  ],
+  "components.schemas.CmsChannelUpdateData.properties.type": [
+    "list",
+    "page",
+    "external"
   ],
   "components.schemas.CmsLocalePageSort.properties.field": [
     "id",
