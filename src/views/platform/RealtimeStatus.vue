@@ -132,9 +132,9 @@ onActivated(() => {
 });
 </script>
 <template>
-  <el-card shadow="never" class="panel">
-    <div class="bar">
-      <strong>{{ t("realtimePanel.title") }}</strong>
+  <el-card shadow="never" class="page-panel">
+    <template #header
+      ><h2>{{ t("realtimePanel.title") }}</h2>
       <el-button
         :icon="Refresh"
         text
@@ -143,7 +143,7 @@ onActivated(() => {
         :title="t('realtimePanel.reload')"
         @click="refresh"
       />
-    </div>
+    </template>
     <dl class="metrics">
       <div>
         <dt>{{ t("realtimePanel.server") }}</dt>
@@ -193,7 +193,6 @@ onActivated(() => {
   </el-card>
 </template>
 <style scoped lang="scss">
-.bar,
 .actions,
 dd {
   display: flex;
@@ -201,15 +200,11 @@ dd {
   align-items: center;
 }
 
-.bar {
-  justify-content: space-between;
-}
-
 .metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
   gap: 18px;
-  margin: 16px 0 22px;
+  margin: 0 0 18px;
 }
 
 dt,
@@ -221,11 +216,13 @@ small,
 }
 
 dd {
+  flex-wrap: wrap;
   margin: 8px 0 0;
   font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
 }
 
 i {

@@ -90,7 +90,7 @@ test("按名称和编码分组搜索，默认确认与追加确认互斥", () =>
   ]);
   assert.equal(additional[1].label, "站内消息 · 标为已读");
   assert.deepEqual(groupChoices(actions, "  修改  DICT-TYPE  "), [
-    { label: "系统管理", options: [actions[0]] }
+    { value: "@group/系统管理", label: "系统管理", options: [actions[0]] }
   ]);
   assert.deepEqual(groupChoices(actions, "系统管理 删除")[0].options, defaults);
   assert.deepEqual(groupChoices(actions, "不存在"), []);
@@ -124,4 +124,18 @@ test("历史未知项、只读项和默认确认项可回显，不扩充写权�
   );
   assert.equal(additional.at(-1).label, "字典分类 · 删除");
   assert.deepEqual(values(actions), config.writePermissions);
+});
+
+test("虚拟选择器分组值唯一，搜索前后保持不变且不占用权限码", () => {
+  const { actions } = buildCatalog(config, translate);
+  const groups = groupChoices(actions, "");
+  assert.equal(new Set(values(groups)).size, groups.length);
+  for (const group of groups) {
+    assert.ok(group.value);
+    assert.ok(!values(actions).includes(group.value));
+    assert.equal(
+      groupChoices(actions, group.options[0].value)[0].value,
+      group.value
+    );
+  }
 });

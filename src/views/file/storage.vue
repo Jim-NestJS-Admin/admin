@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
 onMounted(load);
 </script>
 <template>
-  <el-card v-loading="busy" shadow="never">
+  <el-card v-loading="busy" class="page-panel" shadow="never">
     <template #header
       ><div class="storage-header">
         <strong>{{ t("fileCenter.storage") }}</strong
@@ -120,7 +120,11 @@ onMounted(load);
         @submit.prevent="save"
       >
         <el-form-item :label="t('fileCenter.provider')">
-          <el-radio-group v-model="form.provider" @change="select">
+          <el-radio-group
+            v-model="form.provider"
+            class="providers"
+            @change="select"
+          >
             <el-radio-button
               v-for="(label, id) in options"
               :key="id"
@@ -178,7 +182,13 @@ onMounted(load);
           </div>
           <p>{{ t("fileCenter.privacy") }}</p>
         </template>
-        <p>{{ t("fileCenter.notice") }}</p>
+        <el-alert
+          class="storage-notice"
+          show-icon
+          :closable="false"
+          type="info"
+          :title="t('fileCenter.notice')"
+        />
         <el-button
           v-perm="permission('fileStorageSave')"
           native-type="submit"
@@ -199,7 +209,11 @@ onMounted(load);
 }
 
 .storage-content {
-  max-width: 760px;
+  max-width: 800px;
+}
+
+.storage-notice {
+  margin-bottom: 16px;
 }
 
 .storage-grid {
@@ -214,5 +228,29 @@ p {
   font-size: 14px;
   line-height: 1.6;
   color: var(--el-text-color-regular);
+}
+
+.providers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.providers :deep(.el-radio-button__inner) {
+  width: 100%;
+  padding: 12px 6px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border: var(--el-border);
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+.providers :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  color: var(--nav-tab-text, var(--el-color-primary));
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
+  border-color: var(--el-color-primary);
+  box-shadow: none;
 }
 </style>

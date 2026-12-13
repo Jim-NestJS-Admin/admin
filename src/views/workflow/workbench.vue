@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { TabsInstance } from "element-plus";
+import { useResizeObserver } from "@vueuse/core";
+import Add from "~icons/ri/add-line";
 import { computed, ref, onBeforeUnmount, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -24,6 +27,10 @@ const tab = ref(
 const list = ref<InstanceType<typeof CrudPage>>();
 const page = ref<HTMLElement>();
 const height = useFillHeight(page);
+const tabs = ref<TabsInstance>();
+useResizeObserver(page, () => {
+  void tabs.value?.tabNavRef?.scrollToActiveTab();
+});
 const catalogOpen = ref(false);
 const canApply = computed(() =>
   user.permissions.includes(permission("workflowInstanceStart"))
@@ -138,8 +145,8 @@ onBeforeUnmount(stop);
 </script>
 <template>
   <div ref="page" class="workflow-workbench" :style="{ height: `${height}px` }">
-    <header class="workbench-header">
-      <el-tabs v-model="tab"
+    <header class="workbench-header page-panel">
+      <el-tabs ref="tabs" v-model="tab"
         ><el-tab-pane
           v-if="user.permissions.includes(permission('workflowTaskPage'))"
           :label="t('workflow.tabs.pending')"
@@ -166,9 +173,9 @@ onBeforeUnmount(stop);
     </header>
     <ApplicationDrafts v-if="tab === 'drafts'" class="workbench-body">
       <template v-if="canApply" #toolbar>
-        <el-button type="primary" @click="catalogOpen = true"
-          >+ {{ t("workflow.startApplication") }}</el-button
-        >
+        <el-button type="primary" :icon="Add" @click="catalogOpen = true">{{
+          t("workflow.startApplication")
+        }}</el-button>
       </template>
     </ApplicationDrafts>
     <CrudPage
@@ -181,9 +188,9 @@ onBeforeUnmount(stop);
       :row-actions-width="150"
     >
       <template v-if="canApply" #toolbar>
-        <el-button type="primary" @click="catalogOpen = true"
-          >+ {{ t("workflow.startApplication") }}</el-button
-        >
+        <el-button type="primary" :icon="Add" @click="catalogOpen = true">{{
+          t("workflow.startApplication")
+        }}</el-button>
       </template>
       <template #cell-revision="{ value }"
         ><el-tag size="small">v{{ value }}</el-tag></template
@@ -218,16 +225,15 @@ onBeforeUnmount(stop);
 .workflow-workbench {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--el-bg-color);
-  border-radius: var(--el-border-radius-base);
 }
 
 .workbench-header {
+  flex: none;
   padding: 6px 16px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .workbench-header :deep(.el-tabs__header) {

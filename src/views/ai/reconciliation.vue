@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Refresh from "~icons/ri/refresh-line";
 import { ref, reactive, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox } from "element-plus";
@@ -84,25 +85,35 @@ onMounted(load);
 <template>
   <div>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <el-card class="mb-4" :header="t('aiCapability.uncertainTasks')"
-      ><el-button :disabled="busy" @click="load">{{
-        t("aiCapability.refresh")
-      }}</el-button>
-      <el-table :data="rows"
-        ><el-table-column
+    <el-card class="page-panel mb-2" shadow="never">
+      <template #header
+        ><h2>{{ t("aiCapability.uncertainTasks") }}</h2>
+        <el-button
+          text
+          :icon="Refresh"
+          :aria-label="t('aiCapability.refresh')"
+          :title="t('aiCapability.refresh')"
+          :disabled="busy"
+          @click="load"
+      /></template>
+      <el-table :data="rows" class="panel-table" max-height="280">
+        <el-table-column
           prop="id"
           :label="t('aiCapability.taskId')"
         /><el-table-column
           prop="model"
+          min-width="140"
+          show-overflow-tooltip
           :label="t('aiCapability.model')"
         /><el-table-column
           prop="reservedTokens"
           :label="t('aiCapability.reserved')"
-        /><el-table-column
+        /><el-table-column :label="t('crud.actions')" width="120" align="right"
           ><template #default="{ row }"
             ><el-button
               v-perm="permission('aiReconcile')"
               link
+              type="primary"
               @click="edit(row)"
               >{{ t("aiCapability.reconciliation") }}</el-button
             ></template

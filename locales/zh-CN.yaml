@@ -230,7 +230,13 @@ social:
   sso: 新增 SSO 应用
   ssoConsent: 此应用仅用于验证你的登录身份。
   ssoLabel: SSO 应用（仅身份）
+pageStatus:
+  denied: 你没有访问此页面的权限
+  missing: 页面不存在或已被移除
+  error: 服务器暂时无法响应，请稍后重试
+  back: 返回首页
 admin:
+  opened: 已打开的模块
   switchLanguage: 切换语言
   darkMode: 深色模式
   retryAfter: 请在 {seconds} 秒后重试
@@ -1428,6 +1434,7 @@ aiCapability:
   model: 模型名称
   outputLimit: 最大输出Token
   apiKey: 租户API密钥
+  editKey: 设置租户密钥
   keyPlaceholder: 留空保留已有密钥
   keyState: "租户密钥：{tenant}；平台密钥：{platform}"
   configured: 已配置

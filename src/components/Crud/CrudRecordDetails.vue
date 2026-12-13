@@ -120,6 +120,19 @@ dd {
   white-space: pre-wrap;
 }
 
+dd :deep(.el-space__item) {
+  max-width: 100%;
+}
+
+dd :deep(.el-space__item .el-tag) {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 @container (width < 460px) {
   dl {
     grid-template-columns: minmax(0, 1fr);

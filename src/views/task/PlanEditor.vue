@@ -202,7 +202,13 @@ defineExpose({ open });
 
 .plan-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
+}
+
+.plan-actions :deep(.el-button + .el-button) {
+  margin-inline-start: 0;
 }
 
 .plan-actions .el-switch {

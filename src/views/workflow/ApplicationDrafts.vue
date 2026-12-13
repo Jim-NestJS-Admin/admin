@@ -28,15 +28,19 @@ watch(page, load, { immediate: true });
 </script>
 
 <template>
-  <div class="application-drafts">
+  <div class="application-drafts page-panel">
     <div v-if="$slots.toolbar" class="drafts-toolbar">
       <slot name="toolbar" />
     </div>
     <el-alert v-if="error" :title="t(error)" type="error" :closable="false">
       <el-button link @click="load">{{ t("workflow.retry") }}</el-button>
     </el-alert>
-    <el-table v-loading="busy" :data="rows" height="100%">
-      <el-table-column prop="name" :label="t('workflow.applicationItems')" />
+    <el-table v-loading="busy" class="panel-table" :data="rows" height="100%">
+      <el-table-column
+        prop="name"
+        min-width="140"
+        :label="t('workflow.applicationItems')"
+      />
       <el-table-column :label="t('workflow.draftUpdated')" min-width="160">
         <template #default="{ row }">{{ date(row.updatedAt) }}</template>
       </el-table-column>
@@ -63,6 +67,7 @@ watch(page, load, { immediate: true });
       :disabled="busy"
       :page-size="20"
       :total="total"
+      :pager-count="5"
       layout="prev, pager, next"
     />
   </div>

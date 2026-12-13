@@ -60,7 +60,14 @@ const rows = computed(() => {
       type="error"
       :closable="false"
     />
-    <el-table v-else v-loading="loading" :data="rows" border size="small">
+    <el-table
+      v-else
+      v-loading="loading"
+      class="panel-table"
+      :data="rows"
+      border
+      size="small"
+    >
       <el-table-column prop="item" :label="t('platform.usageItem')" />
       <el-table-column prop="used" :label="t('platform.usageUsed')" />
       <el-table-column prop="limit" :label="t('platform.usageLimit')" />

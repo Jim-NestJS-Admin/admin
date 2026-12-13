@@ -230,7 +230,13 @@ social:
   sso: New SSO application
   ssoConsent: This application only verifies your sign-in identity.
   ssoLabel: SSO application (identity only)
+pageStatus:
+  denied: You don't have permission to access this page
+  missing: This page doesn't exist or has been removed
+  error: The server is unavailable. Please try again later.
+  back: Back to home
 admin:
+  opened: Open modules
   switchLanguage: Switch language
   darkMode: Dark mode
   retryAfter: Try again in {seconds} seconds
@@ -1428,6 +1434,7 @@ aiCapability:
   model: Model name
   outputLimit: Maximum output tokens
   apiKey: Tenant API key
+  editKey: Set tenant API key
   keyPlaceholder: Leave blank to retain the saved key
   keyState: "Tenant key: {tenant}; platform key: {platform}"
   configured: Configured

@@ -3,6 +3,7 @@
  * 代码生成 · 生成记录列表（入口）。状态：未生成 / 已生成 / 配置有改动（规格指纹和上次生成时不同）。
  * 布局和通用列表页一致：一张卡片，工具栏左边按钮、右边搜索 + 刷新，表格内部滚动。
  */
+import { useElementSize } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -28,6 +29,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const pageEl = ref<HTMLElement>();
 const fillHeight = useFillHeight(pageEl);
+const { width: panelWidth } = useElementSize(pageEl);
 const headStyle = useHeadStyle();
 
 const records = ref<SpecRecord[]>([]),
@@ -126,7 +128,7 @@ onBeforeUnmount(() => {
     class="spec-list"
     :style="[headStyle, { height: `${fillHeight}px` }]"
   >
-    <div class="spec-card">
+    <div class="spec-card page-panel">
       <div class="spec-toolbar">
         <el-button
           v-perm="permission('devCodegenSaveSpec')"
@@ -167,7 +169,7 @@ onBeforeUnmount(() => {
         :data="shown"
         row-key="id"
         height="100%"
-        class="spec-table"
+        class="spec-table panel-table"
         :empty-text="t('codegen.emptyList')"
         @row-dblclick="(row: SpecRecord) => emit('open', row as SpecRecord)"
       >
@@ -233,7 +235,7 @@ onBeforeUnmount(() => {
         <el-table-column
           :label="t('crud.actions')"
           width="170"
-          fixed="right"
+          :fixed="panelWidth >= 560 ? 'right' : false"
           align="center"
         >
           <template #default="{ row }">
@@ -260,6 +262,20 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped lang="scss">
+@media (width <= 600px) {
+  .spec-flex {
+    display: none;
+  }
+
+  .spec-search {
+    width: 100%;
+  }
+
+  .spec-search :deep(.el-input) {
+    flex: 1;
+  }
+}
+
 .spec-list {
   min-height: 0;
   overflow: hidden;
@@ -271,8 +287,6 @@ onBeforeUnmount(() => {
   height: 100%;
   min-height: 0;
   padding: 0 16px 12px;
-  background: var(--el-bg-color);
-  border-radius: 4px;
 }
 
 /* 和通用列表页工具栏同高同边线（--crud-head-height） */
@@ -301,10 +315,13 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .spec-search :deep(.el-input) {
   width: 240px;
+  min-width: 0;
 }
 
 .spec-search :deep(.el-button + .el-button) {

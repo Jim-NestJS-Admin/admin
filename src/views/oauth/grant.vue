@@ -186,7 +186,7 @@ async function revoke(id: string) {
       @closed="detail = undefined"
     >
       <template v-if="detail">
-        <el-descriptions :column="1" border>
+        <el-descriptions class="panel-facts" :column="1" direction="vertical">
           <el-descriptions-item :label="t('oauth.clientId')">
             <span class="break-all">{{ detail.clientId }}</span>
           </el-descriptions-item>

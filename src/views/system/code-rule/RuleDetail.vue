@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useMediaQuery } from "@vueuse/core";
+import CrudRecordDetails from "@/components/Crud/CrudRecordDetails.vue";
 import { useI18n } from "vue-i18n";
 import type { CrudRecord, CrudSchema } from "@/components/Crud/types";
 import type { components } from "@/api/schema";
@@ -24,9 +24,16 @@ const props = defineProps<{
 }>();
 const { t } = useI18n();
 const detailItems = computed(() =>
-  props.items.filter(item => item.field !== "version")
+  props.items
+    .filter(item => item.field !== "version")
+    .map(item => {
+      if (item.field === "revision")
+        return { ...item, label: t("codeRules.businessVersion") };
+      if (item.field === "segments") return { ...item, wide: true };
+      return item;
+    })
 );
-const mobile = useMediaQuery("(max-width: 760px)");
+
 const {
   selected,
   record: displayed,
@@ -56,78 +63,60 @@ const segments = computed(() => {
           )
         }}</span>
       </div>
-      <el-descriptions
-        class="crud-info"
-        :column="mobile ? 1 : 2"
-        :label-width="mobile ? 92 : 112"
-        border
-      >
-        <el-descriptions-item
-          v-for="item in detailItems"
-          :key="item.field"
-          :width="mobile ? 'calc(100% - 92px)' : 'calc(50% - 112px)'"
-          :label="
-            item.field === 'revision'
-              ? t('codeRules.businessVersion')
-              : item.label
+      <CrudRecordDetails v-slot="{ item }" :items="detailItems">
+        <TimeZoneText
+          v-if="
+            item.field === 'timezone' &&
+            ['visible', 'readonly'].includes(
+              defaultCell(displayed, item.field).state
+            )
           "
-          :span="(item.wide || item.field === 'segments') && !mobile ? 2 : 1"
-          label-class-name="crud-info-label"
+          :value="defaultCell(displayed, item.field).display"
+        />
+        <template v-else-if="item.field === 'revision'"
+          >v{{ displayed.revision }}</template
         >
-          <TimeZoneText
-            v-if="
-              item.field === 'timezone' &&
-              ['visible', 'readonly'].includes(
-                defaultCell(displayed, item.field).state
-              )
-            "
-            :value="defaultCell(displayed, item.field).display"
-          />
-          <template v-else-if="item.field === 'revision'"
-            >v{{ displayed.revision }}</template
+        <el-tag v-else-if="selected && item.field === 'status'" type="info">{{
+          t("codeRules.historicalInactive")
+        }}</el-tag>
+        <el-space v-else-if="item.field === 'segments' && segments" wrap>
+          <el-tag
+            v-for="(segment, index) in segments"
+            :key="index"
+            effect="plain"
           >
-          <el-tag v-else-if="selected && item.field === 'status'" type="info">{{
-            t("codeRules.historicalInactive")
-          }}</el-tag>
-          <el-space v-else-if="item.field === 'segments' && segments" wrap>
-            <el-tag
-              v-for="(segment, index) in segments"
-              :key="index"
-              effect="plain"
-            >
-              {{
-                segment.type === "literal"
-                  ? t("codeRules.literal") + "：" + segment.value
-                  : segment.type === "date"
-                    ? t("codeRules.date") + "：" + segment.format
-                    : segment.type === "timestamp"
-                      ? t(
-                          segment.unit === "seconds"
-                            ? "codeRules.seconds"
-                            : "codeRules.milliseconds"
-                        )
-                      : t("codeRules.sequence") +
-                        "：" +
-                        segment.width +
-                        " " +
-                        t("codeRules.digits")
-              }}
-            </el-tag>
-          </el-space>
-          <span
-            v-else-if="selected && !Object.hasOwn(displayed, item.field)"
-            class="version-kind"
-            >{{ t("codeRules.historyNotRecorded") }}</span
-          >
-          <DictionaryValue
-            v-else-if="item.dict"
-            :cell="defaultCell(displayed, item.field)"
-            :options="dictionaries[item.dict]"
-            :text="display(displayed, item)"
-          />
-          <template v-else>{{ display(displayed, item) }}</template>
-        </el-descriptions-item>
-      </el-descriptions>
+            {{
+              segment.type === "literal"
+                ? t("codeRules.literal") + "：" + segment.value
+                : segment.type === "date"
+                  ? t("codeRules.date") + "：" + segment.format
+                  : segment.type === "timestamp"
+                    ? t(
+                        segment.unit === "seconds"
+                          ? "codeRules.seconds"
+                          : "codeRules.milliseconds"
+                      )
+                    : t("codeRules.sequence") +
+                      "：" +
+                      segment.width +
+                      " " +
+                      t("codeRules.digits")
+            }}
+          </el-tag>
+        </el-space>
+        <span
+          v-else-if="selected && !Object.hasOwn(displayed, item.field)"
+          class="version-kind"
+          >{{ t("codeRules.historyNotRecorded") }}</span
+        >
+        <DictionaryValue
+          v-else-if="item.dict"
+          :cell="defaultCell(displayed, item.field)"
+          :options="dictionaries[item.dict]"
+          :text="display(displayed, item)"
+        />
+        <template v-else>{{ display(displayed, item) }}</template>
+      </CrudRecordDetails>
       <RuleTools
         v-if="!selected"
         :key="String(record.id) + ':' + String(record.version)"
@@ -149,15 +138,6 @@ const segments = computed(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 24px;
-}
-
-.crud-info :deep(.el-descriptions__table) {
-  width: 100%;
-  table-layout: fixed;
-}
-
-.crud-info :deep(.el-descriptions__content) {
-  overflow-wrap: anywhere;
 }
 
 .rule-detail-main {

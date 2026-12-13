@@ -632,7 +632,10 @@ async function previewHistory(id: string) {
         :max="mobile ? '250px' : '420px'"
         collapsible
       >
-        <aside class="module-nav" :aria-label="t('fieldPerm.module')">
+        <aside
+          class="module-nav page-panel"
+          :aria-label="t('fieldPerm.module')"
+        >
           <header class="module-nav-header">
             <h2>{{ t("fieldPerm.module") }}</h2>
             <el-tooltip :content="t('system.refreshTree')" placement="top">
@@ -695,7 +698,7 @@ async function previewHistory(id: string) {
         </aside>
       </el-splitter-panel>
       <el-splitter-panel>
-        <section v-loading="loading" class="config-content">
+        <section v-loading="loading" class="config-content page-panel">
           <header class="config-header">
             <div class="config-title">
               <h2>{{ selectedModule?.title ?? t("pageConfig.title") }}</h2>
@@ -924,6 +927,7 @@ async function previewHistory(id: string) {
                 </el-form>
                 <el-table
                   ref="columnTable"
+                  class="panel-table"
                   :data="columns"
                   row-key="field"
                   border
@@ -1078,7 +1082,13 @@ async function previewHistory(id: string) {
                 <p class="config-table-help">
                   {{ t("pageConfig.formPreviewHelp") }}
                 </p>
-                <el-table ref="formTable" :data="items" row-key="field" border>
+                <el-table
+                  ref="formTable"
+                  class="panel-table"
+                  :data="items"
+                  row-key="field"
+                  border
+                >
                   <el-table-column
                     :label="t('pageConfig.reorder')"
                     width="64"
@@ -1229,8 +1239,6 @@ async function previewHistory(id: string) {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--el-bg-color);
-  border-radius: 4px;
 }
 
 .module-nav-header {
@@ -1247,8 +1255,8 @@ async function previewHistory(id: string) {
 .module-nav-header h2,
 .config-title h2 {
   margin: 0;
-  font-size: var(--el-font-size-base);
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--el-text-color-primary);
 }
 
@@ -1273,6 +1281,12 @@ async function previewHistory(id: string) {
 .module-scroll :deep(.el-tree-node__content) {
   height: 36px;
   border-radius: 6px;
+}
+
+.module-scroll :deep(.is-current > .el-tree-node__content) {
+  font-weight: 600;
+  color: var(--nav-tab-text, var(--el-color-primary));
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
 }
 
 .module-scroll :deep([aria-disabled="true"] > .el-tree-node__content) {

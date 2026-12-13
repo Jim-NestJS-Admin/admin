@@ -83,7 +83,7 @@ function back() {
     @close="back"
     @saved="back"
   />
-  <el-card v-else shadow="never">
+  <el-card v-else class="page-panel" shadow="never">
     <el-page-header @back="back">
       <template #content>{{ t("workflow.viewDefinition") }}</template>
     </el-page-header>

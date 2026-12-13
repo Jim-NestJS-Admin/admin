@@ -181,8 +181,10 @@ onBeforeUnmount(
 onMounted(load);
 </script>
 <template>
-  <el-card class="mcp-settings" shadow="never">
-    <h2>{{ t("mcp.settings") }}</h2>
+  <el-card class="mcp-settings page-panel" shadow="never">
+    <template #header
+      ><h2>{{ t("mcp.settings") }}</h2></template
+    >
     <el-alert v-if="error" :title="error" type="error" :closable="false">
       <el-button v-if="!configuration" link type="primary" @click="load">{{
         t("oauth.refresh")
@@ -223,7 +225,7 @@ onMounted(load);
           :disabled="busy || !editable"
           @submit.prevent="save"
         >
-          <div class="switch-row">
+          <div class="setting-line">
             <div>
               <strong>{{ t("mcp.enabled") }}</strong>
               <p>{{ t("mcp.switchHint") }}</p>
@@ -339,7 +341,7 @@ onMounted(load);
             t("oauth.refresh")
           }}</el-button>
         </div>
-        <el-table :data="delegations?.approvers ?? []">
+        <el-table class="panel-table" :data="delegations?.approvers ?? []">
           <el-table-column
             prop="clientId"
             :label="t('oauth.clientId')"
@@ -355,7 +357,7 @@ onMounted(load);
         <div class="section-head">
           <strong>{{ t("mcp.exceptions") }}</strong>
         </div>
-        <el-table :data="delegations?.exemptions ?? []">
+        <el-table class="panel-table" :data="delegations?.exemptions ?? []">
           <el-table-column
             prop="clientId"
             :label="t('oauth.clientId')"
@@ -391,12 +393,6 @@ onMounted(load);
   font-size: var(--el-font-size-base);
   color: var(--el-text-color-primary);
 
-  h2 {
-    margin: 0 0 12px;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
   p {
     margin: 6px 0 0;
     font-size: 13px;
@@ -417,21 +413,12 @@ onMounted(load);
   }
 }
 
-.switch-row,
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   align-items: center;
   justify-content: space-between;
-}
-
-.switch-row {
-  padding-bottom: 20px;
-  margin: 6px 0 22px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
-
-.section-head {
   margin: 24px 0 10px;
 }
 

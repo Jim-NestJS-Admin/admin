@@ -266,7 +266,7 @@ onBeforeRouteLeave(confirmLeave);
 onBeforeRouteUpdate(confirmLeave);
 </script>
 <template>
-  <section class="workflow-designer-page">
+  <section class="workflow-designer-page page-panel">
     <header class="workflow-designer-page__header">
       <el-page-header @back="emit('close')">
         <template #content>
@@ -423,9 +423,6 @@ onBeforeRouteUpdate(confirmLeave);
 .workflow-designer-page {
   min-width: 0;
   overflow: hidden;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
 }
 
 .workflow-designer-page__header {

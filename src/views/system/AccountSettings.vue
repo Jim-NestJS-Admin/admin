@@ -101,7 +101,7 @@ const section = computed(
       </header>
       <Profile v-if="section.name === 'MyProfile'" />
       <template v-else-if="section.name === 'MyAccountSecurity'">
-        <el-card shadow="never">
+        <el-card class="page-panel" shadow="never">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-[var(--el-text-color-regular)]">
               {{ t("profile.passwordHelp") }}
@@ -225,15 +225,21 @@ const section = computed(
 }
 
 .account-navigation :deep(.el-menu-item.is-active) {
-  color: #fff;
+  font-weight: 600;
+  color: var(--nav-tab-text, var(--el-color-primary));
 }
 
 .account-navigation :deep(.el-menu-item.is-active::before) {
   position: absolute;
   inset: 4px 8px;
   content: "";
-  background: var(--el-color-primary);
-  border-radius: 3px;
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
+  border-radius: 7px;
+}
+
+.account-navigation :deep(.el-menu-item:not(.is-active):hover) {
+  background: var(--el-fill-color-light);
+  border-radius: 7px;
 }
 
 .account-nav-content {
@@ -275,8 +281,45 @@ const section = computed(
   }
 
   .account-navigation {
+    --el-menu-item-height: 44px;
+
     display: flex;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    border-inline-end: 0;
+  }
+
+  .account-back {
+    height: 40px;
+    padding-inline: 8px;
+  }
+
+  .account-identity {
+    display: none;
+  }
+
+  .account-navigation :deep(.el-menu-item) {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 10px;
+  }
+
+  .account-navigation :deep(.el-menu-item.is-active::before) {
+    inset: 3px;
+  }
+
+  .account-nav-content {
+    font-size: 13px;
+  }
+
+  .account-nav-content :deep(.el-icon) {
+    width: auto;
+    font-size: 15px;
+  }
+}
+
+@media (width <= 360px) {
+  .account-nav-content :deep(.el-icon) {
+    display: none;
   }
 }
 </style>

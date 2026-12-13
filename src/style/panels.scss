@@ -1,0 +1,77 @@
+/* 仅由页面主动使用，保留嵌套编辑器、预览和 CRUD 各自的布局。 */
+.page-panel,
+.el-card.page-panel {
+  --el-card-padding: clamp(14px, 2vw, 20px);
+  --el-card-border-color: var(--el-border-color-lighter);
+
+  min-width: 0;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+
+  > .el-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 10px var(--el-card-padding);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--el-text-color-primary);
+    overflow-wrap: anywhere;
+  }
+
+  > .el-card__header h2 {
+    margin: 0;
+    font: inherit;
+  }
+}
+
+.panel-table.el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-header-text-color: var(--el-text-color-regular);
+  --el-table-border-color: var(--el-border-color-lighter);
+  --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
+
+  border-radius: 6px 6px 0 0;
+}
+
+.setting-line {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--el-text-color-primary);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--el-text-color-regular);
+  }
+}
+
+.panel-facts.el-descriptions {
+  margin-block: 16px;
+
+  .el-descriptions__table {
+    table-layout: fixed;
+  }
+
+  .el-descriptions__label {
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
+
+  .el-descriptions__content {
+    color: var(--el-text-color-primary);
+    overflow-wrap: anywhere;
+  }
+}

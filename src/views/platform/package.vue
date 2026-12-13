@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 平台 · 套餐管理（阶段 2，契约 tenant.md 第 2、7 节；只有平台用户能打开） */
-import { computed, onMounted, ref } from "vue";
-import { useMediaQuery } from "@vueuse/core";
+import { onMounted, ref } from "vue";
+import CrudRecordDetails from "@/components/Crud/CrudRecordDetails.vue";
 import { useI18n } from "vue-i18n";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import DictionaryValue from "@/components/Crud/DictionaryValue.vue";
@@ -13,8 +13,6 @@ import PackageMenuTree, { type MenuOption } from "./PackageMenuTree.vue";
 defineOptions({ name: "PlatformPackage" });
 const { t } = useI18n();
 const generated = generatedCrud("platformPackage");
-const mobile = useMediaQuery("(max-width: 760px)");
-const detailLabelWidth = computed(() => (mobile.value ? 92 : 120));
 
 /** 可选菜单树（只有租户可用的菜单，含按钮） */
 const menus = ref<MenuOption[]>([]);
@@ -69,7 +67,7 @@ const quotaRows = (value: unknown) => {
   }));
 };
 const detailSections = new Set(["quotas", "menuIds"]);
-const separateDetailFields = new Set(["version", "remark", ...detailSections]);
+const separateDetailFields = new Set(["version", ...detailSections]);
 </script>
 
 <template>
@@ -123,58 +121,37 @@ const separateDetailFields = new Set(["version", "remark", ...detailSections]);
       </div>
     </template>
     <template #detail-content="{ record, items, display, dictionaries }">
-      <section class="detail-section">
-        <h3>{{ t("platform.packageBasicInfo") }}</h3>
-        <el-descriptions
-          v-if="items.some(item => !separateDetailFields.has(item.field))"
-          class="package-info"
-          border
-          :column="mobile ? 1 : 2"
-          :label-width="detailLabelWidth"
+      <CrudRecordDetails
+        v-if="items.some(item => !separateDetailFields.has(item.field))"
+        v-slot="{ item }"
+        :items="
+          items
+            .filter(item => !separateDetailFields.has(item.field))
+            .map(item =>
+              item.field === 'remark' ? { ...item, wide: true } : item
+            )
+        "
+      >
+        <DictionaryValue
+          v-if="item.dict"
+          :cell="defaultCell(record, item.field)"
+          :options="dictionaries[item.dict]"
+          :text="display(record, item)"
+        />
+        <el-tag
+          v-else-if="
+            item.type === 'boolean' &&
+            defaultCell(record, item.field).state === 'visible' &&
+            typeof record[item.field] === 'boolean'
+          "
+          size="small"
+          effect="light"
+          :type="record[item.field] ? 'success' : 'info'"
         >
-          <el-descriptions-item
-            v-for="item in items.filter(
-              item => !separateDetailFields.has(item.field)
-            )"
-            :key="item.field"
-            :label="item.label"
-            :span="item.wide && !mobile ? 2 : 1"
-            :width="`calc(${mobile ? '100%' : '50%'} - ${detailLabelWidth}px)`"
-          >
-            <DictionaryValue
-              v-if="item.dict"
-              :cell="defaultCell(record, item.field)"
-              :options="dictionaries[item.dict]"
-              :text="display(record, item)"
-            />
-            <el-tag
-              v-else-if="
-                item.type === 'boolean' &&
-                defaultCell(record, item.field).state === 'visible' &&
-                typeof record[item.field] === 'boolean'
-              "
-              size="small"
-              effect="light"
-              :type="record[item.field] ? 'success' : 'info'"
-            >
-              {{ display(record, item) }}
-            </el-tag>
-            <template v-else>{{ display(record, item) }}</template>
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-descriptions
-          v-for="item in items.filter(item => item.field === 'remark')"
-          :key="item.field"
-          class="package-info package-remark"
-          border
-          :column="1"
-          :label-width="detailLabelWidth"
-        >
-          <el-descriptions-item :label="item.label">
-            {{ display(record, item) }}
-          </el-descriptions-item>
-        </el-descriptions>
-      </section>
+          {{ display(record, item) }}
+        </el-tag>
+        <template v-else>{{ display(record, item) }}</template>
+      </CrudRecordDetails>
       <section
         v-for="item in items.filter(item => detailSections.has(item.field))"
         :key="item.field"
@@ -186,6 +163,7 @@ const separateDetailFields = new Set(["version", "remark", ...detailSections]);
         </span>
         <el-table
           v-else-if="item.field === 'quotas'"
+          class="panel-table"
           :data="quotaRows(record.quotas)"
           border
           size="small"
@@ -262,21 +240,9 @@ const separateDetailFields = new Set(["version", "remark", ...detailSections]);
   font-weight: 600;
 }
 
-.package-info :deep(.el-descriptions__table) {
-  width: 100%;
-  table-layout: fixed;
-}
-
-.package-info :deep(.el-descriptions__label) {
-  font-weight: normal;
-  color: var(--el-text-color-secondary);
-}
-
-.package-info + .package-remark {
-  margin-top: -1px;
-}
-
-.package-remark :deep(.el-descriptions__content) {
-  white-space: pre-wrap;
+@media (width <= 480px) {
+  .quota-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
