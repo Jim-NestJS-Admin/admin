@@ -5,7 +5,7 @@ import NavAccountMenu from "../NavAccountMenu.vue";
 import LaySearch from "../lay-search/index.vue";
 import LayNotice from "../lay-notice/index.vue";
 import { responsiveStorageNameSpace } from "@/config";
-import { ref, nextTick, computed, onMounted } from "vue";
+import { ref, nextTick, computed, onMounted, onBeforeUnmount } from "vue";
 import { storageLocal, isAllEmpty } from "@pureadmin/utils";
 import { useTranslationLang } from "../../hooks/useTranslationLang";
 import { usePermissionStoreHook } from "@/store/modules/permission";
@@ -47,11 +47,11 @@ nextTick(() => {
   menuRef.value?.handleResize();
 });
 
-onMounted(() => {
-  emitter.on("logoChange", key => {
-    showLogo.value = key;
-  });
-});
+function changeLogo(key: boolean) {
+  showLogo.value = key;
+}
+onMounted(() => emitter.on("logoChange", changeLogo));
+onBeforeUnmount(() => emitter.off("logoChange", changeLogo));
 </script>
 
 <template>
@@ -116,7 +116,7 @@ onMounted(() => {
       <LaySidebarFullScreen id="full-screen" />
       <!-- 消息通知 -->
       <LayNotice id="header-notice" />
-      <NavAccountMenu themed />
+      <NavAccountMenu />
       <span
         class="set-icon navbar-bg-hover"
         :title="t('buttons.pureOpenSystemSet')"

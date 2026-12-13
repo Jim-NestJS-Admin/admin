@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { isAllEmpty } from "@pureadmin/utils";
+import { firstPage } from "@/router/menu";
 import { useNav } from "@/layout/hooks/useNav";
 import { transformI18n } from "@/plugins/i18n";
 import NavAccountMenu from "../NavAccountMenu.vue";
 import LaySearch from "../lay-search/index.vue";
 import LayNotice from "../lay-notice/index.vue";
-import { ref, toRaw, watch, onMounted, nextTick } from "vue";
+import { ref, toRaw, computed, nextTick } from "vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { getParentPaths, findRouteByPath } from "@/router/utils";
 import { useTranslationLang } from "../../hooks/useTranslationLang";
@@ -18,42 +18,27 @@ import Setting from "~icons/ri/settings-3-line";
 import Check from "~icons/ep/check";
 
 const menuRef = ref();
-const defaultActive = ref(null);
 
 const { t, route, locale, translationCh, translationEn } =
   useTranslationLang(menuRef);
 const {
   device,
   onPanel,
-  resolvePath,
   getDivStyle,
   getDropdownItemStyle,
   getDropdownItemClass
 } = useNav();
 
-function getDefaultActive(routePath) {
-  const wholeMenus = usePermissionStoreHook().wholeMenus;
-  /** 当前路由的父级路径 */
-  const parentRoutes = getParentPaths(routePath, wholeMenus)[0];
-  defaultActive.value = !isAllEmpty(route.meta?.activePath)
-    ? route.meta.activePath
-    : findRouteByPath(parentRoutes, wholeMenus)?.children[0]?.path;
-}
-
-onMounted(() => {
-  getDefaultActive(route.path);
+const defaultActive = computed(() => {
+  const menus = usePermissionStoreHook().wholeMenus;
+  const path = route.meta?.activePath || route.path;
+  const root = getParentPaths(path, menus)[0] ?? path;
+  return firstPage(findRouteByPath(root, menus))?.path;
 });
 
 nextTick(() => {
   menuRef.value?.handleResize();
 });
-
-watch(
-  () => [route.path, usePermissionStoreHook().wholeMenus],
-  () => {
-    getDefaultActive(route.path);
-  }
-);
 </script>
 
 <template>
@@ -73,7 +58,7 @@ watch(
       <el-menu-item
         v-for="route in usePermissionStoreHook().wholeMenus"
         :key="route.path"
-        :index="resolvePath(route) || route.redirect"
+        :index="firstPage(route)?.path"
       >
         <template #title>
           <div
@@ -130,7 +115,7 @@ watch(
       <LaySidebarFullScreen id="full-screen" />
       <!-- 消息通知 -->
       <LayNotice id="header-notice" />
-      <NavAccountMenu themed />
+      <NavAccountMenu />
       <span
         class="set-icon navbar-bg-hover"
         :title="t('buttons.pureOpenSystemSet')"

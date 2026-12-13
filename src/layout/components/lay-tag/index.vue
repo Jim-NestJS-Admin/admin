@@ -7,7 +7,7 @@ import { useTags } from "../../hooks/useTag";
 import { routerArrays } from "@/layout/types";
 import { onClickOutside } from "@vueuse/core";
 import TagChrome from "./components/TagChrome.vue";
-import { handleAliveRoute, getTopMenu } from "@/router/utils";
+import { findRouteByPath, handleAliveRoute, getTopMenu } from "@/router/utils";
 import { useSettingStoreHook } from "@/store/modules/settings";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
 import { usePermissionStoreHook } from "@/store/modules/permission";
@@ -62,7 +62,7 @@ const scrollbarDom = ref();
 const contextmenuRef = ref();
 const isShowArrow = ref(false);
 const topPath = getTopMenu()?.path;
-const { VITE_HIDE_HOME } = import.meta.env;
+
 const fixedTags = [
   ...routerArrays,
   ...usePermissionStoreHook().flatteningRoutes.filter(v => v?.meta?.fixedTag)
@@ -70,15 +70,7 @@ const fixedTags = [
 
 const dynamicTagView = async () => {
   await nextTick();
-  const index = multiTags.value.findIndex(item => {
-    if (!isAllEmpty(route.query)) {
-      return isEqual(route.query, item.query);
-    } else if (!isAllEmpty(route.params)) {
-      return isEqual(route.params, item.params);
-    } else {
-      return route.path === item.path;
-    }
-  });
+  const index = multiTags.value.findIndex(item => item.path === route.path);
   moveToView(index);
 };
 
@@ -181,28 +173,14 @@ const smoothScroll = (offset: number): void => {
 };
 
 function dynamicRouteTag(value: string): void {
-  const hasValue = multiTags.value.some(item => {
-    return item.path === value;
+  if (multiTags.value.some(item => item.path === value)) return;
+  const current = findRouteByPath(value, usePermissionStoreHook().wholeMenus);
+  if (!current?.meta?.title || current.children) return;
+  useMultiTagsStoreHook().handleTags("push", {
+    path: value,
+    meta: current.meta,
+    name: current.name
   });
-
-  function concatPath(arr: object[], value: string) {
-    if (!hasValue) {
-      arr.forEach((arrItem: any) => {
-        if (arrItem.path === value) {
-          useMultiTagsStoreHook().handleTags("push", {
-            path: value,
-            meta: arrItem.meta,
-            name: arrItem.name
-          });
-        } else {
-          if (arrItem.children && arrItem.children.length > 0) {
-            concatPath(arrItem.children, value);
-          }
-        }
-      });
-    }
-  }
-  concatPath(router.options.routes as any, value);
 }
 
 /** 刷新路由 */
@@ -232,6 +210,7 @@ function deleteDynamicTag(obj: any, current: any, tag?: string) {
     }
   });
 
+  if (valueIndex < 0) return;
   const spliceRoute = (
     startIndex?: number,
     length?: number,
@@ -240,10 +219,7 @@ function deleteDynamicTag(obj: any, current: any, tag?: string) {
     if (other) {
       useMultiTagsStoreHook().handleTags(
         "equal",
-        [
-          VITE_HIDE_HOME === "false" ? fixedTags : toRaw(getTopMenu()),
-          obj
-        ].flat()
+        [routerArrays.length ? fixedTags : toRaw(getTopMenu()), obj].flat()
       );
     } else {
       useMultiTagsStoreHook().handleTags("splice", "", {
@@ -356,7 +332,7 @@ function onClickDrop(key, item, selectRoute?: RouteConfigs) {
       break;
   }
   setTimeout(() => {
-    showMenuModel(route.fullPath, route.query, route.params);
+    showMenuModel(route.path);
   });
 }
 
@@ -450,7 +426,7 @@ function showMenuModel(
       tagsViews[2].disabled = true;
     }
     fixedTagDisabled();
-  } else if (currentIndex === 0 || currentPath === `/redirect${topPath}`) {
+  } else if (currentIndex <= 0 || currentPath === `/redirect${topPath}`) {
     // 当前路由为顶级菜单
     disabledMenus(true);
   } else {
@@ -532,8 +508,9 @@ watch(route, () => {
 onMounted(() => {
   if (!instance) return;
 
-  // 根据当前路由初始化操作标签页的禁用状态
-  showMenuModel(route.fullPath);
+  // 直达或刷新时，侧栏尚未发出切换事件。
+  dynamicRouteTag(route.path);
+  showMenuModel(route.path);
 
   // 触发隐藏标签页
   emitter.on("tagViewsChange", (key: any) => {

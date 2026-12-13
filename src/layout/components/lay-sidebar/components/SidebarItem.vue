@@ -5,7 +5,7 @@ import { menuType } from "@/layout/types";
 import { ReText } from "@/components/ReText";
 import { useNav } from "@/layout/hooks/useNav";
 import { transformI18n } from "@/plugins/i18n";
-import { useRouter } from "vue-router";
+import { useMenuBadge } from "@/layout/hooks/useMenuBadge";
 import SidebarLinkItem from "./SidebarLinkItem.vue";
 import SidebarExtraIcon from "./SidebarExtraIcon.vue";
 import SidebarCountBadge from "./SidebarCountBadge.vue";
@@ -25,8 +25,7 @@ import ArrowLeft from "~icons/ep/arrow-left-bold";
 import ArrowRight from "~icons/ep/arrow-right-bold";
 
 const attrs = useAttrs();
-const router = useRouter();
-const { layout, isCollapse, tooltipEffect } = useNav();
+const { layout, isCollapse, tooltipEffect, getDivStyle } = useNav();
 
 const props = defineProps({
   item: {
@@ -74,7 +73,7 @@ const textClass = computed(() => {
     isCollapse.value &&
     !toRaw(item.meta.icon) &&
     ((layout.value === "vertical" && item.parentId === null) ||
-      (layout.value === "mix" && item.pathList.length === 2))
+      (layout.value === "mix" && item.pathList?.length === 2))
   ) {
     return `${baseClass} min-w-[54px]! text-center! px-3!`;
   }
@@ -123,77 +122,7 @@ function resolvePath(routePath) {
   }
 }
 
-type CountEntry = { path: string; count: number; groups: string[] };
-
-function collectMenuCounts(
-  menu: menuType,
-  path: string,
-  groups: string[],
-  entries: Map<string, CountEntry>
-) {
-  if (menu.children?.length) {
-    const [child] = menu.children;
-    const ancestors =
-      menu.children.length === 1 && !child.meta?.showParent && !child.children
-        ? groups
-        : [...groups, path];
-    for (const child of menu.children)
-      collectMenuCounts(
-        child,
-        posix.resolve(path, child.path ?? ""),
-        ancestors,
-        entries
-      );
-    return;
-  }
-  const count = props.countsByPath?.[path] ?? 0;
-  if (count > 0 && !entries.has(path))
-    entries.set(path, { path, count, groups });
-}
-
-const countEntries = computed(() => {
-  const entries = new Map<string, CountEntry>();
-  collectMenuCounts(
-    props.item,
-    props.basePath || props.item.path || "",
-    [],
-    entries
-  );
-  return [...entries.values()];
-});
-const menuCount = computed(() =>
-  countEntries.value.reduce((sum, entry) => sum + entry.count, 0)
-);
-function badgeLocation(path: string) {
-  return path === "/workflow/instance"
-    ? { path, query: { pending: "1" } }
-    : { path };
-}
-
-function activateBadge() {
-  const [first, ...other] = countEntries.value;
-  if (!first) return;
-  if (!other.length) {
-    const group = first.groups.at(-1);
-    if (group) props.openGroup?.(group);
-    void router.push(badgeLocation(first.path));
-    return;
-  }
-  // 先打开待办入口共享的最深分组，分叉后让各分组继续显示自己的汇总。
-  const common = [...first.groups]
-    .reverse()
-    .find(path => other.every(entry => entry.groups.includes(path)));
-  if (common) props.openGroup?.(common);
-}
-const badgeLabel = computed(() => {
-  const messages = countEntries.value.some(
-    entry => entry.path === "/notify/message"
-  );
-  if (!messages) return "notifications.pending";
-  return countEntries.value.length === 1
-    ? "notifications.unread"
-    : "notifications.menuCount";
-});
+const { menuCount, badgeLabel, activateBadge } = useMenuBadge(props);
 const compactBadge = computed(
   () => isCollapse.value && !props.isNest && layout.value !== "horizontal"
 );
@@ -206,6 +135,7 @@ const compactBadge = computed(
       (!onlyOneChild.children || onlyOneChild.noShowingChildren)
     "
     :to="item"
+    :aria-label="transformI18n(onlyOneChild.meta.title)"
   >
     <el-menu-item
       :index="resolvePath(onlyOneChild.path)"
@@ -245,7 +175,7 @@ const compactBadge = computed(
       </el-text>
 
       <SidebarCountBadge
-        v-if="compactBadge"
+        v-if="compactBadge && menuCount"
         :count="menuCount"
         :label-key="badgeLabel"
         class="sidebar-count-compact"
@@ -253,19 +183,19 @@ const compactBadge = computed(
       />
 
       <template #title>
-        <div class="sidebar-title-row">
+        <div :style="getDivStyle">
           <ReText
             :tippyProps="{
               offset: [0, -10],
               theme: tooltipEffect
             }"
-            class="sidebar-menu-label text-inherit!"
+            class="w-full! text-inherit!"
           >
             {{ transformI18n(onlyOneChild.meta.title) }}
           </ReText>
           <SidebarExtraIcon :extraIcon="onlyOneChild.meta.extraIcon" />
           <SidebarCountBadge
-            v-if="!compactBadge"
+            v-if="!compactBadge && menuCount"
             :count="menuCount"
             :label-key="badgeLabel"
             @activate="activateBadge"
@@ -278,6 +208,7 @@ const compactBadge = computed(
     v-else
     ref="subMenu"
     class="sidebar-menu-group"
+    :aria-label="transformI18n(item.meta.title)"
     teleported
     :index="resolvePath(item.path)"
     v-bind="expandCloseIcon"
@@ -290,39 +221,21 @@ const compactBadge = computed(
       >
         <component :is="useRenderIcon(item.meta && toRaw(item.meta.icon))" />
       </div>
-      <div
+      <ReText
         v-if="!compactBadge || !item.meta.icon"
-        class="sidebar-title-row"
-        :class="{
-          'sidebar-title-row-with-arrow': menuCount > 0 && !compactBadge
-        }"
+        :tippyProps="{ offset: [0, -10], theme: tooltipEffect }"
+        :class="textClass"
       >
-        <ReText
-          :tippyProps="{
-            offset: [0, -10],
-            theme: tooltipEffect
-          }"
-          class="sidebar-menu-label"
-          :class="textClass"
-        >
-          {{ transformI18n(item.meta.title) }}
-        </ReText>
-        <SidebarExtraIcon v-if="!isCollapse" :extraIcon="item.meta.extraIcon" />
-        <SidebarCountBadge
-          v-if="!compactBadge"
-          :count="menuCount"
-          :label-key="badgeLabel"
-          group
-          class="sidebar-count-group"
-          @activate="activateBadge"
-        />
-      </div>
+        {{ transformI18n(item.meta.title) }}
+      </ReText>
+      <SidebarExtraIcon v-if="!compactBadge" :extraIcon="item.meta.extraIcon" />
       <SidebarCountBadge
-        v-if="compactBadge"
+        v-if="menuCount"
         :count="menuCount"
         :label-key="badgeLabel"
         group
-        class="sidebar-count-compact sidebar-count-group"
+        class="sidebar-count-group"
+        :class="{ 'sidebar-count-compact': compactBadge }"
         @activate="activateBadge"
       />
     </template>
@@ -341,19 +254,7 @@ const compactBadge = computed(
 </template>
 
 <style scoped>
-.sidebar-title-row {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-}
-
-.sidebar-menu-label {
-  flex: 1;
-  min-width: 0;
-}
-
-.sidebar-title-row-with-arrow {
+.sidebar-count-group:not(.sidebar-count-compact) {
   margin-inline-end: 16px;
 }
 

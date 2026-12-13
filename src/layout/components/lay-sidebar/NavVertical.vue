@@ -35,60 +35,42 @@ const {
   toggleSideBar
 } = useNav();
 
-const subMenuData = ref([]);
-
-const menuData = computed(() => {
-  return pureApp.layout === "mix" && device.value !== "mobile"
-    ? subMenuData.value
-    : usePermissionStoreHook().wholeMenus;
-});
-
-const loading = computed(() =>
-  pureApp.layout === "mix" ? false : menuData.value.length === 0 ? true : false
-);
-
 const defaultActive = computed(() =>
   !isAllEmpty(route.meta?.activePath) ? route.meta.activePath : route.path
 );
 
-function getSubMenuData() {
-  let path = "";
-  path = defaultActive.value;
-  subMenuData.value = [];
-  // path的上级路由组成的数组
-  const parentPathArr = getParentPaths(
-    path,
-    usePermissionStoreHook().wholeMenus
-  );
-  // 当前路由的父级路由信息
-  const parenetRoute = findRouteByPath(
-    parentPathArr[0] || path,
-    usePermissionStoreHook().wholeMenus
-  );
-  if (!parenetRoute?.children) return;
-  subMenuData.value = parenetRoute?.children;
-}
+const menuData = computed(() => {
+  const menus = usePermissionStoreHook().wholeMenus;
+  if (pureApp.getLayout !== "mix") return menus;
+  const path = defaultActive.value;
+  const parent = getParentPaths(path, menus)[0] ?? path;
+  const current = findRouteByPath(parent, menus);
+  return current?.children ?? (current ? [current] : []);
+});
+
+const loading = computed(
+  () => pureApp.getLayout !== "mix" && !menuData.value.length
+);
 
 watch(
   () => [route.path, usePermissionStoreHook().wholeMenus],
   () => {
     if (route.path.includes("/redirect")) return;
-    getSubMenuData();
     menuSelect(route.path);
+    if (device.value === "mobile" && pureApp.sidebar.opened) toggleSideBar();
   }
 );
 
+function changeLogo(key: boolean) {
+  showLogo.value = key;
+}
 onMounted(() => {
-  getSubMenuData();
-
-  emitter.on("logoChange", key => {
-    showLogo.value = key;
-  });
+  emitter.on("logoChange", changeLogo);
 });
 
 onBeforeUnmount(() => {
   // 解绑`logoChange`公共事件，防止多次触发
-  emitter.off("logoChange");
+  emitter.off("logoChange", changeLogo);
 });
 </script>
 

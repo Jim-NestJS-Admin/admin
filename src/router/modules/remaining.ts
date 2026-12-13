@@ -5,6 +5,13 @@ const Layout = () => import("@/layout/index.vue");
 const AccountSettings = () => import("@/views/system/AccountSettings.vue");
 
 export default [
+  // 首次访问由守卫加载会话菜单并重新匹配，只有仍然未知的地址才渲染 404。
+  {
+    path: "/:pathMatch(.*)*",
+    name: "PageNotFound",
+    component: () => import("@/views/error/404.vue"),
+    meta: { title: $t("menus.purePageNotFound"), showLink: false }
+  },
   {
     path: "/profile",
     name: "MyProfile",

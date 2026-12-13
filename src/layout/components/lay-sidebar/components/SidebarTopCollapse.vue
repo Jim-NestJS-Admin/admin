@@ -28,6 +28,14 @@ const toggleClick = () => {
     :title="
       isActive ? t('buttons.pureClickCollapse') : t('buttons.pureClickExpand')
     "
+    role="button"
+    tabindex="0"
+    :aria-expanded="isActive"
+    :aria-label="
+      isActive ? t('buttons.pureClickCollapse') : t('buttons.pureClickExpand')
+    "
+    @keydown.enter.prevent="toggleClick"
+    @keydown.space.prevent="toggleClick"
     @click="toggleClick"
   >
     <IconifyIconOffline

@@ -16,7 +16,10 @@ export const useAppStore = defineStore("pure-app", {
           `${responsiveStorageNameSpace()}layout`
         )?.sidebarStatus ?? getConfig().SidebarStatus,
       withoutAnimation: false,
-      isClickCollapse: false
+      isClickCollapse:
+        storageLocal().getItem<StorageConfigs>(
+          `${responsiveStorageNameSpace()}layout`
+        )?.sidebarStatus === false
     },
     // 这里的layout用于监听容器拖拉后恢复对应的导航模式
     layout:
@@ -34,6 +37,9 @@ export const useAppStore = defineStore("pure-app", {
     getSidebarStatus(state) {
       return state.sidebar.opened;
     },
+    getLayout(state) {
+      return state.device === "mobile" ? "vertical" : state.layout;
+    },
     getDevice(state) {
       return state.device;
     },
@@ -46,24 +52,18 @@ export const useAppStore = defineStore("pure-app", {
   },
   actions: {
     TOGGLE_SIDEBAR(opened?: boolean, resize?: string) {
-      const layout = storageLocal().getItem<StorageConfigs>(
-        `${responsiveStorageNameSpace()}layout`
-      );
-      if (opened && resize) {
-        this.sidebar.withoutAnimation = true;
-        this.sidebar.opened = true;
-        layout.sidebarStatus = true;
-      } else if (!opened && resize) {
-        this.sidebar.withoutAnimation = true;
-        this.sidebar.opened = false;
-        layout.sidebarStatus = false;
-      } else if (!opened && !resize) {
-        this.sidebar.withoutAnimation = false;
-        this.sidebar.opened = !this.sidebar.opened;
-        this.sidebar.isClickCollapse = !this.sidebar.opened;
-        layout.sidebarStatus = this.sidebar.opened;
-      }
-      storageLocal().setItem(`${responsiveStorageNameSpace()}layout`, layout);
+      this.sidebar.withoutAnimation = !!resize;
+      this.sidebar.opened = opened ?? !this.sidebar.opened;
+      // 抽屉和自适应收起只影响当前视口，不覆盖桌面选择。
+      if (resize || this.device === "mobile") return;
+      this.sidebar.isClickCollapse = !this.sidebar.opened;
+      const key = `${responsiveStorageNameSpace()}layout`;
+      const layout = storageLocal().getItem<StorageConfigs>(key);
+      if (layout)
+        storageLocal().setItem(key, {
+          ...layout,
+          sidebarStatus: this.sidebar.opened
+        });
     },
     async toggleSideBar(opened?: boolean, resize?: string) {
       await this.TOGGLE_SIDEBAR(opened, resize);

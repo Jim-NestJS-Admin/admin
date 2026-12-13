@@ -45,7 +45,7 @@ const {
   setLayoutThemeColor
 } = useDataThemeChange();
 
-/* body添加layout属性，作用于src/style/sidebar.scss */
+/* 恢复用户选择，临时的移动布局由外层处理。 */
 if (unref(layoutTheme)) {
   const layout = unref(layoutTheme).layout;
   const theme = unref(layoutTheme).theme;
@@ -255,7 +255,6 @@ function sizeChange({ option }) {
 /** 设置导航模式 */
 function setLayoutModel(layout: string) {
   layoutTheme.value.layout = layout;
-  window.document.body.setAttribute("layout", layout);
   $storage.layout = {
     layout,
     theme: layoutTheme.value.theme,
