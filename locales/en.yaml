@@ -900,6 +900,31 @@ forms:
     password: Password
     email: Email
     url: URL
+cms:
+  site:
+    title: Site management
+    code: Site code
+    name: Site name
+    domains: Domains
+    locales: Supported languages
+    defaultLocale: Default language
+    timezone: Time zone
+  locale:
+    title: Languages
+    code: Language tag
+    name: Language name
+    fallback: Fallback language
+  tagHint: "For example, en-AU or zh-CN"
+  tagError: "Enter a valid language tag, such as en-AU"
+  siteHint: "For example, AU or SG"
+  domainHint: "Enter a domain and press Enter, e.g. au.example.com"
+  empty: Add a language in Languages first
+  chooseFirst: Select supported languages first
+  loadError: Could not load languages
+  retry: Retry
+  noFallback: No fallback
+  required: Select at least one language
+  domainRequired: Enter at least one domain
 codeRules:
   validation:
     emptySegments: Add at least one segment and place the sequence last.
