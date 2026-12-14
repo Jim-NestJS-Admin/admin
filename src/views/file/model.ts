@@ -15,6 +15,12 @@ export function previewType(mime: unknown) {
   return mime === "application/pdf" ? "pdf" : "image";
 }
 
+/** 鉴权下载统一返回二进制流，只按文件记录中允许预览的图片类型恢复。 */
+export function imagePreviewBlob(data: Blob, mime: string) {
+  if (previewType(mime) !== "image" || !data.size) return;
+  return data.slice(0, data.size, mime);
+}
+
 /** 只消费 CRUD 详情已授权的字段和格式化后的值。 */
 export function detailFields<T extends { field: string; label: string }>(
   items: T[],

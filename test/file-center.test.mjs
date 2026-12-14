@@ -10,8 +10,23 @@ const vite = await createServer({
 });
 after(() => vite.close());
 
-const { previewType, readableSize, storageBody, detailFields } =
-  await vite.ssrLoadModule("/src/views/file/model.ts");
+const {
+  previewType,
+  imagePreviewBlob,
+  readableSize,
+  storageBody,
+  detailFields
+} = await vite.ssrLoadModule("/src/views/file/model.ts");
+test("CMS 按媒体记录恢复二进制图片预览，拒绝空文件和非图片", async () => {
+  const bytes = new Uint8Array([137, 80, 78, 71]);
+  const data = new Blob([bytes], { type: "application/octet-stream" });
+  const image = imagePreviewBlob(data, "image/png");
+  assert.equal(image.type, "image/png");
+  assert.deepEqual(new Uint8Array(await image.arrayBuffer()), bytes);
+  for (const type of ["application/pdf", "image/svg+xml", "text/html", ""])
+    assert.equal(imagePreviewBlob(data, type), undefined);
+  assert.equal(imagePreviewBlob(new Blob(), "image/jpeg"), undefined);
+});
 test("详情只使用可见字段的展示值，隐藏空组织并折叠审计信息", () => {
   const values = {
     name: "***.png",

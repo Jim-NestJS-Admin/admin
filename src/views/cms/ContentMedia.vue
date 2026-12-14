@@ -7,7 +7,7 @@ import Close from "~icons/ri/close-line";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { hasPerms } from "@/utils/auth";
-import { previewType } from "../file/model";
+import { imagePreviewBlob, previewType } from "../file/model";
 import { fetchLibrary, persistMedia, showFailure, type Cms } from "./content";
 
 const props = defineProps<{
@@ -50,13 +50,9 @@ watch(
     void api
       .fileAssetDownload({ body: { id: first.fileId } })
       .then(blob => {
-        if (
-          active &&
-          ids.value.includes(id) &&
-          !previews.value[id] &&
-          previewType(blob.type) === "image"
-        )
-          previews.value[id] = URL.createObjectURL(blob);
+        if (!active || !ids.value.includes(id) || previews.value[id]) return;
+        const image = imagePreviewBlob(blob, first.mime);
+        if (image) previews.value[id] = URL.createObjectURL(image);
       })
       .catch(() => {
         /* 无下载权限或文件已失效时仍保留文件名 */

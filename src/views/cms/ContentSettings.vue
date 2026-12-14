@@ -19,7 +19,7 @@ import {
   fetchLibrary,
   type Cms
 } from "./content";
-import { previewType, readableSize } from "../file/model";
+import { imagePreviewBlob, previewType, readableSize } from "../file/model";
 import Upload from "~icons/ri/upload-2-line";
 const props = defineProps<{
   site: Cms["CmsSiteRow"];
@@ -151,14 +151,17 @@ async function view(m: Cms["CmsMediaItem"]) {
   await run(async () => {
     const data = await api.fileAssetDownload({ body: { id: m.fileId } });
     if (!active) return;
-    const url = URL.createObjectURL(data);
     if (m.mime === "application/pdf") {
+      const url = URL.createObjectURL(data);
       const a = document.createElement("a");
       a.href = url;
       a.download = m.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } else preview.value = url;
+    } else {
+      const image = imagePreviewBlob(data, m.mime);
+      if (image) preview.value = URL.createObjectURL(image);
+    }
   });
 }
 async function configure(action: "save" | "rotate" | "disable") {
