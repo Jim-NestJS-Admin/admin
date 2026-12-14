@@ -1092,6 +1092,9 @@ studio:
   disable: "停用密钥"
   once: "密钥仅展示一次，请立即复制并安全保存。"
 cms:
+  tenantRequired: 请使用业务租户登录
+  tenantGuide: 站点、语言、栏目和内容由各业务租户管理。请退出平台账号，使用网站所属的租户编码和账号登录。
+  signInAgain: 退出并重新登录
   channel:
     goToSites: 前往站点管理
     record: 栏目

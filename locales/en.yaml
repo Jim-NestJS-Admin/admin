@@ -1092,6 +1092,9 @@ studio:
   disable: "Disable key"
   once: "Copy this key now. It will not be shown again."
 cms:
+  tenantRequired: Sign in to a business tenant
+  tenantGuide: Each tenant manages its own sites, languages, channels and content. Sign out of the platform, then sign in with the tenant code and account for your site.
+  signInAgain: Sign out and sign in again
   channel:
     goToSites: Go to sites
     record: Channel

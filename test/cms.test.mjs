@@ -10,12 +10,32 @@ const vite = await createServer({
 });
 after(() => vite.close());
 
+const { createCmsView } = await vite.ssrLoadModule("/src/platform/cms-view.ts");
 const { groupsFor, currentGroup, matchesGroup, initialSlug, translatedTitle } =
   await vite.ssrLoadModule("/src/views/cms/workspace.ts");
 const { languageTag, possibleFallbacks, defaultLanguage, loadLanguages } =
   await vite.ssrLoadModule("/src/views/cms/catalog.ts");
 const { parentPaths, parentOptions, loadSites, siteQuery, validateChannel } =
   await vite.ssrLoadModule("/src/views/cms/channels.ts");
+
+test("CMS 按登录会话加载页面，平台和缺失租户均不进入业务表单", async () => {
+  let tenant = null;
+  let loads = 0;
+  const view = createCmsView(
+    () => tenant,
+    async () => "guide"
+  )(async () => ++loads);
+  assert.equal(await view(), "guide");
+  tenant = { platform: true };
+  assert.equal(await view(), "guide");
+  assert.equal(loads, 0);
+  tenant = { platform: false };
+  assert.equal(await view(), 1);
+  tenant = { platform: true };
+  assert.equal(await view(), "guide");
+  assert.equal(loads, 1);
+});
+
 test("语言代码规范化且剔除回退链上的循环候选", () => {
   assert.equal(languageTag("EN-sg"), "en-SG");
   assert.equal(languageTag("en_US"), undefined);
