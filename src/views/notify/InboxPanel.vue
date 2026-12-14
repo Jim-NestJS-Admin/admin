@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
+import {
+  defineAsyncComponent,
+  computed,
+  ref,
+  watch,
+  onBeforeUnmount,
+  nextTick
+} from "vue";
 import { useI18n } from "vue-i18n";
-import { ElSplitter, ElSplitterPanel, ElMessage } from "element-plus";
-import { useElementSize, refDebounced } from "@vueuse/core";
+import { ElMessage } from "element-plus";
+import InboxSplit from "./InboxSplit.vue";
+import { useElementSize, watchDebounced } from "@vueuse/core";
 import Inbox from "~icons/ri/inbox-2-line";
 import Search from "~icons/ri/search-line";
 import Refresh from "~icons/ri/refresh-line";
@@ -15,23 +23,32 @@ import { useFillHeight } from "@/components/Crud/useFillHeight";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "../workflow/model";
 import {
+  approvalTarget,
   inboxTabs,
   inboxFilter,
   messageView,
   type InboxItem,
   type InboxSource,
-  type InboxTab
+  type MailFolder
 } from "./inbox";
 
+const WorkflowDocument = defineAsyncComponent(
+  () => import("../workflow/WorkflowDocument.vue")
+);
 const props = defineProps<{
   source: InboxSource;
-  tab: InboxTab | "all";
+  tab: MailFolder;
+  folderLabel?: string;
+  unreadFilter?: boolean;
+  canOpenApproval?: boolean;
+  canTaskInfo?: boolean;
   canRead: boolean;
   canRunInfo: boolean;
   unread: number;
 }>();
 const emit = defineEmits<{
-  tab: [key: InboxTab | "all"];
+  tab: [key: MailFolder];
+  unreadFilter: [value: boolean];
   follow: [item: InboxItem];
 }>();
 const { t, locale } = useI18n();
@@ -42,16 +59,32 @@ const height = useFillHeight(root);
 const { width } = useElementSize(root);
 const narrow = computed(() => width.value < 760);
 const query = ref("");
-const keyword = refDebounced(
-  computed(() => query.value.trim()),
-  280
+const keyword = ref("");
+watchDebounced(
+  query,
+  () => {
+    keyword.value = query.value.trim();
+  },
+  { debounce: 280 }
 );
-const unreadOnly = ref(false);
+const localUnread = ref(false);
+const unreadOnly = computed({
+  get: () => (props.folderLabel ? !!props.unreadFilter : localUnread.value),
+  set: (value: boolean) => {
+    if (props.folderLabel) emit("unreadFilter", value);
+    else localUnread.value = value;
+  }
+});
 const page = ref(1);
 const size = 20;
 const total = ref(0);
 const rows = ref<InboxItem[]>([]);
 const selected = ref<InboxItem>();
+const reader = ref<InstanceType<typeof WorkflowDocument>>();
+const approval = computed(() =>
+  approvalTarget(selected.value, !!props.canOpenApproval, !!props.canTaskInfo)
+);
+const canLeave = () => reader.value?.canLeave() ?? true;
 const confirming = ref(false);
 const loading = useRequestScope();
 const reading = useRequestScope();
@@ -66,10 +99,7 @@ const categories = [
 ] as const;
 const action = computed(() => {
   const item = selected.value;
-  if (item?.destination)
-    return item.destination.kind === "mcp"
-      ? "notifications.operation"
-      : "notifications.approval";
+  if (item?.destination?.kind === "mcp") return "notifications.operation";
   if (item?.event === "task.failed" && props.canRunInfo)
     return "notifications.runs";
   return "";
@@ -120,7 +150,7 @@ function refresh() {
         page: page.value,
         size,
         keyword: keyword.value || undefined,
-        where: inboxFilter(props.tab, unreadOnly.value)
+        where: inboxFilter(props.tab, unreadOnly.value, !!props.folderLabel)
       },
       signal
     );
@@ -134,13 +164,15 @@ function refresh() {
     rows.value = result.list.map(messageView);
   });
 }
-defineExpose({ refresh });
+defineExpose({ canLeave, openPreview: (id: string) => select(id, true) });
 function changePage() {
-  close();
+  // 搜索、翻页或未读数量变化只刷新列表，保留正在填写的审批意见。
+  if (!approval.value) close();
   rows.value = [];
   if (list.value) list.value.scrollTop = 0;
   void refresh();
 }
+watch([() => props.tab, unreadOnly], close);
 watch([() => props.tab, unreadOnly, keyword], () => {
   if (page.value !== 1) page.value = 1;
   else changePage();
@@ -178,15 +210,25 @@ async function mark(id: string | null) {
     await refresh();
   }
 }
-async function select(item: InboxItem) {
+async function select(id: string, fromPreview = false) {
   if (!props.canRead || marking.busy.value) return;
+  if (approval.value && selected.value?.id === id) {
+    if (selected.value.unread) await mark(id);
+    return;
+  }
+  if (!(await canLeave())) return;
+  if (fromPreview) {
+    query.value = keyword.value = "";
+    page.value = 1;
+    await nextTick();
+  }
   scrollPosition = list.value?.scrollTop ?? 0;
   close();
   await reading.run(async signal => {
-    const detail = await props.source.info(item.id, signal);
+    const detail = await props.source.info(id, signal);
     if (signal.aborted) return;
     selected.value = messageView(detail);
-    if (selected.value.unread) void mark(item.id);
+    if (selected.value.unread) void mark(id);
   });
 }
 watch(marking.error, reason => {
@@ -200,9 +242,9 @@ function move(event: KeyboardEvent) {
   buttons[index]?.focus();
 }
 function clear() {
-  query.value = "";
-  unreadOnly.value = false;
-  emit("tab", "all");
+  query.value = keyword.value = "";
+  if (unreadOnly.value) unreadOnly.value = false;
+  if (!props.folderLabel) emit("tab", "all");
 }
 function back() {
   const id = selected.value?.id;
@@ -228,24 +270,18 @@ onBeforeUnmount(stop);
   <section
     ref="root"
     class="inbox"
-    :style="{ height: height + 'px' }"
+    :style="{ height: folderLabel ? '100%' : height + 'px' }"
     :aria-label="t('notifications.mailbox')"
-    @keydown.esc="back"
+    @keydown.esc="!approval && back()"
   >
-    <el-splitter>
-      <el-splitter-panel
-        v-if="!narrow || !showDetail"
-        :size="narrow ? '100%' : '34%'"
-        :min="narrow ? 0 : 326"
-        :max="narrow ? '100%' : '49%'"
-        :resizable="!narrow"
-      >
+    <InboxSplit :narrow="narrow" :reading="showDetail" :minimum="326">
+      <template #list>
         <div class="mail-list">
           <header class="mail-toolbar">
             <Inbox class="heading-icon" />
-            <h2>{{ t("notifications.mailbox") }}</h2>
+            <h2>{{ folderLabel || t("notifications.mailbox") }}</h2>
             <span
-              v-if="unread"
+              v-if="unread && !folderLabel"
               class="unread-count"
               :aria-label="t('notifications.unread', { count: unread })"
               >{{ unread > 99 ? "99+" : unread }}</span
@@ -277,7 +313,7 @@ onBeforeUnmount(stop);
               </el-tooltip>
             </div>
           </header>
-          <div class="filters">
+          <div :class="{ separated: folderLabel }" class="filters">
             <el-input
               v-model="query"
               clearable
@@ -297,6 +333,7 @@ onBeforeUnmount(stop);
             </button>
           </div>
           <div
+            v-if="!folderLabel"
             class="categories"
             role="group"
             :aria-label="t('notifications.category')"
@@ -328,13 +365,15 @@ onBeforeUnmount(stop);
             <div v-else-if="!rows.length" class="placeholder" role="status">
               <Inbox /><strong>{{ t(emptyLabel) }}</strong>
               <el-button
-                v-if="keyword || unreadOnly || tab !== 'all'"
+                v-if="keyword || unreadOnly || (!folderLabel && tab !== 'all')"
                 text
                 type="primary"
                 @click="clear"
                 >{{ t("notifications.clear") }}</el-button
               >
-              <span v-else>{{ t("notifications.emptyNote") }}</span>
+              <span v-else-if="tab === 'all'">{{
+                t("notifications.emptyNote")
+              }}</span>
             </div>
             <button
               v-for="item in error ? [] : rows"
@@ -345,7 +384,7 @@ onBeforeUnmount(stop);
               :disabled="!canRead || marking.busy.value"
               :class="{ unread: item.unread }"
               :aria-current="selected?.id === item.id"
-              @click="select(item)"
+              @click="select(item.id)"
             >
               <span class="message-meta">
                 <span
@@ -359,9 +398,11 @@ onBeforeUnmount(stop);
                   when(item.createdAt)
                 }}</time>
               </span>
-              <span class="subject">{{
-                item.title || t("notifications.other")
-              }}</span>
+              <span
+                v-if="item.title && item.title !== t(item.eventLabel)"
+                class="subject"
+                >{{ item.title }}</span
+              >
             </button>
           </div>
           <el-pagination
@@ -373,14 +414,19 @@ onBeforeUnmount(stop);
             :page-size="size"
             :total="total"
           />
-        </div>
-      </el-splitter-panel>
-      <el-splitter-panel
-        v-if="!narrow || showDetail"
-        :size="narrow ? '100%' : undefined"
-        :resizable="!narrow"
-      >
-        <div class="reader">
+        </div> </template
+      ><template #reader>
+        <WorkflowDocument
+          v-if="approval"
+          :key="selected?.id"
+          ref="reader"
+          inline
+          :instance-id="approval.instanceId"
+          :task-id="approval.taskId"
+          @close="back"
+          @changed="refresh"
+        />
+        <div v-else class="reader">
           <header v-if="showDetail" class="mail-toolbar">
             <button type="button" :aria-label="t('crud.close')" @click="back">
               <component :is="narrow ? Back : Close" />
@@ -397,7 +443,11 @@ onBeforeUnmount(stop);
               >{{ t("notifications.reference") }} ·
               {{ selected.instanceId }}</small
             >
-            <p>{{ selected.title || t("notifications.other") }}</p>
+            <p
+              v-if="selected.title && selected.title !== t(selected.eventLabel)"
+            >
+              {{ selected.title }}
+            </p>
             <el-button
               v-if="action"
               type="primary"
@@ -411,14 +461,13 @@ onBeforeUnmount(stop);
             >
           </article>
           <div v-else class="placeholder">
-            <Mail aria-hidden="true" /><span
-              v-if="rows.length && canRead && !error"
-              >{{ t("notifications.choose") }}</span
-            >
+            <Mail aria-hidden="true" /><span v-if="rows.length && !error">{{
+              t(canRead ? "notifications.choose" : "notifications.noDetail")
+            }}</span>
           </div>
         </div>
-      </el-splitter-panel>
-    </el-splitter>
+      </template></InboxSplit
+    >
     <el-dialog
       v-model="confirming"
       append-to-body
@@ -450,10 +499,6 @@ onBeforeUnmount(stop);
   background: var(--el-bg-color);
   border: var(--rule);
   border-radius: 10px;
-
-  :deep(.el-splitter-panel) {
-    overflow: hidden;
-  }
 
   :deep(.el-skeleton) {
     padding: 24px;
@@ -547,6 +592,11 @@ onBeforeUnmount(stop);
     gap: 3px;
     margin-inline-start: auto;
   }
+}
+
+.filters.separated {
+  padding-bottom: 16px;
+  border-bottom: var(--rule);
 }
 
 .filters {

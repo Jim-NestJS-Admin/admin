@@ -7,6 +7,8 @@ import { useUserStoreHook } from "./user";
 
 export const useWorkflowCounts = defineStore("workflow-counts", () => {
   const user = useUserStoreHook();
+  // 铃铛到阅读栏的一次性选择，不持久化，也不从外部链接触发已读。
+  const previewId = ref<string>();
   const unread = ref(0);
   const pending = ref(0);
   const pendingByPath = computed(() => ({
@@ -21,6 +23,7 @@ export const useWorkflowCounts = defineStore("workflow-counts", () => {
   function reset() {
     requests.forEach(request => request.abort());
     requests.clear();
+    previewId.value = undefined;
     unread.value = pending.value = 0;
   }
 
@@ -94,6 +97,7 @@ export const useWorkflowCounts = defineStore("workflow-counts", () => {
   onSessionReset(reset);
 
   return {
+    previewId,
     unread,
     pendingByPath,
     menuCountsByPath,

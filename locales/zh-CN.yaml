@@ -1364,10 +1364,30 @@ memberPicker:
   confirm: "确定"
 notifications:
   menuCount: "{count} 条未读消息和待办"
-  inbox: 站内信中心
+  inbox: 消息中心
+  allMail: 全部消息
+  unreadMail: 未读消息
+  approvals: 审批
+  reminders: 待办提醒
+  workflowNews: 流程动态
+  system: 系统通知
+  security: 安全通知
+  requestNumber: "审批单 #{id}"
+  node: "节点 · {name}"
+  findApproval: 搜索节点名称
+  findMine: 搜索流程名称
+  approvalFailed: 加载失败，请重试
+  emptyApproval: "「{folder}」暂无记录"
+  noApprovalResults: 没有匹配的申请
+  chooseApproval: 选择一条申请查看详情
+  noDetail: 当前账号无权查看详情
+  rejected: 已驳回
+  transferred: 已转交
   all: 全部
   unreadStatus: 未读
-  viewMore: 查看更多
+  viewAllMail: 查看全部消息
+  previewEmpty: 本分类暂无未读消息
+  markPreviewCount: "标为已读（{count}）"
   markRead: 标为已读
   markPreviewRead: 将当前列表中的消息标为已读
   mailbox: 收件箱

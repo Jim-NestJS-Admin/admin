@@ -6,6 +6,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { date, useRequestScope } from "./model";
 
+defineProps<{ fromInbox?: boolean }>();
 const { t } = useI18n();
 const router = useRouter();
 const { busy, error, run } = useRequestScope();
@@ -44,7 +45,7 @@ watch(page, load, { immediate: true });
       <el-table-column :label="t('workflow.draftUpdated')" min-width="160">
         <template #default="{ row }">{{ date(row.updatedAt) }}</template>
       </el-table-column>
-      <el-table-column :label="t('crud.actions')" width="140">
+      <el-table-column :label="t('crud.actions')" width="130" fixed="right">
         <template #default="{ row }">
           <el-button
             link
@@ -52,7 +53,8 @@ watch(page, load, { immediate: true });
             @click="
               router.push({
                 name: 'WorkflowApplicationDraft',
-                params: { id: row.id }
+                params: { id: row.id },
+                query: fromInbox ? { from: 'inbox' } : {}
               })
             "
           >

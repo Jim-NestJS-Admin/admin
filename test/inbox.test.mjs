@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inboxFilter, messageView } from "../src/views/notify/inbox.ts";
+import {
+  approvalTarget,
+  inboxFilter,
+  messageView
+} from "../src/views/notify/inbox.ts";
 
 test("全部和未读独立筛选，审批催办只进待办", () => {
   assert.equal(inboxFilter("all"), undefined);
@@ -48,4 +52,24 @@ test("仅使用可读的事件和合法编号决定消息去向", () => {
   assert.equal(hidden.title, undefined);
   assert.equal(hidden.destination, undefined);
   assert.equal(hidden.unread, false);
+});
+
+test("审批通知仅在具备相应权限时内嵌审批单，非审批消息不触发加载", () => {
+  const row = { id: "1", event: "task.created", instanceId: "3", taskId: "7" };
+  const item = messageView(row);
+  assert.deepEqual(approvalTarget(item, true, true), item.destination);
+  assert.equal(approvalTarget(item, false, true), undefined);
+  assert.equal(approvalTarget(item, true, false), undefined);
+  const result = messageView({
+    ...row,
+    event: "instance.approved",
+    taskId: null
+  });
+  assert.equal(approvalTarget(result, true, false).instanceId, "3");
+  for (const event of ["task.failed", "mcp.exempt", "other"]) {
+    assert.equal(
+      approvalTarget(messageView({ ...row, event }), true, true),
+      undefined
+    );
+  }
 });

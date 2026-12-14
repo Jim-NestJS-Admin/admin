@@ -1365,9 +1365,29 @@ memberPicker:
 notifications:
   menuCount: "{count} unread messages and pending tasks"
   inbox: Message center
+  allMail: All messages
+  unreadMail: Unread
+  approvals: Approvals
+  reminders: Task alerts
+  workflowNews: Workflow updates
+  system: System
+  security: Security
+  requestNumber: "Request #{id}"
+  node: "Step · {name}"
+  findApproval: Search by step name
+  findMine: Search by workflow name
+  approvalFailed: Could not load requests. Try again.
+  emptyApproval: "No items in {folder}"
+  noApprovalResults: No matching requests
+  chooseApproval: Select a request to view details
+  noDetail: You cannot view these details
+  rejected: Rejected
+  transferred: Transferred
   all: All
   unreadStatus: Unread
-  viewMore: View more
+  viewAllMail: View all messages
+  previewEmpty: No unread messages in this category
+  markPreviewCount: "Mark as read ({count})"
   markRead: Mark as read
   markPreviewRead: Mark the displayed messages as read
   mailbox: Inbox
