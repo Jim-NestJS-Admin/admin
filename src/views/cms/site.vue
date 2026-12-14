@@ -90,7 +90,9 @@ function supported(values: CrudRecord, record?: CrudRecord): string[] {
         :disabled="disabled || !supported(values, record).length"
         :placeholder="
           t(
-            supported(values, record).length ? 'crud.select' : 'cms.chooseFirst'
+            supported(values, record).length
+              ? 'crud.chooseValue'
+              : 'cms.chooseFirst'
           )
         "
         :aria-label="t('cms.site.defaultLocale')"

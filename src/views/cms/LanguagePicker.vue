@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
     :aria-label="t(multiple ? 'cms.site.locales' : 'cms.locale.fallback')"
     :placeholder="
       multiple
-        ? t(!loading && !choices.length ? 'cms.empty' : 'crud.select')
+        ? t(!loading && !choices.length ? 'cms.empty' : 'crud.chooseValue')
         : t('cms.noFallback')
     "
     filterable
