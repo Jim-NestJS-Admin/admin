@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElSplitter, ElSplitterPanel, ElMessage } from "element-plus";
+import { ElMessage } from "element-plus";
+import InboxSplit from "./InboxSplit.vue";
 import { useElementSize, refDebounced } from "@vueuse/core";
 import Inbox from "~icons/ri/inbox-2-line";
 import Search from "~icons/ri/search-line";
@@ -20,18 +21,23 @@ import {
   messageView,
   type InboxItem,
   type InboxSource,
-  type InboxTab
+  type MailFolder
 } from "./inbox";
 
 const props = defineProps<{
   source: InboxSource;
-  tab: InboxTab | "all";
+  tab: MailFolder;
+  folderLabel?: string;
+  unreadFilter?: boolean;
+  canOpenApproval?: boolean;
+  canTaskInfo?: boolean;
   canRead: boolean;
   canRunInfo: boolean;
   unread: number;
 }>();
 const emit = defineEmits<{
-  tab: [key: InboxTab | "all"];
+  tab: [key: MailFolder];
+  unreadFilter: [value: boolean];
   follow: [item: InboxItem];
 }>();
 const { t, locale } = useI18n();
@@ -46,7 +52,14 @@ const keyword = refDebounced(
   computed(() => query.value.trim()),
   280
 );
-const unreadOnly = ref(false);
+const localUnread = ref(false);
+const unreadOnly = computed({
+  get: () => (props.folderLabel ? !!props.unreadFilter : localUnread.value),
+  set: (value: boolean) => {
+    if (props.folderLabel) emit("unreadFilter", value);
+    else localUnread.value = value;
+  }
+});
 const page = ref(1);
 const size = 20;
 const total = ref(0);
@@ -66,6 +79,12 @@ const categories = [
 ] as const;
 const action = computed(() => {
   const item = selected.value;
+  if (
+    item?.destination?.kind === "workflow" &&
+    props.folderLabel &&
+    (!props.canOpenApproval || (item.destination.taskId && !props.canTaskInfo))
+  )
+    return "";
   if (item?.destination)
     return item.destination.kind === "mcp"
       ? "notifications.operation"
@@ -120,7 +139,7 @@ function refresh() {
         page: page.value,
         size,
         keyword: keyword.value || undefined,
-        where: inboxFilter(props.tab, unreadOnly.value)
+        where: inboxFilter(props.tab, unreadOnly.value, !!props.folderLabel)
       },
       signal
     );
@@ -201,8 +220,9 @@ function move(event: KeyboardEvent) {
 }
 function clear() {
   query.value = "";
-  unreadOnly.value = false;
-  emit("tab", "all");
+  localUnread.value = false;
+  if (props.folderLabel) emit("unreadFilter", false);
+  else emit("tab", "all");
 }
 function back() {
   const id = selected.value?.id;
@@ -228,24 +248,18 @@ onBeforeUnmount(stop);
   <section
     ref="root"
     class="inbox"
-    :style="{ height: height + 'px' }"
+    :style="{ height: folderLabel ? '100%' : height + 'px' }"
     :aria-label="t('notifications.mailbox')"
     @keydown.esc="back"
   >
-    <el-splitter>
-      <el-splitter-panel
-        v-if="!narrow || !showDetail"
-        :size="narrow ? '100%' : '34%'"
-        :min="narrow ? 0 : 326"
-        :max="narrow ? '100%' : '49%'"
-        :resizable="!narrow"
-      >
+    <InboxSplit :narrow="narrow" :reading="showDetail" :minimum="326">
+      <template #list>
         <div class="mail-list">
           <header class="mail-toolbar">
             <Inbox class="heading-icon" />
-            <h2>{{ t("notifications.mailbox") }}</h2>
+            <h2>{{ folderLabel || t("notifications.mailbox") }}</h2>
             <span
-              v-if="unread"
+              v-if="unread && !folderLabel"
               class="unread-count"
               :aria-label="t('notifications.unread', { count: unread })"
               >{{ unread > 99 ? "99+" : unread }}</span
@@ -277,7 +291,7 @@ onBeforeUnmount(stop);
               </el-tooltip>
             </div>
           </header>
-          <div class="filters">
+          <div :class="{ separated: folderLabel }" class="filters">
             <el-input
               v-model="query"
               clearable
@@ -297,6 +311,7 @@ onBeforeUnmount(stop);
             </button>
           </div>
           <div
+            v-if="!folderLabel"
             class="categories"
             role="group"
             :aria-label="t('notifications.category')"
@@ -328,13 +343,15 @@ onBeforeUnmount(stop);
             <div v-else-if="!rows.length" class="placeholder" role="status">
               <Inbox /><strong>{{ t(emptyLabel) }}</strong>
               <el-button
-                v-if="keyword || unreadOnly || tab !== 'all'"
+                v-if="keyword || unreadOnly || (!folderLabel && tab !== 'all')"
                 text
                 type="primary"
                 @click="clear"
                 >{{ t("notifications.clear") }}</el-button
               >
-              <span v-else>{{ t("notifications.emptyNote") }}</span>
+              <span v-else-if="tab === 'all'">{{
+                t("notifications.emptyNote")
+              }}</span>
             </div>
             <button
               v-for="item in error ? [] : rows"
@@ -373,13 +390,8 @@ onBeforeUnmount(stop);
             :page-size="size"
             :total="total"
           />
-        </div>
-      </el-splitter-panel>
-      <el-splitter-panel
-        v-if="!narrow || showDetail"
-        :size="narrow ? '100%' : undefined"
-        :resizable="!narrow"
-      >
+        </div> </template
+      ><template #reader>
         <div class="reader">
           <header v-if="showDetail" class="mail-toolbar">
             <button type="button" :aria-label="t('crud.close')" @click="back">
@@ -417,8 +429,8 @@ onBeforeUnmount(stop);
             >
           </div>
         </div>
-      </el-splitter-panel>
-    </el-splitter>
+      </template></InboxSplit
+    >
     <el-dialog
       v-model="confirming"
       append-to-body
@@ -450,10 +462,6 @@ onBeforeUnmount(stop);
   background: var(--el-bg-color);
   border: var(--rule);
   border-radius: 10px;
-
-  :deep(.el-splitter-panel) {
-    overflow: hidden;
-  }
 
   :deep(.el-skeleton) {
     padding: 24px;
@@ -547,6 +555,11 @@ onBeforeUnmount(stop);
     gap: 3px;
     margin-inline-start: auto;
   }
+}
+
+.filters.separated {
+  padding-bottom: 16px;
+  border-bottom: var(--rule);
 }
 
 .filters {

@@ -5,7 +5,8 @@ import Add from "~icons/ri/add-line";
 import { computed, ref, onBeforeUnmount, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { generatedCrud } from "@/platform/generated-crud";
+import { approvalPort } from "./approval-port";
+import { approvalItem, type ApprovalFolder } from "./approval-list";
 import { permission } from "@/platform/system/resources";
 import { useUserStoreHook } from "@/store/modules/user";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -18,7 +19,7 @@ import ApplicationDrafts from "./ApplicationDrafts.vue";
 defineOptions({ name: "WorkflowWorkbenchPage" });
 const { t } = useI18n();
 const user = useUserStoreHook();
-const tab = ref(
+const tab = ref<ApprovalFolder | "drafts">(
     user.permissions.includes(permission("workflowTaskPage"))
       ? "pending"
       : "mine"
@@ -90,52 +91,12 @@ function closeDocument() {
     void router.replace({ query });
   }
 }
-const port = computed<CrudPort>(() => {
-  const resource = tab.value === "mine" ? "workflowInstance" : "workflowTask";
-  const g = generatedCrud(resource);
-  const status =
-    tab.value === "pending"
-      ? { kind: "approve", status: "pending" }
-      : tab.value === "copy"
-        ? { kind: "copy", status: "copied" }
-        : tab.value === "mine"
-          ? { applicantId: user.userId }
-          : { kind: "approve" };
-  return {
-    describe: g.port.describe,
-    detail: g.port.detail,
-    preferences: g.port.preferences,
-    list: (query, signal) =>
-      g.port.list(
-        {
-          ...query,
-          equality: { ...query.equality, ...status },
-          ...(tab.value === "processed"
-            ? {
-                advanced: {
-                  op: "and",
-                  items: [
-                    {
-                      op: "or",
-                      items: ["approved", "rejected", "transferred"].map(
-                        value => ({ field: "status", op: "eq", value })
-                      )
-                    },
-                    ...(query.advanced ? [query.advanced] : [])
-                  ]
-                }
-              }
-            : {})
-        },
-        signal
-      )
-  };
-});
+const port = computed<CrudPort>(() =>
+  approvalPort(tab.value === "drafts" ? "mine" : tab.value, user.userId)
+);
 function open(row: CrudRecord) {
-  detail.value = {
-    instanceId: String(tab.value === "mine" ? row.id : row.instanceId),
-    ...(tab.value !== "mine" ? { taskId: String(row.id) } : {})
-  };
+  if (tab.value !== "drafts")
+    detail.value = approvalItem(row, tab.value).target;
 }
 const stop = onSessionReset(() => {
   detail.value = undefined;

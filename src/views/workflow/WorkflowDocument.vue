@@ -2,6 +2,7 @@
 import { computed, ref, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import {
+  ElDrawer,
   ElMessage,
   ElMessageBox,
   type UploadRequestOptions,
@@ -30,11 +31,16 @@ import {
   type Document,
   type Task
 } from "./model";
+import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
 import { workflowMemberDirectory } from "./member-directory";
-const props = defineProps<{ instanceId: string; taskId?: string }>();
-const emit = defineEmits<{ close: []; changed: [] }>();
+const props = defineProps<{
+  instanceId: string;
+  taskId?: string;
+  inline?: boolean;
+}>();
+const emit = defineEmits<{ close: []; changed: []; loaded: [name: string] }>();
 const { t } = useI18n();
 const user = useUserStoreHook();
 const workflowCounts = useWorkflowCounts();
@@ -216,7 +222,9 @@ async function load() {
       },
       { signal }
     );
+    if (signal.aborted) return;
     document.value = r.data;
+    emit("loaded", r.data.form.name || r.data.instance.name || "");
     values.value = copy(r.data.form.values);
     original.value = copy(r.data.form.values);
     patch.value = {};
@@ -395,6 +403,7 @@ async function executeAction(action: Action, targetUserId?: string) {
         const body = { ...base, values: patch.value };
         await api.workflowInstanceResubmit({ body }, requestConfig(body));
       }
+      if (signal.aborted) return;
       ElMessage.success(t("workflow.actionDone"));
       if (action !== "urge") void workflowCounts.refreshPending();
       emit("changed");
@@ -408,8 +417,8 @@ async function executeAction(action: Action, targetUserId?: string) {
     }
   });
 }
-async function close(done?: () => void) {
-  if (busy.value || uploading.value || activeAction.value) return;
+async function canLeave() {
+  if (uploading.value || activeAction.value) return false;
   if (
     Object.keys(patch.value).length ||
     comment.value ||
@@ -421,9 +430,14 @@ async function close(done?: () => void) {
         t("workflow.leave")
       );
     } catch {
-      return;
+      return false;
     }
   }
+  return true;
+}
+defineExpose({ canLeave });
+async function close(done?: () => void) {
+  if (!(await canLeave())) return;
   done?.();
   emit("close");
 }
@@ -448,7 +462,8 @@ onBeforeUnmount(() => {
 });
 </script>
 <template>
-  <el-drawer
+  <component
+    :is="inline ? DocumentPane : ElDrawer"
     class="workflow-document-drawer"
     body-class="workflow-document-body"
     :model-value="true"
@@ -526,10 +541,14 @@ onBeforeUnmount(() => {
                   maxlength="1000"
                   show-word-limit
               /></el-form-item>
-              <el-form-item v-if="canAct" :label="t('workflow.attachments')"
+              <el-form-item
+                v-if="
+                  canAct &&
+                  user.permissions.includes(permission('fileAssetUpload'))
+                "
+                :label="t('workflow.attachments')"
                 ><el-upload
                   v-model:file-list="uploads"
-                  v-perm="permission('fileAssetUpload')"
                   :http-request="upload"
                   :limit="10"
                   :disabled="busy || uploading > 0"
@@ -646,7 +665,7 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </template>
-  </el-drawer>
+  </component>
 </template>
 <style scoped>
 :global(.workflow-document-drawer .el-drawer__header) {

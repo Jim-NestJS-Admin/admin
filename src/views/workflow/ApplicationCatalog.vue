@@ -6,6 +6,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { useRequestScope } from "./model";
 
+const props = defineProps<{ fromInbox?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const router = useRouter();
@@ -45,7 +46,11 @@ function search() {
   keyword.value = query.value.trim();
 }
 async function select(id: string) {
-  await router.push({ name: "WorkflowApplicationNew", params: { id } });
+  await router.push({
+    name: "WorkflowApplicationNew",
+    params: { id },
+    query: props.fromInbox ? { from: "inbox" } : {}
+  });
   emit("close");
 }
 </script>

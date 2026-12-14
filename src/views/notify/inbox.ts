@@ -12,6 +12,7 @@ export const inboxTabs = [
 ] as const;
 export type InboxTab = (typeof inboxTabs)[number]["key"];
 
+export type MailFolder = InboxTab | "all" | "security";
 const securityEvent = "mcp.exempt";
 export const notificationEventLabels = new Map<string, string>([
   ["task.failed", "scheduler.failure"],
@@ -30,6 +31,7 @@ const workflowEvents = [...notificationEventLabels.keys()].filter(
 const todoEvents = ["task.created", "task.reminder"];
 const eventFilters = {
   notice: { op: "notIn", events: workflowEvents },
+  security: { op: "in", events: [securityEvent] },
   message: {
     op: "in",
     events: workflowEvents.filter(event => !todoEvents.includes(event))
@@ -76,7 +78,11 @@ export interface InboxSource {
 
 export type InboxItem = ReturnType<typeof messageView>;
 
-export function inboxFilter(tab: InboxTab | "all", unread = false) {
+export function inboxFilter(
+  tab: MailFolder,
+  unread = false,
+  splitSecurity = false
+) {
   if (tab === "all") {
     return unread
       ? {
@@ -86,13 +92,15 @@ export function inboxFilter(tab: InboxTab | "all", unread = false) {
       : undefined;
   }
   const { op, events } = eventFilters[tab];
+  const values =
+    splitSecurity && tab === "notice" ? [...events, securityEvent] : events;
   const items: components["schemas"]["QueryGroupDto"]["items"] = [
     {
       field: "event",
       op,
       // 接口的通用查询 DTO 运行时允许 in / notIn 接收数组。
       value:
-        events as unknown as components["schemas"]["QueryConditionDto"]["value"]
+        values as unknown as components["schemas"]["QueryConditionDto"]["value"]
     }
   ];
   if (unread) items.push({ field: "readAt", op: "isNull" });

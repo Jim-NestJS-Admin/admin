@@ -80,7 +80,15 @@ watch(
   { immediate: true }
 );
 
+const fromInbox = computed(() => route.query.from === "inbox");
 function back() {
+  if (fromInbox.value) {
+    void router.push({
+      path: "/notify/message",
+      query: route.name === "WorkflowApplicationDraft" ? { tab: "drafts" } : {}
+    });
+    return;
+  }
   void router.push({
     path: "/workflow/instance",
     query: route.name === "WorkflowApplicationDraft" ? { drafts: "1" } : {}
@@ -146,7 +154,8 @@ async function submit(action: "draft" | "start") {
       ElMessage.success(t("workflow.applicationDraftSaved"));
       await router.replace({
         name: "WorkflowApplicationDraft",
-        params: { id: data.id }
+        params: { id: data.id },
+        query: fromInbox.value ? { from: "inbox" } : {}
       });
     } else {
       const { data } = await api.workflowInstanceStartApplication(
@@ -155,6 +164,13 @@ async function submit(action: "draft" | "start") {
       );
       if (signal.aborted) return;
       ElMessage.success(t("workflow.started"));
+      if (fromInbox.value) {
+        await router.replace({
+          path: "/notify/message",
+          query: { tab: "mine" }
+        });
+        return;
+      }
       await router.replace({
         path: "/workflow/instance",
         query: { instanceId: data.id, mine: "1" }
