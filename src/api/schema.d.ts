@@ -556,6 +556,176 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/cms/content/action": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 发布、下线与还原 */
+    post: operations["cmsContentAction"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/config": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 站点分发设置 */
+    post: operations["cmsContentConfig"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/configure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 更新站点分发设置 */
+    post: operations["cmsContentConfigure"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/detail": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 内容版本详情 */
+    post: operations["cmsContentDetail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/library": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 媒体与内容类型 */
+    post: operations["cmsContentLibrary"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/media": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 管理站点媒体 */
+    post: operations["cmsContentMedia"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查询内容 */
+    post: operations["cmsContentPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/save": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 保存内容版本 */
+    post: operations["cmsContentSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/schema": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 内容字段定义 */
+    post: operations["cmsContentSchema"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/type": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 配置内容类型 */
+    post: operations["cmsContentType"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/cms/locale/add": {
     parameters: {
       query?: never;
@@ -6273,6 +6443,16 @@ export type components = {
       password: string;
       version: number;
     };
+    CmsAction: {
+      /** @enum {string} */
+      action: "publish" | "offline" | "restore";
+      contentId: string;
+      locale: string;
+      publishAt?: string;
+      siteId: string;
+      version: number;
+      versionId?: string;
+    };
     CmsChannelAddBody: {
       data: components["schemas"]["CmsChannelAddData"];
     };
@@ -6422,6 +6602,85 @@ export type components = {
        */
       type?: "list" | "page" | "external";
     };
+    CmsConfig: {
+      hasKey: boolean;
+      tenantId: string;
+      version: number;
+      webhook: string;
+      workflowId?: string;
+    };
+    CmsContentQuery: {
+      channelId?: string;
+      keyword?: string;
+      locale?: string;
+      page?: number;
+      siteId: string;
+    };
+    CmsDeliverySave: {
+      keyHash?: string;
+      siteId: string;
+      version: number;
+      webhook: string;
+      workflowId?: string;
+    };
+    CmsDetail: {
+      body: string;
+      draftId?: string;
+      extra: {
+        [key: string]: unknown;
+      };
+      history: components["schemas"]["CmsRevision"][];
+      media: components["schemas"]["CmsMediaItem"][];
+      mediaIds: string[];
+      seo: {
+        [key: string]: string;
+      };
+      summary: string;
+      title: string;
+      translateStatus: string;
+      version: number;
+    };
+    CmsDraftSave: {
+      body: string;
+      channelId: string;
+      contentId?: string;
+      extra: {
+        [key: string]: unknown;
+      };
+      locale: string;
+      mediaIds: string[];
+      seo: {
+        [key: string]: string;
+      };
+      siteId: string;
+      slug: string;
+      sort: number;
+      summary: string;
+      title: string;
+      /** @enum {string} */
+      translateStatus: "pending" | "reviewed";
+      typeId: string;
+      version: number;
+    };
+    CmsEditionQuery: {
+      contentId: string;
+      locale: string;
+      siteId: string;
+      versionId?: string;
+    };
+    CmsEntry: {
+      channelId: string;
+      editions: components["schemas"]["CmsTranslation"][];
+      id: string;
+      slug: string;
+      sort: number;
+      typeId: string;
+    };
+    CmsLibrary: {
+      media: components["schemas"]["CmsMediaItem"][];
+      mediaTotal: number;
+      types: components["schemas"]["CmsTypeItem"][];
+    };
     CmsLocaleAddBody: {
       data: components["schemas"]["CmsLocaleAddData"];
     };
@@ -6526,6 +6785,45 @@ export type components = {
       /** @description 语言名称 */
       name?: string;
     };
+    CmsMediaItem: {
+      alt: {
+        [key: string]: string;
+      };
+      bytes: number;
+      fileId: string;
+      folder: string;
+      id: string;
+      mime: string;
+      name: string;
+      version: number;
+    };
+    CmsMediaSave: {
+      alt: {
+        [key: string]: string;
+      };
+      fileId: string;
+      folder: string;
+      id?: string;
+      name: string;
+      siteId: string;
+      version?: number;
+    };
+    CmsPage: {
+      list: components["schemas"]["CmsEntry"][];
+      total: number;
+    };
+    CmsResult: {
+      id: string;
+    };
+    CmsRevision: {
+      createdAt: string;
+      createdBy?: string;
+      id: string;
+    };
+    CmsSchema: {
+      designer?: components["schemas"]["FormDesignerDto"];
+      fields: components["schemas"]["FormFieldDto"][];
+    };
     CmsSiteAddBody: {
       data: components["schemas"]["CmsSiteAddData"];
     };
@@ -6582,6 +6880,9 @@ export type components = {
       field: "id" | "createdAt" | "updatedAt";
       /** @enum {string} */
       order: "asc" | "desc";
+    };
+    CmsSiteQuery: {
+      siteId: string;
     };
     CmsSiteRow: {
       /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
@@ -6647,6 +6948,32 @@ export type components = {
       name?: string;
       /** @description 站点时区 */
       timezone?: string;
+    };
+    CmsTranslation: {
+      locale: string;
+      online: boolean;
+      publishAt?: string;
+      reviewId?: string;
+      status: string;
+      title: string;
+      translateStatus: string;
+      version: number;
+    };
+    CmsTypeItem: {
+      code: string;
+      enabled: boolean;
+      formId?: string;
+      id: string;
+      name: string;
+      version: number;
+    };
+    CmsTypeSave: {
+      code: string;
+      enabled: boolean;
+      formId?: string;
+      id?: string;
+      name: string;
+      version?: number;
     };
     CodeBindingBody: {
       ruleId: string;
@@ -13919,6 +14246,296 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  cmsContentAction: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsAction"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsSiteQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsConfig"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentConfigure: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsDeliverySave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentDetail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsEditionQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsDetail"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentLibrary: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsContentQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsLibrary"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentMedia: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsMediaSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsContentQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsPage"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsDraftSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentSchema: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsResult"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsTypeSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };

@@ -460,6 +460,136 @@ export function createApiClient(
         config
       );
     },
+    cmsContentAction(
+      input: OperationInput<"cmsContentAction"> & {
+        body: OperationBody<"cmsContentAction">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentAction">>(
+        "post",
+        interpolate("/admin/cms/content/action", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentConfig(
+      input: OperationInput<"cmsContentConfig"> & {
+        body: OperationBody<"cmsContentConfig">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentConfig">>(
+        "post",
+        interpolate("/admin/cms/content/config", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentConfigure(
+      input: OperationInput<"cmsContentConfigure"> & {
+        body: OperationBody<"cmsContentConfigure">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentConfigure">>(
+        "post",
+        interpolate("/admin/cms/content/configure", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentDetail(
+      input: OperationInput<"cmsContentDetail"> & {
+        body: OperationBody<"cmsContentDetail">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentDetail">>(
+        "post",
+        interpolate("/admin/cms/content/detail", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentLibrary(
+      input: OperationInput<"cmsContentLibrary"> & {
+        body: OperationBody<"cmsContentLibrary">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentLibrary">>(
+        "post",
+        interpolate("/admin/cms/content/library", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentMedia(
+      input: OperationInput<"cmsContentMedia"> & {
+        body: OperationBody<"cmsContentMedia">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentMedia">>(
+        "post",
+        interpolate("/admin/cms/content/media", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentPage(
+      input: OperationInput<"cmsContentPage"> & {
+        body: OperationBody<"cmsContentPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentPage">>(
+        "post",
+        interpolate("/admin/cms/content/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentSave(
+      input: OperationInput<"cmsContentSave"> & {
+        body: OperationBody<"cmsContentSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentSave">>(
+        "post",
+        interpolate("/admin/cms/content/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentSchema(
+      input: OperationInput<"cmsContentSchema"> & {
+        body: OperationBody<"cmsContentSchema">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentSchema">>(
+        "post",
+        interpolate("/admin/cms/content/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsContentType(
+      input: OperationInput<"cmsContentType"> & {
+        body: OperationBody<"cmsContentType">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentType">>(
+        "post",
+        interpolate("/admin/cms/content/type", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     cmsLocaleAdd(
       input: OperationInput<"cmsLocaleAdd"> & {
         body: OperationBody<"cmsLocaleAdd">;

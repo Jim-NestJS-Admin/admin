@@ -16,6 +16,14 @@ export const PERMISSIONS = [
   "cms:channel:info",
   "cms:channel:page",
   "cms:channel:update",
+  "cms:content:configure",
+  "cms:content:edit",
+  "cms:content:info",
+  "cms:content:media",
+  "cms:content:model",
+  "cms:content:page",
+  "cms:content:publish",
+  "cms:content:settings",
   "cms:locale:add",
   "cms:locale:delete",
   "cms:locale:info",
@@ -233,6 +241,16 @@ export const OPERATION_PERMISSIONS = {
   cmsChannelSchema: ["cms:channel:page"],
   cmsChannelTree: ["cms:channel:page"],
   cmsChannelUpdate: ["cms:channel:update"],
+  cmsContentAction: ["cms:content:publish"],
+  cmsContentConfig: ["cms:content:settings"],
+  cmsContentConfigure: ["cms:content:configure"],
+  cmsContentDetail: ["cms:content:info"],
+  cmsContentLibrary: ["cms:content:page"],
+  cmsContentMedia: ["cms:content:media"],
+  cmsContentPage: ["cms:content:page"],
+  cmsContentSave: ["cms:content:edit"],
+  cmsContentSchema: ["cms:content:info"],
+  cmsContentType: ["cms:content:model"],
   cmsLocaleAdd: ["cms:locale:add"],
   cmsLocaleDelete: ["cms:locale:delete"],
   cmsLocaleInfo: ["cms:locale:info"],
@@ -625,6 +643,11 @@ export const ENUMS = {
     "rewrite",
     "translate"
   ],
+  "components.schemas.CmsAction.properties.action": [
+    "publish",
+    "offline",
+    "restore"
+  ],
   "components.schemas.CmsChannelAddData.properties.type": [
     "list",
     "page",
@@ -653,6 +676,10 @@ export const ENUMS = {
     "list",
     "page",
     "external"
+  ],
+  "components.schemas.CmsDraftSave.properties.translateStatus": [
+    "pending",
+    "reviewed"
   ],
   "components.schemas.CmsLocalePageSort.properties.field": [
     "id",
