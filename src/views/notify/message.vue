@@ -38,9 +38,6 @@ const ApplicationCatalog = defineAsyncComponent(
 const ApplicationDrafts = defineAsyncComponent(
   () => import("../workflow/ApplicationDrafts.vue")
 );
-const WorkflowDocument = defineAsyncComponent(
-  () => import("../workflow/WorkflowDocument.vue")
-);
 const router = useRouter();
 const route = useRoute();
 const user = useUserStoreHook();
@@ -52,9 +49,9 @@ const { width } = useElementSize(root);
 const compact = computed(() => width.value < 950 || height.value < 520);
 const catalog = ref(false);
 const approval = ref<InstanceType<typeof ApprovalInbox>>();
-const drawer = ref<InstanceType<typeof WorkflowDocument>>();
+const panel = ref<InstanceType<typeof InboxPanel>>();
 const canLeave = () =>
-  approval.value?.canLeave() ?? drawer.value?.canLeave() ?? true;
+  approval.value?.canLeave() ?? panel.value?.canLeave() ?? true;
 onBeforeRouteLeave(canLeave);
 onBeforeRouteUpdate(canLeave);
 const canApply = computed(() =>
@@ -169,8 +166,6 @@ const canRead = computed(() =>
 const canRunInfo = computed(() =>
   user.permissions.includes(permission("taskRunPage"))
 );
-const document = ref<{ instanceId: string; taskId?: string }>();
-const panel = ref<InstanceType<typeof InboxPanel>>();
 const source: InboxSource = {
   async page(body, signal) {
     return (await api.notifyMessagePage({ body }, { signal })).data;
@@ -193,14 +188,11 @@ function follow(item: InboxItem) {
       path: "/automation/confirm",
       query: { operation: target.instanceId }
     });
-  } else if (target && canView.value && (!target.taskId || canTaskInfo.value))
-    document.value = target;
-  else if (item.event === "task.failed" && canRunInfo.value)
+  } else if (item.event === "task.failed" && canRunInfo.value)
     void router.push("/task/run");
 }
 const stop = onSessionReset(() => {
   catalog.value = false;
-  document.value = undefined;
 });
 onBeforeUnmount(stop);
 </script>
@@ -293,14 +285,6 @@ onBeforeUnmount(stop);
       v-if="catalog && canApply"
       from-inbox
       @close="catalog = false"
-    />
-    <WorkflowDocument
-      v-if="document && canView"
-      ref="drawer"
-      :instance-id="document.instanceId"
-      :task-id="document.taskId"
-      @close="document = undefined"
-      @changed="panel?.refresh()"
     />
   </div>
 </template>

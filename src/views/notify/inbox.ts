@@ -78,6 +78,22 @@ export interface InboxSource {
 
 export type InboxItem = ReturnType<typeof messageView>;
 
+// 消息可读不代表能读审批单。带任务的通知还需要任务详情权限。
+export function approvalTarget(
+  item: InboxItem | undefined,
+  canView: boolean,
+  canTaskInfo: boolean
+) {
+  const target = item?.destination;
+  if (
+    target?.kind !== "workflow" ||
+    !canView ||
+    (target.taskId && !canTaskInfo)
+  )
+    return;
+  return target;
+}
+
 export function inboxFilter(
   tab: MailFolder,
   unread = false,

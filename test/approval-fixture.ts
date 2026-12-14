@@ -17,6 +17,7 @@ export function setup(app: App) {
   const user = useUserStoreHook();
   user.userId = "17";
   user.permissions = [
+    permission("notifyMessageRead"),
     permission("workflowTaskPage"),
     permission("workflowTaskInfo"),
     permission("workflowInstanceDocument"),
@@ -34,6 +35,15 @@ export function setup(app: App) {
     round: 1,
     version: 1,
     createdAt: new Date().toISOString()
+  }));
+  const messages = tasks.map(task => ({
+    id: task.id,
+    title: task.name,
+    event: "task.created",
+    instanceId: task.instanceId,
+    taskId: task.id,
+    createdAt: task.createdAt,
+    readAt: task.createdAt
   }));
   const page = (list: unknown[]) => ({ data: { list, total: list.length } });
   Object.assign(api, {
@@ -97,7 +107,10 @@ export function setup(app: App) {
       return { data: {} };
     },
     async notifyMessagePage() {
-      return page([]);
+      return page(messages);
+    },
+    async notifyMessageInfo({ body }: { body: { id: string } }) {
+      return { data: messages.find(m => m.id === body.id) };
     },
     async workflowInstancePage() {
       return page([]);

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount, nextTick } from "vue";
+import {
+  defineAsyncComponent,
+  computed,
+  ref,
+  watch,
+  onBeforeUnmount,
+  nextTick
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import InboxSplit from "./InboxSplit.vue";
@@ -16,6 +23,7 @@ import { useFillHeight } from "@/components/Crud/useFillHeight";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "../workflow/model";
 import {
+  approvalTarget,
   inboxTabs,
   inboxFilter,
   messageView,
@@ -24,6 +32,9 @@ import {
   type MailFolder
 } from "./inbox";
 
+const WorkflowDocument = defineAsyncComponent(
+  () => import("../workflow/WorkflowDocument.vue")
+);
 const props = defineProps<{
   source: InboxSource;
   tab: MailFolder;
@@ -65,6 +76,11 @@ const size = 20;
 const total = ref(0);
 const rows = ref<InboxItem[]>([]);
 const selected = ref<InboxItem>();
+const reader = ref<InstanceType<typeof WorkflowDocument>>();
+const approval = computed(() =>
+  approvalTarget(selected.value, !!props.canOpenApproval, !!props.canTaskInfo)
+);
+const canLeave = () => reader.value?.canLeave() ?? true;
 const confirming = ref(false);
 const loading = useRequestScope();
 const reading = useRequestScope();
@@ -79,16 +95,7 @@ const categories = [
 ] as const;
 const action = computed(() => {
   const item = selected.value;
-  if (
-    item?.destination?.kind === "workflow" &&
-    props.folderLabel &&
-    (!props.canOpenApproval || (item.destination.taskId && !props.canTaskInfo))
-  )
-    return "";
-  if (item?.destination)
-    return item.destination.kind === "mcp"
-      ? "notifications.operation"
-      : "notifications.approval";
+  if (item?.destination?.kind === "mcp") return "notifications.operation";
   if (item?.event === "task.failed" && props.canRunInfo)
     return "notifications.runs";
   return "";
@@ -153,13 +160,15 @@ function refresh() {
     rows.value = result.list.map(messageView);
   });
 }
-defineExpose({ refresh });
+defineExpose({ canLeave });
 function changePage() {
-  close();
+  // 搜索、翻页或未读数量变化只刷新列表，保留正在填写的审批意见。
+  if (!approval.value) close();
   rows.value = [];
   if (list.value) list.value.scrollTop = 0;
   void refresh();
 }
+watch([() => props.tab, unreadOnly], close);
 watch([() => props.tab, unreadOnly, keyword], () => {
   if (page.value !== 1) page.value = 1;
   else changePage();
@@ -199,6 +208,8 @@ async function mark(id: string | null) {
 }
 async function select(item: InboxItem) {
   if (!props.canRead || marking.busy.value) return;
+  if (approval.value && selected.value?.id === item.id) return;
+  if (!(await canLeave())) return;
   scrollPosition = list.value?.scrollTop ?? 0;
   close();
   await reading.run(async signal => {
@@ -250,7 +261,7 @@ onBeforeUnmount(stop);
     class="inbox"
     :style="{ height: folderLabel ? '100%' : height + 'px' }"
     :aria-label="t('notifications.mailbox')"
-    @keydown.esc="back"
+    @keydown.esc="!approval && back()"
   >
     <InboxSplit :narrow="narrow" :reading="showDetail" :minimum="326">
       <template #list>
@@ -392,7 +403,17 @@ onBeforeUnmount(stop);
           />
         </div> </template
       ><template #reader>
-        <div class="reader">
+        <WorkflowDocument
+          v-if="approval"
+          :key="selected?.id"
+          ref="reader"
+          inline
+          :instance-id="approval.instanceId"
+          :task-id="approval.taskId"
+          @close="back"
+          @changed="refresh"
+        />
+        <div v-else class="reader">
           <header v-if="showDetail" class="mail-toolbar">
             <button type="button" :aria-label="t('crud.close')" @click="back">
               <component :is="narrow ? Back : Close" />
