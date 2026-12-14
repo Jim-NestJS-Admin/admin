@@ -116,5 +116,10 @@ export function groupChoices(items: Choice[], query: string) {
     if (!groups.has(item.group)) groups.set(item.group, []);
     groups.get(item.group)!.push(item);
   }
-  return Array.from(groups, ([label, options]) => ({ label, options }));
+  // SelectV2 也检查顶层分组的 value。分组不参与选择，子项仍使用服务端编码。
+  return Array.from(groups, ([label, options]) => ({
+    value: `@group/${label}`,
+    label,
+    options
+  }));
 }

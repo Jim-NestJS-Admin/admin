@@ -87,13 +87,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <el-card v-loading="busy" shadow="never">
+  <el-card v-loading="busy" class="page-panel" shadow="never">
     <template #header>{{ t("social.bindings") }}</template>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <div
       v-for="binding in bindings"
       :key="binding.platform"
-      class="flex items-center gap-3 py-2"
+      class="binding-row"
     >
       <span class="flex-1">{{ t(`social.${binding.platform}`) }}</span>
       <el-tag v-if="binding.linked" type="success">{{
@@ -101,7 +101,9 @@ onMounted(async () => {
           binding.directoryManaged ? "social.directoryManaged" : "social.linked"
         )
       }}</el-tag>
-      <span v-if="!binding.enabled">{{ t("social.disabled") }}</span>
+      <span v-if="!binding.enabled" class="binding-disabled">{{
+        t("social.disabled")
+      }}</span>
       <el-button
         v-if="binding.linked && !binding.directoryManaged"
         link
@@ -123,3 +125,24 @@ onMounted(async () => {
     </div>
   </el-card>
 </template>
+
+<style scoped>
+.binding-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 10px;
+  font-size: 14px;
+}
+
+.binding-row + .binding-row {
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.binding-disabled {
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+}
+</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useElementSize } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
@@ -14,6 +15,9 @@ const emit = defineEmits<{
   "update:modelValue": [value: Rule];
   valid: [ok: boolean];
 }>();
+const picker = ref<HTMLElement>();
+const { width } = useElementSize(picker);
+const compact = computed(() => width.value < 500);
 const modes = [
   "once",
   "interval",
@@ -146,9 +150,18 @@ watch(
 );
 </script>
 <template>
-  <div class="schedule-picker" :inert="disabled">
+  <div ref="picker" class="schedule-picker" :inert="disabled">
     <el-form-item :label="t('scheduler.frequency')">
+      <el-select v-if="compact" v-model="state.mode" @change="modeChanged">
+        <el-option
+          v-for="mode in modeChoices"
+          :key="mode.value"
+          :label="mode.label"
+          :value="mode.value"
+        />
+      </el-select>
       <el-segmented
+        v-else
         v-model="state.mode"
         :options="modeChoices"
         @change="modeChanged"
@@ -188,7 +201,16 @@ watch(
       >
     </el-form-item>
     <el-form-item v-if="weekly" :label="t('scheduler.onDays')">
-      <el-checkbox-group v-model="state.weekdays"
+      <el-checkbox-group
+        v-if="compact"
+        v-model="state.weekdays"
+        class="weekdays"
+      >
+        <el-checkbox v-for="n in 7" :key="n" :value="n">{{
+          t("scheduler.d" + n)
+        }}</el-checkbox>
+      </el-checkbox-group>
+      <el-checkbox-group v-else v-model="state.weekdays"
         ><el-checkbox-button v-for="n in 7" :key="n" :value="n">{{
           t("scheduler.d" + n)
         }}</el-checkbox-button></el-checkbox-group
@@ -326,6 +348,16 @@ watch(
     overflow-x: auto;
   }
 
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(72px, 100%), 1fr));
+    width: 100%;
+
+    .el-checkbox {
+      margin-inline-end: 0;
+    }
+  }
+
   .unit {
     width: 132px;
   }
@@ -371,7 +403,7 @@ watch(
 
   ol {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
     gap: 3px 12px;
     padding: 0;
     margin: 0;

@@ -37,7 +37,7 @@ async function save() {
 <template>
   <div class="realtime-page">
     <RealtimeStatus :saving="busy" :version="data?.version" />
-    <el-card shadow="never">
+    <el-card class="page-panel" shadow="never">
       <template #header
         ><strong>{{ t("scheduler.realtime") }}</strong></template
       >
@@ -49,16 +49,16 @@ async function save() {
         class="settings"
         @submit.prevent="save"
       >
-        <el-form-item
-          ><el-switch
+        <div class="setting-line">
+          <div>
+            <strong>{{ t("scheduler.websocket") }}</strong>
+            <p>{{ t("scheduler.explain") }}</p>
+          </div>
+          <el-switch
             v-model="data.enabled"
-            :active-text="t('scheduler.websocket')"
-        /></el-form-item>
-        <el-alert
-          :closable="false"
-          type="info"
-          :title="t('scheduler.explain')"
-        />
+            :aria-label="t('scheduler.websocket')"
+          />
+        </div>
         <fieldset :disabled="!data.enabled">
           <el-form-item :label="t('scheduler.channels')">
             <el-checkbox
@@ -69,21 +69,20 @@ async function save() {
               >{{ t("scheduler." + field) }}</el-checkbox
             >
           </el-form-item>
-          <el-form-item :label="t('scheduler.heartbeat')">
-            <el-input-number
-              v-model="data.heartbeat"
-              :min="10"
-              :max="60"
-              :value-on-clear="30"
-              :disabled="!data.enabled"
-            />
-          </el-form-item>
-          <el-form-item
-            ><el-switch
-              v-model="data.reconnect"
-              :active-text="t('scheduler.reconnect')"
-              :disabled="!data.enabled"
-          /></el-form-item>
+          <div class="connection-options">
+            <el-form-item :label="t('scheduler.heartbeat')">
+              <el-input-number
+                v-model="data.heartbeat"
+                :min="10"
+                :max="60"
+                :value-on-clear="30"
+                :disabled="!data.enabled"
+              />
+            </el-form-item>
+            <el-form-item :label="t('scheduler.reconnect')"
+              ><el-switch v-model="data.reconnect" :disabled="!data.enabled"
+            /></el-form-item>
+          </div>
         </fieldset>
         <el-button
           v-perm="permission('platformRealtimeSave')"
@@ -105,12 +104,19 @@ async function save() {
 }
 
 .settings {
-  max-width: 660px;
+  max-width: 800px;
 }
 
 fieldset {
+  min-width: 0;
   padding: 0;
-  margin: 22px 0 0;
+  margin: 0;
   border: 0;
+}
+
+.connection-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  column-gap: 20px;
 }
 </style>

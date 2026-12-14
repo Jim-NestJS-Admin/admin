@@ -14,6 +14,10 @@ import { RequestFailure } from "@/utils/http";
 import description from "./fixtures/t03-user-schema.json";
 const user = useUserStoreHook();
 const params = new URLSearchParams(location.search);
+document.documentElement.dataset.theme = params.has("dark")
+  ? "default"
+  : "light";
+document.documentElement.classList.toggle("dark", params.has("dark"));
 user.applySession({
   accessToken: "synthetic-browser-only",
   expiresAt: Date.now() + 3600000,
@@ -21,7 +25,7 @@ user.applySession({
   organizationId: "test",
   permissions: params.has("readonly")
     ? []
-    : ["test-create", "test-update", "test-remove"],
+    : ["test-create", "test-update", "test-remove", "test-info"],
   menus: []
 });
 const page = ref(),
@@ -36,7 +40,12 @@ let records: CrudRecord[] = Array.from({ length: 32 }, (_, i) => ({
   username: `member_${String(i + 1).padStart(2, "0")}`,
   nickname: i === 1 ? "李*" : `测试人员 ${i + 1}`,
   status: i % 3 ? "enabled" : "disabled",
-  remark: "仅用于组件验证"
+  createdAt: "2026-12-14T01:30:00Z",
+  verified: i % 2 === 0,
+  remark:
+    i === 1
+      ? "跨部门成员，按当前组织授予查看权限。\n" + "member-".repeat(16)
+      : "仅用于组件验证"
 }));
 const schema = structuredClone(description) as CrudSchema;
 if (params.get("mode") === "virtual") schema.defaultTableMode = "virtual";
@@ -45,6 +54,22 @@ schema.columns = schema.columns.filter(column =>
   ["username", "nickname", "status"].includes(column.field)
 );
 schema.defaultSort = [];
+if (params.has("dialog"))
+  Object.assign(schema, { view: { form: { mode: "dialog" } } });
+if (params.has("filters")) schema.actions.page.filterable.push("verified");
+if (params.has("details")) {
+  schema.columns.push(
+    ...description.columns
+      .filter(c => ["id", "version", "createdAt"].includes(c.field))
+      .map(c => ({
+        ...c,
+        type:
+          c.field === "createdAt" ? ("datetime" as const) : ("number" as const)
+      }))
+  );
+}
+schema.dictionaries.status[0].tagType = "success";
+schema.dictionaries.status[1].tagType = "info";
 function cell(row: CrudRecord, field: string): CrudCell {
   return row.id === "2" && field === "nickname"
     ? { state: "masked", display: "李*" }
@@ -74,6 +99,8 @@ const port: CrudPort = {
     );
     if (query.equality.status)
       data = data.filter(row => row.status === query.equality.status);
+    if (typeof query.equality.verified === "boolean")
+      data = data.filter(row => row.verified === query.equality.verified);
     if (query.sorting.length) {
       const { field, direction } = query.sorting[0];
       data = [...data].sort(
@@ -147,7 +174,18 @@ const port: CrudPort = {
       :port="port"
       page-key="test-users"
       :cell="cell"
+      :quick-filter="
+        params.has('filters')
+          ? {
+              field: 'verified',
+              label: '认证状态',
+              on: '已认证',
+              off: '未认证'
+            }
+          : undefined
+      "
       :permissions="{
+        info: 'test-info',
         create: 'test-create',
         update: 'test-update',
         remove: 'test-remove'
@@ -179,8 +217,9 @@ body,
   display: flex;
   flex-direction: column;
   height: 100%;
+  color: var(--el-text-color-primary);
   padding: 20px;
-  background: #f4f6f9;
+  background: var(--el-bg-color-page);
   gap: 12px;
 }
 .test-heading {
@@ -197,7 +236,7 @@ body,
 .test-heading span,
 .test-event {
   font-size: 13px;
-  color: #606266;
+  color: var(--el-text-color-regular);
 }
 .test-heading > div:last-child {
   display: flex;
@@ -208,8 +247,10 @@ body,
 .test-shell > .crud-page {
   flex: 1;
 }
-.test-shell h2 {
+.crud-tree h2 {
+  padding: 14px;
   font-size: 15px;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 .crud-tree .el-button {
   display: block;

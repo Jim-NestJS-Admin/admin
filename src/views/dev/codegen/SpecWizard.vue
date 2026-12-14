@@ -830,7 +830,7 @@ const statusType = computed(() =>
           <el-scrollbar>
             <div class="form-narrow">
               <h4 class="section-title">{{ t("codegen.sectionTable") }}</h4>
-              <el-form label-width="110px" class="table-form">
+              <el-form label-position="top" class="table-form">
                 <el-form-item
                   :label="t('codegen.tableName')"
                   :error="errorAt('tableName')"
@@ -1041,7 +1041,7 @@ const statusType = computed(() =>
               <template v-else-if="draft.template === 'tree'">
                 <h4 class="section-title">{{ t("codegen.treeSection") }}</h4>
                 <p class="section-tip">{{ t("codegen.treeTip") }}</p>
-                <el-form label-width="110px" class="table-form">
+                <el-form label-position="top" class="table-form">
                   <el-form-item
                     :label="t('codegen.treeParent')"
                     :error="errorAt('tree.parentField') || errorAt('tree')"

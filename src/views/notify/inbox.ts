@@ -1,3 +1,4 @@
+import { defaultCell } from "../../components/Crud/model.mjs";
 import type { components } from "@/api/schema";
 
 export const inboxTabs = [
@@ -36,7 +37,54 @@ const eventFilters = {
   todo: { op: "in", events: todoEvents }
 } as const;
 
-export function inboxFilter(tab: InboxTab, unread = false) {
+export type Message = components["schemas"]["NotifyMessageRow"];
+
+// 权限隐藏或脱敏的字段不能用于判断业务跳转。
+export function messageView(row: Message) {
+  function value<K extends keyof Message>(field: K): Message[K] | undefined {
+    const cell = defaultCell(row, field);
+    return cell.state === "visible" || cell.state === "readonly"
+      ? row[field]
+      : undefined;
+  }
+  const event = value("event");
+  return {
+    id: row.id,
+    title: value("title"),
+    event,
+    eventLabel:
+      notificationEventLabels.get(event) ?? "notifications.event.other",
+    unread: value("readAt") === null,
+    createdAt: value("createdAt"),
+    instanceId: value("instanceId"),
+    destination: messageDestination({
+      event,
+      instanceId: value("instanceId"),
+      taskId: value("taskId")
+    })
+  };
+}
+
+export interface InboxSource {
+  page: (
+    body: components["schemas"]["NotifyMessagePageBody"],
+    signal: AbortSignal
+  ) => Promise<components["schemas"]["NotifyMessagePageResult"]>;
+  info: (id: string, signal: AbortSignal) => Promise<Message>;
+  read: (id: string | null, signal: AbortSignal, key: string) => Promise<void>;
+}
+
+export type InboxItem = ReturnType<typeof messageView>;
+
+export function inboxFilter(tab: InboxTab | "all", unread = false) {
+  if (tab === "all") {
+    return unread
+      ? {
+          op: "and" as const,
+          items: [{ field: "readAt", op: "isNull" as const }]
+        }
+      : undefined;
+  }
   const { op, events } = eventFilters[tab];
   const items: components["schemas"]["QueryGroupDto"]["items"] = [
     {

@@ -79,6 +79,6 @@ const toggleClick = () => {
   height: 40px;
   line-height: 40px;
   cursor: pointer;
-  box-shadow: 0 0 6px -3px var(--el-color-primary);
+  border-top: 1px solid var(--pure-border-color);
 }
 </style>

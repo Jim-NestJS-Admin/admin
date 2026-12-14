@@ -215,7 +215,7 @@ function changeType(values: CrudRecord, value: unknown) {
       />
     </template>
   </CrudPage>
-  <el-card v-else v-loading="loading" shadow="never">
+  <el-card v-else v-loading="loading" class="page-panel" shadow="never">
     <el-empty
       v-if="!loading"
       :description="t(failed ? 'cms.channel.loadError' : 'cms.channel.empty')"

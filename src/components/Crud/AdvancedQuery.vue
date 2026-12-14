@@ -18,7 +18,7 @@ import {
 } from "./query-draft";
 import { onSessionReset } from "@/platform/lifecycle";
 import { RequestFailure } from "@/utils/http";
-const props = defineProps<{ schema: CrudSchema }>();
+const props = defineProps<{ schema: CrudSchema; active?: boolean }>();
 const emit = defineEmits<{ apply: [where: QueryGroup | undefined] }>();
 const { t } = useI18n();
 const open = ref(false),
@@ -168,6 +168,7 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="crud-addon"
+      :class="{ 'has-filter': active }"
       :aria-label="t('query.title')"
       @click="show"
     >

@@ -45,8 +45,7 @@ defineExpose({
   <el-form
     ref="formRef"
     :model="modelValue"
-    label-position="left"
-    label-width="clamp(88px, 22vw, 180px)"
+    label-position="top"
     :disabled="disabled"
     class="document-fields"
     ><el-form-item
@@ -132,7 +131,6 @@ defineExpose({
 
 .document-fields :deep(.el-form-item__label) {
   height: auto;
-  padding-block: 6px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

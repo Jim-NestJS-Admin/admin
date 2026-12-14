@@ -452,7 +452,7 @@ onMounted(load);
         :closable="false"
         class="dialog-error"
       />
-      <el-form label-width="84px" @submit.prevent="submit">
+      <el-form label-position="top" @submit.prevent="submit">
         <el-form-item :label="t('system.dictCode')" required>
           <el-input
             v-model="dialog.code"

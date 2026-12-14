@@ -5,7 +5,12 @@ defineProps<{ fields: Field[] }>();
 const { t } = useI18n();
 </script>
 <template>
-  <el-table :data="fields" row-key="field" :empty-text="t('forms.checkFirst')">
+  <el-table
+    class="panel-table"
+    :data="fields"
+    row-key="field"
+    :empty-text="t('forms.checkFirst')"
+  >
     <el-table-column
       prop="title"
       :label="t('forms.fieldTitle')"

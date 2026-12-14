@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Refresh from "~icons/ri/refresh-line";
 import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -81,28 +82,45 @@ onMounted(async () => {
       page-key="mcp:operation-list"
     >
       <template #row-actions="{ row }">
-        <el-button link :disabled="busy" @click="open(String(row.id))">{{
-          t("mcp.review")
-        }}</el-button>
+        <el-button
+          link
+          type="primary"
+          :disabled="busy"
+          @click="open(String(row.id))"
+          >{{ t("mcp.review") }}</el-button
+        >
       </template>
     </CrudPage>
     <!-- 通知确认深链保持 LoginOnly，不要求确认人具有 MCP 工具准入权限。 -->
-    <el-card v-else :header="t('mcp.pending')">
-      <el-button :disabled="busy" @click="load">{{
-        t("oauth.refresh")
-      }}</el-button>
-      <el-table :data="rows"
-        ><el-table-column
+    <el-card v-else class="page-panel" shadow="never">
+      <template #header
+        ><h2>{{ t("mcp.pending") }}</h2>
+        <el-button
+          text
+          :icon="Refresh"
+          :aria-label="t('oauth.refresh')"
+          :title="t('oauth.refresh')"
+          :disabled="busy"
+          @click="load"
+      /></template>
+      <el-table :data="rows" class="panel-table">
+        <el-table-column
           prop="operationId"
+          min-width="200"
+          show-overflow-tooltip
           :label="t('mcp.operationId')"
         /><el-table-column
           prop="status"
           :label="t('oauth.state')"
-        /><el-table-column
+        /><el-table-column :label="t('crud.actions')" width="120" align="right"
           ><template #default="{ row }"
-            ><el-button link :disabled="busy" @click="open(row.operationId)">{{
-              t("mcp.review")
-            }}</el-button></template
+            ><el-button
+              link
+              type="primary"
+              :disabled="busy"
+              @click="open(row.operationId)"
+              >{{ t("mcp.review") }}</el-button
+            ></template
           ></el-table-column
         ></el-table
       >
@@ -119,7 +137,7 @@ onMounted(async () => {
           type="warning"
           :closable="false"
         />
-        <el-descriptions :column="1" border
+        <el-descriptions class="panel-facts" :column="1" direction="vertical"
           ><el-descriptions-item :label="t('mcp.operationId')">{{
             detail.operationId
           }}</el-descriptions-item
@@ -172,8 +190,11 @@ onMounted(async () => {
 <style scoped>
 .mcp-preview {
   max-height: 260px;
+  padding: 12px;
   overflow: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
 }
 </style>

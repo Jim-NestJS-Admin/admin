@@ -230,7 +230,13 @@ social:
   sso: New SSO application
   ssoConsent: This application only verifies your sign-in identity.
   ssoLabel: SSO application (identity only)
+pageStatus:
+  denied: You don't have permission to access this page
+  missing: This page doesn't exist or has been removed
+  error: The server is unavailable. Please try again later.
+  back: Back to home
 admin:
+  opened: Open modules
   switchLanguage: Switch language
   darkMode: Dark mode
   retryAfter: Try again in {seconds} seconds
@@ -263,6 +269,8 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  basicInfo: Basic information
+  recordInfo: Record information
   generatedHint: Generated when saved
   title: Records
   add: Add
@@ -1362,6 +1370,25 @@ notifications:
   viewMore: View more
   markRead: Mark as read
   markPreviewRead: Mark the displayed messages as read
+  mailbox: Inbox
+  find: Search messages
+  readAll: Mark all as read
+  readAllConfirm: Mark messages in all categories as read? Approval tasks will stay unchanged.
+  empty: No messages yet
+  emptyNote: New notifications, messages and approval tasks will appear here.
+  nothingUnread: No unread messages
+  noResults: No matching messages
+  clear: Clear filters
+  choose: Select a message to read
+  approval: View approval
+  operation: View operation
+  runs: View task history
+  reference: Reference
+  loadFailed: Could not load messages. Try again.
+  readFailed: Could not update read status. Try again.
+  category: Category
+  onlyUnread: Unread only
+  other: System message
   event:
     taskCreated: New approval task
     taskReminder: Approval reminder
@@ -1407,6 +1434,7 @@ aiCapability:
   model: Model name
   outputLimit: Maximum output tokens
   apiKey: Tenant API key
+  editKey: Set tenant API key
   keyPlaceholder: Leave blank to retain the saved key
   keyState: "Tenant key: {tenant}; platform key: {platform}"
   configured: Configured

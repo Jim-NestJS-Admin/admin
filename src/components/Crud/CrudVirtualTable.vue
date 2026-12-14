@@ -185,6 +185,9 @@ function sortColumn({ key }: ColumnSortParams<unknown>) {
         : "ascending"
   );
 }
+function rowClass({ rowData }: { rowData: CrudRecord }) {
+  return selectedIds.value.has(String(rowData.id)) ? "crud-selected" : "";
+}
 function headerCellProps({ column }: { column: Column }) {
   if (!column.sortable) return {};
   return {
@@ -219,6 +222,7 @@ function headerCellProps({ column }: { column: Column }) {
       :expanded-row-keys="expandedKeys"
       :sort-by="sortBy"
       :header-cell-props="headerCellProps"
+      :row-class="rowClass"
       @expanded-rows-change="keys => (expandedKeys = keys.map(String))"
       @column-sort="sortColumn"
     >
@@ -285,9 +289,6 @@ function headerCellProps({ column }: { column: Column }) {
 }
 
 .crud-virtual-table :deep(.el-table-v2) {
-  --el-table-header-bg-color: var(--el-fill-color-light);
-  --el-table-header-text-color: var(--el-text-color-primary);
-
   color: var(--el-table-text-color);
 }
 

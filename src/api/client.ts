@@ -1442,6 +1442,17 @@ export function createApiClient(
         config
       );
     },
+    notifyMessageReadAll(
+      input: OperationInput<"notifyMessageReadAll"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"notifyMessageReadAll">>(
+        "post",
+        interpolate("/admin/notify/message/read-all", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     notifyMessageSchema(
       input: OperationInput<"notifyMessageSchema"> = {},
       config: PureHttpRequestConfig = {}

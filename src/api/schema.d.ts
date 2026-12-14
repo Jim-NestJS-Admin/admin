@@ -1882,6 +1882,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/notify/message/read-all": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 将本人当前可查看的未读消息全部标为已读 */
+    post: operations["notifyMessageReadAll"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/notify/message/schema": {
     parameters: {
       query?: never;
@@ -8201,6 +8218,10 @@ export type components = {
       updatedBy: string | null;
       /** @description 版本号，修改时原样带回 */
       version: number;
+    };
+    NotifyReadAllResult: {
+      /** @description 本次标为已读的消息数 */
+      count: number;
     };
     NotifyReadBody: {
       /** @description 本人消息编号 */
@@ -17126,6 +17147,31 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["NotifyReadResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  notifyMessageReadAll: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["NotifyReadAllResult"];
             /** @example ok */
             message: string;
           };
