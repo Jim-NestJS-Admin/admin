@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onBeforeUnmount,
-  ref,
-  watch
-} from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
+import {
+  useRouter,
+  isNavigationFailure,
+  NavigationFailureType
+} from "vue-router";
 import type { ElDropdown } from "element-plus";
 import { api } from "@/api/client";
-import type { components } from "@/api/schema";
 import { onSessionReset } from "@/platform/lifecycle";
 import { permission } from "@/platform/system/resources";
 import { useUserStoreHook } from "@/store/modules/user";
@@ -19,17 +16,14 @@ import { date, useRequestScope } from "@/views/workflow/model";
 import {
   inboxFilter,
   inboxTabs,
-  messageDestination,
+  messageView,
+  type InboxItem,
   type InboxTab
 } from "@/views/notify/inbox";
 import BellIcon from "~icons/ep/bell";
 import ArrowRight from "~icons/ri/arrow-right-s-line";
 
-const WorkflowDocument = defineAsyncComponent(
-  () => import("@/views/workflow/WorkflowDocument.vue")
-);
 defineOptions({ inheritAttrs: false });
-type Message = components["schemas"]["NotifyMessageRow"];
 const { t } = useI18n();
 const router = useRouter();
 const user = useUserStoreHook();
@@ -43,10 +37,9 @@ const canRead = computed(() =>
 const visible = ref(false);
 const dropdown = ref<InstanceType<typeof ElDropdown>>();
 const activeTab = ref<InboxTab>("notice");
-type Preview = { list: Message[]; total: number };
+type Preview = { list: InboxItem[]; total: number };
 const previews = ref<Partial<Record<InboxTab, Preview>>>({});
 const { busy, error, run, reset: resetRequest } = useRequestScope();
-const detail = ref<{ instanceId: string; taskId?: string }>();
 
 async function loadPreviews(signal: AbortSignal) {
   const entries = await Promise.all(
@@ -55,7 +48,10 @@ async function loadPreviews(signal: AbortSignal) {
         { body: { page: 1, size: 10, where: inboxFilter(key, true) } },
         { signal }
       );
-      return [key, data] as const;
+      return [
+        key,
+        { list: data.list.map(messageView), total: data.total }
+      ] as const;
     })
   );
   if (!signal.aborted) previews.value = Object.fromEntries(entries);
@@ -64,9 +60,8 @@ async function loadPreviews(signal: AbortSignal) {
 async function load() {
   void counts.refreshUnread();
   await run(async signal => {
-    const firstOpen = Object.keys(previews.value).length === 0;
     await loadPreviews(signal);
-    if (firstOpen && !signal.aborted && !previews.value[activeTab.value]?.total)
+    if (!signal.aborted && !previews.value[activeTab.value]?.total)
       activeTab.value =
         inboxTabs.find(({ key }) => previews.value[key]?.total)?.key ??
         activeTab.value;
@@ -80,37 +75,26 @@ function changeVisibility(open: boolean) {
 
 function viewAll() {
   dropdown.value?.handleClose();
-  void router.push({
-    path: "/notify/message",
-    query: { tab: activeTab.value }
-  });
+  void router.push("/notify/message");
 }
 
-async function open(message: Message) {
-  if (!canRead.value) return;
-  await run(async (signal, key) => {
-    const body = { id: message.id };
-    await api.notifyMessageRead(
-      { body },
-      { signal, headers: { "Idempotency-Key": key(body) } }
-    );
-    if (signal.aborted) return;
-    void counts.refreshUnread();
-    const target = messageDestination(message);
-    if (!target) {
-      await loadPreviews(signal);
-      return;
-    }
-    dropdown.value?.handleClose();
-    if (target.kind === "mcp") {
-      await router.push({
-        path: "/automation/confirm",
-        query: { operation: target.instanceId }
-      });
-    } else {
-      detail.value = target;
-    }
-  });
+async function open(message: InboxItem) {
+  if (!canRead.value || busy.value) return;
+  dropdown.value?.handleClose();
+  const epoch = user.epoch;
+  const failure = await router.push("/notify/message");
+  if (
+    failure &&
+    !isNavigationFailure(failure, NavigationFailureType.duplicated)
+  )
+    return;
+  // 用户放弃跳转时不标已读。详情和已读操作统一交给消息中心。
+  if (
+    epoch === user.epoch &&
+    canRead.value &&
+    router.currentRoute.value.path === "/notify/message"
+  )
+    counts.previewId = message.id;
 }
 
 async function markAsRead() {
@@ -140,7 +124,6 @@ function reset() {
   visible.value = false;
   previews.value = {};
   activeTab.value = "notice";
-  detail.value = undefined;
 }
 watch(canList, value => {
   if (!value) reset();
@@ -209,49 +192,53 @@ onBeforeUnmount(stop);
                   >
                     <div class="notice-container-text">
                       <div class="notice-text-title" :title="message.title">
-                        {{ message.title || t("notifications.open") }}
+                        {{ message.title || t(message.eventLabel) }}
                       </div>
                       <div class="notice-text-datetime">
+                        <template
+                          v-if="
+                            message.title &&
+                            message.title !== t(message.eventLabel)
+                          "
+                          >{{ t(message.eventLabel) }} ·
+                        </template>
                         {{ date(message.createdAt) }}
                       </div>
                     </div>
                   </button>
                 </div>
-                <el-empty v-else :image-size="60" :description="t(tab.empty)" />
+                <el-empty
+                  v-else-if="!error && !busy"
+                  :image-size="60"
+                  :description="t('notifications.previewEmpty')"
+                />
               </el-scrollbar>
             </el-tab-pane>
           </el-tabs>
           <div class="notice-footer">
             <el-button type="primary" size="small" text @click="viewAll">
-              {{ t("notifications.viewMore") }}
+              {{ t("notifications.viewAllMail") }}
               <IconifyIconOffline :icon="ArrowRight" />
             </el-button>
             <el-button
-              v-if="canRead"
+              v-if="canRead && previews[activeTab]?.list.length"
               type="primary"
               size="small"
               text
-              :disabled="busy || !previews[activeTab]?.list.length"
+              :disabled="busy"
               :title="t('notifications.markPreviewRead')"
               @click="markAsRead"
             >
-              {{ t("notifications.markRead") }}
+              {{
+                t("notifications.markPreviewCount", {
+                  count: previews[activeTab]?.list.length ?? 0
+                })
+              }}
             </el-button>
           </div>
         </el-dropdown-menu>
       </template>
     </el-dropdown>
-    <WorkflowDocument
-      v-if="detail"
-      :key="
-        detail.taskId
-          ? `${detail.instanceId}:${detail.taskId}`
-          : detail.instanceId
-      "
-      :instance-id="detail.instanceId"
-      :task-id="detail.taskId"
-      @close="detail = undefined"
-    />
   </template>
 </template>
 
@@ -279,10 +266,10 @@ onBeforeUnmount(stop);
 }
 
 .dropdown-tabs {
-  width: min(330px, calc(100vw - 24px));
+  width: min(356px, calc(100vw - 24px));
 
   .notice-list-container {
-    padding: 15px 24px 0;
+    padding: 0 16px;
   }
 
   :deep(.el-tabs__header) {
@@ -326,7 +313,7 @@ onBeforeUnmount(stop);
 }
 
 .notice-text-title {
-  margin-block-end: 8px;
+  margin-block-end: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 14px;
@@ -344,8 +331,9 @@ onBeforeUnmount(stop);
 
 .notice-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding: 4px;
+  padding: 6px 8px;
   border-top: 1px solid var(--el-border-color-light);
 }
 </style>

@@ -1,6 +1,8 @@
 // 仅供 /test/inbox-browser.html?workflow 使用，阻断所有真实接口请求。
 import type { App } from "vue";
 import { api } from "@/api/client";
+import { useWorkflowCounts } from "@/store/modules/workflow-counts";
+import type { components } from "@/api/schema";
 import { perm } from "@/directives/perm";
 import { useUserStoreHook } from "@/store/modules/user";
 import { permission } from "@/platform/system/resources";
@@ -17,6 +19,7 @@ export function setup(app: App) {
   const user = useUserStoreHook();
   user.userId = "17";
   user.permissions = [
+    permission("notifyMessagePage"),
     permission("notifyMessageRead"),
     permission("workflowTaskPage"),
     permission("workflowTaskInfo"),
@@ -43,8 +46,24 @@ export function setup(app: App) {
     instanceId: task.instanceId,
     taskId: task.id,
     createdAt: task.createdAt,
-    readAt: task.createdAt
+    readAt: null as string | null
   }));
+  for (const [index, event] of [
+    "task.failed",
+    "mcp.exempt",
+    "instance.approved"
+  ].entries())
+    messages.push({
+      ...messages[0],
+      id: String(30 + index),
+      title: ["定时任务执行失败", "免确认操作通知", "采购审批结果"][index],
+      event
+    });
+  const counts = useWorkflowCounts();
+  counts.refreshUnread = async () => {
+    counts.unread = messages.filter(item => !item.readAt).length;
+  };
+  void counts.refreshUnread();
   const page = (list: unknown[]) => ({ data: { list, total: list.length } });
   Object.assign(api, {
     async workflowTaskPage({
@@ -106,8 +125,35 @@ export function setup(app: App) {
       task.status = "approved";
       return { data: {} };
     },
-    async notifyMessagePage() {
-      return page(messages);
+    async notifyMessagePage({
+      body
+    }: {
+      body: components["schemas"]["NotifyMessagePageBody"];
+    }) {
+      return page(
+        messages.filter(
+          item =>
+            (!body.keyword || item.title.includes(body.keyword)) &&
+            (body.where?.items ?? []).every(rule => {
+              if (!("field" in rule)) return true;
+              if (rule.field === "readAt") return !item.readAt;
+              return (
+                Array.isArray(rule.value) &&
+                rule.value.includes(item.event) === (rule.op === "in")
+              );
+            })
+        )
+      );
+    },
+    async notifyMessageRead({ body }: { body: { id: string } }) {
+      const item = messages.find(item => item.id === body.id);
+      if (!item) throw Error("消息不存在");
+      item.readAt = new Date().toISOString();
+      return { data: {} };
+    },
+    async notifyMessageReadAll() {
+      for (const item of messages) item.readAt ??= new Date().toISOString();
+      return { data: {} };
     },
     async notifyMessageInfo({ body }: { body: { id: string } }) {
       return { data: messages.find(m => m.id === body.id) };

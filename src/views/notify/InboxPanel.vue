@@ -10,7 +10,7 @@ import {
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import InboxSplit from "./InboxSplit.vue";
-import { useElementSize, refDebounced } from "@vueuse/core";
+import { useElementSize, watchDebounced } from "@vueuse/core";
 import Inbox from "~icons/ri/inbox-2-line";
 import Search from "~icons/ri/search-line";
 import Refresh from "~icons/ri/refresh-line";
@@ -59,9 +59,13 @@ const height = useFillHeight(root);
 const { width } = useElementSize(root);
 const narrow = computed(() => width.value < 760);
 const query = ref("");
-const keyword = refDebounced(
-  computed(() => query.value.trim()),
-  280
+const keyword = ref("");
+watchDebounced(
+  query,
+  () => {
+    keyword.value = query.value.trim();
+  },
+  { debounce: 280 }
 );
 const localUnread = ref(false);
 const unreadOnly = computed({
@@ -160,7 +164,7 @@ function refresh() {
     rows.value = result.list.map(messageView);
   });
 }
-defineExpose({ canLeave });
+defineExpose({ canLeave, openPreview: (id: string) => select(id, true) });
 function changePage() {
   // 搜索、翻页或未读数量变化只刷新列表，保留正在填写的审批意见。
   if (!approval.value) close();
@@ -206,17 +210,25 @@ async function mark(id: string | null) {
     await refresh();
   }
 }
-async function select(item: InboxItem) {
+async function select(id: string, fromPreview = false) {
   if (!props.canRead || marking.busy.value) return;
-  if (approval.value && selected.value?.id === item.id) return;
+  if (approval.value && selected.value?.id === id) {
+    if (selected.value.unread) await mark(id);
+    return;
+  }
   if (!(await canLeave())) return;
+  if (fromPreview) {
+    query.value = keyword.value = "";
+    page.value = 1;
+    await nextTick();
+  }
   scrollPosition = list.value?.scrollTop ?? 0;
   close();
   await reading.run(async signal => {
-    const detail = await props.source.info(item.id, signal);
+    const detail = await props.source.info(id, signal);
     if (signal.aborted) return;
     selected.value = messageView(detail);
-    if (selected.value.unread) void mark(item.id);
+    if (selected.value.unread) void mark(id);
   });
 }
 watch(marking.error, reason => {
@@ -230,10 +242,9 @@ function move(event: KeyboardEvent) {
   buttons[index]?.focus();
 }
 function clear() {
-  query.value = "";
-  localUnread.value = false;
-  if (props.folderLabel) emit("unreadFilter", false);
-  else emit("tab", "all");
+  query.value = keyword.value = "";
+  if (unreadOnly.value) unreadOnly.value = false;
+  if (!props.folderLabel) emit("tab", "all");
 }
 function back() {
   const id = selected.value?.id;
@@ -373,7 +384,7 @@ onBeforeUnmount(stop);
               :disabled="!canRead || marking.busy.value"
               :class="{ unread: item.unread }"
               :aria-current="selected?.id === item.id"
-              @click="select(item)"
+              @click="select(item.id)"
             >
               <span class="message-meta">
                 <span
@@ -387,9 +398,11 @@ onBeforeUnmount(stop);
                   when(item.createdAt)
                 }}</time>
               </span>
-              <span class="subject">{{
-                item.title || t("notifications.other")
-              }}</span>
+              <span
+                v-if="item.title && item.title !== t(item.eventLabel)"
+                class="subject"
+                >{{ item.title }}</span
+              >
             </button>
           </div>
           <el-pagination
@@ -430,7 +443,11 @@ onBeforeUnmount(stop);
               >{{ t("notifications.reference") }} ·
               {{ selected.instanceId }}</small
             >
-            <p>{{ selected.title || t("notifications.other") }}</p>
+            <p
+              v-if="selected.title && selected.title !== t(selected.eventLabel)"
+            >
+              {{ selected.title }}
+            </p>
             <el-button
               v-if="action"
               type="primary"
@@ -444,10 +461,9 @@ onBeforeUnmount(stop);
             >
           </article>
           <div v-else class="placeholder">
-            <Mail aria-hidden="true" /><span
-              v-if="rows.length && canRead && !error"
-              >{{ t("notifications.choose") }}</span
-            >
+            <Mail aria-hidden="true" /><span v-if="rows.length && !error">{{
+              t(canRead ? "notifications.choose" : "notifications.noDetail")
+            }}</span>
           </div>
         </div>
       </template></InboxSplit

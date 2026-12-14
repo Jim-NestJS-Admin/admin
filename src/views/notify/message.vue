@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, onBeforeUnmount } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  ref,
+  watch,
+  onBeforeUnmount
+} from "vue";
 import {
   useRoute,
   useRouter,
@@ -50,6 +56,15 @@ const compact = computed(() => width.value < 950 || height.value < 520);
 const catalog = ref(false);
 const approval = ref<InstanceType<typeof ApprovalInbox>>();
 const panel = ref<InstanceType<typeof InboxPanel>>();
+watch(
+  [panel, () => counts.previewId],
+  ([inbox, id]) => {
+    if (!inbox || !id || route.path !== "/notify/message") return;
+    counts.previewId = undefined;
+    void inbox.openPreview(id);
+  },
+  { flush: "post" }
+);
 const canLeave = () =>
   approval.value?.canLeave() ?? panel.value?.canLeave() ?? true;
 onBeforeRouteLeave(canLeave);

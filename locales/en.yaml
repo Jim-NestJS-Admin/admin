@@ -1385,7 +1385,9 @@ notifications:
   transferred: Transferred
   all: All
   unreadStatus: Unread
-  viewMore: View more
+  viewAllMail: View all messages
+  previewEmpty: No unread messages in this category
+  markPreviewCount: "Mark as read ({count})"
   markRead: Mark as read
   markPreviewRead: Mark the displayed messages as read
   mailbox: Inbox

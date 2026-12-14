@@ -53,6 +53,7 @@ export function useMenuBadge(props: {
     countEntries.value.reduce((sum, entry) => sum + entry.count, 0)
   );
   function badgeLocation(path: string) {
+    if (path === "/notify/message") return { path, query: { tab: "unread" } };
     return path === "/workflow/instance"
       ? { path, query: { pending: "1" } }
       : { path };

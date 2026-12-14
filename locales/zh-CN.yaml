@@ -1385,7 +1385,9 @@ notifications:
   transferred: 已转交
   all: 全部
   unreadStatus: 未读
-  viewMore: 查看更多
+  viewAllMail: 查看全部消息
+  previewEmpty: 本分类暂无未读消息
+  markPreviewCount: "标为已读（{count}）"
   markRead: 标为已读
   markPreviewRead: 将当前列表中的消息标为已读
   mailbox: 收件箱
