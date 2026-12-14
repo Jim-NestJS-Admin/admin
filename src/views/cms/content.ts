@@ -37,3 +37,14 @@ export async function fetchLibrary(siteId: string, page = 1, keyword = "") {
   return (await api.cmsContentLibrary({ body: { siteId, page, keyword } }))
     .data;
 }
+export async function persistMedia(
+  item: Cms["CmsMediaSave"],
+  file: File | undefined,
+  active: () => boolean
+) {
+  if (!item.fileId && file)
+    item.fileId = (
+      await api.fileAssetUpload({ body: { file } }, mutation())
+    ).data.id;
+  if (active()) return api.cmsContentMedia({ body: item }, mutation());
+}

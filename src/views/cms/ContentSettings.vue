@@ -9,10 +9,12 @@ import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { hasPerms } from "@/utils/auth";
+import ModelDialog from "./ModelDialog.vue";
 import {
   loadAll,
   mutation,
   prepareKey,
+  persistMedia,
   showFailure,
   fetchLibrary,
   type Cms
@@ -26,7 +28,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ saved: [] }>();
 const { t } = useI18n();
-const model = ref<Cms["CmsTypeSave"]>(),
+const dialog = ref<InstanceType<typeof ModelDialog>>(),
   media = ref<Cms["CmsMediaSave"]>(),
   config = ref<Cms["CmsConfig"]>();
 const forms = ref<Cms["FormDefinitionRow"][]>([]),
@@ -102,22 +104,6 @@ function saved() {
   ElMessage.success(t("studio.saved"));
   emit("saved");
 }
-function saveModel() {
-  void run(async () => {
-    if (!model.value) return;
-    const b = model.value;
-    if (!b.name.trim() || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(b.code)) {
-      ElMessage.warning(t("studio.modelRequired"));
-      return;
-    }
-    await api.cmsContentType(
-      { body: { ...b, formId: b.formId || undefined } },
-      mutation()
-    );
-    model.value = undefined;
-    saved();
-  });
-}
 function closePreview() {
   URL.revokeObjectURL(preview.value);
   preview.value = "";
@@ -154,12 +140,7 @@ function saveMedia() {
   void run(async () => {
     const b = media.value;
     if (!b || !b.name.trim()) return;
-    if (!b.fileId && file.value)
-      b.fileId = (
-        await api.fileAssetUpload({ body: { file: file.value } }, mutation())
-      ).data.id;
-    if (!active) return;
-    await api.cmsContentMedia({ body: b }, mutation());
+    if (!(await persistMedia(b, file.value, () => active))) return;
     file.value = undefined;
     media.value = undefined;
     saved();
@@ -231,9 +212,7 @@ async function configure(action: "save" | "rotate" | "disable") {
         <el-button
           v-perm="permission('cmsContentType')"
           type="primary"
-          @click="
-            model = { code: '', name: '', mode: 'collection', enabled: true }
-          "
+          @click="dialog?.open(undefined, undefined, forms)"
           >{{ t("studio.addModel") }}</el-button
         >
       </div>
@@ -273,70 +252,13 @@ async function configure(action: "save" | "rotate" | "disable") {
               v-perm="permission('cmsContentType')"
               link
               type="primary"
-              @click="model = { ...(row as Cms['CmsTypeItem']) }"
+              @click="dialog?.open(row.mode, row as Cms['CmsTypeItem'], forms)"
               >{{ t("studio.edit") }}</el-button
             ></template
           ></el-table-column
         >
       </el-table>
-      <el-dialog
-        :model-value="!!model"
-        :title="t('studio.model')"
-        width="min(480px,95vw)"
-        @close="model = undefined"
-      >
-        <el-form v-if="model" label-position="top">
-          <el-form-item required :label="t('studio.name')"
-            ><el-input v-model="model.name" maxlength="96"
-          /></el-form-item>
-          <el-form-item :label="t('studio.mode')"
-            ><el-radio-group v-model="model.mode" :disabled="!!model.id"
-              ><el-radio-button value="collection">{{
-                t("studio.collection")
-              }}</el-radio-button
-              ><el-radio-button value="single">{{
-                t("studio.single")
-              }}</el-radio-button></el-radio-group
-            ></el-form-item
-          >
-          <el-form-item required :label="t('studio.code')"
-            ><el-input
-              v-model="model.code"
-              maxlength="48"
-              placeholder="article"
-              :disabled="!!model.id"
-          /></el-form-item>
-          <el-form-item :label="t('studio.form')"
-            ><el-select
-              v-model="model.formId"
-              filterable
-              clearable
-              :placeholder="t('studio.basic')"
-              :disabled="!!model.id"
-              ><el-option
-                v-for="f in forms"
-                :key="f.id"
-                :label="f.name + ' · v' + f.revision"
-                :value="f.id"
-            /></el-select>
-            <el-button
-              link
-              type="primary"
-              @click="$router.push('/form/definition')"
-              >{{ t("studio.design") }}</el-button
-            ></el-form-item
-          >
-          <el-switch
-            v-model="model.enabled"
-            :active-text="t('studio.enabled')"
-          />
-        </el-form>
-        <template #footer
-          ><el-button type="primary" :loading="busy" @click="saveModel">{{
-            t("studio.save")
-          }}</el-button></template
-        >
-      </el-dialog>
+      <ModelDialog ref="dialog" @saved="emit('saved')" />
     </template>
     <template v-if="tab === 'assets'">
       <div class="tools">

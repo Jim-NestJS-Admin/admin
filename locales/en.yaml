@@ -946,6 +946,23 @@ fileCenter:
   saved: Storage settings saved
   retry: Reload
 studio:
+  settings: "Website settings"
+  groups: "Setting groups"
+  categories: "Content groups"
+  addGroup: "Add {group}"
+  noGroups: "No {group} yet"
+  searchGroup: "Search name or code"
+  noMatches: "No matches"
+  createEntry: "Add {name}"
+  question: "Question"
+  answer: "Answer"
+  advanced: "Advanced options"
+  savePublish: "Save and submit for publication"
+  publishFailed: "Draft saved. Publication failed. Refresh to check the status."
+  discardContent: "Discard unsaved content and leave?"
+  loadFailed: "Could not load content"
+  requiredTitle: "Enter {field}"
+  savePublishConfirm: "Submit for publication now? If the site requires approval, changes will go live after review."
   menus: "Navigation"
   header: "Header"
   footer: "Footer"

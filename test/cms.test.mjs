@@ -10,6 +10,8 @@ const vite = await createServer({
 });
 after(() => vite.close());
 
+const { groupsFor, currentGroup, matchesGroup, initialSlug, translatedTitle } =
+  await vite.ssrLoadModule("/src/views/cms/workspace.ts");
 const { languageTag, possibleFallbacks, defaultLanguage, loadLanguages } =
   await vite.ssrLoadModule("/src/views/cms/catalog.ts");
 const { parentPaths, parentOptions, loadSites, siteQuery, validateChannel } =
@@ -132,4 +134,55 @@ test("路径与外链校验，允许普通页面清空外链", () => {
     ),
     {}
   );
+});
+
+const models = [
+  { id: "1", mode: "collection", name: "常见问题", code: "faq", enabled: true },
+  {
+    id: "2",
+    mode: "single",
+    name: "联系我们",
+    code: "contact",
+    enabled: false
+  },
+  { id: "3", mode: "single", name: "首页", code: "home", enabled: true }
+];
+test("网站配置和业务列表按模型自动分组，不串组，停用项可查看且排在最后", () => {
+  const pages = groupsFor(models, "single");
+  assert.deepEqual(
+    pages.map(m => m.id),
+    ["3", "2"]
+  );
+  assert.deepEqual(
+    groupsFor(models, "collection").map(m => m.id),
+    ["1"]
+  );
+  assert.equal(currentGroup(pages, "1").id, "3");
+  assert.equal(currentGroup(pages, "2").id, "2");
+  assert.equal(currentGroup([], "2"), undefined);
+});
+test("分组搜索兼容中文和大小写编码", () => {
+  assert.ok(matchesGroup(models[0], "问题"));
+  assert.ok(matchesGroup(models[0], " FAQ "));
+  assert.equal(matchesGroup(models[1], "首页"), false);
+});
+test("单页默认采用模型编码，列表每条路径独立且符合 48 字符限制", () => {
+  assert.equal(initialSlug(models[2]), "home");
+  const model = { ...models[0], code: "A".repeat(48) };
+  const first = initialSlug(model);
+  assert.match(first, /^[a-z0-9][a-z0-9_-]{0,47}$/);
+  assert.notEqual(first, initialSlug(model));
+});
+test("列表标题先显示实际译文，缺译时展示本站原文，保持真实缺译状态", () => {
+  const item = {
+    slug: "q",
+    editions: [
+      { locale: "en-AU", title: "AU" },
+      { locale: "zh-CN", title: "中文" }
+    ]
+  };
+  assert.equal(translatedTitle(item, "zh-CN", "en-AU"), "中文");
+  assert.equal(translatedTitle(item, "fr", "zh-CN"), "中文");
+  assert.equal(translatedTitle({ ...item, editions: [] }, "zh-CN"), "q");
+  assert.equal(item.editions.length, 2);
 });
