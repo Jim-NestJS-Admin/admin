@@ -3,6 +3,8 @@ import { computed, ref, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { onSessionReset } from "@/platform/lifecycle";
 import { loadLanguages, possibleFallbacks, type Language } from "./catalog";
+import { hasPerms } from "@/utils/auth";
+import { permission } from "@/platform/system/resources";
 type Selection = string | string[] | undefined;
 const props = defineProps<{
   multiple?: boolean;
@@ -13,15 +15,40 @@ const props = defineProps<{
 const emit = defineEmits<{
   "update:modelValue": [value: string | string[] | null];
 }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const options = ref<Language[]>([]);
 const loading = ref(false),
   failed = ref(false);
-const choices = computed(() =>
-  props.multiple
-    ? options.value
-    : possibleFallbacks(options.value, props.current)
-);
+const choices = computed(() => {
+  if (!props.multiple) return possibleFallbacks(options.value, props.current);
+  if (!hasPerms(permission("cmsLocaleAdd"))) return options.value;
+  const names = new Intl.DisplayNames([locale.value], { type: "language" });
+  const codes = [
+    "en-AU",
+    "en-SG",
+    "zh-CN",
+    "zh-TW",
+    "zh-HK",
+    "en",
+    "en-US",
+    "en-GB",
+    "ms-MY",
+    "id-ID",
+    "ja-JP",
+    "ko-KR",
+    "fr-FR",
+    "es-ES",
+    "de-DE",
+    "th-TH",
+    "vi-VN"
+  ];
+  return [
+    ...options.value,
+    ...codes
+      .filter(code => !options.value.some(o => o.code === code))
+      .map(code => ({ code, label: names.of(code) + " (" + code + ")" }))
+  ];
+});
 let request: AbortController | undefined;
 function reset() {
   request?.abort();

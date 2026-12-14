@@ -946,6 +946,37 @@ fileCenter:
   saved: 存储设置已保存
   retry: 重新加载
 studio:
+  menus: "站点菜单"
+  header: "页头导航"
+  footer: "页脚导航"
+  group: "分组"
+  path: "站内路径"
+  external: "外部链接"
+  content: "站内内容"
+  destination: "链接类型"
+  visible: "显示"
+  menuHint: "结构和顺序在站内共用。各语言可单独隐藏，发布会更新当前菜单的全部语言。"
+  newItem: "添加菜单项"
+  child: "添加子项"
+  deleteItem: "移除"
+  emptyMenu: "添加菜单项后，在这里编辑各语言的名称和链接"
+  publishMenu: "确认发布这份菜单的所有语言版本？如需审核，通过后生效。"
+  unpublishMenu: "确认下线这份菜单的所有语言版本？"
+  untitled: "未命名"
+  discard: "离开会丢失未保存的菜单修改，继续吗？"
+  unsaved: "尚未保存"
+  up: "上移"
+  down: "下移"
+  mode: "记录模式"
+  collection: "集合"
+  single: "单例"
+  editions: "语言版本"
+  allTypes: "全部内容类型"
+  allStates: "全部状态"
+  withFallback: "缺译时显示 {lang}"
+  strict: "隐藏缺译内容"
+  optionalChannel: "栏目（可选）"
+  source: "原文对照"
   seo: "SEO"
   title: "内容工作台"
   items: "内容列表"
@@ -991,7 +1022,7 @@ studio:
   confirm: "确认提交"
   done: "操作成功"
   saved: "已保存"
-  required: "请填写标题、栏目和类型。路径限英文、数字、短横线或下划线，以字母或数字开头。"
+  required: "请填写标题和类型。路径限英文、数字、短横线或下划线，以字母或数字开头。"
   locked: "当前版本仅供查看。"
   body: "正文"
   slug: "路径标识"
@@ -1073,6 +1104,7 @@ cms:
     name: 站点名称
     domains: 绑定域名
     locales: 支持语言
+    fallbackToDefault: 缺译时显示默认语言
     defaultLocale: 默认语言
     timezone: 站点时区
   locale:

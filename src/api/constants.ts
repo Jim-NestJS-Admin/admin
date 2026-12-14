@@ -257,6 +257,8 @@ export const OPERATION_PERMISSIONS = {
   cmsLocalePage: ["cms:locale:page"],
   cmsLocaleSchema: ["cms:locale:page"],
   cmsLocaleUpdate: ["cms:locale:update"],
+  cmsMenuRead: ["cms:content:info"],
+  cmsMenuSave: ["cms:content:edit"],
   cmsSiteAdd: ["cms:site:add"],
   cmsSiteDelete: ["cms:site:delete"],
   cmsSiteInfo: ["cms:site:info"],
@@ -677,6 +679,11 @@ export const ENUMS = {
     "page",
     "external"
   ],
+  "components.schemas.CmsContentQuery.properties.filter": [
+    "missing",
+    "stale",
+    "published"
+  ],
   "components.schemas.CmsDraftSave.properties.translateStatus": [
     "pending",
     "reviewed"
@@ -689,6 +696,15 @@ export const ENUMS = {
   "components.schemas.CmsLocalePageSort.properties.order": ["asc", "desc"],
   "components.schemas.CmsLocaleRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.CmsMenuNode.properties.kind": [
+    "group",
+    "path",
+    "external",
+    "content"
+  ],
+  "components.schemas.CmsMenuQuery.properties.slot": ["header", "footer"],
+  "components.schemas.CmsMenuSave.properties.slot": ["header", "footer"],
+  "components.schemas.CmsMenuView.properties.slot": ["header", "footer"],
   "components.schemas.CmsSitePageSort.properties.field": [
     "id",
     "createdAt",
@@ -700,6 +716,8 @@ export const ENUMS = {
     "masked",
     "hidden"
   ],
+  "components.schemas.CmsTypeItem.properties.mode": ["collection", "single"],
+  "components.schemas.CmsTypeSave.properties.mode": ["collection", "single"],
   "components.schemas.CodeUsageItem.properties.charset": [
     "upper_alnum",
     "lower_slug",

@@ -4,7 +4,9 @@ import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
 import CirclePlus from "~icons/ri/add-circle-line";
 import Refresh from "~icons/ri/refresh-line";
-import Search from "~icons/ri/search-line";
+import CrudPage from "@/components/Crud/CrudPage.vue";
+import type { CrudPort, CrudRecord } from "@/components/Crud/types";
+import SiteMenu from "./SiteMenu.vue";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { hasPerms } from "@/utils/auth";
@@ -25,23 +27,107 @@ const sites = ref<Cms["CmsSiteRow"][]>([]),
   lang = ref(""),
   channels = ref<Cms["CmsChannelRow"][]>([]);
 const site = computed(() => sites.value.find(s => s.id === siteId.value));
+const menuDirty = ref(false);
+async function leaveMenu() {
+  if (!menuDirty.value) return true;
+  return !!(await ElMessageBox.confirm(t("studio.discard")).catch(() => false));
+}
+async function switchSite(id: string) {
+  if (id === siteId.value || !(await leaveMenu())) return;
+  siteId.value = id;
+  selectSite();
+}
 const tab = ref("items"),
-  keyword = ref(""),
   channel = ref(""),
-  page = ref(1),
-  results = ref<Cms["CmsPage"]>({ list: [], total: 0 });
+  typeId = ref(""),
+  filter = ref<Cms["CmsContentQuery"]["filter"]>();
+const table = ref<InstanceType<typeof CrudPage>>();
 const library = ref<Cms["CmsLibrary"]>({ types: [], media: [], mediaTotal: 0 });
 const loading = ref(false),
   failed = ref(false),
   editor = ref<InstanceType<typeof ContentEditor>>();
-const rows = computed(() =>
-  results.value.list.map(item => ({
+function present(item: Cms["CmsEntry"]) {
+  const translation = item.editions.find(e => e.locale === lang.value);
+  return {
     ...item,
-    translation: item.editions.find(e => e.locale === lang.value),
-    channel: channels.value.find(c => c.id === item.channelId)?.name,
-    type: library.value.types.find(c => c.id === item.typeId)?.name
-  }))
-);
+    translation,
+    headline:
+      translation?.title ??
+      item.editions.find(e => e.locale === site.value?.defaultLocale)?.title ??
+      item.editions[0]?.title,
+    model: library.value.types.find(c => c.id === item.typeId)?.name,
+    channel: channels.value.find(c => c.id === item.channelId)?.name
+  };
+}
+type EntryRow = ReturnType<typeof present>;
+const entry = (row: CrudRecord) => row as EntryRow;
+const port: CrudPort = {
+  async describe() {
+    const fields: [string, number][] = [
+      ["headline", 288],
+      ["model", 145],
+      ["translation", 120]
+    ];
+    if (channels.value.length) fields.push(["channel", 126]);
+
+    return {
+      label: t("studio.items"),
+      resource: "cms/content",
+      permPrefix: "cms:content",
+      api: ["page"],
+      columns: fields.map(([field, width]) => ({
+        field,
+        width,
+        label: t("studio." + (field === "translation" ? "status" : field)),
+        type: "text",
+        sortable: false
+      })),
+      actions: {
+        page: {
+          keyWords: ["headline", t("studio.slug")],
+          readable: fields.map(([key]) => key),
+          filterable: [],
+          sortable: []
+        }
+      },
+      children: [],
+      defaultSort: [],
+      defaultTableMode: "normal",
+      deleteMode: "hard",
+      dictionaries: {},
+      form: [],
+      maxSize: 100,
+      query: [],
+      tree: null
+    };
+  },
+  async list(query, signal) {
+    const { data } = await api.cmsContentPage(
+      {
+        body: {
+          siteId: siteId.value,
+          page: query.pageNumber,
+          size: query.pageSize,
+          keyword: query.search.trim(),
+          channelId: channel.value || undefined,
+          typeId: typeId.value || undefined,
+          filter: filter.value || undefined,
+          locale: lang.value
+        }
+      },
+      { signal }
+    );
+    return { rows: data.list.map(present), totalRows: data.total };
+  },
+  async detail(id, signal) {
+    return (
+      await api.cmsContentDetail(
+        { body: { siteId: siteId.value, contentId: id, locale: lang.value } },
+        { signal }
+      )
+    ).data;
+  }
+};
 let ticket = 0;
 function reset() {
   ticket++;
@@ -51,7 +137,7 @@ function reset() {
   sites.value = [];
   siteId.value = "";
   channels.value = [];
-  results.value = { list: [], total: 0 };
+
   library.value = { types: [], media: [], mediaTotal: 0 };
 }
 const remove = onSessionReset(reset);
@@ -76,20 +162,13 @@ async function load(restart = false) {
     const id = siteId.value;
     if (!site.value.locales?.includes(lang.value))
       lang.value = site.value.defaultLocale!;
-    const [list, catalog, tree] = await Promise.all([
-      api.cmsContentPage({
-        body: {
-          siteId: id,
-          page: page.value,
-          keyword: keyword.value.trim(),
-          channelId: channel.value || undefined
-        }
-      }),
+    const [catalog, tree] = await Promise.all([
       fetchLibrary(id),
-      api.cmsChannelTree({ body: { siteId: id } })
+      hasPerms(permission("cmsChannelTree"))
+        ? api.cmsChannelTree({ body: { siteId: id } })
+        : { data: { list: [] } }
     ]);
     if (current !== ticket) return;
-    results.value = list.data;
     library.value = catalog;
     channels.value = tree.data.list.filter(
       c => c.type && c.type !== "external"
@@ -105,25 +184,22 @@ async function load(restart = false) {
 }
 function selectSite() {
   tab.value = "items";
-  keyword.value = "";
+  typeId.value = "";
+  filter.value = undefined;
   channel.value = "";
   lang.value = site.value?.defaultLocale ?? "";
-  search();
+  void load();
 }
 function search() {
-  page.value = 1;
-  void load();
+  void table.value?.refresh();
 }
 onMounted(() => load(true));
 const target = ref<Cms["CmsTranslation"]>(),
   pending = ref<Cms["CmsAction"]>(),
   schedule = ref<Date>(),
   saving = ref(false);
-type EntryRow = (typeof rows.value)[number];
-async function act(
-  row: (typeof rows.value)[number],
-  action: "offline" | "publish"
-) {
+
+async function act(row: EntryRow, action: "offline" | "publish") {
   const translation = row.translation;
   if (!translation) return;
   target.value = translation;
@@ -131,7 +207,7 @@ async function act(
   const body = {
     contentId: row.id,
     siteId: siteId.value,
-    locale: lang.value,
+    locale: translation.locale,
     version: translation.version,
     action
   };
@@ -162,7 +238,7 @@ async function submit(body: Cms["CmsAction"]) {
     );
     pending.value = undefined;
     ElMessage.success(t("studio.done"));
-    await load();
+    search();
   } catch (e) {
     showFailure(e, t);
   } finally {
@@ -179,17 +255,23 @@ async function submit(body: Cms["CmsAction"]) {
       </div>
       <el-select
         v-if="sites.length"
-        v-model="siteId"
+        :model-value="siteId"
         filterable
         :aria-label="t('cms.channel.site')"
-        @change="selectSite"
+        @change="switchSite"
         ><el-option
           v-for="s in sites"
           :key="s.id"
           :label="s.name || s.code"
           :value="s.id"
       /></el-select>
+      <small v-if="site?.locales && site.locales.length > 1">{{
+        t(site.fallbackToDefault ? "studio.withFallback" : "studio.strict", {
+          lang: site.defaultLocale
+        })
+      }}</small>
       <el-button
+        v-if="tab !== 'menus'"
         :icon="Refresh"
         :aria-label="t('studio.refresh')"
         @click="load(true)"
@@ -208,10 +290,19 @@ async function submit(body: Cms["CmsAction"]) {
       }}</el-button></el-empty
     >
     <template v-else-if="site">
-      <el-tabs v-model="tab">
+      <el-tabs v-model="tab" :before-leave="leaveMenu">
         <el-tab-pane
-          v-for="name in ['items', 'models', 'assets', 'delivery'].filter(
-            x => x !== 'delivery' || hasPerms(permission('cmsContentConfig'))
+          v-for="name in [
+            'items',
+            'menus',
+            'models',
+            'assets',
+            'delivery'
+          ].filter(
+            x =>
+              (x !== 'delivery' || hasPerms(permission('cmsContentConfig'))) &&
+              (x !== 'models' || hasPerms(permission('cmsContentType'))) &&
+              (x !== 'menus' || hasPerms(permission('cmsMenuRead')))
           )"
           :key="name"
           :name="name"
@@ -219,70 +310,117 @@ async function submit(body: Cms["CmsAction"]) {
         />
       </el-tabs>
       <template v-if="tab === 'items'">
-        <div class="controls">
-          <el-select
-            v-model="lang"
-            class="lang"
-            :aria-label="t('studio.language')"
-            ><el-option
-              v-for="l in site.locales"
-              :key="l"
-              :label="l"
-              :value="l"
-          /></el-select>
-          <el-select
-            v-model="channel"
-            filterable
-            clearable
-            :placeholder="t('studio.allChannels')"
-            @change="search"
-            ><el-option
-              v-for="c in channels"
-              :key="c.id"
-              :label="c.name"
-              :value="c.id"
-          /></el-select>
-          <el-input
-            v-model="keyword"
-            clearable
-            :prefix-icon="Search"
-            :placeholder="t('studio.search')"
-            @keyup.enter="search"
-            @clear="search"
-          />
-          <el-button type="primary" @click="search">{{
-            t("studio.find")
-          }}</el-button>
-          <el-button
-            v-perm="permission('cmsContentSave')"
-            type="primary"
-            :icon="CirclePlus"
-            class="create"
-            @click="editor?.open()"
-            >{{ t("studio.add") }}</el-button
+        <CrudPage
+          v-if="!loading"
+          ref="table"
+          :key="siteId"
+          :port="port"
+          page-key="cms:content"
+          :fill="false"
+          :row-actions-width="158"
+          class="entries"
+        >
+          <template #query-before>
+            <el-select
+              v-model="typeId"
+              style="width: 150px"
+              clearable
+              :placeholder="t('studio.allTypes')"
+              @change="search"
+              ><el-option
+                v-for="m in library.types"
+                :key="m.id"
+                :label="m.name"
+                :value="m.id"
+            /></el-select>
+            <el-select
+              v-if="site.locales!.length > 1"
+              v-model="lang"
+              style="width: 114px"
+              :aria-label="t('studio.language')"
+              @change="search"
+              ><el-option v-for="l in site.locales" :key="l" :value="l"
+            /></el-select>
+            <el-select
+              v-model="filter"
+              clearable
+              style="width: 136px"
+              :placeholder="t('studio.allStates')"
+              @change="search"
+              ><el-option
+                v-for="k in site.locales!.length > 1
+                  ? ['missing', 'stale', 'published']
+                  : ['published']"
+                :key="k"
+                :value="k"
+                :label="t('studio.' + k)"
+            /></el-select>
+            <el-select
+              v-if="channels.length"
+              v-model="channel"
+              style="width: 128px"
+              clearable
+              filterable
+              :placeholder="t('studio.allChannels')"
+              @change="search"
+              ><el-option
+                v-for="c in channels"
+                :key="c.id"
+                :value="c.id"
+                :label="c.name"
+            /></el-select>
+          </template>
+          <template #toolbar>
+            <el-button
+              v-if="!library.types.length"
+              v-perm="permission('cmsContentType')"
+              type="primary"
+              @click="tab = 'models'"
+              >{{ t("studio.addModel") }}</el-button
+            >
+            <el-button
+              v-else
+              v-perm="permission('cmsContentSave')"
+              :icon="CirclePlus"
+              type="primary"
+              @click="editor?.open()"
+              >{{ t("studio.add") }}</el-button
+            >
+          </template>
+          <template #cell-headline="{ row }"
+            ><strong>{{ row.headline }}</strong
+            ><small>/{{ row.slug }}</small>
+            <div
+              v-if="site.locales!.length > 1"
+              class="langs"
+              :aria-label="t('studio.editions')"
+            >
+              <el-button
+                v-for="l in site.locales"
+                :key="l"
+                size="small"
+                :type="lang === l ? 'primary' : 'default'"
+                plain
+                @click="
+                  lang = l;
+                  search();
+                "
+              >
+                <span
+                  :class="[
+                    'dot',
+                    entry(row).editions.some(e => e.locale === l && e.online)
+                      ? 'online'
+                      : entry(row).editions.some(e => e.locale === l)
+                        ? 'working'
+                        : ''
+                  ]"
+                />{{ l }}</el-button
+              >
+            </div></template
           >
-        </div>
-        <el-table :data="rows" row-key="id" height="100%" class="entries">
-          <el-table-column :label="t('studio.headline')" min-width="210"
-            ><template #default="{ row }"
-              ><strong>{{
-                row.translation?.title || t("studio.missing")
-              }}</strong
-              ><small>/{{ row.slug }}</small></template
-            ></el-table-column
-          >
-          <el-table-column
-            prop="channel"
-            :label="t('studio.channel')"
-            min-width="110"
-          />
-          <el-table-column
-            prop="type"
-            :label="t('studio.model')"
-            min-width="100"
-          />
-          <el-table-column :label="t('studio.status')" min-width="152"
-            ><template #default="{ row }"
+          <template #cell-translation="{ row: record }"
+            ><template v-for="row in [entry(record)]" :key="row.id"
               ><template v-if="row.translation">
                 <el-tag
                   :type="
@@ -303,22 +441,21 @@ async function submit(body: Cms["CmsAction"]) {
                   >{{ t("studio.live") }}</small
                 >
                 <small v-if="row.translation.status === 'scheduled'">{{
-                  new Date(row.translation.publishAt).toLocaleString()
+                  new Date(row.translation.publishAt!).toLocaleString()
                 }}</small>
                 <small
                   v-if="row.translation.translateStatus === 'stale'"
                   class="warning"
                   >{{ t("studio.stale") }}</small
                 > </template
-              ><span v-else>—</span></template
-            ></el-table-column
+              ><el-tag v-else type="warning">{{
+                t("studio.missing")
+              }}</el-tag></template
+            ></template
           >
-          <el-table-column
-            fixed="right"
-            :label="t('studio.actions')"
-            width="208"
-            ><template #default="{ row }">
-              <el-button
+          <template #row-actions="{ row: record }"
+            ><template v-for="row in [entry(record)]" :key="row.id"
+              ><el-button
                 v-if="row.translation || hasPerms(permission('cmsContentSave'))"
                 v-perm="permission('cmsContentDetail')"
                 link
@@ -369,50 +506,26 @@ async function submit(body: Cms["CmsAction"]) {
                   }}</el-button
                 >
               </template></template
-            ></el-table-column
+            ></template
           >
-          <template #empty
-            ><el-empty
-              :image-size="76"
-              :description="
-                t(
-                  !channels.length
-                    ? 'studio.noChannels'
-                    : !library.types.length
-                      ? 'studio.noModels'
-                      : 'studio.empty'
-                )
-              "
-            >
-              <el-button
-                v-if="!channels.length"
-                @click="$router.push('/cms/channel')"
-                >{{ t("studio.channels") }}</el-button
-              ><el-button
-                v-else-if="!library.types.length"
-                @click="tab = 'models'"
-                >{{ t("studio.addModel") }}</el-button
-              >
-            </el-empty></template
-          >
-        </el-table>
-        <el-pagination
-          v-model:current-page="page"
-          :total="results.total"
-          layout="total,prev,pager,next"
-          :page-size="20"
-          @current-change="load()"
-        />
+        </CrudPage>
         <ContentEditor
           ref="editor"
           :key="siteId + lang"
           :site="site"
           :lang="lang"
+          :type-id="typeId"
           :channels="channels"
           :library="library"
           @saved="search"
         />
       </template>
+      <SiteMenu
+        v-else-if="tab === 'menus'"
+        :key="siteId"
+        :site="site"
+        @dirty="menuDirty = $event"
+      />
       <ContentSettings
         v-else
         :key="siteId + tab"
@@ -463,8 +576,7 @@ async function submit(body: Cms["CmsAction"]) {
 }
 
 header,
-header > div:first-child,
-.controls {
+header > div:first-child {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -500,25 +612,36 @@ header > div:first-child > span {
   width: 190px;
 }
 
-.controls .lang {
-  width: 116px;
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
 }
 
-.controls .el-input {
-  width: 230px;
+.langs .el-button {
+  margin: 0;
 }
 
-.create {
-  margin-left: auto;
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  background: var(--el-text-color-placeholder);
+  border-radius: 50%;
+}
+
+.online {
+  background: var(--el-color-success);
+}
+
+.working {
+  background: var(--el-color-warning);
 }
 
 .entries {
   flex: 1;
-  min-height: 260px;
-}
-
-.el-pagination {
-  justify-content: flex-end;
+  min-height: 340px;
 }
 
 @media (width <= 720px) {
@@ -527,19 +650,9 @@ header > div:first-child > span {
     padding: 12px;
   }
 
-  .controls .el-select,
-  .controls .el-input {
-    flex: auto;
-    width: 130px;
-  }
-
-  .create {
-    margin-left: 0;
-  }
-
   .entries {
     flex: none;
-    height: 400px !important;
+    height: 520px;
   }
 }
 </style>

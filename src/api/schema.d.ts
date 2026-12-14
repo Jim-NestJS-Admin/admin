@@ -658,6 +658,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/cms/content/menu": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查看站点菜单 */
+    post: operations["cmsMenuRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/cms/content/page": {
     parameters: {
       query?: never;
@@ -686,6 +703,23 @@ export type paths = {
     put?: never;
     /** 保存内容版本 */
     post: operations["cmsContentSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/cms/content/save-menu": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 保存站点菜单草稿 */
+    post: operations["cmsMenuSave"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6611,10 +6645,14 @@ export type components = {
     };
     CmsContentQuery: {
       channelId?: string;
+      /** @enum {string} */
+      filter?: "missing" | "stale" | "published";
       keyword?: string;
       locale?: string;
       page?: number;
       siteId: string;
+      size?: number;
+      typeId?: string;
     };
     CmsDeliverySave: {
       keyHash?: string;
@@ -6642,7 +6680,7 @@ export type components = {
     };
     CmsDraftSave: {
       body: string;
-      channelId: string;
+      channelId?: string;
       contentId?: string;
       extra: {
         [key: string]: unknown;
@@ -6669,7 +6707,7 @@ export type components = {
       versionId?: string;
     };
     CmsEntry: {
-      channelId: string;
+      channelId?: string;
       editions: components["schemas"]["CmsTranslation"][];
       id: string;
       slug: string;
@@ -6808,6 +6846,42 @@ export type components = {
       siteId: string;
       version?: number;
     };
+    CmsMenuNode: {
+      hidden: string[];
+      id: string;
+      /** @enum {string} */
+      kind: "group" | "path" | "external" | "content";
+      labels: {
+        [key: string]: string;
+      };
+      links: {
+        [key: string]: string;
+      };
+      parent: string;
+      target: string;
+    };
+    CmsMenuQuery: {
+      siteId: string;
+      /** @enum {string} */
+      slot: "header" | "footer";
+    };
+    CmsMenuSave: {
+      items: components["schemas"]["CmsMenuNode"][];
+      siteId: string;
+      /** @enum {string} */
+      slot: "header" | "footer";
+      version: number;
+    };
+    CmsMenuView: {
+      contentId?: string;
+      items: components["schemas"]["CmsMenuNode"][];
+      locale: string;
+      siteId: string;
+      /** @enum {string} */
+      slot: "header" | "footer";
+      translation?: components["schemas"]["CmsTranslation"];
+      version: number;
+    };
     CmsPage: {
       list: components["schemas"]["CmsEntry"][];
       total: number;
@@ -6834,6 +6908,8 @@ export type components = {
       defaultLocale: string;
       /** @description 绑定域名 */
       domains: string[];
+      /** @description 缺译时显示默认语言 */
+      fallbackToDefault?: boolean;
       /** @description 支持语言 */
       locales: string[];
       /** @description 站点名称 */
@@ -6906,6 +6982,8 @@ export type components = {
       defaultLocale?: string;
       /** @description 绑定域名 */
       domains?: string[];
+      /** @description 缺译时显示默认语言 */
+      fallbackToDefault?: boolean;
       /**
        * @description 编号
        * @example 1
@@ -6942,6 +7020,8 @@ export type components = {
       defaultLocale?: string;
       /** @description 绑定域名 */
       domains?: string[];
+      /** @description 缺译时显示默认语言 */
+      fallbackToDefault?: boolean;
       /** @description 支持语言 */
       locales?: string[];
       /** @description 站点名称 */
@@ -6964,6 +7044,8 @@ export type components = {
       enabled: boolean;
       formId?: string;
       id: string;
+      /** @enum {string} */
+      mode: "collection" | "single";
       name: string;
       version: number;
     };
@@ -6972,6 +7054,8 @@ export type components = {
       enabled: boolean;
       formId?: string;
       id?: string;
+      /** @enum {string} */
+      mode?: "collection" | "single";
       name: string;
       version?: number;
     };
@@ -14424,6 +14508,35 @@ export interface operations {
       };
     };
   };
+  cmsMenuRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsMenuQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsMenuView"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   cmsContentPage: {
     parameters: {
       query?: never;
@@ -14463,6 +14576,35 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["CmsDraftSave"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsMenuSave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsMenuSave"];
       };
     };
     responses: {

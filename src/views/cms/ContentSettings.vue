@@ -231,7 +231,9 @@ async function configure(action: "save" | "rotate" | "disable") {
         <el-button
           v-perm="permission('cmsContentType')"
           type="primary"
-          @click="model = { code: '', name: '', enabled: true }"
+          @click="
+            model = { code: '', name: '', mode: 'collection', enabled: true }
+          "
           >{{ t("studio.addModel") }}</el-button
         >
       </div>
@@ -246,6 +248,11 @@ async function configure(action: "save" | "rotate" | "disable") {
           :label="t('studio.code')"
           min-width="118"
         />
+        <el-table-column :label="t('studio.mode')" min-width="116"
+          ><template #default="{ row }">{{
+            t("studio." + row.mode)
+          }}</template></el-table-column
+        >
         <el-table-column :label="t('studio.form')" min-width="178"
           ><template #default="{ row }">{{
             row.formId
@@ -282,6 +289,16 @@ async function configure(action: "save" | "rotate" | "disable") {
           <el-form-item required :label="t('studio.name')"
             ><el-input v-model="model.name" maxlength="96"
           /></el-form-item>
+          <el-form-item :label="t('studio.mode')"
+            ><el-radio-group v-model="model.mode" :disabled="!!model.id"
+              ><el-radio-button value="collection">{{
+                t("studio.collection")
+              }}</el-radio-button
+              ><el-radio-button value="single">{{
+                t("studio.single")
+              }}</el-radio-button></el-radio-group
+            ></el-form-item
+          >
           <el-form-item required :label="t('studio.code')"
             ><el-input
               v-model="model.code"

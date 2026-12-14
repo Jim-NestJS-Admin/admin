@@ -946,6 +946,37 @@ fileCenter:
   saved: Storage settings saved
   retry: Reload
 studio:
+  menus: "Navigation"
+  header: "Header"
+  footer: "Footer"
+  group: "Group"
+  path: "Site path"
+  external: "External link"
+  content: "Content"
+  destination: "Link type"
+  visible: "Visible"
+  menuHint: "Structure and order are shared. Hide individual translations as needed. Publishing updates all languages for this menu."
+  newItem: "Add item"
+  child: "Add child"
+  deleteItem: "Remove"
+  emptyMenu: "Add an item to edit its labels and links"
+  publishMenu: "Publish this menu for all languages, subject to site review?"
+  unpublishMenu: "Take this menu offline for all languages?"
+  untitled: "Untitled"
+  discard: "Discard unsaved navigation changes?"
+  unsaved: "Unsaved"
+  up: "Move up"
+  down: "Move down"
+  mode: "Cardinality"
+  collection: "Collection"
+  single: "Single"
+  editions: "Translations"
+  allTypes: "All types"
+  allStates: "All states"
+  withFallback: "Fallback to {lang}"
+  strict: "Hide missing translations"
+  optionalChannel: "Channel (optional)"
+  source: "Original"
   seo: "SEO"
   title: "Content studio"
   items: "Content"
@@ -991,7 +1022,7 @@ studio:
   confirm: "Confirm"
   done: "Done"
   saved: "Saved"
-  required: "Provide a title, channel and type. Use letters, digits, hyphens or underscores in the slug, starting with a letter or digit."
+  required: "Provide a title and type. Use letters, digits, hyphens or underscores in the slug, starting with a letter or digit."
   locked: "This version is read-only."
   body: "Body"
   slug: "Slug"
@@ -1073,6 +1104,7 @@ cms:
     name: Site name
     domains: Domains
     locales: Supported languages
+    fallbackToDefault: Show default language for missing translations
     defaultLocale: Default language
     timezone: Time zone
   locale:

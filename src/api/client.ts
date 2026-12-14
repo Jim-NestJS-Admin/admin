@@ -538,6 +538,19 @@ export function createApiClient(
         config
       );
     },
+    cmsMenuRead(
+      input: OperationInput<"cmsMenuRead"> & {
+        body: OperationBody<"cmsMenuRead">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsMenuRead">>(
+        "post",
+        interpolate("/admin/cms/content/menu", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     cmsContentPage(
       input: OperationInput<"cmsContentPage"> & {
         body: OperationBody<"cmsContentPage">;
@@ -560,6 +573,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"cmsContentSave">>(
         "post",
         interpolate("/admin/cms/content/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    cmsMenuSave(
+      input: OperationInput<"cmsMenuSave"> & {
+        body: OperationBody<"cmsMenuSave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsMenuSave">>(
+        "post",
+        interpolate("/admin/cms/content/save-menu", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

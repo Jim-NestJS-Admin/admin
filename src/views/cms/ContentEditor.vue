@@ -12,6 +12,7 @@ const FormPreview = defineAsyncComponent(
 const props = defineProps<{
   site: Cms["CmsSiteRow"];
   lang: string;
+  typeId?: string;
   channels: Cms["CmsChannelRow"][];
   library: Cms["CmsLibrary"];
 }>();
@@ -22,6 +23,7 @@ const visible = ref(false),
   locked = ref(false),
   tab = ref("body");
 const draft = ref<Cms["CmsDraftSave"]>();
+const original = ref<Cms["CmsDetail"]>();
 const details = ref<Cms["CmsDetail"]>(),
   compare = ref<Cms["CmsDetail"]>(),
   previous = ref("");
@@ -69,13 +71,8 @@ async function changeType() {
 async function open(entry?: Cms["CmsEntry"]) {
   const seq = ++opening;
   const edition = entry?.editions.find(e => e.locale === props.lang);
-  if (
-    !entry &&
-    (!props.channels.length || !props.library.types.some(type => type.enabled))
-  ) {
-    ElMessage.warning(
-      t(!props.channels.length ? "studio.noChannels" : "studio.noModels")
-    );
+  if (!entry && !props.library.types.some(type => type.enabled)) {
+    ElMessage.warning(t("studio.noModels"));
     return;
   }
   try {
@@ -92,6 +89,24 @@ async function open(entry?: Cms["CmsEntry"]) {
           ).data
         : undefined;
     if (seq !== opening) return;
+    const primary = props.site.defaultLocale;
+    const reference =
+      entry &&
+      primary &&
+      props.lang !== primary &&
+      entry.editions.some(e => e.locale === primary)
+        ? (
+            await api.cmsContentDetail({
+              body: {
+                siteId: props.site.id,
+                contentId: entry.id,
+                locale: primary
+              }
+            })
+          ).data
+        : undefined;
+    if (seq !== opening) return;
+    original.value = reference;
     details.value = existing;
     locked.value =
       !hasPerms(permission("cmsContentSave")) ||
@@ -109,9 +124,12 @@ async function open(entry?: Cms["CmsEntry"]) {
       locale: props.lang,
       contentId: entry?.id,
       version: existing?.version ?? 0,
-      channelId: entry?.channelId ?? props.channels[0]?.id ?? "",
+      channelId: entry?.channelId ?? undefined,
       typeId:
         entry?.typeId ??
+        props.library.types.find(
+          type => type.enabled && type.id === props.typeId
+        )?.id ??
         props.library.types.find(type => type.enabled)?.id ??
         "",
       sort: entry?.sort ?? 0,
@@ -138,7 +156,6 @@ async function save() {
   if (
     !b.title.trim() ||
     !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}$/.test(b.slug) ||
-    !b.channelId ||
     !b.typeId
   ) {
     tab.value = "body";
@@ -150,7 +167,7 @@ async function save() {
     if (props.library.types.find(model => model.id === b.typeId)?.formId) {
       const extra = await preview.value?.applicationValues(true);
       if (!extra) {
-        tab.value = "extra";
+        tab.value = "body";
         return;
       }
       b.extra = extra;
@@ -253,6 +270,19 @@ async function restore() {
         :closable="false"
         :title="t('studio.locked')"
       />
+      <aside v-if="original" class="source">
+        <strong>{{ t("studio.source") }} · {{ site.defaultLocale }}</strong>
+        <p>{{ original.title }}</p>
+        <p
+          v-for="field in schema?.fields.filter(
+            f => original?.extra[f.field] != null
+          )"
+          :key="field.field"
+        >
+          {{ field.title }} · {{ original.extra[field.field] }}
+        </p>
+        <p v-if="original.summary">{{ original.summary }}</p>
+      </aside>
       <el-tabs v-model="tab">
         <el-tab-pane name="body" :label="t('studio.body')">
           <el-form label-position="top" :disabled="locked || busy">
@@ -260,9 +290,12 @@ async function restore() {
               ><el-input v-model="draft.title" maxlength="180" show-word-limit
             /></el-form-item>
             <div class="pair">
-              <el-form-item required :label="t('studio.channel')"
+              <el-form-item
+                v-if="channels.length"
+                :label="t('studio.optionalChannel')"
                 ><el-select-v2
                   v-model="draft.channelId"
+                  clearable
                   :disabled="!!draft.contentId"
                   filterable
                   :options="
@@ -289,7 +322,7 @@ async function restore() {
                   v-model="draft.slug"
                   :disabled="!!draft.contentId"
                   maxlength="48"
-                  placeholder="company-news"
+                  placeholder="shipping"
               /></el-form-item>
               <el-form-item :label="t('studio.sort')"
                 ><el-input-number
@@ -299,6 +332,19 @@ async function restore() {
                   :disabled="!!draft.contentId"
               /></el-form-item>
             </div>
+          </el-form>
+          <template v-if="schema?.designer"
+            ><fieldset :disabled="locked || busy">
+              <FormPreview
+                ref="preview"
+                :key="draft.typeId"
+                :designer="schema.designer"
+                :fields="schema.fields"
+                :initial-values="draft.extra"
+                embedded
+              /></fieldset
+          ></template>
+          <el-form label-position="top" :disabled="locked || busy">
             <el-form-item :label="t('studio.summary')"
               ><el-input
                 v-model="draft.summary"
@@ -310,7 +356,7 @@ async function restore() {
               ><el-input
                 v-model="draft.body"
                 type="textarea"
-                :rows="10"
+                :rows="schema?.designer ? 3 : 10"
                 maxlength="100000"
                 show-word-limit
             /></el-form-item>
@@ -322,20 +368,7 @@ async function restore() {
             >
           </el-form>
         </el-tab-pane>
-        <el-tab-pane
-          v-if="schema?.designer"
-          name="extra"
-          :label="t('studio.extra')"
-          ><fieldset :disabled="locked || busy">
-            <FormPreview
-              ref="preview"
-              :key="draft.typeId"
-              :designer="schema.designer"
-              :fields="schema.fields"
-              :initial-values="draft.extra"
-              embedded
-            /></fieldset
-        ></el-tab-pane>
+
         <el-tab-pane name="meta" :label="t('studio.meta')">
           <el-form label-position="top" :disabled="locked || busy">
             <el-form-item :label="t('studio.assets')"
@@ -426,6 +459,23 @@ async function restore() {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 18px;
+}
+
+.source {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+  background: var(--el-fill-color-light);
+  border-radius: 8px;
+}
+
+.source strong {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.source p {
+  margin: 4px 0;
 }
 
 fieldset {
