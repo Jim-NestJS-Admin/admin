@@ -1559,6 +1559,132 @@ export function createApiClient(
         config
       );
     },
+    memberAccountInfo(
+      input: OperationInput<"memberAccountInfo"> & {
+        body: OperationBody<"memberAccountInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberAccountInfo">>(
+        "post",
+        interpolate("/admin/member/account/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberOverview(
+      input: OperationInput<"memberOverview"> & {
+        body: OperationBody<"memberOverview">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberOverview">>(
+        "post",
+        interpolate("/admin/member/account/overview", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberAccountPage(
+      input: OperationInput<"memberAccountPage"> & {
+        body: OperationBody<"memberAccountPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberAccountPage">>(
+        "post",
+        interpolate("/admin/member/account/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberRevoke(
+      input: OperationInput<"memberRevoke"> & {
+        body: OperationBody<"memberRevoke">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberRevoke">>(
+        "post",
+        interpolate("/admin/member/account/revoke", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberAccountSchema(
+      input: OperationInput<"memberAccountSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberAccountSchema">>(
+        "get",
+        interpolate("/admin/member/account/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberState(
+      input: OperationInput<"memberState"> & {
+        body: OperationBody<"memberState">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberState">>(
+        "post",
+        interpolate("/admin/member/account/state", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberConfigure(
+      input: OperationInput<"memberConfigure"> & {
+        body: OperationBody<"memberConfigure">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberConfigure">>(
+        "post",
+        interpolate("/admin/member/client/configure", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberClientInfo(
+      input: OperationInput<"memberClientInfo"> & {
+        body: OperationBody<"memberClientInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberClientInfo">>(
+        "post",
+        interpolate("/admin/member/client/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberClientPage(
+      input: OperationInput<"memberClientPage"> & {
+        body: OperationBody<"memberClientPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberClientPage">>(
+        "post",
+        interpolate("/admin/member/client/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    memberClientSchema(
+      input: OperationInput<"memberClientSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"memberClientSchema">>(
+        "get",
+        interpolate("/admin/member/client/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     notifyMessageInfo(
       input: OperationInput<"notifyMessageInfo"> & {
         body: OperationBody<"notifyMessageInfo">;
