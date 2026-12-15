@@ -67,6 +67,13 @@ export const PERMISSIONS = [
   "mcp:operation-list:info",
   "mcp:operation-list:page",
   "mcp:use",
+  "member:account:info",
+  "member:account:page",
+  "member:account:revoke",
+  "member:account:state",
+  "member:client:configure",
+  "member:client:info",
+  "member:client:page",
   "notify:message:info",
   "notify:message:page",
   "oauth:client:delete",
@@ -334,6 +341,16 @@ export const OPERATION_PERMISSIONS = {
   mcpOperationListPage: ["mcp:operation-list:page"],
   mcpOperationListSchema: ["mcp:operation-list:page"],
   mcpOperations: [],
+  memberAccountInfo: ["member:account:info"],
+  memberAccountPage: ["member:account:page"],
+  memberAccountSchema: ["member:account:page"],
+  memberClientInfo: ["member:client:info"],
+  memberClientPage: ["member:client:page"],
+  memberClientSchema: ["member:client:page"],
+  memberConfigure: ["member:client:configure"],
+  memberOverview: ["member:account:info"],
+  memberRevoke: ["member:account:revoke"],
+  memberState: ["member:account:state"],
   notifyMessageInfo: ["notify:message:info"],
   notifyMessagePage: ["notify:message:page"],
   notifyMessageRead: ["notify:message:info"],
@@ -582,6 +599,8 @@ export const SCOPES = [
   "mcp:read",
   "mcp:risk",
   "mcp:write",
+  "member:read",
+  "member:risk",
   "notify:read",
   "oauth:read",
   "oauth:risk",
@@ -645,6 +664,7 @@ export const ENUMS = {
     "rewrite",
     "translate"
   ],
+  "components.schemas.ClientInput.properties.channel": ["web", "app", "mini"],
   "components.schemas.CmsAction.properties.action": [
     "publish",
     "offline",
@@ -1035,6 +1055,22 @@ export const ENUMS = {
     "expired",
     "invalid"
   ],
+  "components.schemas.MemberAccountPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt"
+  ],
+  "components.schemas.MemberAccountPageSort.properties.order": ["asc", "desc"],
+  "components.schemas.MemberAccountRow.properties._fieldState.additionalProperties":
+    ["readonly", "masked", "hidden"],
+  "components.schemas.MemberClientPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt"
+  ],
+  "components.schemas.MemberClientPageSort.properties.order": ["asc", "desc"],
+  "components.schemas.MemberClientRow.properties._fieldState.additionalProperties":
+    ["readonly", "masked", "hidden"],
   "components.schemas.MenuItemDto.properties.type": ["directory", "page"],
   "components.schemas.ModuleSpec.properties.template": [
     "single",
