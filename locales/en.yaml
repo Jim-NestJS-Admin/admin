@@ -945,6 +945,17 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+reference:
+  field: CMS content reference
+  choose: Choose content
+  replace: Change content
+  clear: Clear
+  past: Previous version
+  unavailable: Content unavailable or access denied
+  progress: View review
+  returned: Revise and resubmit the original from the content workspace.
+  created: Saved at
+  version: Revision
 studio:
   settings: "Website settings"
   groups: "Setting groups"
@@ -1082,7 +1093,7 @@ studio:
   alt: "Alternative text"
   flow: "Review workflow"
   direct: "Publish without review"
-  flowHint: "Choose a published workflow with a visible title field. Optional fields are slug, locale, summary and body."
+  flowHint: "Choose a published CMS content workflow to attach the original revision automatically. Existing reference and title forms are also supported."
   hookHint: "Notify the website on publication or removal. Use a public HTTPS URL without credentials or query parameters."
   key: "Site delivery key"
   keyHint: "Send the key as a Bearer token in the Authorization header from your server. Keep it out of browser code."
@@ -1351,6 +1362,21 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  target: Approval target
+  formTarget: Custom form
+  business: Business document
+  cmsContent: CMS content
+  needSource: Select a business document
+  businessHint: Publish this workflow, then select it for the site under Content workspace → Review and delivery. Reviewers need access to the original CMS revision. No additional form is required.
+  noSource: No documents available. Check your content permissions or reload.
+  sourceFields: Document fields
+  readOnlySource: Use these fields in branch conditions. The revision is read-only and follows CMS access rules.
+  resetFormSettings: Switching to business documents clears form field permissions and applicant-selected assignees. Review assignees and branch conditions after switching. Continue?
+  cmsFields:
+    title: Title
+    locale: Language
+    summary: Summary
+    translateStatus: Translation status
   approvalFlow: Approval flow
   currentNodes: Current approval steps
   cardDepartmentLeader: Department lead

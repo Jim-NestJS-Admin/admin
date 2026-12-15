@@ -564,6 +564,19 @@ export function createApiClient(
         config
       );
     },
+    cmsContentReference(
+      input: OperationInput<"cmsContentReference"> & {
+        body: OperationBody<"cmsContentReference">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentReference">>(
+        "post",
+        interpolate("/admin/cms/content/reference", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     cmsContentSave(
       input: OperationInput<"cmsContentSave"> & {
         body: OperationBody<"cmsContentSave">;
@@ -4330,6 +4343,17 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowDefinitionSchema">>(
         "get",
         interpolate("/admin/workflow/definition/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowDefinitionSources(
+      input: OperationInput<"workflowDefinitionSources"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowDefinitionSources">>(
+        "post",
+        interpolate("/admin/workflow/definition/sources", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

@@ -122,6 +122,12 @@ export function previewRules(
         rule.hidden = !field.visible;
         rule.display = field.visible;
         rule.$required = field.generated ? false : field.required;
+        if (field.reference === "cms/content") {
+          rule.type = "CmsReference";
+          rule.props = {
+            disabled: Boolean((rule.props as { disabled?: boolean })?.disabled)
+          };
+        }
         if (field.generated)
           rule.props = {
             ...((rule.props && typeof rule.props === "object"

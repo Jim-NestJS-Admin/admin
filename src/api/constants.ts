@@ -255,6 +255,7 @@ export const OPERATION_PERMISSIONS = {
   cmsContentLibrary: ["cms:content:page"],
   cmsContentMedia: ["cms:content:media"],
   cmsContentPage: ["cms:content:page"],
+  cmsContentReference: ["cms:content:info"],
   cmsContentSave: ["cms:content:edit"],
   cmsContentSchema: ["cms:content:info"],
   cmsContentType: ["cms:content:model"],
@@ -556,6 +557,7 @@ export const OPERATION_PERMISSIONS = {
   workflowDefinitionPublish: ["workflow:definition:publish"],
   workflowDefinitionRevise: ["workflow:definition:update"],
   workflowDefinitionSchema: ["workflow:definition:page"],
+  workflowDefinitionSources: ["workflow:definition:info"],
   workflowDirectoryOrganizations: ["workflow:directory:page"],
   workflowDirectoryPage: ["workflow:directory:page"],
   workflowInstanceAttachment: ["workflow:instance:info"],
@@ -978,6 +980,7 @@ export const ENUMS = {
     "checkbox",
     "datePicker"
   ],
+  "components.schemas.FormFieldDto.properties.reference": ["cms/content"],
   "components.schemas.FormFieldDto.properties.type": [
     "string",
     "number",
@@ -1001,6 +1004,9 @@ export const ENUMS = {
     ["readonly", "masked", "hidden"],
   "components.schemas.FormValidationDto.properties.format": ["email", "url"],
   "components.schemas.FormValidationResult.properties.valid": [true],
+  "components.schemas.InspectWorkflowBody.properties.businessType": [
+    "cms/content"
+  ],
   "components.schemas.IntegrationAppPageSort.properties.field": [
     "id",
     "createdAt",
@@ -1728,9 +1734,15 @@ export const ENUMS = {
     "applicant_org",
     "applicant_role"
   ],
+  "components.schemas.WorkflowDefinition.properties.businessType": [
+    "cms/content"
+  ],
   "components.schemas.WorkflowDefinition.properties.status": [
     "draft",
     "published"
+  ],
+  "components.schemas.WorkflowDefinitionInput.properties.businessType": [
+    "cms/content"
   ],
   "components.schemas.WorkflowDefinitionPageEq.properties.status": [
     "draft",
@@ -1748,6 +1760,9 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowDefinitionRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.WorkflowDefinitionRow.properties.businessType": [
+    "cms/content"
+  ],
   "components.schemas.WorkflowDefinitionRow.properties.status": [
     "draft",
     "published"
@@ -1868,6 +1883,7 @@ export const ENUMS = {
     "urge",
     "timeout"
   ],
+  "components.schemas.WorkflowSource.properties.businessType": ["cms/content"],
   "components.schemas.WorkflowTaskPageEq.properties.kind": ["approve", "copy"],
   "components.schemas.WorkflowTaskPageEq.properties.status": [
     "pending",

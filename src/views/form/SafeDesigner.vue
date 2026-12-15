@@ -29,6 +29,7 @@ const menu = computed(() => [
         label: t("autoCodes.dynamicField"),
         icon: "icon-input"
       },
+      { name: "cmsReference", label: t("reference.field"), icon: "icon-input" },
       ...componentTypes.map(type => ({
         name: type,
         label: t(`forms.components.${type}`),
@@ -169,7 +170,20 @@ onMounted(() => {
     },
     props: { maxlength: 64 }
   });
-  designer.value!.addComponent([...componentTypes.map(template), autoCode]);
+  const reference = template("input");
+  reference.name = "cmsReference";
+  reference.label = t("reference.field");
+  reference.rule = options => ({
+    ...inputRule(options),
+    title: t("reference.field"),
+    meta: { reference: "cms/content", queryable: false }
+  });
+  reference.props = () => [];
+  designer.value!.addComponent([
+    ...componentTypes.map(template),
+    autoCode,
+    reference
+  ]);
   designer.value!.setRule(JSON.parse(JSON.stringify(props.initial.rule)));
 });
 onBeforeUnmount(() => document.removeEventListener("paste", blockPaste, true));

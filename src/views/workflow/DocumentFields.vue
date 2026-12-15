@@ -2,9 +2,10 @@
 import { computed, ref } from "vue";
 import type { FormInstance } from "element-plus";
 import { useI18n } from "vue-i18n";
+import ContentReference from "../cms/ContentReference.vue";
 import { type Document, type Field, text } from "./model";
 const props = defineProps<{
-  form: Document["form"];
+  form: NonNullable<Document["form"]>;
   modelValue: Record<string, unknown>;
   disabled?: boolean;
 }>();
@@ -66,7 +67,17 @@ defineExpose({
       "
       :required="field.required && form.fieldStates[field.field] === 'editable'"
     >
-      <template v-if="form.fieldStates[field.field] !== 'editable'"
+      <ContentReference
+        v-if="
+          field.reference === 'cms/content' &&
+          form.fieldStates[field.field] !== 'masked'
+        "
+        :model-value="modelValue[field.field] as string"
+        :readonly="form.fieldStates[field.field] !== 'editable'"
+        :disabled="disabled"
+        @update:model-value="set(field.field, $event)"
+      />
+      <template v-else-if="form.fieldStates[field.field] !== 'editable'"
         ><div class="readonly-value">
           <span>{{ displayValue(field) }}</span
           ><el-tag

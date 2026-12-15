@@ -13,6 +13,7 @@ import ConditionEditor from "./ConditionEditor.vue";
 const props = defineProps<{
   modelValue: Node;
   fields: Field[];
+  business?: boolean;
   formDefinitionId: string;
   formLabel: string;
   formState: "loading" | "ready" | "unavailable" | "error";
@@ -95,7 +96,7 @@ function fieldState(key: string, state: string) {
                   'roles',
                   'department_leader',
                   'supervisor',
-                  'self_select',
+                  ...(business ? [] : ['self_select']),
                   'applicant'
                 ]"
                 :key="kind"
@@ -154,8 +155,26 @@ function fieldState(key: string, state: string) {
           </template>
         </el-form>
       </el-tab-pane>
-      <el-tab-pane name="fields" :label="t('workflow.formFieldPermissions')">
-        <div v-if="!formDefinitionId" class="form-context">
+      <el-tab-pane
+        name="fields"
+        :label="
+          t(
+            business ? 'workflow.sourceFields' : 'workflow.formFieldPermissions'
+          )
+        "
+      >
+        <div v-if="business" class="form-context">
+          <p>{{ t("workflow.readOnlySource") }}</p>
+          <el-space wrap
+            ><el-tag
+              v-for="field in fields"
+              :key="field.field"
+              effect="plain"
+              >{{ field.title }}</el-tag
+            ></el-space
+          >
+        </div>
+        <div v-else-if="!formDefinitionId" class="form-context">
           <el-alert
             :title="t('workflow.noBoundForm')"
             type="info"
