@@ -5812,6 +5812,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/definition/sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列出有读取权限的审批单据和条件字段 */
+    post: operations["workflowDefinitionSources"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/directory/organizations": {
     parameters: {
       query?: never;
@@ -7101,6 +7118,9 @@ export type components = {
       extra: {
         [key: string]: unknown;
       };
+      extraLabels: {
+        [key: string]: string;
+      };
       locale: string;
       media: components["schemas"]["CmsMediaItem"][];
       mediaIds: string[];
@@ -8241,8 +8261,10 @@ export type components = {
       fields: components["schemas"]["FormFieldDto"][];
     };
     InspectWorkflowBody: {
+      /** @enum {string} */
+      businessType?: "cms/content";
       designer: components["schemas"]["WorkflowDesignerDto"];
-      formDefinitionId: string;
+      formDefinitionId?: string;
     };
     IntegrationAppInfoBody: {
       /** @example 1 */
@@ -12872,6 +12894,11 @@ export type components = {
     WorkflowDefinition: {
       /** @description BPMN */
       bpmn?: string;
+      /**
+       * @description 业务单据
+       * @enum {string|null}
+       */
+      businessType?: "cms/content" | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -12891,8 +12918,8 @@ export type components = {
       designer?: components["schemas"]["WorkflowDesignerDto"];
       /** @description 编译摘要 */
       digest?: string;
-      /** @description 固定表单版本 */
-      formDefinitionId?: string;
+      /** @description 审批对象 */
+      formDefinitionId?: string | null;
       /**
        * @description 编号
        * @example 1
@@ -12928,12 +12955,14 @@ export type components = {
       id: string;
     };
     WorkflowDefinitionInput: {
+      /** @enum {string} */
+      businessType?: "cms/content";
       /** @default  */
       category: string;
       /** @default  */
       description: string;
       designer: components["schemas"]["WorkflowDesignerDto"];
-      formDefinitionId: string;
+      formDefinitionId?: string;
       name: string;
     };
     WorkflowDefinitionPageBody: {
@@ -12952,8 +12981,8 @@ export type components = {
     WorkflowDefinitionPageEq: {
       /** @description 流程编码 */
       code?: string;
-      /** @description 固定表单版本 */
-      formDefinitionId?: string;
+      /** @description 审批对象 */
+      formDefinitionId?: string | null;
       /** @description 流程版本 */
       revision?: number;
       /**
@@ -12988,6 +13017,11 @@ export type components = {
       };
       /** @description BPMN */
       bpmn?: string;
+      /**
+       * @description 业务单据
+       * @enum {string|null}
+       */
+      businessType?: "cms/content" | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13007,8 +13041,8 @@ export type components = {
       designer?: components["schemas"]["WorkflowDesignerDto"];
       /** @description 编译摘要 */
       digest?: string;
-      /** @description 固定表单版本 */
-      formDefinitionId?: string;
+      /** @description 审批对象 */
+      formDefinitionId?: string | null;
       /**
        * @description 编号
        * @example 1
@@ -13084,7 +13118,8 @@ export type components = {
       taskId?: string;
     };
     WorkflowDocumentResult: {
-      form: components["schemas"]["WorkflowFormView"];
+      businessVersionId?: string;
+      form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
       progress: components["schemas"]["WorkflowProgressNode"][];
     };
@@ -13135,7 +13170,7 @@ export type components = {
       /** @description 结束时间 */
       endedAt?: Record<string, never> | null;
       /** @description 固定表单版本 */
-      formDefinitionId?: string;
+      formDefinitionId?: string | null;
       /**
        * @description 编号
        * @example 1
@@ -13146,7 +13181,7 @@ export type components = {
       /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
       orgId: string | null;
       /** @description 原始提交 */
-      originSubmissionId?: string;
+      originSubmissionId?: Record<string, never>;
       /** @description 流程版本 */
       revision?: number;
       /** @description 申请轮次 */
@@ -13157,7 +13192,7 @@ export type components = {
        */
       status?: "running" | "approved" | "returned" | "withdrawn";
       /** @description 表单提交记录 */
-      submissionId?: string;
+      submissionId?: string | null;
       /**
        * Format: date-time
        * @description 修改时间
@@ -13207,7 +13242,7 @@ export type components = {
        */
       status?: "running" | "approved" | "returned" | "withdrawn";
       /** @description 表单提交记录 */
-      submissionId?: string;
+      submissionId?: string | null;
     };
     WorkflowInstancePageResult: {
       list: components["schemas"]["WorkflowInstanceRow"][];
@@ -13253,7 +13288,7 @@ export type components = {
       /** @description 结束时间 */
       endedAt?: Record<string, never> | null;
       /** @description 固定表单版本 */
-      formDefinitionId?: string;
+      formDefinitionId?: string | null;
       /**
        * @description 编号
        * @example 1
@@ -13264,7 +13299,7 @@ export type components = {
       /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
       orgId: string | null;
       /** @description 原始提交 */
-      originSubmissionId?: string;
+      originSubmissionId?: Record<string, never>;
       /** @description 流程版本 */
       revision?: number;
       /** @description 申请轮次 */
@@ -13275,7 +13310,7 @@ export type components = {
        */
       status?: "running" | "approved" | "returned" | "withdrawn";
       /** @description 表单提交记录 */
-      submissionId?: string;
+      submissionId?: string | null;
       /**
        * Format: date-time
        * @description 修改时间
@@ -13455,7 +13490,7 @@ export type components = {
       /** @description 申请轮次 */
       round?: number;
       /** @description 表单提交记录 */
-      submissionId?: Record<string, never> | null;
+      submissionId?: string | null;
       /** @description 转交接收人 */
       targetUserId?: Record<string, never> | null;
       /** @description 待办 */
@@ -13473,6 +13508,14 @@ export type components = {
     WorkflowSelection: {
       id: string;
       name: string;
+    };
+    WorkflowSource: {
+      /** @enum {string} */
+      businessType: "cms/content";
+      fields: components["schemas"]["FormFieldDto"][];
+    };
+    WorkflowSources: {
+      list: components["schemas"]["WorkflowSource"][];
     };
     WorkflowTaskInfoBody: {
       /** @example 1 */
@@ -27086,6 +27129,31 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  workflowDefinitionSources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["WorkflowSources"];
             /** @example ok */
             message: string;
           };

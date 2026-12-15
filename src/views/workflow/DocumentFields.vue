@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import ContentReference from "../cms/ContentReference.vue";
 import { type Document, type Field, text } from "./model";
 const props = defineProps<{
-  form: Document["form"];
+  form: NonNullable<Document["form"]>;
   modelValue: Record<string, unknown>;
   disabled?: boolean;
 }>();

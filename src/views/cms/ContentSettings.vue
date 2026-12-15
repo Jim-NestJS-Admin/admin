@@ -379,7 +379,14 @@ async function configure(action: "save" | "rotate" | "disable") {
           ><el-option
             v-for="flow in flows"
             :key="flow.id"
-            :label="flow.name + ' · v' + flow.revision"
+            :label="
+              flow.name +
+              ' · v' +
+              flow.revision +
+              (flow.businessType === 'cms/content'
+                ? ' · ' + t('workflow.cmsContent')
+                : '')
+            "
             :value="flow.id" /></el-select
         ><small>{{ t("studio.flowHint") }}</small></el-form-item
       >

@@ -1093,7 +1093,7 @@ studio:
   alt: "替代文本"
   flow: "发布审批流程"
   direct: "不经审批，直接发布"
-  flowHint: "在审核表单中添加「关联 CMS 内容」，送审时自动绑定原稿。也可沿用含可见 title 字段的表单。"
+  flowHint: "推荐选择审批对象为「CMS 内容」的已发布流程，送审时自动关联原稿。已有的关联表单和标题表单仍可使用。"
   hookHint: "发布或下线时通知前台刷新。仅支持不含凭据和查询参数的公网 HTTPS 地址。"
   key: "站点分发密钥"
   keyHint: "服务端请求使用 Authorization 请求头，值为 Bearer 加空格和密钥。请勿嵌入网页。"
@@ -1362,6 +1362,21 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  target: 审批对象
+  formTarget: 自定义表单
+  business: 业务单据
+  cmsContent: CMS 内容
+  needSource: 请选择业务单据
+  businessHint: 发布流程后，在「内容工作台 → 审核与分发」为站点选择此流程。送审时自动关联原稿，无需另建表单。办理人需要内容查看权限。
+  noSource: 暂无可用单据，请检查内容查看权限或重新加载。
+  sourceFields: 单据字段
+  readOnlySource: 以下字段可用于分支条件。原稿只读，查看范围沿用内容管理权限。
+  resetFormSettings: 切换为业务单据将清除节点的表单字段授权和发起人自选设置。请重新检查办理人和分支条件。是否继续？
+  cmsFields:
+    title: 标题
+    locale: 语言
+    summary: 摘要
+    translateStatus: 翻译状态
   approvalFlow: 审批流程
   currentNodes: 当前审批节点
   cardDepartmentLeader: 部门负责人

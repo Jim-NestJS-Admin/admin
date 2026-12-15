@@ -49,6 +49,16 @@ async function publish(row: CrudRecord) {
           @click="router.push({ name: 'WorkflowCreate' })"
           >+ {{ t("workflow.create") }}</el-button
         ></template
+      ><template #cell-formDefinitionId="{ row, value }"
+        ><el-tag
+          v-if="row.businessType === 'cms/content'"
+          size="small"
+          type="success"
+          effect="plain"
+          >{{ t("workflow.cmsContent") }}</el-tag
+        ><span v-else>{{
+          value ? t("workflow.formTarget") + " #" + value : "—"
+        }}</span></template
       ><template #cell-revision="{ value }"
         ><el-tag size="small" effect="plain">v{{ value }}</el-tag></template
       ><template #row-actions="{ row, disabled }"

@@ -4347,6 +4347,17 @@ export function createApiClient(
         config
       );
     },
+    workflowDefinitionSources(
+      input: OperationInput<"workflowDefinitionSources"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowDefinitionSources">>(
+        "post",
+        interpolate("/admin/workflow/definition/sources", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowDirectoryOrganizations(
       input: OperationInput<"workflowDirectoryOrganizations"> = {},
       config: PureHttpRequestConfig = {}

@@ -19,6 +19,12 @@ import {
   type Field,
   type Node
 } from "./model";
+import {
+  type Source,
+  workflowBinding,
+  needsFormSettings,
+  clearFormSettings
+} from "./binding";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
 import NodeSettings from "./NodeSettings.vue";
 import ResourceSelect from "./ResourceSelect.vue";
@@ -54,7 +60,45 @@ const boundForm = ref<components["schemas"]["FormDefinitionRow"]>(),
   valid = ref(false),
   issues = ref<string[]>([]);
 const readonly = computed(() => props.mode === "view");
-const fields = computed<Field[]>(() => boundForm.value?.fields ?? []);
+const business = ref(!!props.record?.businessType);
+const businessType = ref(props.record?.businessType ?? undefined);
+const sources = ref<Source[]>([]);
+const selectedSource = computed(() =>
+  sources.value.find(s => s.businessType === businessType.value)
+);
+const binding = computed(() =>
+  workflowBinding(
+    business.value,
+    form.value.formDefinitionId,
+    selectedSource.value
+  )
+);
+const fields = computed<Field[]>(() =>
+  business.value
+    ? (selectedSource.value?.fields ?? []).map(field => ({
+        ...field,
+        title: t("workflow.cmsFields." + field.field)
+      }))
+    : (boundForm.value?.fields ?? [])
+);
+async function switchTarget(value: unknown) {
+  if (readonly.value || busy.value) return;
+  const nodes = allNodes(designer.value.nodes);
+  if (value === true && nodes.some(needsFormSettings)) {
+    try {
+      await ElMessageBox.confirm(
+        t("workflow.resetFormSettings"),
+        t("workflow.target"),
+        { type: "warning" }
+      );
+    } catch {
+      return;
+    }
+    clearFormSettings(nodes);
+  }
+  business.value = value === true;
+  issues.value = [];
+}
 const formLabel = computed(() => {
   const record = boundForm.value;
   return [record?.name, record?.revision && `v${record.revision}`]
@@ -87,20 +131,43 @@ function bindFormForNode() {
   panel.value = "workflow";
 }
 const snapshot = () =>
-  JSON.stringify({ form: form.value, designer: designer.value });
+  JSON.stringify({
+    form: form.value,
+    designer: designer.value,
+    business: business.value,
+    businessType: businessType.value
+  });
 const initial = snapshot();
 let canLeave = false;
 const stop = onSessionReset(() => (canLeave = true));
 onBeforeUnmount(stop);
 watch(
-  () => [form.value.formDefinitionId, formLoadAttempt.value] as const,
-  async ([id], _, onCleanup) => {
+  () =>
+    [
+      form.value.formDefinitionId,
+      business.value,
+      formLoadAttempt.value
+    ] as const,
+  async ([id, isBusiness], _, onCleanup) => {
     boundForm.value = undefined;
-    formState.value = id ? "loading" : "unavailable";
-    if (!id) return;
+    formState.value = id || isBusiness ? "loading" : "unavailable";
+    if (!id && !isBusiness) return;
     const request = new AbortController();
     onCleanup(() => request.abort());
     try {
+      if (isBusiness) {
+        sources.value = [];
+        const { data } = await api.workflowDefinitionSources(
+          {},
+          { signal: request.signal }
+        );
+        if (request.signal.aborted) return;
+        sources.value = data.list;
+        if (!businessType.value && data.list.length === 1)
+          businessType.value = data.list[0].businessType;
+        formState.value = data.list.length ? "ready" : "unavailable";
+        return;
+      }
       const { data } = await api.formDefinitionInfo(
         { body: { id } },
         { signal: request.signal }
@@ -115,7 +182,7 @@ watch(
   { immediate: true }
 );
 watch(
-  [form, designer],
+  [form, designer, business, businessType],
   () => {
     valid.value = false;
   },
@@ -144,7 +211,10 @@ function setNode(node: Node) {
 function validateLocal() {
   issues.value = [];
   if (!form.value.name.trim()) issues.value.push(t("workflow.needName"));
-  if (!form.value.formDefinitionId) issues.value.push(t("workflow.needForm"));
+  if (!binding.value)
+    issues.value.push(
+      t(business.value ? "workflow.needSource" : "workflow.needForm")
+    );
   const nodes = allNodes(designer.value.nodes);
   if (!nodes.some(n => n.type === "approve"))
     issues.value.push(t("workflow.needApproval"));
@@ -169,8 +239,7 @@ function validateLocal() {
     for (const b of node.branches ?? [])
       if (!b.name.trim()) issues.value.push(t("workflow.needBranchName"));
   }
-  if (!form.value.name.trim() || !form.value.formDefinitionId)
-    panel.value = "workflow";
+  if (!form.value.name.trim() || !binding.value) panel.value = "workflow";
   return !issues.value.length;
 }
 async function inspect() {
@@ -180,7 +249,7 @@ async function inspect() {
       await api.workflowDefinitionInspect(
         {
           body: {
-            formDefinitionId: form.value.formDefinitionId,
+            ...binding.value,
             designer: designer.value
           }
         },
@@ -203,14 +272,16 @@ async function save() {
       await api.workflowDefinitionInspect(
         {
           body: {
-            formDefinitionId: form.value.formDefinitionId,
+            ...binding.value,
             designer: designer.value
           }
         },
         { signal }
       );
       const data = {
-        ...form.value,
+        category: form.value.category,
+        description: form.value.description,
+        ...binding.value,
         name: form.value.name.trim(),
         designer: designer.value
       };
@@ -374,7 +445,51 @@ onBeforeRouteUpdate(confirmLeave);
             "
             ><el-input v-model="form.name" maxlength="100" show-word-limit
           /></el-form-item>
-          <el-form-item :label="t('workflow.formVersion')" required
+          <el-form-item :label="t('workflow.target')" required>
+            <el-radio-group
+              :model-value="business"
+              @update:model-value="switchTarget"
+            >
+              <el-radio-button :value="false">{{
+                t("workflow.formTarget")
+              }}</el-radio-button>
+              <el-radio-button :value="true">{{
+                t("workflow.business")
+              }}</el-radio-button>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item
+            v-if="business"
+            :label="t('workflow.business')"
+            required
+          >
+            <el-select
+              v-model="businessType"
+              :loading="formState === 'loading'"
+              :placeholder="t('workflow.needSource')"
+            >
+              <el-option
+                v-for="source in sources"
+                :key="source.businessType"
+                :value="source.businessType"
+                :label="t('workflow.cmsContent')"
+              />
+            </el-select>
+            <p v-if="selectedSource" class="hint">
+              {{ t("workflow.businessHint") }}
+            </p>
+            <el-alert
+              v-else-if="formState !== 'loading'"
+              type="warning"
+              :closable="false"
+              :title="t('workflow.noSource')"
+            >
+              <el-button link type="primary" @click="formLoadAttempt++">{{
+                t("workflow.retry")
+              }}</el-button>
+            </el-alert>
+          </el-form-item>
+          <el-form-item v-else :label="t('workflow.formVersion')" required
             ><ResourceSelect
               :model-value="form.formDefinitionId"
               kind="forms"
@@ -406,6 +521,7 @@ onBeforeRouteUpdate(confirmLeave);
         :key="selected.id"
         :model-value="selected"
         :fields="fields"
+        :business="business"
         :form-definition-id="form.formDefinitionId"
         :form-label="formLabel"
         :form-state="formState"

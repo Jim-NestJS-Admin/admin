@@ -13,7 +13,10 @@ const props = defineProps<{
   readonly?: boolean;
   disabled?: boolean;
 }>();
-const emit = defineEmits<{ "update:modelValue": [value: string | null] }>();
+const emit = defineEmits<{
+  "update:modelValue": [value: string | null];
+  readable: [versionId: string | undefined];
+}>();
 const { t } = useI18n();
 const canRead = computed(() => hasPerms(permission("cmsContentReference")));
 const canPick = computed(
@@ -52,6 +55,7 @@ watch(
     const controller = new AbortController();
     onCleanup(() => controller.abort());
     detail.value = undefined;
+    emit("readable", undefined);
     failed.value = false;
     loading.value = false;
     if (!id || !allowed) return;
@@ -61,7 +65,10 @@ watch(
         { body: { versionId: id } },
         { signal: controller.signal }
       );
-      if (!controller.signal.aborted) detail.value = data;
+      if (!controller.signal.aborted) {
+        detail.value = data;
+        if (data.current) emit("readable", data.versionId);
+      }
     } catch {
       if (!controller.signal.aborted) failed.value = true;
     } finally {
@@ -122,7 +129,7 @@ const items = computed(() => {
     },
     ...Object.entries(row.extra).map(([key, value]) => ({
       field: "extra." + key,
-      label: key,
+      label: row.extraLabels?.[key] || key,
       wide: true,
       value:
         typeof value === "object" ? JSON.stringify(value) : String(value ?? "")

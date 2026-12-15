@@ -98,8 +98,11 @@ const uploadRequests = new Set<AbortController>();
 const own = computed(
   () => document.value?.instance.applicantId === user.userId
 );
+const readableVersion = ref<string>();
 const canAct = computed(
   () =>
+    (!document.value?.businessVersionId ||
+      readableVersion.value === document.value.businessVersionId) &&
     task.value?.kind === "approve" &&
     task.value.status === "pending" &&
     task.value.round === document.value?.instance.round &&
@@ -110,9 +113,10 @@ const cmsReview = computed(
 );
 const originalVersion = computed(() => {
   const doc = document.value;
+  if (!doc || !cmsReview.value) return;
+  if (doc.businessVersionId) return doc.businessVersionId;
   if (
-    !doc ||
-    !cmsReview.value ||
+    !doc.form ||
     // 仅兼容字段完整可读的旧标题表单。隐藏或脱敏的引用不能通过原稿卡片重新显示。
     doc.form.fieldStates.title !== "readonly" ||
     Object.values(doc.form.fieldStates).some(state => state !== "readonly") ||
@@ -244,9 +248,9 @@ async function load() {
     );
     if (signal.aborted) return;
     document.value = r.data;
-    emit("loaded", r.data.form.name || r.data.instance.name || "");
-    values.value = copy(r.data.form.values);
-    original.value = copy(r.data.form.values);
+    emit("loaded", r.data.form?.name || r.data.instance.name || "");
+    values.value = copy(r.data.form?.values ?? {});
+    original.value = copy(r.data.form?.values ?? {});
     patch.value = {};
     if (props.taskId)
       task.value = (
@@ -258,7 +262,7 @@ void load();
 function change(next: Record<string, unknown>) {
   values.value = next;
   for (const [key, value] of Object.entries(next))
-    if (document.value?.form.fieldStates[key] === "editable") {
+    if (document.value?.form?.fieldStates[key] === "editable") {
       if (JSON.stringify(value) !== JSON.stringify(original.value[key]))
         patch.value[key] = value;
       else delete patch.value[key];
@@ -269,7 +273,7 @@ function change(next: Record<string, unknown>) {
   previewTimer = setTimeout(() => void preview(), 300);
 }
 async function preview() {
-  if (!document.value) return;
+  if (!document.value?.form) return;
   const c = (previewRequest = new AbortController());
   previewing.value = true;
   previewError.value = "";
@@ -284,7 +288,7 @@ async function preview() {
       },
       { signal: c.signal }
     );
-    if (!c.signal.aborted) {
+    if (!c.signal.aborted && r.data.form) {
       for (const [key, state] of Object.entries(r.data.form.fieldStates))
         if (
           state === "hidden" &&
@@ -294,7 +298,7 @@ async function preview() {
           patch.value[key] = null;
         }
       document.value = r.data;
-      values.value = copy(r.data.form.values);
+      values.value = copy(r.data.form?.values ?? {});
     }
   } catch (e) {
     if (!c.signal.aborted)
@@ -362,6 +366,7 @@ async function submit(action: Action, targetUserId?: string) {
   try {
     if (
       (action === "approve" || action === "resubmit") &&
+      document.value.form &&
       !(await fieldForm.value?.validate())
     ) {
       detailTab.value = "form";
@@ -431,7 +436,7 @@ async function executeAction(action: Action, targetUserId?: string) {
     } catch (e) {
       issues.value = issuesFrom(e).map(
         i =>
-          `${document.value?.form.fields.find(f => i.field === `values.${f.field}` || i.field === `data.${f.field}`)?.title ?? t("workflow.formValues")}：${i.messages.join("；")}`
+          `${document.value?.form?.fields.find(f => i.field === `values.${f.field}` || i.field === `data.${f.field}`)?.title ?? t("workflow.formValues")}：${i.messages.join("；")}`
       );
       throw e;
     }
@@ -497,7 +502,7 @@ onBeforeUnmount(() => {
       <div class="document-header">
         <h3 :id="titleId" :class="titleClass">
           {{
-            document?.form.name ||
+            document?.form?.name ||
             document?.instance.name ||
             t("workflow.applicationDetail")
           }}
@@ -530,11 +535,26 @@ onBeforeUnmount(() => {
       </ul></el-alert
     >
     <el-tabs v-if="document" v-model="detailTab" class="document-tabs">
-      <el-tab-pane :label="t('workflow.formValues')" name="form">
+      <el-tab-pane
+        :label="
+          t(
+            document.businessVersionId
+              ? 'workflow.business'
+              : 'workflow.formValues'
+          )
+        "
+        name="form"
+      >
         <section
           class="document-form-pane"
           tabindex="0"
-          :aria-label="t('workflow.formValues')"
+          :aria-label="
+            t(
+              document.businessVersionId
+                ? 'workflow.business'
+                : 'workflow.formValues'
+            )
+          "
         >
           <el-alert
             v-if="cmsReview && document.instance.status === 'returned'"
@@ -546,6 +566,7 @@ onBeforeUnmount(() => {
             v-if="originalVersion"
             :model-value="originalVersion"
             readonly
+            @readable="readableVersion = $event"
           />
           <el-alert
             v-if="previewError"
@@ -556,6 +577,7 @@ onBeforeUnmount(() => {
               t("workflow.retry")
             }}</el-button></el-alert
           ><DocumentFields
+            v-if="document.form"
             ref="fieldForm"
             :form="document.form"
             :model-value="values"
