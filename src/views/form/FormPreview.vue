@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch
+} from "vue";
 import { useI18n } from "vue-i18n";
 import formCreate, {
   type Api,
@@ -180,7 +188,18 @@ async function applicationValues(validateFields: boolean) {
   const effective = previewRules(props.designer, props.fields, values.value);
   return cleanPreviewValues(effective.fields, values.value);
 }
-defineExpose({ applicationValues });
+// 表单初始化时会填入控件默认值，等它完成后再记录基线。
+const baseline = ref<string>();
+onMounted(async () => {
+  if (!props.embedded) return;
+  await nextTick();
+  baseline.value = fingerprint(values.value);
+});
+const dirty = computed(
+  () =>
+    baseline.value !== undefined && baseline.value !== fingerprint(values.value)
+);
+defineExpose({ applicationValues, dirty });
 </script>
 <template>
   <section class="form-preview">

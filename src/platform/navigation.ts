@@ -5,6 +5,7 @@ export const navigationViews = new Map<string, () => Promise<unknown>>([
   ["file/asset", () => import("@/views/file/asset.vue")],
   ["file/storage", () => import("@/views/file/storage.vue")],
   ["cms/channel", () => import("@/views/cms/channel.vue")],
+  ["cms/content", () => import("@/views/cms/content.vue")],
   ["cms/site", () => import("@/views/cms/site.vue")],
   ["cms/locale", () => import("@/views/cms/locale.vue")],
   ["mcp/config", () => import("@/views/mcp/config.vue")],

@@ -45,7 +45,12 @@ function supported(values: CrudRecord, record?: CrudRecord): string[] {
     :permissions="generated.permissions"
     page-key="cms:site"
     :cell="cell"
-    :add-defaults="{ domains: [], locales: [], timezone: 'UTC' }"
+    :add-defaults="{
+      domains: [],
+      locales: [],
+      timezone: 'UTC',
+      fallbackToDefault: false
+    }"
   >
     <template #form-code="{ values, disabled }"
       ><el-input
@@ -85,7 +90,9 @@ function supported(values: CrudRecord, record?: CrudRecord): string[] {
         :disabled="disabled || !supported(values, record).length"
         :placeholder="
           t(
-            supported(values, record).length ? 'crud.select' : 'cms.chooseFirst'
+            supported(values, record).length
+              ? 'crud.chooseValue'
+              : 'cms.chooseFirst'
           )
         "
         :aria-label="t('cms.site.defaultLocale')"
