@@ -692,6 +692,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/cms/content/reference": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查看关联的内容版本 */
+    post: operations["cmsContentReference"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/cms/content/save": {
     parameters: {
       query?: never;
@@ -7076,6 +7093,28 @@ export type components = {
       list: components["schemas"]["CmsEntry"][];
       total: number;
     };
+    CmsReference: {
+      body: string;
+      contentId: string;
+      createdAt: string;
+      current: boolean;
+      extra: {
+        [key: string]: unknown;
+      };
+      locale: string;
+      media: components["schemas"]["CmsMediaItem"][];
+      mediaIds: string[];
+      seo: {
+        [key: string]: string;
+      };
+      siteId: string;
+      siteName: string;
+      slug: string;
+      summary: string;
+      title: string;
+      translateStatus: string;
+      versionId: string;
+    };
     CmsResult: {
       id: string;
     };
@@ -7220,6 +7259,7 @@ export type components = {
       timezone?: string;
     };
     CmsTranslation: {
+      draftId?: string;
       locale: string;
       online: boolean;
       publishAt?: string;
@@ -7248,6 +7288,9 @@ export type components = {
       mode?: "collection" | "single";
       name: string;
       version?: number;
+    };
+    CmsVersionQuery: {
+      versionId: string;
     };
     CodeBindingBody: {
       ruleId: string;
@@ -7957,6 +8000,11 @@ export type components = {
       multiple: boolean;
       options: components["schemas"]["FormOptionDto"][];
       queryable: boolean;
+      /**
+       * @description 关联的业务资源
+       * @enum {string}
+       */
+      reference?: "cms/content";
       required: boolean;
       title: string;
       /** @enum {string} */
@@ -14945,6 +14993,35 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CmsPage"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  cmsContentReference: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CmsVersionQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CmsReference"];
             /** @example ok */
             message: string;
           };

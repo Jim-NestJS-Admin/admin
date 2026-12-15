@@ -945,6 +945,17 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+reference:
+  field: CMS content reference
+  choose: Choose content
+  replace: Change content
+  clear: Clear
+  past: Previous version
+  unavailable: Content unavailable or access denied
+  progress: View review
+  returned: Revise and resubmit the original from the content workspace.
+  created: Saved at
+  version: Revision
 studio:
   settings: "Website settings"
   groups: "Setting groups"
@@ -1082,7 +1093,7 @@ studio:
   alt: "Alternative text"
   flow: "Review workflow"
   direct: "Publish without review"
-  flowHint: "Choose a published workflow with a visible title field. Optional fields are slug, locale, summary and body."
+  flowHint: "Add a CMS content reference to the review form to bind the submitted revision automatically. Forms with a visible title field are also supported."
   hookHint: "Notify the website on publication or removal. Use a public HTTPS URL without credentials or query parameters."
   key: "Site delivery key"
   keyHint: "Send the key as a Bearer token in the Authorization header from your server. Keep it out of browser code."

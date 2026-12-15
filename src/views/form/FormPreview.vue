@@ -14,6 +14,7 @@ import formCreate, {
   type Options,
   type Rule as FcRule
 } from "@form-create/element-ui";
+import ContentReference from "../cms/ContentReference.vue";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
@@ -43,6 +44,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 let mutationIntent = "",
   mutationKey = "";
+formCreate.component("CmsReference", ContentReference);
 const FormCreate = formCreate.$form();
 const formApi = shallowRef<Api>();
 const values = ref<Record<string, unknown>>({}),

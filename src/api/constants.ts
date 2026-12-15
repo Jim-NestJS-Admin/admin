@@ -255,6 +255,7 @@ export const OPERATION_PERMISSIONS = {
   cmsContentLibrary: ["cms:content:page"],
   cmsContentMedia: ["cms:content:media"],
   cmsContentPage: ["cms:content:page"],
+  cmsContentReference: ["cms:content:info"],
   cmsContentSave: ["cms:content:edit"],
   cmsContentSchema: ["cms:content:info"],
   cmsContentType: ["cms:content:model"],
@@ -978,6 +979,7 @@ export const ENUMS = {
     "checkbox",
     "datePicker"
   ],
+  "components.schemas.FormFieldDto.properties.reference": ["cms/content"],
   "components.schemas.FormFieldDto.properties.type": [
     "string",
     "number",

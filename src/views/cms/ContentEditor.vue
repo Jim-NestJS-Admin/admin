@@ -35,6 +35,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   saved: [];
+  review: [id: string];
   act: [entry: Cms["CmsEntry"], action: "publish" | "offline"];
 }>();
 const { t } = useI18n();
@@ -357,6 +358,12 @@ async function restore() {
         t("studio.back")
       }}</el-button>
       <template v-if="draft">
+        <el-button
+          v-if="edition?.reviewId"
+          v-perm="permission('workflowInstanceDocument')"
+          @click="emit('review', edition.reviewId)"
+          >{{ t("reference.progress") }}</el-button
+        >
         <el-button
           v-if="!locked"
           v-perm="permission('cmsContentSave')"

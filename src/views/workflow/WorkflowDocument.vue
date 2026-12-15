@@ -33,6 +33,7 @@ import {
 } from "./model";
 import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
+import ContentReference from "../cms/ContentReference.vue";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
 import { workflowMemberDirectory } from "./member-directory";
 const props = defineProps<{
@@ -104,8 +105,27 @@ const canAct = computed(
     task.value.round === document.value?.instance.round &&
     document.value?.instance.status === "running"
 );
+const cmsReview = computed(
+  () => document.value?.instance.businessType === "cms/content"
+);
+const originalVersion = computed(() => {
+  const doc = document.value;
+  if (
+    !doc ||
+    !cmsReview.value ||
+    // 仅兼容字段完整可读的旧标题表单。隐藏或脱敏的引用不能通过原稿卡片重新显示。
+    doc.form.fieldStates.title !== "readonly" ||
+    Object.values(doc.form.fieldStates).some(state => state !== "readonly") ||
+    doc.form.fields.some(f => f.reference === "cms/content")
+  )
+    return;
+  return /^(\d+):\d+$/.exec(doc.instance.businessId ?? "")?.[1];
+});
 const canResubmit = computed(
-  () => own.value && document.value?.instance.status === "returned"
+  () =>
+    !cmsReview.value &&
+    own.value &&
+    document.value?.instance.status === "returned"
 );
 const permittedActions = computed(() => {
   const available: Action[] = [];
@@ -516,6 +536,17 @@ onBeforeUnmount(() => {
           tabindex="0"
           :aria-label="t('workflow.formValues')"
         >
+          <el-alert
+            v-if="cmsReview && document.instance.status === 'returned'"
+            :closable="false"
+            type="warning"
+            :title="t('reference.returned')"
+          />
+          <ContentReference
+            v-if="originalVersion"
+            :model-value="originalVersion"
+            readonly
+          />
           <el-alert
             v-if="previewError"
             :title="t(previewError)"

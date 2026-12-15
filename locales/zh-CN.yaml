@@ -945,6 +945,17 @@ fileCenter:
   confirm: "确定将本租户新上传的文件保存到{name}吗？已有文件不会迁移。"
   saved: 存储设置已保存
   retry: 重新加载
+reference:
+  field: 关联 CMS 内容
+  choose: 选择内容
+  replace: 更换内容
+  clear: 清除
+  past: 历史版本
+  unavailable: 内容不可用或暂无查看权限
+  progress: 查看审批
+  returned: 请在内容工作台修改原稿后重新送审。
+  created: 稿件保存时间
+  version: 稿件版本
 studio:
   settings: "网站配置"
   groups: "配置组"
@@ -1082,7 +1093,7 @@ studio:
   alt: "替代文本"
   flow: "发布审批流程"
   direct: "不经审批，直接发布"
-  flowHint: "选择已发布的流程。审核表单须包含可见的标题字段（title），还可接收路径（slug）、语言（locale）、摘要（summary）和正文（body）。"
+  flowHint: "在审核表单中添加「关联 CMS 内容」，送审时自动绑定原稿。也可沿用含可见 title 字段的表单。"
   hookHint: "发布或下线时通知前台刷新。仅支持不含凭据和查询参数的公网 HTTPS 地址。"
   key: "站点分发密钥"
   keyHint: "服务端请求使用 Authorization 请求头，值为 Bearer 加空格和密钥。请勿嵌入网页。"

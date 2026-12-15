@@ -166,6 +166,21 @@ test("显示、必填、选项联动与隐藏来源处理一致，预览不修�
   assert.equal(input.rule[0].validate[0].required, true);
 });
 
+test("关联稿件只按后端字段声明渲染，保留只读并隔离设计器配置", () => {
+  const input = designer();
+  input.rule[0].meta = { reference: "cms/content" };
+  input.rule[0].props = { disabled: true, placeholder: "占位" };
+  const original = JSON.stringify(input);
+  const source = field("reason", { reference: "cms/content", required: true });
+  const [rule] = model.previewRules(input, [source], {}).rules;
+  assert.equal(rule.type, "CmsReference");
+  assert.deepEqual(rule.props, { disabled: true });
+  assert.equal(rule.$required, true);
+  assert.equal(rule.meta, undefined);
+  assert.equal(model.previewRules(input, fields, {}).rules[0].type, "input");
+  assert.equal(JSON.stringify(input), original);
+});
+
 test("真实生成客户端先检查再创建；原样重试使用同幂等键，改内容换键", async () => {
   const calls = [];
   const workspace = useFormWorkspace(

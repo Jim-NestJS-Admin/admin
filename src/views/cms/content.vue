@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount } from "vue";
+import {
+  computed,
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  defineAsyncComponent
+} from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -35,6 +41,10 @@ import {
 import ContentEditor from "./ContentEditor.vue";
 import ContentSettings from "./ContentSettings.vue";
 defineOptions({ name: "CmsContent" });
+const WorkflowDocument = defineAsyncComponent(
+  () => import("../workflow/WorkflowDocument.vue")
+);
+const reviewId = ref<string>();
 const { t, locale } = useI18n();
 const sites = ref<Cms["CmsSiteRow"][]>([]),
   siteId = ref(""),
@@ -217,6 +227,7 @@ const port: CrudPort = {
 let ticket = 0;
 function reset() {
   ticket++;
+  reviewId.value = undefined;
   pending.value = undefined;
   schedule.value = undefined;
   target.value = undefined;
@@ -592,6 +603,14 @@ async function submit(body: Cms["CmsAction"]) {
                     effect="light"
                     >{{ t("studio." + row.translation.status) }}</el-tag
                   >
+                  <el-button
+                    v-if="row.translation.reviewId"
+                    v-perm="permission('workflowInstanceDocument')"
+                    link
+                    type="primary"
+                    @click="reviewId = row.translation.reviewId"
+                    >{{ t("reference.progress") }}</el-button
+                  >
                   <small
                     v-if="
                       row.translation.online &&
@@ -683,6 +702,7 @@ async function submit(body: Cms["CmsAction"]) {
             :type-id="model.id"
             :channels="channels"
             :library="library"
+            @review="reviewId = $event"
             @act="act"
             @saved="search"
           />
@@ -703,6 +723,13 @@ async function submit(body: Cms["CmsAction"]) {
         @saved="load()"
       />
     </template>
+    <WorkflowDocument
+      v-if="reviewId"
+      :key="reviewId"
+      :instance-id="reviewId"
+      @close="reviewId = undefined"
+      @changed="search"
+    />
     <el-dialog
       :close-on-click-modal="!saving"
       :show-close="!saving"

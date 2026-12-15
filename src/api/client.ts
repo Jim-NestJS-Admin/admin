@@ -564,6 +564,19 @@ export function createApiClient(
         config
       );
     },
+    cmsContentReference(
+      input: OperationInput<"cmsContentReference"> & {
+        body: OperationBody<"cmsContentReference">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"cmsContentReference">>(
+        "post",
+        interpolate("/admin/cms/content/reference", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     cmsContentSave(
       input: OperationInput<"cmsContentSave"> & {
         body: OperationBody<"cmsContentSave">;
