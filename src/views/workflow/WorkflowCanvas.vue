@@ -181,7 +181,10 @@ function toChain(
             : "";
     const card: Card = {
       id: node.id,
-      name: node.name,
+      name:
+        "taskFormId" in node && node.taskFormId
+          ? node.name + " · " + t("workflow.taskBadge")
+          : node.name,
       type: node.type === "approve" ? `${prefix}task` : `${prefix}copy`,
       properties: {
         ...(node.type === "approve" &&
