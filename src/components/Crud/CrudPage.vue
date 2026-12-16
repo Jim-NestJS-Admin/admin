@@ -70,7 +70,7 @@ import {
   tableModeOf
 } from "./model.mjs";
 import { useCrud } from "./useCrud";
-import { walkTreeRows } from "./tree.mjs";
+import { canRemoveRows, walkTreeRows } from "./tree.mjs";
 import type {
   CrudPort,
   CrudCell,
@@ -663,7 +663,22 @@ const pinColumns = computed(() =>
     )
   )
 );
+function validRemoval(ids: string[]) {
+  return (
+    !loading.value &&
+    !saving.value &&
+    !recycledView.value &&
+    allowedAction("remove") &&
+    canRemoveRows(
+      rowTree.value ? walkTreeRows(rows.value) : rows.value,
+      ids,
+      props.canMutate
+    )
+  );
+}
+const batchRemovable = computed(() => validRemoval(selected.value));
 async function confirmRemove(ids: string[]) {
+  if (!validRemoval(ids)) return;
   if (props.batchRemoveLimit && ids.length > props.batchRemoveLimit) {
     ElMessage.warning(
       t("crud.batchRemoveLimit", { limit: props.batchRemoveLimit })
@@ -685,14 +700,11 @@ async function confirmRemove(ids: string[]) {
   } catch {
     return;
   }
-  // 确认框打开期间发生组织切换时，旧选择已清除，不能提交旧上下文的删除。
-  const currentRows = rowTree.value ? walkTreeRows(rows.value) : rows.value;
-  const currentIds = new Set(Array.from(currentRows, row => row.id));
+  // 列表刷新后，即使 ID 相同也必须重新确认。组织权限和行锁可能已改变。
   if (
-    !schema.value ||
     schema.value !== description ||
-    (virtualTable.value && confirmedRows !== rows.value) ||
-    !ids.every(id => currentIds.has(id))
+    confirmedRows !== rows.value ||
+    !validRemoval(ids)
   )
     return;
   await view.remove(ids);
@@ -721,6 +733,8 @@ async function confirmRecycle(action: "restore" | "purge") {
   }
   if (
     schema.value !== description ||
+    loading.value ||
+    !allowedAction(action) ||
     !recycledView.value ||
     !records.every(record =>
       rows.value.some(
@@ -783,6 +797,7 @@ defineExpose({
     <DefineRowActions v-slot="{ row }">
       <el-dropdown
         v-if="
+          !loading &&
           actionLayout.menu &&
           (allowedAction('info') || canMutate?.(row) !== false)
         "
@@ -1056,15 +1071,7 @@ defineExpose({
                     type="danger"
                     plain
                     :icon="useRenderIcon(DeleteIcon)"
-                    :disabled="
-                      saving ||
-                      !selected.length ||
-                      rows.some(
-                        row =>
-                          selectedIds.has(String(row.id)) &&
-                          canMutate?.(row) === false
-                      )
-                    "
+                    :disabled="!batchRemovable"
                     @click="confirmRemove([...selected])"
                     >{{ batchActionLabel("crud.batchRemove") }}</el-button
                   >

@@ -47,3 +47,16 @@ export function treeSelection(rows, selected) {
   rows.forEach(visit);
   return states;
 }
+
+/** 逐一核对当前行，树表格的子节点也要遵守业务锁定规则。 */
+export function canRemoveRows(rows, ids, canMutate) {
+  if (!ids.length) return false;
+  const pending = new Set(ids);
+  if (pending.size !== ids.length) return false;
+  for (const row of rows) {
+    if (!pending.delete(String(row.id))) continue;
+    if (canMutate?.(row) === false) return false;
+    if (!pending.size) return true;
+  }
+  return false;
+}
