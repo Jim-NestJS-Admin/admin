@@ -39,7 +39,7 @@ const app = createApp({
     const { locale } = useI18n();
     if (english) locale.value = "en";
     return () => [
-      ...[1, 2, 3, 4, 5, 6].map(id =>
+      ...[1, 2, 3, 4, 5, 6, 7].map(id =>
         h("button", { id: "task" + id, onClick: () => open(id) }, "切换" + id)
       ),
       h("button", { id: "reset", onClick: resetSessionViews }, "切组织"),
@@ -121,6 +121,7 @@ const returnedForm = (id: string, values: Record<string, unknown> = {}) => ({
   fieldStates: { memo: "editable" },
   values: { memo: "Travel", ...values }
 });
+let leaveChecks = 0;
 Object.assign(api, {
   workflowInstanceResubmit: record("resubmit"),
   workflowInstanceWithdraw: record("withdraw"),
@@ -163,6 +164,30 @@ Object.assign(api, {
     };
   },
   async workflowInstanceDocument({ body }: { body: { id: string } }) {
+    if (body.id === "307") {
+      leaveChecks++;
+      if (leaveChecks === 2) throw new Error("fixture");
+      return {
+        data: {
+          instance: {
+            id: body.id,
+            applicantId: "17",
+            status: "approved",
+            round: 1,
+            version: 2,
+            businessType: "form/submission"
+          },
+          form: {
+            name: "Approval 307",
+            fields: [],
+            fieldStates: {},
+            values: {}
+          },
+          progress: [],
+          attendanceStatus: leaveChecks < 3 ? "pending" : "recorded"
+        }
+      };
+    }
     if (body.id === "305" || body.id === "306")
       return {
         data: {

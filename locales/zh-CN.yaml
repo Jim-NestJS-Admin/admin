@@ -1461,6 +1461,7 @@ workflow:
   noCandidates: "暂无可选成员，请联系流程管理员"
   attendanceField: "审批通过后登记请假日期"
   noAttendance: "不登记考勤"
+  attendanceRefresh: "刷新登记状态"
   attendancePending: "考勤待登记"
   attendanceRecorded: "考勤已登记"
   advanceMinutes: "提前提醒（分钟，0 关闭）"

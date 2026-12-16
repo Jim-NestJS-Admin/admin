@@ -72,6 +72,27 @@ await runInBrowser(async (p, go) => {
         box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844
       );
     }
+    await event("task7");
+    await topic.filter({ hasText: "Approval 307" }).waitFor();
+    const pane = p.locator(".document-form-pane");
+    const refresh = button(
+      pane,
+      lang === "en" ? "Refresh leave status" : "刷新登记状态"
+    );
+    await pane
+      .getByText(lang === "en" ? "Leave pending entry" : "考勤待登记")
+      .waitFor();
+    assert.equal(await actions.count(), 0);
+    await refresh.click();
+    await p.locator(".document-feedback").waitFor();
+    await refresh.click();
+    await pane
+      .getByText(lang === "en" ? "Leave recorded" : "考勤已登记")
+      .waitFor();
+    assert.equal(await refresh.count(), 0);
+    assert.equal(await p.locator(".document-feedback").count(), 0);
+    assert.deepEqual(await output(), []);
+    await next(1);
     await click(approve);
     await dialog.waitFor();
     await event("revoke");
