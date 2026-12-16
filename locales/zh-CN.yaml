@@ -1403,6 +1403,13 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  useMinimum: "按同意人数通过"
+  minimum: "最少同意人数"
+  minimumHelp: "人数不足时停止派单。达标后取消剩余待办，此前有人驳回则退回申请人。"
+  selectAtLeast: "{name}（至少选择 {count} 人）"
+  candidateScope: "可选范围"
+  allCandidates: "全部可用成员"
+  noCandidates: "暂无可选成员，请联系流程管理员"
   attendanceField: "审批通过后登记请假日期"
   noAttendance: "不登记考勤"
   attendancePending: "考勤待登记"

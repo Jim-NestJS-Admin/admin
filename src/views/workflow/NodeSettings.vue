@@ -80,7 +80,9 @@ function removeBranch(index: number) {
 }
 const manual = computed(() =>
   Boolean(
-    props.modelValue.taskFormId || props.modelValue.requiredFields?.length
+    props.modelValue.minApprovals ||
+      props.modelValue.taskFormId ||
+      props.modelValue.requiredFields?.length
   )
 );
 function fieldState(key: string, state: string) {
@@ -119,6 +121,11 @@ function fieldState(key: string, state: string) {
               :model-value="modelValue.actor?.type"
               @update:model-value="
                 set({
+                  minApprovals: ['users', 'roles', 'self_select'].includes(
+                    $event
+                  )
+                    ? modelValue.minApprovals
+                    : undefined,
                   actor: {
                     type: $event,
                     ...(['users', 'roles'].includes($event) ? { ids: [] } : {}),
@@ -141,15 +148,50 @@ function fieldState(key: string, state: string) {
                 :value="kind"
                 :label="t(`workflow.actors.${kind}`)" /></el-select
           ></el-form-item>
+          <template v-if="modelValue.actor?.type === 'self_select'">
+            <el-form-item :label="t('workflow.candidateScope')">
+              <el-select
+                :model-value="modelValue.actor.candidateType ?? 'unrestricted'"
+                @update:model-value="
+                  set({
+                    actor:
+                      $event === 'unrestricted'
+                        ? { type: 'self_select' }
+                        : {
+                            type: 'self_select',
+                            candidateType: $event,
+                            ids: []
+                          }
+                  })
+                "
+              >
+                <el-option
+                  value="unrestricted"
+                  :label="t('workflow.allCandidates')"
+                />
+                <el-option
+                  v-for="kind in ['users', 'roles']"
+                  :key="kind"
+                  :value="kind"
+                  :label="t('workflow.actors.' + kind)"
+                />
+              </el-select>
+            </el-form-item>
+          </template>
           <el-form-item
             v-if="
               modelValue.actor &&
-              ['users', 'roles'].includes(modelValue.actor.type)
+              (modelValue.actor.candidateType ||
+                ['users', 'roles'].includes(modelValue.actor.type))
             "
             :label="t('workflow.people')"
             required
             ><ResourceSelect
-              :kind="modelValue.actor.type === 'roles' ? 'roles' : 'users'"
+              :key="modelValue.actor.candidateType ?? modelValue.actor.type"
+              :kind="
+                modelValue.actor.candidateType ??
+                (modelValue.actor.type === 'roles' ? 'roles' : 'users')
+              "
               :model-value="modelValue.actor.ids ?? []"
               multiple
               :disabled="readonly"
@@ -183,13 +225,53 @@ function fieldState(key: string, state: string) {
             <el-form-item :label="t('workflow.approvalMode')"
               ><el-select
                 :model-value="modelValue.mode"
-                @update:model-value="set({ mode: $event })"
+                @update:model-value="
+                  set({ mode: $event, minApprovals: undefined })
+                "
                 ><el-option
                   v-for="kind in ['sequential', 'all', 'any']"
                   :key="kind"
                   :value="kind"
                   :label="t(`workflow.modes.${kind}`)" /></el-select
             ></el-form-item>
+            <template
+              v-if="
+                modelValue.mode === 'all' &&
+                modelValue.actor &&
+                ['users', 'roles', 'self_select'].includes(
+                  modelValue.actor.type
+                )
+              "
+            >
+              <el-form-item :label="t('workflow.useMinimum')">
+                <el-switch
+                  :model-value="!!modelValue.minApprovals"
+                  @update:model-value="
+                    set(
+                      $event
+                        ? {
+                            minApprovals: 2,
+                            skipRepeated: false,
+                            empty: 'stop'
+                          }
+                        : { minApprovals: undefined }
+                    )
+                  "
+                />
+              </el-form-item>
+              <template v-if="modelValue.minApprovals">
+                <el-form-item :label="t('workflow.minimum')" required
+                  ><el-input-number
+                    :model-value="modelValue.minApprovals"
+                    :min="2"
+                    :max="50"
+                    :precision="0"
+                    :value-on-clear="2"
+                    @update:model-value="set({ minApprovals: $event ?? 2 })"
+                /></el-form-item>
+                <p class="hint">{{ t("workflow.minimumHelp") }}</p>
+              </template></template
+            >
           </template>
         </el-form>
       </el-tab-pane>
@@ -378,6 +460,7 @@ function fieldState(key: string, state: string) {
           /></el-form-item>
           <el-form-item :label="t('workflow.emptyPolicy')"
             ><el-select
+              :disabled="!!modelValue.minApprovals"
               :model-value="modelValue.empty ?? 'stop'"
               @update:model-value="set({ empty: $event })"
               ><el-option

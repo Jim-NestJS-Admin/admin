@@ -13033,6 +13033,8 @@ export type components = {
       version: number;
     };
     WorkflowActor: {
+      /** @enum {string} */
+      candidateType?: "users" | "roles";
       ids?: string[];
       level?: number;
       /** @enum {string} */
@@ -13086,6 +13088,10 @@ export type components = {
       id: string;
       name: string;
       nodes: components["schemas"]["WorkflowNode"][];
+    };
+    WorkflowCandidate: {
+      id: string;
+      name: string;
     };
     WorkflowConditionGroup: {
       conditions: (
@@ -13556,6 +13562,7 @@ export type components = {
         [key: string]: "editable" | "readonly" | "masked" | "hidden";
       };
       id: string;
+      minApprovals?: number;
       /** @enum {string} */
       mode?: "sequential" | "all" | "any";
       name: string;
@@ -13742,7 +13749,9 @@ export type components = {
       version: number;
     };
     WorkflowSelection: {
+      candidates?: components["schemas"]["WorkflowCandidate"][];
       id: string;
+      minApprovals?: number;
       name: string;
     };
     WorkflowSource: {

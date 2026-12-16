@@ -237,7 +237,8 @@ function validateLocal() {
     if (
       (node.type === "approve" || node.type === "copy") &&
       (!node.actor ||
-        (["users", "roles"].includes(node.actor.type) &&
+        ((node.actor.candidateType ||
+          ["users", "roles"].includes(node.actor.type)) &&
           !node.actor.ids?.length))
     )
       issues.value.push(`${node.name}：${t("workflow.needPeople")}`);

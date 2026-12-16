@@ -1727,6 +1727,10 @@ export const ENUMS = {
   ],
   "components.schemas.TenantHintResult.properties.mode": ["domain", "code"],
   "components.schemas.TokenResult.properties.tokenType": ["Bearer"],
+  "components.schemas.WorkflowActor.properties.candidateType": [
+    "users",
+    "roles"
+  ],
   "components.schemas.WorkflowActor.properties.type": [
     "users",
     "roles",

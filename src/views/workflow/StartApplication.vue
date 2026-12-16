@@ -27,7 +27,14 @@ const initialValues = ref<Record<string, unknown>>({});
 const selections = ref<Record<string, string[]>>({});
 const preview = ref<InstanceType<typeof FormPreview>>();
 const canStart = computed(() =>
-  definition.value?.selections.every(node => selections.value[node.id]?.length)
+  definition.value?.selections.every(
+    node =>
+      (selections.value[node.id]?.length ?? 0) >= (node.minApprovals ?? 1) &&
+      (!node.candidates ||
+        selections.value[node.id]?.every(id =>
+          node.candidates?.some(c => c.id === id)
+        ))
+  )
 );
 
 watch(
@@ -74,6 +81,12 @@ watch(
       draft.value = existing;
       initialValues.value = existing?.values ?? {};
       selections.value = existing?.selections ?? {};
+      for (const node of row.selections) {
+        if (node.candidates && selections.value[node.id])
+          selections.value[node.id] = selections.value[node.id].filter(id =>
+            node.candidates?.some(c => c.id === id)
+          );
+      }
       definition.value = row;
     });
   },
@@ -213,10 +226,34 @@ async function submit(action: "draft" | "start") {
               <el-form-item
                 v-for="node in definition.selections"
                 :key="node.id"
-                :label="node.name"
+                :label="
+                  node.minApprovals
+                    ? t('workflow.selectAtLeast', {
+                        name: node.name,
+                        count: node.minApprovals
+                      })
+                    : node.name
+                "
                 required
               >
+                <el-select
+                  v-if="node.candidates"
+                  :model-value="selections[node.id] ?? []"
+                  multiple
+                  filterable
+                  clearable
+                  :no-data-text="t('workflow.noCandidates')"
+                  @update:model-value="updateSelection(node.id, $event)"
+                >
+                  <el-option
+                    v-for="candidate in node.candidates"
+                    :key="candidate.id"
+                    :value="candidate.id"
+                    :label="candidate.name"
+                  />
+                </el-select>
                 <ResourceSelect
+                  v-else
                   :model-value="selections[node.id] ?? []"
                   kind="users"
                   multiple

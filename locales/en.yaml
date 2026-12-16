@@ -1403,6 +1403,13 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  useMinimum: "Use an approval threshold"
+  minimum: "Minimum approvals"
+  minimumHelp: "Insufficient reviewers block assignment. Reaching the threshold cancels remaining tasks. An earlier rejection returns the request."
+  selectAtLeast: "{name} (select at least {count})"
+  candidateScope: "Candidate pool"
+  allCandidates: "All available members"
+  noCandidates: "No eligible members. Contact your workflow administrator."
   attendanceField: "Record leave on approval"
   noAttendance: "Do not record leave"
   attendancePending: "Leave pending entry"
