@@ -4,6 +4,7 @@ import {
   applyPageView,
   fitColumnWidths,
   canPinColumns,
+  canPinActionMenu,
   autoWidth,
   rowActionLayout,
   constrainFieldSchema,
@@ -167,5 +168,21 @@ test("T99 双语标题按字宽预留排序图标空间，类型最小宽度不�
   assert.equal(
     autoWidth({ type: "text", label: "部门名称", sortable: true }),
     108
+  );
+});
+
+test("T99 手机保留操作菜单可见，超窄栏优先保留可滚动数据区", () => {
+  const zh = rowActionLayout(true, 3, undefined, false);
+  const en = rowActionLayout(true, 3, undefined, true);
+  assert.equal(canPinActionMenu(356, true, zh), true);
+  assert.equal(canPinActionMenu(356, true, en), true);
+  assert.equal(canPinActionMenu(328, true, en), true);
+  assert.equal(canPinActionMenu(327, true, en), false);
+  assert.equal(canPinActionMenu(327, false, en), true);
+  assert.equal(canPinActionMenu(308, true, zh), true);
+  assert.equal(canPinActionMenu(307, true, zh), false);
+  assert.equal(
+    canPinActionMenu(390, false, rowActionLayout(true, 3, 200, false)),
+    false
   );
 });

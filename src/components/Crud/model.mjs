@@ -348,6 +348,11 @@ export function canPinColumns(width, selection, actions, pinned) {
   return width >= 520 && width - (selection ? 48 : 0) - actions - pinned >= 160;
 }
 
+/** 仅固定收起的操作菜单，为可滚动的数据区留出 160px 和滚动条。 */
+export function canPinActionMenu(width, selection, layout) {
+  return layout.menu && width - (selection ? 48 : 0) - layout.width >= 168;
+}
+
 /** 没设列宽时的最小宽度：按类型给一个够用的值，表格有空余时再按比例撑开 */
 const TYPE_WIDTH = {
   boolean: 80,

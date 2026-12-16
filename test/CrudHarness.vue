@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { CrudPage } from "@/components/Crud";
 import type {
   CrudPort,
@@ -14,6 +15,8 @@ import { RequestFailure } from "@/utils/http";
 import description from "./fixtures/t03-user-schema.json";
 const user = useUserStoreHook();
 const params = new URLSearchParams(location.search);
+const { locale } = useI18n();
+if (params.get("lang") === "en") locale.value = "en";
 document.documentElement.dataset.theme = params.has("dark")
   ? "default"
   : "light";
@@ -166,6 +169,10 @@ const port: CrudPort = {
         ><el-checkbox v-model="limited">模拟限流</el-checkbox
         ><el-button @click="resetSessionViews">清空会话视图</el-button
         ><el-button @click="page.reload()">重新加载</el-button>
+        <template v-if="params.has('changes')">
+          <el-button @click="page.refresh()">刷新行</el-button>
+          <el-button @click="user.permissions = ['test-info']">仅可查看</el-button>
+        </template>
       </div>
     </header>
     <output class="test-event">{{ event }}</output

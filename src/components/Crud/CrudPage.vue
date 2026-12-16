@@ -55,11 +55,13 @@ import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
 import CrudRecordDetails from "./CrudRecordDetails.vue";
+import CrudRowMenu from "./CrudRowMenu.vue";
 import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
   canPinColumns,
+  canPinActionMenu,
   autoWidth,
   rowActionLayout,
   cellText,
@@ -663,6 +665,11 @@ const pinColumns = computed(() =>
     )
   )
 );
+const pinActions = computed(
+  () =>
+    pinColumns.value ||
+    canPinActionMenu(tableWidth.value, showSelection.value, actionLayout.value)
+);
 function validRemoval(ids: string[]) {
   return (
     !loading.value &&
@@ -795,15 +802,14 @@ defineExpose({
       <span v-else class="crud-muted">{{ display(row, column) }}</span>
     </DefineListCell>
     <DefineRowActions v-slot="{ row }">
-      <el-dropdown
+      <CrudRowMenu
         v-if="
           !loading &&
           actionLayout.menu &&
           (allowedAction('info') || canMutate?.(row) !== false)
         "
         :key="String(row.id)"
-        trigger="click"
-        placement="bottom-end"
+        :scroll-host="tableEl"
         :disabled="saving"
       >
         <el-button
@@ -842,7 +848,7 @@ defineExpose({
             >
           </el-dropdown-menu>
         </template>
-      </el-dropdown>
+      </CrudRowMenu>
       <slot
         v-else-if="!actionLayout.menu"
         name="row-actions"
@@ -1280,6 +1286,7 @@ defineExpose({
                   :selectable="showSelection"
                   :action-width="actionWidth"
                   :pin-columns="pinColumns"
+                  :pin-actions="pinActions"
                   :density="choices.density"
                   :loading="loading"
                   :expand-all="expandTree"
@@ -1370,7 +1377,7 @@ defineExpose({
                   <el-table-column
                     v-if="showActions"
                     :label="t('crud.actions')"
-                    :fixed="pinColumns ? 'right' : false"
+                    :fixed="pinActions ? 'right' : false"
                     :width="actionWidth"
                     align="center"
                   >
