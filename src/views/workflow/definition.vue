@@ -51,11 +51,17 @@ async function publish(row: CrudRecord) {
         ></template
       ><template #cell-formDefinitionId="{ row, value }"
         ><el-tag
-          v-if="row.businessType === 'cms/content'"
+          v-if="row.businessType"
           size="small"
           type="success"
           effect="plain"
-          >{{ t("workflow.cmsContent") }}</el-tag
+          >{{
+            t(
+              row.businessType === "order/test"
+                ? "businessRef.order_test"
+                : "workflow.cmsContent"
+            )
+          }}</el-tag
         ><span v-else>{{
           value ? t("workflow.formTarget") + " #" + value : "—"
         }}</span></template

@@ -91,6 +91,7 @@ export const PERMISSIONS = [
   "order:test:export",
   "order:test:info",
   "order:test:page",
+  "order:test:submit",
   "order:test:update",
   "platform:package:add",
   "platform:package:delete",
@@ -388,7 +389,9 @@ export const OPERATION_PERMISSIONS = {
   orderTestExport: ["order:test:export"],
   orderTestInfo: ["order:test:info"],
   orderTestPage: ["order:test:page"],
+  orderTestReviewPlan: ["order:test:submit"],
   orderTestSchema: ["order:test:page"],
+  orderTestSubmit: ["order:test:submit"],
   orderTestUpdate: ["order:test:update"],
   platformPackageAdd: ["platform:package:add"],
   platformPackageDelete: ["platform:package:delete"],
@@ -1018,7 +1021,8 @@ export const ENUMS = {
   "components.schemas.FormValidationDto.properties.format": ["email", "url"],
   "components.schemas.FormValidationResult.properties.valid": [true],
   "components.schemas.InspectWorkflowBody.properties.businessType": [
-    "cms/content"
+    "cms/content",
+    "order/test"
   ],
   "components.schemas.IntegrationAppPageSort.properties.field": [
     "id",
@@ -1748,14 +1752,16 @@ export const ENUMS = {
     "applicant_role"
   ],
   "components.schemas.WorkflowDefinition.properties.businessType": [
-    "cms/content"
+    "cms/content",
+    "order/test"
   ],
   "components.schemas.WorkflowDefinition.properties.status": [
     "draft",
     "published"
   ],
   "components.schemas.WorkflowDefinitionInput.properties.businessType": [
-    "cms/content"
+    "cms/content",
+    "order/test"
   ],
   "components.schemas.WorkflowDefinitionPageEq.properties.status": [
     "draft",
@@ -1774,7 +1780,8 @@ export const ENUMS = {
   "components.schemas.WorkflowDefinitionRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
   "components.schemas.WorkflowDefinitionRow.properties.businessType": [
-    "cms/content"
+    "cms/content",
+    "order/test"
   ],
   "components.schemas.WorkflowDefinitionRow.properties.status": [
     "draft",
@@ -1896,7 +1903,10 @@ export const ENUMS = {
     "urge",
     "timeout"
   ],
-  "components.schemas.WorkflowSource.properties.businessType": ["cms/content"],
+  "components.schemas.WorkflowSource.properties.businessType": [
+    "cms/content",
+    "order/test"
+  ],
   "components.schemas.WorkflowTaskPageEq.properties.kind": ["approve", "copy"],
   "components.schemas.WorkflowTaskPageEq.properties.status": [
     "pending",
