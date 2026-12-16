@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import { ref, watch, computed, defineAsyncComponent } from "vue";
+import {
+  ref,
+  watch,
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import { api } from "@/api/client";
+import { onSessionReset } from "@/platform/lifecycle";
+import { permission } from "@/platform/system/resources";
+import { useUserStoreHook } from "@/store/modules/user";
 import type { components } from "@/api/schema";
 import { useFillHeight } from "@/components/Crud/useFillHeight";
 import ResourceSelect from "./ResourceSelect.vue";
@@ -26,16 +35,66 @@ const draft = ref<Schema["ApplicationDraftRow"]>();
 const initialValues = ref<Record<string, unknown>>({});
 const selections = ref<Record<string, string[]>>({});
 const preview = ref<InstanceType<typeof FormPreview>>();
-const canStart = computed(() =>
-  definition.value?.selections.every(
-    node =>
-      (selections.value[node.id]?.length ?? 0) >= (node.minApprovals ?? 1) &&
-      (!node.candidates ||
-        selections.value[node.id]?.every(id =>
-          node.candidates?.some(c => c.id === id)
-        ))
-  )
+const user = useUserStoreHook();
+const allowed = computed(() =>
+  user.permissions.includes(permission("workflowInstanceStartApplication"))
 );
+const changedNodes = ref(new Set<string>());
+const canStart = computed(
+  () =>
+    allowed.value &&
+    !graphRequest.busy.value &&
+    !graphRequest.error.value &&
+    definition.value?.selections.every(node => shortfall(node) === 0)
+);
+function clear() {
+  reset();
+  graphRequest.reset();
+  definition.value = undefined;
+  draft.value = undefined;
+  initialValues.value = {};
+  selections.value = {};
+  changedNodes.value.clear();
+}
+function invalidate() {
+  clear();
+  error.value = "workflow.applicationContextChanged";
+}
+const stop = onSessionReset(invalidate);
+onBeforeUnmount(stop);
+watch(
+  allowed,
+  value => {
+    if (!value) invalidate();
+  },
+  { flush: "sync" }
+);
+
+// 草稿和预览都要按当前组织下的最新候选范围校对，不改用户已填写的主表单。
+function reconcile(
+  nodes: Schema["WorkflowSelection"][],
+  saved: Record<string, string[]>
+) {
+  const next: Record<string, string[]> = {};
+  for (const node of nodes) {
+    const selected = saved[node.id] ?? [];
+    const ids =
+      node.candidates && new Set(node.candidates.map(member => member.id));
+    const kept = [...new Set(selected)].filter(id => !ids || ids.has(id));
+    if (kept.length !== selected.length) changedNodes.value.add(node.id);
+    if (kept.length) next[node.id] = kept;
+  }
+  selections.value = next;
+}
+function shortfall(node: Schema["WorkflowSelection"]) {
+  return Math.max(
+    0,
+    (node.minApprovals ?? 1) - (selections.value[node.id]?.length ?? 0)
+  );
+}
+function insufficient(node: Schema["WorkflowSelection"]) {
+  return node.candidates && node.candidates.length < (node.minApprovals ?? 1);
+}
 
 watch(
   () => [route.name, route.params.id],
@@ -46,12 +105,8 @@ watch(
       definition.value
     )
       return;
-    reset();
-    graphRequest.reset();
-    definition.value = undefined;
-    draft.value = undefined;
-    initialValues.value = {};
-    selections.value = {};
+    if (!allowed.value) return invalidate();
+    clear();
     if (typeof id !== "string" || !/^[1-9]\d{0,19}$/.test(id)) {
       error.value = "crud.recordUnavailable";
       return;
@@ -62,6 +117,7 @@ watch(
           ? (await api.workflowInstanceDraftInfo({ body: { id } }, { signal }))
               .data
           : undefined;
+      if (signal.aborted) return;
       const { data } = await api.workflowDefinitionAvailable(
         {
           body: {
@@ -80,13 +136,7 @@ watch(
         throw Error(t("workflow.unavailableChoice"));
       draft.value = existing;
       initialValues.value = existing?.values ?? {};
-      selections.value = existing?.selections ?? {};
-      for (const node of row.selections) {
-        if (node.candidates && selections.value[node.id])
-          selections.value[node.id] = selections.value[node.id].filter(id =>
-            node.candidates?.some(c => c.id === id)
-          );
-      }
+      reconcile(row.selections, existing?.selections ?? {});
       definition.value = row;
     });
   },
@@ -109,9 +159,14 @@ function back() {
 }
 
 function updateSelection(id: string, value: string[]) {
-  selections.value[id] = value;
+  if (busy.value || !definition.value) return;
+  changedNodes.value.delete(id);
+  reconcile(definition.value.selections, { ...selections.value, [id]: value });
+  refreshPreview();
+}
+function refreshPreview() {
   const current = definition.value;
-  if (!current) return;
+  if (!current || !allowed.value || busy.value) return;
   graphRequest.reset();
   void graphRequest.run(async signal => {
     const { data } = await api.workflowDefinitionAvailable(
@@ -121,21 +176,30 @@ function updateSelection(id: string, value: string[]) {
           keyword: "",
           page: 1,
           size: 1,
-          selections: Object.fromEntries(
-            Object.entries(selections.value).filter(([, users]) => users.length)
-          )
+          selections: copy(selections.value)
         }
       },
       { signal }
     );
-    if (!signal.aborted && definition.value === current)
-      current.progress = data.list[0]?.progress;
+    if (signal.aborted || definition.value !== current) return;
+    const updated = data.list[0];
+    if (
+      !updated ||
+      updated.id !== current.id ||
+      updated.formDefinitionId !== current.formDefinitionId
+    )
+      throw Error("workflow.unavailableChoice");
+    reconcile(updated.selections, selections.value);
+    current.selections = updated.selections;
+    current.progress = updated.progress;
   });
 }
 
 async function submit(action: "draft" | "start") {
   if (
     busy.value ||
+    !allowed.value ||
+    graphRequest.busy.value ||
     !definition.value ||
     !preview.value ||
     (action === "start" && !canStart.value)
@@ -143,15 +207,18 @@ async function submit(action: "draft" | "start") {
     return;
   await run(async (signal, key) => {
     const values = await preview.value?.applicationValues(action === "start");
-    if (!values || signal.aborted || !definition.value) return;
+    if (
+      !values ||
+      signal.aborted ||
+      !definition.value ||
+      !allowed.value ||
+      (action === "start" && !canStart.value)
+    )
+      return;
     const body = {
       definitionId: definition.value.id,
       values,
-      selections: copy(
-        Object.fromEntries(
-          Object.entries(selections.value).filter(([, users]) => users.length)
-        )
-      ),
+      selections: copy(selections.value),
       ...(draft.value
         ? { draftId: draft.value.id, version: draft.value.version }
         : {})
@@ -240,6 +307,7 @@ async function submit(action: "draft" | "start") {
                   v-if="node.candidates"
                   :model-value="selections[node.id] ?? []"
                   multiple
+                  :multiple-limit="50"
                   filterable
                   clearable
                   :no-data-text="t('workflow.noCandidates')"
@@ -263,13 +331,41 @@ async function submit(action: "draft" | "start") {
                     updateSelection(node.id, $event as string[])
                   "
                 />
+                <div class="selection-status" role="status">
+                  <p v-if="changedNodes.has(node.id)" class="selection-warning">
+                    {{ t("workflow.removedCandidate") }}
+                  </p>
+                  <p v-if="insufficient(node)" class="selection-warning">
+                    {{
+                      t("workflow.insufficientCandidates", {
+                        available: node.candidates?.length,
+                        required: node.minApprovals ?? 1
+                      })
+                    }}
+                  </p>
+                  <p v-else-if="shortfall(node)">
+                    {{
+                      t("workflow.selectionMissing", { count: shortfall(node) })
+                    }}
+                  </p>
+                  <el-button
+                    v-if="insufficient(node)"
+                    link
+                    type="primary"
+                    :disabled="graphRequest.busy.value"
+                    @click="refreshPreview"
+                    >{{ t("crud.refresh") }}</el-button
+                  >
+                </div>
               </el-form-item>
             </el-form>
           </div>
           <el-space wrap class="application-actions">
-            <el-button :disabled="busy" @click="submit('draft')">{{
-              t("workflow.saveApplicationDraft")
-            }}</el-button>
+            <el-button
+              :disabled="busy || graphRequest.busy.value"
+              @click="submit('draft')"
+              >{{ t("workflow.saveApplicationDraft") }}</el-button
+            >
             <el-button
               type="primary"
               :loading="busy"
@@ -290,9 +386,12 @@ async function submit(action: "draft" | "start") {
             :title="t(graphRequest.error.value)"
             type="error"
             :closable="false"
-          />
+            ><el-button link @click="refreshPreview">{{
+              t("workflow.retry")
+            }}</el-button></el-alert
+          >
           <WorkflowCanvas
-            v-if="definition.progress"
+            v-else-if="definition.progress"
             v-loading="graphRequest.busy.value"
             :progress="definition.progress"
             readonly
@@ -344,6 +443,21 @@ async function submit(action: "draft" | "start") {
 
 .application-fields :deep(.form-preview) {
   max-width: none;
+}
+
+.selection-status {
+  width: 100%;
+  font-size: var(--el-font-size-small);
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+}
+
+.selection-status p {
+  margin: 4px 0 0;
+}
+
+.selection-warning {
+  color: var(--el-color-warning-dark-2);
 }
 
 .application-actions {

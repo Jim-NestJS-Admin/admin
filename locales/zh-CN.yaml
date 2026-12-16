@@ -1407,6 +1407,10 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  applicationContextChanged: "当前组织或权限已变化，请返回后重新打开申请。"
+  removedCandidate: "已移除不再符合条件的成员，请核对名单。"
+  insufficientCandidates: "当前有 {available} 人可选，至少需要 {required} 人。请先保存草稿，联系流程管理员。"
+  selectionMissing: "还需选择 {count} 人"
   cannotSelectSelf: "不能选择自己"
   cannotInviteApplicant: "不能邀请本单申请人"
   delegationPast: "开始时间已过，请重新选择。"

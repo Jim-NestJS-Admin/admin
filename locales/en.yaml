@@ -1407,6 +1407,10 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  applicationContextChanged: "Your organization or permissions changed. Go back and reopen the request."
+  removedCandidate: "Ineligible members were removed. Review the selection."
+  insufficientCandidates: "Only {available} eligible, {required} required. Save a draft and contact the workflow administrator."
+  selectionMissing: "Select {count} more"
   cannotSelectSelf: "You cannot select yourself"
   cannotInviteApplicant: "You cannot invite the applicant"
   delegationPast: "The start time has passed. Choose a new start time."
