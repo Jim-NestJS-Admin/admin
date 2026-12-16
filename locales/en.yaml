@@ -1407,6 +1407,9 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  resumeConfirm: "The form is unchanged. The request will go back to the reviewer who returned it."
+  restartConfirm: "Approval will restart at the first step."
+  withdrawConfirm: "Withdrawal ends this request. Unsaved form changes will be discarded."
   sameWorkflow: "Same workflow"
   nestedWorkflow: "Already has a subprocess"
   incompatibleWorkflow: "Incompatible settings"

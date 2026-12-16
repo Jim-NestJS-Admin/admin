@@ -29,14 +29,17 @@ const user = useUserStoreHook();
 const open = (id: number) =>
   router.push({
     path: "/workflow/instance",
-    query: { instanceId: String(300 + id), taskId: String(20 + id) }
+    query: {
+      instanceId: String(300 + id),
+      ...(id < 5 ? { taskId: String(20 + id) } : {})
+    }
   });
 const app = createApp({
   setup() {
     const { locale } = useI18n();
     if (english) locale.value = "en";
     return () => [
-      ...[1, 2, 3, 4].map(id =>
+      ...[1, 2, 3, 4, 5, 6].map(id =>
         h("button", { id: "task" + id, onClick: () => open(id) }, "切换" + id)
       ),
       h("button", { id: "reset", onClick: resetSessionViews }, "切组织"),
@@ -60,13 +63,38 @@ const app = createApp({
         },
         "恢复同意权限"
       ),
+      h(
+        "button",
+        {
+          id: "readOnly",
+          onClick: () => {
+            user.permissions = user.permissions.filter(
+              p => p !== permission("workflowInstanceResubmit")
+            );
+          }
+        },
+        "收回重提权限"
+      ),
+      h(
+        "button",
+        {
+          id: "restore",
+          onClick: () =>
+            user.permissions.push(permission("workflowInstanceResubmit"))
+        },
+        "恢复重提权限"
+      ),
       h("output", JSON.stringify(writes.value)),
       h(RouterView)
     ];
   }
 });
 setup(app);
-user.permissions.push(permission("workflowTaskTransfer"));
+user.permissions.push(
+  permission("workflowTaskTransfer"),
+  permission("workflowInstanceResubmit"),
+  permission("workflowInstanceWithdraw")
+);
 useWorkflowCounts().refreshPending = async () => {};
 const record =
   (action: string) =>
@@ -78,7 +106,32 @@ const record =
     writes.value.push({ action, body });
     return { data: {} };
   };
+const returnedForm = (id: string, values: Record<string, unknown> = {}) => ({
+  name: "Approval " + id,
+  fields: [
+    {
+      field: "memo",
+      title: "Memo",
+      type: "string",
+      required: true,
+      validation: {},
+      options: []
+    }
+  ],
+  fieldStates: { memo: "editable" },
+  values: { memo: "Travel", ...values }
+});
 Object.assign(api, {
+  workflowInstanceResubmit: record("resubmit"),
+  workflowInstanceWithdraw: record("withdraw"),
+  async workflowInstancePreview({
+    body
+  }: {
+    body: { id: string; values: Record<string, unknown> };
+  }) {
+    if (body.values.memo === "offline") throw Error("crud.requestFailed");
+    return { data: { form: returnedForm(body.id, body.values) } };
+  },
   async sessionPreferenceGet() {
     return { data: { value: null } };
   },
@@ -110,6 +163,22 @@ Object.assign(api, {
     };
   },
   async workflowInstanceDocument({ body }: { body: { id: string } }) {
+    if (body.id === "305" || body.id === "306")
+      return {
+        data: {
+          instance: {
+            id: body.id,
+            applicantId: "17",
+            status: "returned",
+            round: 2,
+            version: 7,
+            businessType: "form/submission"
+          },
+          form: returnedForm(body.id),
+          progress: [],
+          resumeRejected: body.id === "305"
+        }
+      };
     return {
       data: {
         instance: {

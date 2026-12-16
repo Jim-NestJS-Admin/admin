@@ -171,6 +171,75 @@ await runInBrowser(async (p, go) => {
       ]
     );
     console.log("PASS", lang, "切单、切组织、权限、驳回、征询、加签");
+    await p.setViewportSize({ width: 390, height: 844 });
+    const memo = p.locator(".document-fields input");
+    const retry = button(actions, lang === "en" ? "Resubmit" : "重新提交");
+    const withdraw = button(actions, lang === "en" ? "Withdraw" : "撤回申请");
+    const hint = dialog.locator(".el-alert");
+    const back = lang === "en" ? /go back to the reviewer/ : /回到驳回人/;
+    const restart =
+      lang === "en" ? /start over|restart at the first step/ : /从第一步审批/;
+    await next(5);
+    await memo.fill("Flight");
+    await retry.click();
+    await hint.filter({ hasText: restart }).waitFor();
+    await button(dialog, cancel).click();
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await memo.inputValue(), "Flight");
+    await memo.fill("Travel");
+    await comment.fill("Only a note");
+    await retry.click();
+    await hint.filter({ hasText: back }).waitFor();
+    await event("readOnly");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await memo.isDisabled());
+    assert.equal(await retry.count(), 0);
+    await event("restore");
+    await retry.click();
+    await accept(305);
+    assert.deepEqual((await output()).at(-1), {
+      action: "resubmit",
+      body: { id: "305", version: 7, comment: "Only a note", values: {} }
+    });
+    await next(5);
+    await memo.fill("Conference");
+    await retry.click();
+    await hint.filter({ hasText: restart }).waitFor();
+    await accept(305);
+    assert.deepEqual((await output()).at(-1).body.values, {
+      memo: "Conference"
+    });
+    await next(6);
+    await retry.click();
+    await hint.filter({ hasText: restart }).waitFor();
+    await event("reset");
+    await closed();
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal((await output()).length, 7);
+    await next(5);
+    await memo.fill("offline");
+    await p.locator(".document-form-pane .el-alert--error").waitFor();
+    assert.ok(await retry.isDisabled());
+    await withdraw.click();
+    await hint
+      .filter({ hasText: lang === "en" ? /discarded/ : /不会保存/ })
+      .waitFor();
+    await button(dialog, cancel).click();
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await memo.inputValue(), "offline");
+    await withdraw.click();
+    await accept(305);
+    const posted = await output();
+    assert.equal(posted.length, 8);
+    assert.deepEqual(posted.at(-1), {
+      action: "withdraw",
+      body: { id: "305", version: 7, comment: "" }
+    });
+    console.log(
+      "PASS",
+      lang,
+      "重提路线、恢复原值、撤销权限、切换组织、预览失败后撤回不带改动"
+    );
   }
   // 消息中心以嵌入方式打开同一审批单，验证取消、确认和切换下一张。
   for (const width of [390, 1270]) {

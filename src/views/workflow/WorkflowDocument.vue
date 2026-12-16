@@ -154,6 +154,7 @@ const canResubmit = computed(
     !cmsReview.value &&
     !orderReview.value &&
     own.value &&
+    user.permissions.includes(permission(operations.resubmit)) &&
     document.value?.instance.status === "returned"
 );
 const permittedActions = computed(() => {
@@ -219,13 +220,24 @@ watch(
   { flush: "sync" }
 );
 onDeactivated(dismissConfirmation);
-const actionsDisabled = computed(
-  () =>
-    busy.value ||
-    uploading.value > 0 ||
-    previewing.value ||
-    Boolean(previewError.value)
-);
+function actionDisabled(action: Action) {
+  if (busy.value || uploading.value > 0 || previewing.value) return true;
+  // 撤回只提交申请版本和意见，主单预览失败不应阻止申请人结束流程。
+  if (action === "withdraw") return false;
+  return Boolean(
+    previewError.value ||
+      (action === "approve" && document.value?.taskForm?.blocked) ||
+      ((action === "resubmit" || action === "approve") &&
+        document.value?.form?.blocked)
+  );
+}
+const hasChanges = computed(() => Object.keys(patch.value).length > 0);
+const confirmationHint = computed(() => {
+  if (prompt.value === "withdraw") return "workflow.withdrawConfirm";
+  if (prompt.value !== "resubmit") return;
+  if (!document.value?.resumeRejected) return "workflow.restartConfirm";
+  return hasChanges.value ? "workflow.resumeRestart" : "workflow.resumeConfirm";
+});
 const generated = generatedCrud("workflowRecord");
 const recordFields = [
   "action",
@@ -452,7 +464,7 @@ function transfer(action: Action, value: string | string[]) {
 async function submit(action: Action, targetUserId?: string) {
   if (
     !document.value ||
-    actionsDisabled.value ||
+    actionDisabled(action) ||
     activeAction.value ||
     confirming.value ||
     !permittedActions.value.includes(action) ||
@@ -491,7 +503,7 @@ async function submit(action: Action, targetUserId?: string) {
     if (
       !document.value ||
       !permittedActions.value.includes(action) ||
-      actionsDisabled.value
+      actionDisabled(action)
     )
       return;
     if (
@@ -502,7 +514,7 @@ async function submit(action: Action, targetUserId?: string) {
     if (
       document.value &&
       permittedActions.value.includes(action) &&
-      !actionsDisabled.value
+      !actionDisabled(action)
     )
       await executeAction(action, targetUserId);
   } finally {
@@ -671,6 +683,12 @@ onBeforeUnmount(() => {
         }}
         · #{{ instanceId }}
       </p>
+      <el-alert
+        v-if="confirmationHint"
+        :title="t(confirmationHint)"
+        :closable="false"
+        :type="prompt === 'withdraw' ? 'warning' : 'info'"
+      />
       <template #footer>
         <el-button @click="dismissConfirmation">{{
           t("crud.cancel")
@@ -760,11 +778,7 @@ onBeforeUnmount(() => {
             :closable="false"
             type="info"
             :title="
-              t(
-                Object.keys(patch).length
-                  ? 'workflow.resumeRestart'
-                  : 'workflow.resumeNotice'
-              )
+              t(hasChanges ? 'workflow.resumeRestart' : 'workflow.resumeNotice')
             "
           />
           <el-alert
@@ -1010,7 +1024,7 @@ onBeforeUnmount(() => {
             class="document-transfer"
             :source="workflowMemberDirectory"
             :blocked-members="action === 'transfer' ? selfBlock : inviteBlock"
-            :disabled="actionsDisabled || Boolean(activeAction)"
+            :disabled="actionDisabled(action) || Boolean(activeAction)"
             :confirm-label="label(action)"
             required
             show-avatars
@@ -1030,12 +1044,7 @@ onBeforeUnmount(() => {
             v-else
             :type="actionStyles[action]"
             :loading="busy && activeAction === action"
-            :disabled="
-              actionsDisabled ||
-              Boolean(activeAction) ||
-              (action === 'approve' &&
-                (document.taskForm?.blocked || document.form?.blocked))
-            "
+            :disabled="actionDisabled(action) || Boolean(activeAction)"
             @click="submit(action)"
             >{{ label(action) }}</el-button
           >
