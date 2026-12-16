@@ -250,6 +250,7 @@ admin:
   serviceUnavailable: Service unavailable. Please try again later.
   requestCanceled: Request canceled
   verificationUnavailable: Verification is unavailable. Please try again later.
+  secondCode: Enter your one-time security code
   verificationRequired: Enter the verification code
   captcha: Verification code
   refreshCaptcha: Refresh verification code

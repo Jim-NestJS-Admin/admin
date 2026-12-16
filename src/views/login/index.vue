@@ -73,6 +73,7 @@ const account = ref("");
 const remember = ref(false);
 const password = ref("");
 const proof = ref("");
+const secondCode = ref("");
 const captchaId = ref("");
 const revision = ref(0);
 const busy = ref(false);
@@ -182,7 +183,7 @@ onMounted(async () => {
     } finally {
       busy.value = false;
     }
-  } else if (embedded) {
+  } else if (embedded && !hint.value.secondFactor) {
     try {
       options.value = (await api.socialLoginOptions({})).data;
       if (options.value.platforms.includes("wecom")) await socialLogin("wecom");
@@ -260,6 +261,7 @@ watch(loginTenant, () => {
   restoreAccount();
 });
 watch([account, locale, tenantCode], () => {
+  secondCode.value = "";
   proof.value = "";
   captchaId.value = "";
   revision.value++;
@@ -281,6 +283,10 @@ async function signIn() {
     );
     return;
   }
+  if (hint.value?.secondFactor && !secondCode.value.trim()) {
+    message(t("admin.secondCode"), { type: "warning" });
+    return;
+  }
   if (!proof.value || !captchaId.value) {
     message(t("admin.verificationRequired"), { type: "warning" });
     return;
@@ -293,7 +299,10 @@ async function signIn() {
       account: account.value.trim(),
       password: password.value,
       captchaId: captchaId.value,
-      captchaCode: proof.value
+      captchaCode: proof.value,
+      ...(hint.value?.secondFactor
+        ? { oneTimePassword: secondCode.value.trim() }
+        : {})
     });
     if (remember.value)
       void offerBrowserPasswordSave(account.value.trim(), password.value);
@@ -328,6 +337,7 @@ async function signIn() {
   } finally {
     busy.value = false;
     if (!keepPassword) password.value = "";
+    secondCode.value = "";
     proof.value = "";
     captchaId.value = "";
     revision.value++;
@@ -448,6 +458,18 @@ async function signIn() {
               :disabled="busy"
               size="large"
             />
+            <el-input
+              v-if="hint?.secondFactor"
+              id="second-factor"
+              v-model="secondCode"
+              autocomplete="one-time-code"
+              :placeholder="t('admin.secondCode')"
+              :aria-label="t('admin.secondCode')"
+              maxlength="16"
+              :prefix-icon="Lock"
+              size="large"
+              :disabled="busy"
+            />
             <Verification
               :key="revision"
               :account="account.trim()"
@@ -521,7 +543,12 @@ async function signIn() {
               >{{ t("admin.signIn") }}</el-button
             >
           </form>
-          <template v-if="options?.platforms.length || options?.legacyWecom">
+          <template
+            v-if="
+              !hint?.secondFactor &&
+              (options?.platforms.length || options?.legacyWecom)
+            "
+          >
             <el-divider>{{ t("social.signIn") }}</el-divider>
             <div class="login-platforms">
               <el-button

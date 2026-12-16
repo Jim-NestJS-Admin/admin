@@ -8686,6 +8686,8 @@ export type components = {
       captchaCode?: string;
       /** @description 验证码编号（出题接口返回的 captchaId） */
       captchaId?: string;
+      /** @description 二次验证服务签发的动态码，仅启用时需要 */
+      oneTimePassword?: string;
       /** Format: password */
       password: string;
       /**
@@ -13023,6 +13025,8 @@ export type components = {
       mode: "domain" | "code";
       /** @description 允许保持登录的天数 */
       rememberDays: number[];
+      /** @description 已配置全局后台二次验证 */
+      secondFactor?: boolean;
       tenant?: components["schemas"]["TenantHintTenant"];
     };
     TenantHintTenant: {
