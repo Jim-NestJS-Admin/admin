@@ -2150,6 +2150,17 @@ export function createApiClient(
         config
       );
     },
+    orderTestReviewPlan(
+      input: OperationInput<"orderTestReviewPlan"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"orderTestReviewPlan">>(
+        "post",
+        interpolate("/admin/order/test/review-plan", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     orderTestSchema(
       input: OperationInput<"orderTestSchema"> = {},
       config: PureHttpRequestConfig = {}
@@ -2157,6 +2168,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"orderTestSchema">>(
         "get",
         interpolate("/admin/order/test/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    orderTestSubmit(
+      input: OperationInput<"orderTestSubmit"> & {
+        body: OperationBody<"orderTestSubmit">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"orderTestSubmit">>(
+        "post",
+        interpolate("/admin/order/test/submit", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

@@ -947,6 +947,20 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+orderReview:
+  title: Submit order for approval
+  submit: Submit
+  confirm: Confirm submission
+  progress: View review
+  hint: Start from the sample order list. The most recently published order workflow applies. Decisions update the order automatically.
+  missing: Publish a document workflow for sample orders in Workflow Management first.
+  stale: The order has changed. Check the latest values and submit again.
+  denied: Order details are unavailable. Check your record and field permissions.
+  lock: Pending and approved orders cannot be edited or deleted. Edit and resubmit after rejection or withdrawal.
+  returned: Edit and resubmit the original order from the sample order list.
+  snapshot: Order at submission
+  draft: Not submitted
+  sent: Order submitted for approval
 businessRef:
   chooseSource: Select a data source
   field: Business reference

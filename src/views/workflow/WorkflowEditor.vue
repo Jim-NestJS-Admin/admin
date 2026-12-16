@@ -472,11 +472,23 @@ onBeforeRouteUpdate(confirmLeave);
                 v-for="source in sources"
                 :key="source.businessType"
                 :value="source.businessType"
-                :label="t('workflow.cmsContent')"
+                :label="
+                  t(
+                    source.businessType === 'order/test'
+                      ? 'businessRef.order_test'
+                      : 'workflow.cmsContent'
+                  )
+                "
               />
             </el-select>
             <p v-if="selectedSource" class="hint">
-              {{ t("workflow.businessHint") }}
+              {{
+                t(
+                  businessType === "order/test"
+                    ? "orderReview.hint"
+                    : "workflow.businessHint"
+                )
+              }}
             </p>
             <el-alert
               v-else-if="formState !== 'loading'"

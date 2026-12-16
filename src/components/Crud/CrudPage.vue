@@ -109,6 +109,7 @@ const props = withDefaults(
     addExtraFields?: readonly string[];
     /** 自定义行操作插槽的列宽；默认操作仍按按钮数量计算。 */
     rowActionsWidth?: number;
+    canMutate?: (row: CrudRecord) => boolean;
     /** 只读详情可省略底部关闭，仍保留右上角关闭与Esc。 */
     hideDetailFooter?: boolean;
     detailTitle?: string;
@@ -808,7 +809,11 @@ defineExpose({
           >{{ t("crud.info") }}</el-button
         >
         <el-button
-          v-if="port.update && schema.api.includes('update')"
+          v-if="
+            port.update &&
+            schema.api.includes('update') &&
+            canMutate?.(row) !== false
+          "
           v-perm="permissions?.update ?? []"
           link
           class="reset-margin"
@@ -820,7 +825,11 @@ defineExpose({
           >{{ t("crud.edit") }}</el-button
         >
         <el-button
-          v-if="port.remove && schema.api.includes('delete')"
+          v-if="
+            port.remove &&
+            schema.api.includes('delete') &&
+            canMutate?.(row) !== false
+          "
           v-perm="permissions?.remove ?? []"
           link
           class="reset-margin"
@@ -1008,7 +1017,15 @@ defineExpose({
                     type="danger"
                     plain
                     :icon="useRenderIcon(DeleteIcon)"
-                    :disabled="saving || !selected.length"
+                    :disabled="
+                      saving ||
+                      !selected.length ||
+                      rows.some(
+                        row =>
+                          selectedIds.has(String(row.id)) &&
+                          canMutate?.(row) === false
+                      )
+                    "
                     @click="confirmRemove([...selected])"
                     >{{ batchActionLabel("crud.batchRemove") }}</el-button
                   >

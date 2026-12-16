@@ -35,6 +35,7 @@ import {
 import { editableAnswers, issueTitle } from "./task-forms";
 import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
+import OrderSnapshot from "../order/test/OrderSnapshot.vue";
 import ContentReference from "../cms/ContentReference.vue";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
 import { workflowMemberDirectory } from "./member-directory";
@@ -104,11 +105,16 @@ const uploadRequests = new Set<AbortController>();
 const own = computed(
   () => document.value?.instance.applicantId === user.userId
 );
+const orderReview = computed(
+  () => document.value?.instance.businessType === "order/test"
+);
 const readableVersion = ref<string>();
 const canAct = computed(
   () =>
-    (!document.value?.businessVersionId ||
-      readableVersion.value === document.value.businessVersionId) &&
+    (orderReview.value
+      ? !!document.value?.businessSnapshot
+      : !document.value?.businessVersionId ||
+        readableVersion.value === document.value.businessVersionId) &&
     task.value?.kind === "approve" &&
     task.value.status === "pending" &&
     task.value.round === document.value?.instance.round &&
@@ -134,6 +140,7 @@ const originalVersion = computed(() => {
 const canResubmit = computed(
   () =>
     !cmsReview.value &&
+    !orderReview.value &&
     own.value &&
     document.value?.instance.status === "returned"
 );
@@ -143,7 +150,8 @@ const permittedActions = computed(() => {
   if (canResubmit.value) available.push("resubmit");
   if (
     own.value &&
-    ["running", "returned"].includes(document.value?.instance.status ?? "")
+    (document.value?.instance.status === "running" ||
+      (!orderReview.value && document.value?.instance.status === "returned"))
   )
     available.push("withdraw");
   if (own.value && document.value?.instance.status === "running")
@@ -629,6 +637,25 @@ onBeforeUnmount(() => {
           >
             {{ t("workflow.taskOriginal") }}
           </h4>
+          <template v-if="orderReview">
+            <el-alert
+              v-if="document.instance.status === 'returned'"
+              :closable="false"
+              type="warning"
+              :title="t('orderReview.returned')"
+            />
+            <h4 class="task-section-title">{{ t("orderReview.snapshot") }}</h4>
+            <OrderSnapshot
+              v-if="document.businessSnapshot"
+              :record="document.businessSnapshot"
+            />
+            <el-alert
+              v-else
+              type="info"
+              :closable="false"
+              :title="t('orderReview.denied')"
+            />
+          </template>
           <ContentReference
             v-if="originalVersion"
             :model-value="originalVersion"

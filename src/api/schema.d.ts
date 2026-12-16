@@ -2834,6 +2834,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/order/test/review-plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查询当前租户生效的订单审批流程 */
+    post: operations["orderTestReviewPlan"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/order/test/schema": {
     parameters: {
       query?: never;
@@ -2845,6 +2862,23 @@ export type paths = {
     get: operations["orderTestSchema"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/order/test/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按当前订单和流程版本提交审批 */
+    post: operations["orderTestSubmit"];
     delete?: never;
     options?: never;
     head?: never;
@@ -8371,7 +8405,7 @@ export type components = {
     };
     InspectWorkflowBody: {
       /** @enum {string} */
-      businessType?: "cms/content";
+      businessType?: "cms/content" | "order/test";
       designer: components["schemas"]["WorkflowDesignerDto"];
       formDefinitionId?: string;
     };
@@ -9550,14 +9584,27 @@ export type components = {
       enabled: boolean;
       issuer: string;
     };
+    OrderReviewBody: {
+      definitionId: string;
+      id: string;
+      version: number;
+    };
+    OrderReviewPlan: {
+      definitionId: string | null;
+      name: string | null;
+      revision: number | null;
+    };
+    OrderReviewReceipt: {
+      instanceId: string;
+    };
     OrderTestAddBody: {
       data: components["schemas"]["OrderTestAddData"];
     };
     OrderTestAddData: {
       /** @description 数量 */
-      qty?: Record<string, never> | null;
+      qty?: number | null;
       /** @description 当前状态 */
-      state?: Record<string, never> | null;
+      state?: string | null;
       /** @description 单价最多 12 位整数、2 位小数 */
       unitPrice?: (string | number) | null;
     };
@@ -9612,9 +9659,9 @@ export type components = {
     };
     OrderTestPageEq: {
       /** @description 数量 */
-      qty?: Record<string, never> | null;
+      qty?: number | null;
       /** @description 当前状态 */
-      state?: Record<string, never> | null;
+      state?: string | null;
       /** @description 单价最多 12 位整数、2 位小数 */
       unitPrice?: (string | number) | null;
     };
@@ -9649,6 +9696,10 @@ export type components = {
       _fieldState?: {
         [key: string]: "readonly" | "masked" | "hidden";
       };
+      /** @description 最近审批 */
+      approvalId?: string | null;
+      /** @description 审批状态 */
+      approvalStatus?: string;
       /**
        * Format: date-time
        * @description 创建时间
@@ -9666,11 +9717,11 @@ export type components = {
       /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
       orgId: string | null;
       /** @description 数量 */
-      qty?: Record<string, never> | null;
+      qty?: number | null;
       /** @description 当前状态 */
-      state?: Record<string, never> | null;
+      state?: string | null;
       /** @description 单价 */
-      unitPrice?: Record<string, never> | null;
+      unitPrice?: string | null;
       /**
        * Format: date-time
        * @description 修改时间
@@ -9691,9 +9742,9 @@ export type components = {
     };
     OrderTestUpdateData: {
       /** @description 数量 */
-      qty?: Record<string, never> | null;
+      qty?: number | null;
       /** @description 当前状态 */
-      state?: Record<string, never> | null;
+      state?: string | null;
       /** @description 单价最多 12 位整数、2 位小数 */
       unitPrice?: (string | number) | null;
     };
@@ -13059,7 +13110,7 @@ export type components = {
        * @description 业务单据
        * @enum {string|null}
        */
-      businessType?: "cms/content" | null;
+      businessType?: "cms/content" | "order/test" | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13117,7 +13168,7 @@ export type components = {
     };
     WorkflowDefinitionInput: {
       /** @enum {string} */
-      businessType?: "cms/content";
+      businessType?: "cms/content" | "order/test";
       /** @default  */
       category: string;
       /** @default  */
@@ -13182,7 +13233,7 @@ export type components = {
        * @description 业务单据
        * @enum {string|null}
        */
-      businessType?: "cms/content" | null;
+      businessType?: "cms/content" | "order/test" | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13279,6 +13330,9 @@ export type components = {
       taskId?: string;
     };
     WorkflowDocumentResult: {
+      businessSnapshot?: {
+        [key: string]: string;
+      };
       businessVersionId?: string;
       form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
@@ -13683,7 +13737,7 @@ export type components = {
     };
     WorkflowSource: {
       /** @enum {string} */
-      businessType: "cms/content";
+      businessType: "cms/content" | "order/test";
       fields: components["schemas"]["FormFieldDto"][];
     };
     WorkflowSources: {
@@ -20060,6 +20114,31 @@ export interface operations {
       };
     };
   };
+  orderTestReviewPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["OrderReviewPlan"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   orderTestSchema: {
     parameters: {
       query?: never;
@@ -20078,6 +20157,35 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  orderTestSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderReviewBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["OrderReviewReceipt"];
             /** @example ok */
             message: string;
           };
