@@ -406,7 +406,7 @@ async function submit(action: Action, targetUserId?: string) {
     if (
       (action === "approve" || action === "resubmit") &&
       document.value.form &&
-      !(await fieldForm.value?.validate())
+      (document.value.form.blocked || !(await fieldForm.value?.validate()))
     ) {
       detailTab.value = "form";
       return;
@@ -670,7 +670,14 @@ onBeforeUnmount(() => {
             ><el-button link @click="preview">{{
               t("workflow.retry")
             }}</el-button></el-alert
-          ><DocumentFields
+          >
+          <el-alert
+            v-if="document.form?.blocked"
+            type="warning"
+            :closable="false"
+            :title="t('workflow.taskLocked')"
+          />
+          <DocumentFields
             v-if="document.form"
             ref="fieldForm"
             :form="document.form"
@@ -841,7 +848,8 @@ onBeforeUnmount(() => {
             :disabled="
               actionsDisabled ||
               Boolean(activeAction) ||
-              (action === 'approve' && document.taskForm?.blocked)
+              (action === 'approve' &&
+                (document.taskForm?.blocked || document.form?.blocked))
             "
             @click="submit(action)"
             >{{ t(`workflow.actions.${action}`) }}</el-button

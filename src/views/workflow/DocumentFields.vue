@@ -63,6 +63,7 @@ defineExpose({
   <el-form
     ref="formRef"
     :model="modelValue"
+    scroll-to-error
     label-position="top"
     :disabled="disabled"
     class="document-fields"
@@ -76,6 +77,7 @@ defineExpose({
           ? [
               {
                 required: field.required,
+                whitespace: field.required && field.type === 'string',
                 message: t('workflow.requiredField', { field: field.title }),
                 trigger: 'blur'
               }
