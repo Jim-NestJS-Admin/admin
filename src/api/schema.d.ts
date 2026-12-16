@@ -1551,7 +1551,7 @@ export type paths = {
     };
     get?: never;
     put?: never;
-    /** 归档未使用的旧表单版本，或恢复归档版本 */
+    /** 归档未使用的表单版本或恢复已归档版本 */
     post: operations["formDefinitionSetArchived"];
     delete?: never;
     options?: never;
@@ -10406,6 +10406,8 @@ export type components = {
     SetFormVersionArchivedBody: {
       archived: boolean;
       id: string;
+      /** @description 明确归档唯一可用的最新版，不回退到旧版本 */
+      retireCurrent?: boolean;
       version: number;
     };
     SocialAppsResult: {

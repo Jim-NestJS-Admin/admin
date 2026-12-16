@@ -12,6 +12,7 @@ import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudPort, CrudRecord } from "@/components/Crud/types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
+import ArchiveIcon from "~icons/ri/archive-line";
 import AddIcon from "~icons/ri/add-circle-line";
 import ViewIcon from "~icons/ri/eye-line";
 import EditIcon from "~icons/ri/edit-line";
@@ -47,7 +48,7 @@ const historyPort: CrudPort = {
         ...query,
         equality: {
           ...query.equality,
-          code: form.code,
+          ...(form.code ? { code: form.code } : {}),
           archived: historyArchived.value
         }
       },
@@ -55,6 +56,11 @@ const historyPort: CrudPort = {
     );
   }
 };
+function openArchive() {
+  historyArchived.value = true;
+  history.value = { code: "", revision: 0, name: t("forms.archiveLibrary") };
+  actionError.value = "";
+}
 function openHistory(row: CrudRecord) {
   if (typeof row.code !== "string" || typeof row.revision !== "number") return;
   historyArchived.value = false;
@@ -74,7 +80,11 @@ const action = ref<"" | "fill" | "records">("");
 const actionError = ref("");
 let actionRequest: AbortController | undefined;
 let archiveRequest: AbortController | undefined;
-async function setArchived(row: CrudRecord, archived: boolean) {
+async function setArchived(
+  row: CrudRecord,
+  archived: boolean,
+  retireCurrent = false
+) {
   if (
     archiveBusy.value ||
     typeof row.id !== "string" ||
@@ -88,8 +98,11 @@ async function setArchived(row: CrudRecord, archived: boolean) {
   try {
     if (archived) {
       const confirmed = await ElMessageBox.confirm(
-        t("forms.archiveConfirm", { name: row.name, revision: row.revision }),
-        t("forms.archiveVersion"),
+        t(retireCurrent ? "forms.retireConfirm" : "forms.archiveConfirm", {
+          name: row.name,
+          revision: row.revision
+        }),
+        t(retireCurrent ? "forms.retire" : "forms.archiveVersion"),
         { type: "warning" }
       ).then(
         () => true,
@@ -98,7 +111,14 @@ async function setArchived(row: CrudRecord, archived: boolean) {
       if (!confirmed || request.signal.aborted) return;
     }
     await api.formDefinitionSetArchived(
-      { body: { id, version, archived } },
+      {
+        body: {
+          id,
+          version,
+          archived,
+          ...(retireCurrent ? { retireCurrent: true } : {})
+        }
+      },
       {
         signal: request.signal,
         headers: { "Idempotency-Key": crypto.randomUUID() }
@@ -108,7 +128,7 @@ async function setArchived(row: CrudRecord, archived: boolean) {
     ElMessage.success(
       t(archived ? "forms.archivedSuccess" : "forms.restoredSuccess")
     );
-    await historyList.value?.refresh();
+    await Promise.all([historyList.value?.refresh(), list.value?.refresh()]);
   } catch (reason) {
     if (!request.signal.aborted) actionError.value = requestText(reason);
   } finally {
@@ -207,6 +227,13 @@ onBeforeUnmount(workspace.dispose);
             @click="open(null, 'create')"
             >{{ t("forms.newForm") }}</el-button
           >
+          <el-button
+            v-perm="permission('formDefinitionSetArchived')"
+            :disabled="busy || archiveBusy"
+            :icon="useRenderIcon(ArchiveIcon)"
+            @click="openArchive"
+            >{{ t("forms.archiveLibrary") }}</el-button
+          >
         </template>
         <template #cell-revision="{ value }">
           <el-tag size="small" effect="plain">v{{ value }}</el-tag>
@@ -255,6 +282,11 @@ onBeforeUnmount(workspace.dispose);
                 <el-dropdown-item divided @click="openHistory(row)">{{
                   t("forms.versionHistory")
                 }}</el-dropdown-item>
+                <Perms :value="permission('formDefinitionSetArchived')">
+                  <el-dropdown-item @click="setArchived(row, true, true)">{{
+                    t("forms.retire")
+                  }}</el-dropdown-item>
+                </Perms>
               </el-dropdown-menu></template
             >
           </el-dropdown>
@@ -263,7 +295,13 @@ onBeforeUnmount(workspace.dispose);
     </div>
     <el-drawer
       :model-value="Boolean(history)"
-      :title="history ? `${history.name} · ${t('forms.versionHistory')}` : ''"
+      :title="
+        history && !history.code
+          ? t('forms.archiveLibrary')
+          : history
+            ? `${history.name} · ${t('forms.versionHistory')}`
+            : ''
+      "
       size="min(860px, 100vw)"
       body-class="form-history-drawer-body"
       append-to-body
@@ -287,6 +325,7 @@ onBeforeUnmount(workspace.dispose);
       >
         <template #toolbar="{ query, reload }">
           <el-select
+            v-if="history.code"
             v-model="historyArchived"
             class="form-history-filter"
             :aria-label="t('forms.archiveStatus')"

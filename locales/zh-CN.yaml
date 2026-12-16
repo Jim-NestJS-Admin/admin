@@ -800,6 +800,9 @@ pageConfig:
   date: 修改时间
   confirmChange: 确定应用此配置变更吗？当前版本会保留在历史中。
 forms:
+  archiveLibrary: "表单归档库"
+  retire: "归档表单"
+  retireConfirm: "归档「{name}」v{revision} 后，它将从当前列表移除，可在表单归档库恢复。请先从版本历史归档其他版本。已使用的表单不能归档。"
   unsupportedRichText: "当前表单不支持富文本控件"
   nameRequired: 请输入表单名称
   content: 表单内容
