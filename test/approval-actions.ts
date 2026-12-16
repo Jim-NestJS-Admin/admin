@@ -99,6 +99,9 @@ Object.assign(api, {
       data: {
         id: body.id,
         kind: "approve",
+        deadline: new Date(
+          Date.now() + (body.id === "21" ? 15 : -1) * 60000
+        ).toISOString(),
         status: "pending",
         round: 1,
         version: 1,

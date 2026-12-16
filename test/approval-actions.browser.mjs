@@ -59,6 +59,11 @@ await runInBrowser(async (p, go) => {
     await p.setViewportSize({ width: 390, height: 844 });
     await go("approval-actions.html?lang=" + lang);
     await actions.waitFor({ timeout: 35000 });
+    const deadline = p.locator(".document-form-pane .el-tag--warning");
+    await deadline.getByText(lang === "en" ? /Due soon/ : /即将到期/).waitFor();
+    await deadline.click({ trial: true });
+    const bounds = await deadline.boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390);
     await button(actions, approve).click({ trial: true });
     assert.equal(await actions.getByRole("button").count(), 5);
     for (const ctrl of await actions.getByRole("button").all()) {
@@ -173,6 +178,11 @@ await runInBrowser(async (p, go) => {
     await go("inbox-browser.html?workflow");
     const item = p.locator('button.item[data-id="21"]');
     await item.waitFor({ timeout: 30000 });
+    await item.getByText(/即将到期/).waitFor();
+    await p
+      .locator('button.item[data-id="22"]')
+      .getByText(/已超时/)
+      .waitFor();
     await item.click();
     const actions = p.locator(".document-actions");
     await actions.waitFor({ timeout: 18000 });

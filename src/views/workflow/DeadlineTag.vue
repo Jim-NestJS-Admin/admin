@@ -1,10 +1,17 @@
+<script lang="ts">
+import { createSharedComposable, useNow } from "@vueuse/core";
+
+// 待办列表和详情共用时钟，最后一个标签卸载后自动停止。
+const useDeadlineClock = createSharedComposable(() =>
+  useNow({ interval: 30000 })
+);
+</script>
 <script setup lang="ts">
 import { computed } from "vue";
-import { useNow } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 const props = defineProps<{ value?: unknown }>();
 const { t, locale } = useI18n();
-const now = useNow({ interval: 30000 });
+const now = useDeadlineClock();
 const due = computed(() =>
   typeof props.value === "string" ? Date.parse(props.value) : NaN
 );

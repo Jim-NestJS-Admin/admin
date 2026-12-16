@@ -37,6 +37,7 @@ export function setup(app: App) {
     status: "pending",
     round: 1,
     version: 1,
+    deadline: new Date(Date.now() + (i ? -1 : 15) * 60000).toISOString(),
     createdAt: new Date().toISOString()
   }));
   const messages = tasks.map(task => ({

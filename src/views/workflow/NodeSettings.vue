@@ -518,6 +518,7 @@ function fieldState(key: string, state: string) {
             :label="t('workflow.timeoutMinutes')"
             ><el-input-number
               :model-value="modelValue.timeout.minutes"
+              :precision="0"
               :min="1"
               :max="525600"
               @update:model-value="
@@ -613,7 +614,15 @@ function fieldState(key: string, state: string) {
               </el-form-item>
             </template>
           </template>
-          <p class="hint">{{ t("workflow.timeoutHint") }}</p>
+          <p class="hint">
+            {{
+              t(
+                modelValue.timeout?.action === "supervisor"
+                  ? "workflow.timeoutSupervisorHint"
+                  : "workflow.timeoutHint"
+              )
+            }}
+          </p>
         </el-form>
       </el-tab-pane>
     </el-tabs>
