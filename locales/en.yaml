@@ -1362,6 +1362,19 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  taskForm: "Task form"
+  taskFormHelp: "Choose a version to complete on approval. Each reviewer submits a separate response without changing the main form."
+  taskFormPolicy: "This step cannot be skipped. No response is needed to transfer or return a request."
+  taskFormGrant: "Review other responses in this round"
+  taskFormGrantHint: "By default reviewers see only their own responses. Enable this to let reviewers here read permitted fields in other submissions from the current round."
+  taskFill: "Complete this step"
+  taskHistory: "Submitted task forms"
+  taskRound: "Round {round}"
+  taskPreview: "Field preview"
+  taskOriginal: "Original request"
+  taskBadge: "Form required"
+  taskFormRequired: "Required"
+  taskLocked: "You cannot fill a required field. Contact an administrator or transfer the task."
   target: Approval target
   formTarget: Custom form
   business: Business document

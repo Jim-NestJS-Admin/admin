@@ -6662,6 +6662,10 @@ export type components = {
       /** @description 审批意见（纯文本） */
       comment?: string;
       id: string;
+      /** @description 当前待办的独立办理表单，同意时提交 */
+      taskValues?: {
+        [key: string]: unknown;
+      };
       /** @description 仅当前节点可编辑的表单字段 */
       values?: {
         [key: string]: unknown;
@@ -12519,6 +12523,14 @@ export type components = {
       /** @example crm_customer */
       table: string;
     };
+    TaskFormRecord: {
+      actorName: string;
+      form: components["schemas"]["WorkflowFormView"];
+      nodeName: string;
+      round: number;
+      submittedAt: string;
+      taskId: string;
+    };
     TaskPlanPageBody: {
       /** @description 按等于筛选 */
       eq?: components["schemas"]["TaskPlanPageEq"];
@@ -12790,6 +12802,10 @@ export type components = {
       comment?: string;
       id: string;
       targetUserId: string;
+      /** @description 当前待办的独立办理表单，同意时提交 */
+      taskValues?: {
+        [key: string]: unknown;
+      };
       /** @description 仅当前节点可编辑的表单字段 */
       values?: {
         [key: string]: unknown;
@@ -13122,8 +13138,12 @@ export type components = {
       form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
       progress: components["schemas"]["WorkflowProgressNode"][];
+      taskForm?: components["schemas"]["WorkflowFormView"];
+      taskForms?: components["schemas"]["TaskFormRecord"][];
     };
     WorkflowFormView: {
+      /** @description 当前办理人无权填写必填项，仍可驳回或转交 */
+      blocked?: boolean;
       code: string;
       definitionId: string;
       fields: components["schemas"]["FormFieldDto"][];
@@ -13335,7 +13355,11 @@ export type components = {
       name: string;
       /** @enum {string} */
       rejectTo?: "applicant";
+      /** @description 可查看本轮已提交且有权限的办理表单 */
+      reviewForms?: boolean;
       skipRepeated?: boolean;
+      /** @description 办理表单固定版本编号 */
+      taskFormId?: string;
       timeout?: components["schemas"]["WorkflowTimeout"];
       /** @enum {string} */
       type: "approve" | "copy" | "condition" | "parallel";
@@ -13344,6 +13368,9 @@ export type components = {
       id: string;
       /** @description 从本人待办打开时指定，编辑权限只按此待办计算；不传则只读查看 */
       taskId?: string;
+      taskValues?: {
+        [key: string]: unknown;
+      };
       values: {
         [key: string]: unknown;
       };

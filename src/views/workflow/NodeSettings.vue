@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
+import { api } from "@/api/client";
 import { useI18n } from "vue-i18n";
 import {
   addWorkflowBranch,
@@ -8,6 +9,7 @@ import {
   type Field,
   type Branch
 } from "./model";
+import { taskFormBinding } from "./task-forms";
 import ResourceSelect from "./ResourceSelect.vue";
 import ConditionEditor from "./ConditionEditor.vue";
 const props = defineProps<{
@@ -26,6 +28,32 @@ const emit = defineEmits<{
   "bind-form": [];
   "retry-form": [];
 }>();
+const previewFields = ref<Field[]>([]);
+const formError = ref(false);
+watch(
+  () => props.modelValue.taskFormId,
+  async (id, _, onCleanup) => {
+    previewFields.value = [];
+    formError.value = false;
+    if (!id) return;
+    const c = new AbortController();
+    onCleanup(() => c.abort());
+    try {
+      const { data } = await api.formDefinitionInfo(
+        { body: { id } },
+        { signal: c.signal }
+      );
+      if (!c.signal.aborted) previewFields.value = data.fields ?? [];
+    } catch {
+      if (!c.signal.aborted) formError.value = true;
+    }
+  },
+  { immediate: true }
+);
+function chooseTaskForm(value: string | string[]) {
+  const id = typeof value === "string" ? value : "";
+  set(taskFormBinding(id, props.modelValue.empty));
+}
 const tab = ref<string | number>(props.initialTab);
 const { t } = useI18n();
 function set(change: Partial<Node>) {
@@ -156,6 +184,52 @@ function fieldState(key: string, state: string) {
         </el-form>
       </el-tab-pane>
       <el-tab-pane
+        v-if="modelValue.type === 'approve'"
+        name="taskForm"
+        :label="t('workflow.taskForm')"
+      >
+        <el-form label-position="top" :disabled="readonly">
+          <el-form-item :label="t('workflow.formVersion')">
+            <ResourceSelect
+              :model-value="modelValue.taskFormId ?? ''"
+              kind="forms"
+              :disabled="readonly"
+              @update:model-value="chooseTaskForm"
+            />
+          </el-form-item>
+          <p class="hint">{{ t("workflow.taskFormHelp") }}</p>
+          <template v-if="modelValue.taskFormId">
+            <el-alert
+              v-if="formError"
+              type="warning"
+              :title="t('workflow.boundFormLoadError')"
+              :closable="false"
+            />
+            <section v-else class="task-form-preview">
+              <strong>{{ t("workflow.taskPreview") }}</strong>
+              <div
+                v-for="field in previewFields.filter(item => item.visible)"
+                :key="field.field"
+              >
+                <span>{{ field.title }}</span>
+                <el-text v-if="field.required" size="small" type="primary">{{
+                  t("workflow.taskFormRequired")
+                }}</el-text>
+              </div>
+            </section>
+            <p class="hint">{{ t("workflow.taskFormPolicy") }}</p>
+          </template>
+          <el-divider />
+          <el-form-item :label="t('workflow.taskFormGrant')">
+            <el-switch
+              :model-value="modelValue.reviewForms ?? false"
+              @update:model-value="set({ reviewForms: Boolean($event) })"
+            />
+          </el-form-item>
+          <p class="hint">{{ t("workflow.taskFormGrantHint") }}</p>
+        </el-form>
+      </el-tab-pane>
+      <el-tab-pane
         name="fields"
         :label="
           t(
@@ -259,11 +333,13 @@ function fieldState(key: string, state: string) {
                 v-for="kind in ['stop', 'pass', 'administrator']"
                 :key="kind"
                 :value="kind"
+                :disabled="kind === 'pass' && !!modelValue.taskFormId"
                 :label="t(`workflow.empty.${kind}`)" /></el-select
           ></el-form-item>
           <p class="hint">{{ t("workflow.emptyPolicyHint") }}</p>
           <el-form-item :label="t('workflow.skipRepeated')"
             ><el-switch
+              :disabled="!!modelValue.taskFormId"
               :model-value="modelValue.skipRepeated"
               @update:model-value="set({ skipRepeated: Boolean($event) })"
           /></el-form-item>
@@ -360,6 +436,23 @@ function fieldState(key: string, state: string) {
   </div>
 </template>
 <style scoped>
+.task-form-preview {
+  padding: 14px 16px;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 8px;
+}
+
+.task-form-preview div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--el-text-color-regular);
+  overflow-wrap: anywhere;
+}
+
 .node-settings :deep(.el-select),
 .node-settings :deep(.el-input-number) {
   width: 100%;

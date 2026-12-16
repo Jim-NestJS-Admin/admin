@@ -1362,6 +1362,19 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  taskForm: "办理表单"
+  taskFormHelp: "选择一个表单版本，办理人同意时填写。会签时每人提交一份，内容不会覆盖主单。"
+  taskFormPolicy: "绑定后不能自动跳过此节点。转交和驳回无需填写。"
+  taskFormGrant: "查看本轮其他办理表单"
+  taskFormGrantHint: "默认只能查看本人填写的记录。开启后，本节点审批人还可查看本轮已提交且有权限的字段。"
+  taskFill: "本次需要填写"
+  taskHistory: "办理表单记录"
+  taskRound: "第 {round} 轮"
+  taskPreview: "字段预览"
+  taskOriginal: "申请内容"
+  taskBadge: "需填表"
+  taskFormRequired: "必填"
+  taskLocked: "当前权限无法填写必填字段，请联系管理员或转交。"
   target: 审批对象
   formTarget: 自定义表单
   business: 业务单据

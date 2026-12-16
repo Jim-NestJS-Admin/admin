@@ -31,6 +31,7 @@ import {
   type Document,
   type Task
 } from "./model";
+import { editableAnswers, issueTitle } from "./task-forms";
 import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
 import ContentReference from "../cms/ContentReference.vue";
@@ -49,11 +50,13 @@ const { busy, error, run } = useRequestScope();
 const document = ref<Document>(),
   task = ref<Task>(),
   values = ref<Record<string, unknown>>({}),
+  taskValues = ref<Record<string, unknown>>({}),
   original = ref<Record<string, unknown>>({}),
   patch = ref<Record<string, unknown>>({});
 const currentNodes = computed(() =>
   pendingNodes(document.value?.progress ?? [])
 );
+const expandedForms = ref<string[]>([]);
 const detailTab = ref("form");
 const nodeNames = computed(() => {
   const names = new Map<string, string>();
@@ -91,6 +94,7 @@ const attachments = ref<{ id: string; name: string; uid: number }[]>([]),
   previewing = ref(false),
   previewError = ref("");
 const fieldForm = ref<InstanceType<typeof DocumentFields>>(),
+  taskFields = ref<InstanceType<typeof DocumentFields>>(),
   records = ref<InstanceType<typeof CrudPage>>();
 let previewRequest: AbortController | undefined,
   previewTimer: ReturnType<typeof setTimeout> | undefined;
@@ -248,6 +252,10 @@ async function load() {
     );
     if (signal.aborted) return;
     document.value = r.data;
+    expandedForms.value = (r.data.taskForms ?? [])
+      .filter(item => item.round === r.data.instance.round)
+      .map(item => item.taskId);
+    taskValues.value = {};
     emit("loaded", r.data.form?.name || r.data.instance.name || "");
     values.value = copy(r.data.form?.values ?? {});
     original.value = copy(r.data.form?.values ?? {});
@@ -267,13 +275,20 @@ function change(next: Record<string, unknown>) {
         patch.value[key] = value;
       else delete patch.value[key];
     }
+  schedulePreview();
+}
+function changeTask(next: Record<string, unknown>) {
+  taskValues.value = next;
+  schedulePreview();
+}
+function schedulePreview() {
   previewRequest?.abort();
   clearTimeout(previewTimer);
   previewing.value = true;
   previewTimer = setTimeout(() => void preview(), 300);
 }
 async function preview() {
-  if (!document.value?.form) return;
+  if (!document.value?.form && !document.value?.taskForm) return;
   const c = (previewRequest = new AbortController());
   previewing.value = true;
   previewError.value = "";
@@ -283,12 +298,18 @@ async function preview() {
         body: {
           id: props.instanceId,
           ...(props.taskId ? { taskId: props.taskId } : {}),
-          values: patch.value
+          values: patch.value,
+          ...(document.value.taskForm ? { taskValues: taskValues.value } : {})
         }
       },
       { signal: c.signal }
     );
-    if (!c.signal.aborted && r.data.form) {
+    if (c.signal.aborted) return;
+    if (r.data.taskForm) {
+      taskValues.value = editableAnswers(r.data.taskForm);
+      document.value.taskForm = r.data.taskForm;
+    }
+    if (r.data.form && document.value.form) {
       for (const [key, state] of Object.entries(r.data.form.fieldStates))
         if (
           state === "hidden" &&
@@ -297,7 +318,7 @@ async function preview() {
         ) {
           patch.value[key] = null;
         }
-      document.value = r.data;
+      document.value.form = r.data.form;
       values.value = copy(r.data.form?.values ?? {});
     }
   } catch (e) {
@@ -365,6 +386,14 @@ async function submit(action: Action, targetUserId?: string) {
   activeAction.value = action;
   try {
     if (
+      action === "approve" &&
+      document.value.taskForm &&
+      (document.value.taskForm.blocked || !(await taskFields.value?.validate()))
+    ) {
+      detailTab.value = "form";
+      return;
+    }
+    if (
       (action === "approve" || action === "resubmit") &&
       document.value.form &&
       !(await fieldForm.value?.validate())
@@ -410,7 +439,11 @@ async function executeAction(action: Action, targetUserId?: string) {
     });
     try {
       if (action === "approve") {
-        const body = { ...taskBody, values: patch.value };
+        const body = {
+          ...taskBody,
+          values: patch.value,
+          ...(document.value?.taskForm ? { taskValues: taskValues.value } : {})
+        };
         await api.workflowTaskApprove({ body }, requestConfig(body));
       } else if (action === "reject")
         await api.workflowTaskReject(
@@ -436,7 +469,7 @@ async function executeAction(action: Action, targetUserId?: string) {
     } catch (e) {
       issues.value = issuesFrom(e).map(
         i =>
-          `${document.value?.form?.fields.find(f => i.field === `values.${f.field}` || i.field === `data.${f.field}`)?.title ?? t("workflow.formValues")}：${i.messages.join("；")}`
+          `${issueTitle(document.value, i.field) ?? t("workflow.formValues")}：${i.messages.join("；")}`
       );
       throw e;
     }
@@ -445,6 +478,7 @@ async function executeAction(action: Action, targetUserId?: string) {
 async function canLeave() {
   if (uploading.value || activeAction.value) return false;
   if (
+    Object.keys(taskValues.value).length ||
     Object.keys(patch.value).length ||
     comment.value ||
     attachments.value.length
@@ -472,6 +506,7 @@ function reset() {
   uploadRequests.forEach(c => c.abort());
   document.value = undefined;
   values.value = {};
+  taskValues.value = {};
   patch.value = {};
   attachments.value = [];
   uploads.value = [];
@@ -562,6 +597,36 @@ onBeforeUnmount(() => {
             type="warning"
             :title="t('reference.returned')"
           />
+          <section v-if="document.taskForm" class="task-response">
+            <header>
+              <strong>{{ t("workflow.taskFill") }}</strong>
+              <span
+                >{{ document.taskForm.name }} · v{{
+                  document.taskForm.revision
+                }}</span
+              >
+            </header>
+            <el-alert
+              v-if="document.taskForm.blocked"
+              type="warning"
+              :closable="false"
+              :title="t('workflow.taskLocked')"
+            />
+            <DocumentFields
+              :key="taskId"
+              ref="taskFields"
+              :form="document.taskForm"
+              :model-value="taskValues"
+              :disabled="busy || !canAct"
+              @update:model-value="changeTask"
+            />
+          </section>
+          <h4
+            v-if="document.taskForm && document.form"
+            class="task-section-title"
+          >
+            {{ t("workflow.taskOriginal") }}
+          </h4>
           <ContentReference
             v-if="originalVersion"
             :model-value="originalVersion"
@@ -584,6 +649,34 @@ onBeforeUnmount(() => {
             :disabled="busy || (!canAct && !canResubmit)"
             @update:model-value="change"
           />
+          <section v-if="document.taskForms?.length" class="task-history">
+            <h4 class="task-section-title">
+              {{ t("workflow.taskHistory") }} ({{ document.taskForms.length }})
+            </h4>
+            <el-collapse :key="instanceId" v-model="expandedForms">
+              <el-collapse-item
+                v-for="item in document.taskForms"
+                :key="item.taskId"
+                :name="item.taskId"
+              >
+                <template #title>
+                  <div class="task-entry-head">
+                    <b>{{ item.nodeName }} · {{ item.actorName }}</b>
+                    <span
+                      >{{ t("workflow.taskRound", { round: item.round }) }} ·
+                      {{ item.form.name }} v{{ item.form.revision }} ·
+                      {{ new Date(item.submittedAt).toLocaleString() }}</span
+                    >
+                  </div>
+                </template>
+                <DocumentFields
+                  :form="item.form"
+                  :model-value="item.form.values"
+                  disabled
+                />
+              </el-collapse-item>
+            </el-collapse>
+          </section>
           <section v-if="permittedActions.length" class="action-form">
             <el-form label-position="top" :disabled="busy">
               <el-form-item :label="t('workflow.comment')"
@@ -711,7 +804,11 @@ onBeforeUnmount(() => {
             v-else
             :type="actionStyles[action]"
             :loading="busy && activeAction === action"
-            :disabled="actionsDisabled || Boolean(activeAction)"
+            :disabled="
+              actionsDisabled ||
+              Boolean(activeAction) ||
+              (action === 'approve' && document.taskForm?.blocked)
+            "
             @click="submit(action)"
             >{{ t(`workflow.actions.${action}`) }}</el-button
           >
@@ -826,6 +923,58 @@ onBeforeUnmount(() => {
 .record-detail-text {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.task-response {
+  padding: 14px 16px 0;
+  margin: 0 0 20px;
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-7);
+  border-radius: 8px;
+}
+
+.task-response header,
+.task-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.task-response header {
+  margin-bottom: 12px;
+  color: var(--el-color-primary);
+}
+
+.task-entry-head {
+  flex: 1;
+  padding: 10px 0;
+  margin-right: 10px;
+}
+
+.task-entry-head span,
+.task-response header span {
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+}
+
+.task-history :deep(.el-collapse-item__header) {
+  height: auto;
+  min-height: 48px;
+}
+
+.task-history {
+  margin-bottom: 16px;
+}
+
+.task-section-title {
+  margin: 0 0 12px;
+  font-size: 15px;
 }
 
 .action-form {
