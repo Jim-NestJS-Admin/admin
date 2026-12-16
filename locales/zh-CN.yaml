@@ -1403,6 +1403,18 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  sign: "前置加签"
+  consult: "征询意见"
+  reply: "回复意见"
+  needReply: "请填写回复意见"
+  allowCollaboration: "允许前置加签和征询"
+  collaborationHelp: "每轮限一次。仅限允许转交的单人指定节点，不能编辑主单、绑定或复核办理表单、跳过重复审批或超时转上级。"
+  replyNotice: "请回复意见，原办理人将继续审批。"
+  signNotice: "同意后交回原办理人，驳回将退回申请人。"
+  resumeRejected: "仅补充说明时回到驳回人"
+  resumeHelp: "仅限直线流程，每步指定一位成员、无人时停止、不跳过重复审批、不绑定办理表单。修改主单会从头审批。"
+  resumeRestart: "已修改主单，重提后从第一步审批。"
+  resumeNotice: "仅补充说明会回到驳回人，修改主单将从头审批。"
   useMinimum: "按同意人数通过"
   minimum: "最少同意人数"
   minimumHelp: "人数不足时停止派单。达标后取消剩余待办，此前有人驳回则退回申请人。"

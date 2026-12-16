@@ -1403,6 +1403,18 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  sign: "Request sign-off"
+  consult: "Consult"
+  reply: "Send reply"
+  needReply: "Enter a reply"
+  allowCollaboration: "Allow sign-off and consultation"
+  collaborationHelp: "Once per round. Assign one member and allow transfer. Disable form edits, task forms, prior form review, automatic skipping and escalation."
+  replyNotice: "Reply with your advice. The original reviewer will decide."
+  signNotice: "Signing off returns the task to the original reviewer. Rejecting returns it to the applicant."
+  resumeRejected: "Return to rejecting reviewer for comments only"
+  resumeHelp: "Use a linear flow with one named reviewer per step. Stop on missing reviewers, disable skipping and omit task forms. Form edits restart approval."
+  resumeRestart: "The form has changed. Approval will start over."
+  resumeNotice: "Comments go back to the reviewer who rejected the request. Form edits restart approval."
   useMinimum: "Use an approval threshold"
   minimum: "Minimum approvals"
   minimumHelp: "Insufficient reviewers block assignment. Reaching the threshold cancels remaining tasks. An earlier rejection returns the request."

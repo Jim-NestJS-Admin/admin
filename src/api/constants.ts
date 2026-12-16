@@ -1727,6 +1727,10 @@ export const ENUMS = {
   ],
   "components.schemas.TenantHintResult.properties.mode": ["domain", "code"],
   "components.schemas.TokenResult.properties.tokenType": ["Bearer"],
+  "components.schemas.TransferWorkflowBody.properties.collaboration": [
+    "sign",
+    "consult"
+  ],
   "components.schemas.WorkflowActor.properties.candidateType": [
     "users",
     "roles"
@@ -1800,6 +1804,10 @@ export const ENUMS = {
   "components.schemas.WorkflowDocumentResult.properties.attendanceStatus": [
     "pending",
     "recorded"
+  ],
+  "components.schemas.WorkflowDocumentResult.properties.collaboration": [
+    "sign",
+    "consult"
   ],
   "components.schemas.WorkflowFormView.properties.fieldStates.additionalProperties":
     ["editable", "readonly", "masked", "hidden"],
@@ -1886,6 +1894,10 @@ export const ENUMS = {
     "repeat_pass",
     "reject",
     "transfer",
+    "pre_sign",
+    "consult",
+    "sign_ok",
+    "reply",
     "withdraw",
     "resubmit",
     "urge",
@@ -1906,6 +1918,10 @@ export const ENUMS = {
     "repeat_pass",
     "reject",
     "transfer",
+    "pre_sign",
+    "consult",
+    "sign_ok",
+    "reply",
     "withdraw",
     "resubmit",
     "urge",

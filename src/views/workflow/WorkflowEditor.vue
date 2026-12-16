@@ -110,6 +110,7 @@ async function switchTarget(value: unknown) {
     clearFormSettings(nodes);
     delete designer.value.attendanceDateField;
   }
+  if (value === true) delete designer.value.resumeRejected;
   business.value = value === true;
   issues.value = [];
 }
@@ -543,6 +544,16 @@ onBeforeRouteUpdate(confirmLeave);
                 :value="f.field"
               />
             </el-select>
+          </el-form-item>
+          <el-form-item v-if="!business" :label="t('workflow.resumeRejected')">
+            <el-switch
+              :model-value="designer.resumeRejected ?? false"
+              :disabled="readonly || busy"
+              @update:model-value="
+                designer.resumeRejected = Boolean($event) || undefined
+              "
+            />
+            <p class="hint">{{ t("workflow.resumeHelp") }}</p>
           </el-form-item>
           <el-form-item :label="t('workflow.applicationCategory')">
             <el-input v-model="form.category" maxlength="50" />

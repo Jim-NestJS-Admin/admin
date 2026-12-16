@@ -76,6 +76,8 @@ const operations = {
   approve: "workflowTaskApprove",
   reject: "workflowTaskReject",
   transfer: "workflowTaskTransfer",
+  sign: "workflowTaskTransfer",
+  consult: "workflowTaskTransfer",
   resubmit: "workflowInstanceResubmit",
   withdraw: "workflowInstanceWithdraw",
   urge: "workflowInstanceUrge"
@@ -150,7 +152,9 @@ const canResubmit = computed(
 const permittedActions = computed(() => {
   const available: Action[] = [];
   if (canAct.value) {
-    available.push("approve", "reject");
+    available.push("approve");
+    if (document.value?.collaboration !== "consult") available.push("reject");
+    if (document.value?.allowCollaboration) available.push("sign", "consult");
     if (document.value?.allowTransfer !== false) available.push("transfer");
   }
   if (canResubmit.value) available.push("resubmit");
@@ -387,8 +391,14 @@ async function download(recordId: string, fileId: string, index: number) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
-function transfer(value: string | string[]) {
-  if (typeof value === "string" && value) void submit("transfer", value);
+function label(action: Action) {
+  if (action === "approve" && document.value?.collaboration === "consult")
+    return t("workflow.reply");
+  if (action === "sign" || action === "consult") return t("workflow." + action);
+  return t("workflow.actions." + action);
+}
+function transfer(action: Action, value: string | string[]) {
+  if (typeof value === "string" && value) void submit(action, value);
 }
 async function submit(action: Action, targetUserId?: string) {
   if (
@@ -396,12 +406,12 @@ async function submit(action: Action, targetUserId?: string) {
     actionsDisabled.value ||
     activeAction.value ||
     !permittedActions.value.includes(action) ||
-    (action === "transfer" && !targetUserId)
+    (["transfer", "sign", "consult"].includes(action) && !targetUserId)
   )
     return;
   if (
-    action === "reject" &&
-    document.value.requireRejectComment &&
+    ((action === "approve" && document.value.collaboration === "consult") ||
+      (action === "reject" && document.value.requireRejectComment)) &&
     !comment.value.trim()
   ) {
     detailTab.value = "form";
@@ -428,12 +438,12 @@ async function submit(action: Action, targetUserId?: string) {
       detailTab.value = "form";
       return;
     }
-    if (action !== "transfer") {
-      const label = t(`workflow.actions.${action}`);
+    if (!["transfer", "sign", "consult"].includes(action)) {
+      const caption = label(action);
       try {
         await ElMessageBox.confirm(
-          t("workflow.actionConfirm", { action: label }),
-          label,
+          t("workflow.actionConfirm", { action: caption }),
+          caption,
           { type: "warning" }
         );
       } catch {
@@ -477,8 +487,15 @@ async function executeAction(action: Action, targetUserId?: string) {
           { body: taskBody },
           requestConfig(taskBody)
         );
-      else if (action === "transfer" && targetUserId) {
-        const body = { ...taskBody, targetUserId };
+      else if (
+        (action === "transfer" || action === "sign" || action === "consult") &&
+        targetUserId
+      ) {
+        const body = {
+          ...taskBody,
+          targetUserId,
+          collaboration: action === "transfer" ? undefined : action
+        };
         await api.workflowTaskTransfer({ body }, requestConfig(body));
       } else if (action === "withdraw")
         await api.workflowInstanceWithdraw({ body: base }, requestConfig(base));
@@ -643,6 +660,30 @@ onBeforeUnmount(() => {
             }}</el-tag
           >
           <el-alert
+            v-if="document.collaboration"
+            :title="
+              t(
+                document.collaboration === 'consult'
+                  ? 'workflow.replyNotice'
+                  : 'workflow.signNotice'
+              )
+            "
+            type="info"
+            :closable="false"
+          />
+          <el-alert
+            v-if="canResubmit && document.resumeRejected"
+            :closable="false"
+            type="info"
+            :title="
+              t(
+                Object.keys(patch).length
+                  ? 'workflow.resumeRestart'
+                  : 'workflow.resumeNotice'
+              )
+            "
+          />
+          <el-alert
             v-if="cmsReview && document.instance.status === 'returned'"
             :closable="false"
             type="warning"
@@ -770,7 +811,11 @@ onBeforeUnmount(() => {
                 "
                 :error="
                   missingComment && !comment.trim()
-                    ? t('workflow.rejectReason')
+                    ? t(
+                        document.collaboration === 'consult'
+                          ? 'workflow.needReply'
+                          : 'workflow.rejectReason'
+                      )
                     : ''
                 "
                 ><el-input
@@ -875,22 +920,24 @@ onBeforeUnmount(() => {
       <div class="document-actions">
         <template v-for="action in permittedActions" :key="action">
           <MemberPicker
-            v-if="action === 'transfer'"
+            v-if="
+              action === 'transfer' || action === 'sign' || action === 'consult'
+            "
             class="document-transfer"
             :source="workflowMemberDirectory"
             :disabled="actionsDisabled || Boolean(activeAction)"
-            :confirm-label="t('workflow.actions.transfer')"
+            :confirm-label="label(action)"
             required
             show-avatars
-            @update:model-value="transfer"
+            @update:model-value="transfer(action, $event)"
           >
             <template #trigger="{ open, disabled }">
               <el-button
                 :disabled="disabled"
-                :loading="busy && activeAction === 'transfer'"
+                :loading="busy && activeAction === action"
                 aria-haspopup="dialog"
                 @click="open"
-                >{{ t("workflow.actions.transfer") }}</el-button
+                >{{ label(action) }}</el-button
               >
             </template>
           </MemberPicker>
@@ -905,7 +952,7 @@ onBeforeUnmount(() => {
                 (document.taskForm?.blocked || document.form?.blocked))
             "
             @click="submit(action)"
-            >{{ t(`workflow.actions.${action}`) }}</el-button
+            >{{ label(action) }}</el-button
           >
         </template>
       </div>

@@ -12994,6 +12994,8 @@ export type components = {
     };
     TransferWorkflowBody: {
       attachmentIds?: string[];
+      /** @enum {string} */
+      collaboration?: "sign" | "consult";
       /** @description 审批意见（纯文本） */
       comment?: string;
       id: string;
@@ -13296,6 +13298,7 @@ export type components = {
       attendanceDateField?: string;
       /** @description 安全流程节点树，结构见docs/contracts/workflow.md；不接收BPMN或脚本 */
       nodes: components["schemas"]["WorkflowNode"][];
+      resumeRejected?: boolean;
       /** @enum {number} */
       schemaVersion: 1;
     };
@@ -13338,6 +13341,7 @@ export type components = {
       taskId?: string;
     };
     WorkflowDocumentResult: {
+      allowCollaboration?: boolean;
       allowTransfer?: boolean;
       /** @enum {string} */
       attendanceStatus?: "pending" | "recorded";
@@ -13345,10 +13349,13 @@ export type components = {
         [key: string]: string;
       };
       businessVersionId?: string;
+      /** @enum {string} */
+      collaboration?: "sign" | "consult";
       form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
       progress: components["schemas"]["WorkflowProgressNode"][];
       requireRejectComment?: boolean;
+      resumeRejected?: boolean;
       taskForm?: components["schemas"]["WorkflowFormView"];
       taskForms?: components["schemas"]["TaskFormRecord"][];
     };
@@ -13554,6 +13561,7 @@ export type components = {
     };
     WorkflowNode: {
       actor?: components["schemas"]["WorkflowActor"];
+      allowCollaboration?: boolean;
       allowTransfer?: boolean;
       branches?: components["schemas"]["WorkflowBranch"][];
       /** @enum {string} */
@@ -13654,6 +13662,10 @@ export type components = {
         | "repeat_pass"
         | "reject"
         | "transfer"
+        | "pre_sign"
+        | "consult"
+        | "sign_ok"
+        | "reply"
         | "withdraw"
         | "resubmit"
         | "urge"
@@ -13702,6 +13714,10 @@ export type components = {
         | "repeat_pass"
         | "reject"
         | "transfer"
+        | "pre_sign"
+        | "consult"
+        | "sign_ok"
+        | "reply"
         | "withdraw"
         | "resubmit"
         | "urge"

@@ -446,6 +446,19 @@ function fieldState(key: string, state: string) {
         :label="t('workflow.advancedSettings')"
       >
         <el-form label-position="top" :disabled="readonly">
+          <template v-if="!business">
+            <el-form-item :label="t('workflow.allowCollaboration')">
+              <el-switch
+                :model-value="!!modelValue.allowCollaboration"
+                @update:model-value="
+                  set({ allowCollaboration: Boolean($event) || undefined })
+                "
+              />
+            </el-form-item>
+            <p v-if="modelValue.allowCollaboration" class="hint">
+              {{ t("workflow.collaborationHelp") }}
+            </p>
+          </template>
           <el-form-item :label="t('workflow.allowTransfer')"
             ><el-switch
               :model-value="modelValue.allowTransfer !== false"
