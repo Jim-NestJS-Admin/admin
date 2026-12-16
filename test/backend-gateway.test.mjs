@@ -129,6 +129,33 @@ test("正式生成客户端的认证适配与会话边界", async t => {
         user.clearSession(false);
       }
     );
+    await t.test("登录策略缺失或格式错误时不能回退到普通登录", async () => {
+      const hint = data =>
+        createBackendGateway(() => "", {
+          async request() {
+            return { data: { code: 1000, data } };
+          }
+        }).tenantHint();
+      for (const data of [
+        null,
+        { mode: "other", rememberDays: [] },
+        { mode: "code", rememberDays: [], secondFactor: "false" },
+        { mode: "domain", rememberDays: [] },
+        {
+          mode: "domain",
+          rememberDays: [],
+          tenant: { code: " ", name: "站点" }
+        }
+      ])
+        await assert.rejects(hint(data));
+      const bound = {
+        mode: "domain",
+        rememberDays: [1],
+        secondFactor: true,
+        tenant: { code: "fixture", name: "站点" }
+      };
+      assert.deepEqual(await hint(bound), bound);
+    });
     await t.test("二次验证提示与动态码只用于登录请求", async () => {
       secondFactor = true;
       try {

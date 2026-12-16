@@ -250,6 +250,8 @@ admin:
   serviceUnavailable: 服务暂不可用，请稍后再试
   requestCanceled: 请求已取消
   verificationUnavailable: 暂时无法加载验证，请稍后再试
+  loginSettingsFailed: 登录设置加载失败，请重试
+  factorLoginRequired: 请使用账号、密码和动态安全码登录
   secondCode: 请输入动态安全码
   verificationRequired: 请填写验证码
   captcha: 验证码
