@@ -122,6 +122,18 @@ export function previewRules(
         rule.hidden = !field.visible;
         rule.display = field.visible;
         rule.$required = field.generated ? false : field.required;
+        if (
+          field.component === "attachments" ||
+          field.component === "detailTable"
+        ) {
+          rule.props = {
+            disabled: Boolean((rule.props as { disabled?: boolean })?.disabled),
+            max: field.validation.max,
+            ...(field.columns
+              ? { columns: field.columns }
+              : { title: field.title })
+          };
+        }
         if (field.reference === "cms/content") {
           rule.type = "CmsReference";
           rule.props = {

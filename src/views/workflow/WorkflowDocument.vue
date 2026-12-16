@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, onBeforeUnmount } from "vue";
+import { formUploads } from "../form/uploads";
+import { computed, ref, onBeforeUnmount, provide } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   ElDrawer,
@@ -93,6 +94,7 @@ const attachments = ref<{ id: string; name: string; uid: number }[]>([]),
   issues = ref<string[]>([]),
   previewing = ref(false),
   previewError = ref("");
+provide(formUploads, uploading);
 const fieldForm = ref<InstanceType<typeof DocumentFields>>(),
   taskFields = ref<InstanceType<typeof DocumentFields>>(),
   records = ref<InstanceType<typeof CrudPage>>();
@@ -645,6 +647,8 @@ onBeforeUnmount(() => {
             v-if="document.form"
             ref="fieldForm"
             :form="document.form"
+            :instance-id="instanceId"
+            :task-id="taskId"
             :model-value="values"
             :disabled="busy || (!canAct && !canResubmit)"
             @update:model-value="change"
@@ -671,6 +675,9 @@ onBeforeUnmount(() => {
                 </template>
                 <DocumentFields
                   :form="item.form"
+                  :instance-id="instanceId"
+                  :entry-id="item.form.id"
+                  :task-id="taskId"
                   :model-value="item.form.values"
                   disabled
                 />

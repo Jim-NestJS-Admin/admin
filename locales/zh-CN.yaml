@@ -902,6 +902,8 @@ forms:
     select: 下拉选择
     radio: 单选
     checkbox: 多选
+    attachments: 附件上传
+    detailTable: 明细表格
     datePicker: 日期
   inputTypes:
     text: 单行文本
@@ -2009,3 +2011,27 @@ mcp:
   delegationWarning: 仅租户管理员可配置。免确认精确绑定应用、服务账号、组织和权限码；不增加业务权限，执行后留审计和站内提醒。留空权限只修改审批人。
   exemptPermission: 免确认操作
   exemptEnabled: 免除人工确认
+
+approvalFields:
+  item: "商品"
+  column: "添加列"
+  columns: "明细列"
+  text: "文本"
+  number: "数值"
+  quantity: "数量"
+  price: "单价"
+  max: "数量上限"
+  remove: "移除"
+  subtotal: "小计"
+  add: "新增明细"
+  total: "合计"
+  cell: "第 {row} 行 · {column}"
+  invalid: "第 {row} 行 · 请检查「{column}」的值"
+  empty: "暂无明细"
+  limit: "PNG、JPG、WebP、PDF，单个文件不超过 10 MB"
+  denied: "当前账号无上传权限"
+  failed: "上传失败，请检查文件类型或重新上传"
+  unavailable: "附件不可用或无权查看"
+  wait: "请等待附件上传完成"
+  preview: "预览"
+  download: "下载"

@@ -2,12 +2,18 @@
 import { computed, ref } from "vue";
 import type { FormInstance } from "element-plus";
 import { useI18n } from "vue-i18n";
+import FormAttachments from "../form/FormAttachments.vue";
+import DetailTable from "../form/DetailTable.vue";
+import { lineIssue, type Line } from "../form/detail";
 import ContentReference from "../cms/ContentReference.vue";
 import { type Document, type Field, text } from "./model";
 const props = defineProps<{
   form: NonNullable<Document["form"]>;
   modelValue: Record<string, unknown>;
   disabled?: boolean;
+  instanceId?: string;
+  taskId?: string;
+  entryId?: string;
 }>();
 const emit = defineEmits<{
   "update:modelValue": [values: Record<string, unknown>];
@@ -39,7 +45,17 @@ const visibleFields = computed(() =>
 );
 defineExpose({
   editable,
-  validate: () => formRef.value?.validate().catch(() => false)
+  validate: async () =>
+    (await formRef.value?.validate().catch(() => false)) &&
+    visibleFields.value.every(f => {
+      const rows = props.modelValue[f.field];
+      return (
+        props.form.fieldStates[f.field] !== "editable" ||
+        !f.columns ||
+        !Array.isArray(rows) ||
+        !lineIssue(rows as Line[], f.columns)
+      );
+    })
 });
 </script>
 <template>
@@ -67,8 +83,36 @@ defineExpose({
       "
       :required="field.required && form.fieldStates[field.field] === 'editable'"
     >
-      <ContentReference
+      <FormAttachments
         v-if="
+          field.component === 'attachments' &&
+          form.fieldStates[field.field] !== 'masked'
+        "
+        :model-value="modelValue[field.field] as string[]"
+        :max="field.validation.max"
+        :title="field.title"
+        :instance-id="instanceId"
+        :task-id="taskId"
+        :entry-id="entryId"
+        :field-key="field.field"
+        :readonly="form.fieldStates[field.field] !== 'editable'"
+        :disabled="disabled"
+        @update:model-value="set(field.field, $event)"
+      />
+      <DetailTable
+        v-else-if="
+          field.component === 'detailTable' &&
+          form.fieldStates[field.field] !== 'masked'
+        "
+        :model-value="modelValue[field.field] as Line[]"
+        :columns="field.columns"
+        :max="field.validation.max"
+        :readonly="form.fieldStates[field.field] !== 'editable'"
+        :disabled="disabled"
+        @update:model-value="set(field.field, $event)"
+      />
+      <ContentReference
+        v-else-if="
           field.reference === 'cms/content' &&
           form.fieldStates[field.field] !== 'masked'
         "

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   computed,
+  provide,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -14,11 +15,16 @@ import formCreate, {
   type Options,
   type Rule as FcRule
 } from "@form-create/element-ui";
+import FormAttachments from "./FormAttachments.vue";
+import DetailTable from "./DetailTable.vue";
+import { lineIssue, type Line } from "./detail";
+import { formUploads } from "./uploads";
 import ContentReference from "../cms/ContentReference.vue";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
 import {
+  effectiveFields,
   cleanPreviewValues,
   copy,
   fingerprint,
@@ -45,6 +51,33 @@ const { t } = useI18n();
 let mutationIntent = "",
   mutationKey = "";
 formCreate.component("CmsReference", ContentReference);
+formCreate.component("attachments", FormAttachments);
+formCreate.component("detailTable", DetailTable);
+const uploading = ref(0);
+provide(formUploads, uploading);
+function ready() {
+  if (uploading.value) {
+    error.value = "approvalFields.wait";
+    return false;
+  }
+  for (const field of effectiveFields(
+    props.fields,
+    props.designer.linkages ?? [],
+    values.value
+  )) {
+    const rows = values.value[field.field];
+    if (
+      field.visible &&
+      field.columns &&
+      Array.isArray(rows) &&
+      lineIssue(rows as Line[], field.columns)
+    ) {
+      error.value = "autoCodes.correctFields";
+      return false;
+    }
+  }
+  return true;
+}
 const FormCreate = formCreate.$form();
 const formApi = shallowRef<Api>();
 const values = ref<Record<string, unknown>>({}),
@@ -117,7 +150,7 @@ watch(
 );
 watch(formApi, applyEffects);
 async function validate() {
-  if (!props.definitionId || busy.value) return;
+  if (!props.definitionId || busy.value || !ready()) return;
   request?.abort();
   const current = (request = new AbortController());
   busy.value = true;
@@ -178,6 +211,10 @@ async function validate() {
 }
 onBeforeUnmount(() => request?.abort());
 async function applicationValues(validateFields: boolean) {
+  if (uploading.value || (validateFields && !ready())) {
+    if (uploading.value) error.value = "approvalFields.wait";
+    return;
+  }
   if (
     validateFields &&
     formApi.value &&
