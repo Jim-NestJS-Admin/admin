@@ -347,3 +347,30 @@ export function fitColumnWidths(minimums, available) {
 export function canPinColumns(width, selection, actions, pinned) {
   return width >= 520 && width - (selection ? 48 : 0) - actions - pinned >= 160;
 }
+
+/** 没设列宽时的最小宽度：按类型给一个够用的值，表格有空余时再按比例撑开 */
+const TYPE_WIDTH = {
+  boolean: 80,
+  number: 90,
+  date: 110,
+  datetime: 160,
+  reference: 140,
+  json: 160
+};
+export function autoWidth(column) {
+  const base = TYPE_WIDTH[column.type] ?? 100;
+  const title =
+    Array.from(String(column.label ?? "")).reduce(
+      (sum, char) => sum + (/^[A-Za-z0-9 _-]$/.test(char) ? 8 : 14),
+      0
+    ) + (column.sortable ? 52 : 32);
+  return Math.max(base, title);
+}
+
+/** 操作列由普通表格与虚拟表格共同使用，业务插槽仍由调用方约定宽度。 */
+export function rowActionLayout(compact, count, customWidth, english) {
+  if (customWidth !== undefined) return { width: customWidth, menu: false };
+  if (!count) return { width: 0, menu: false };
+  if (compact && count > 1) return { width: english ? 112 : 92, menu: true };
+  return { width: Math.max(90, count * (english ? 78 : 66) + 14), menu: false };
+}

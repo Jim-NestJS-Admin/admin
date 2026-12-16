@@ -60,6 +60,8 @@ import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
   canPinColumns,
+  autoWidth,
+  rowActionLayout,
   cellText,
   columnChoices,
   defaultCell,
@@ -577,21 +579,6 @@ function columnAlign(column) {
     ? "center"
     : "left";
 }
-/** 没设列宽时的最小宽度：按类型给一个够用的值，表格有空余时再按比例撑开 */
-const TYPE_WIDTH = {
-  boolean: 80,
-  number: 90,
-  date: 110,
-  datetime: 160,
-  reference: 140,
-  json: 160
-};
-function autoWidth(column) {
-  const base = TYPE_WIDTH[column.type] ?? 100;
-  const title =
-    [...String(column.label ?? "")].length * 14 + (column.sortable ? 52 : 32);
-  return Math.max(base, title);
-}
 function allowedAction(
   action: "info" | "update" | "remove" | "restore" | "purge"
 ) {
@@ -653,13 +640,17 @@ const virtualColumns = computed(() => [
       ]
     : [])
 ]);
-/** 保留专用插槽的宽度约定，默认操作按当前可用按钮数留位。 */
-const actionWidth = computed(() => {
-  if (!showActions.value) return 0;
-  if (customActions) return props.rowActionsWidth ?? 300;
-  const perAction = locale.value.startsWith("en") ? 78 : 66;
-  return Math.max(90, actionCount.value * perAction + 14);
-});
+const actionLayout = computed(() =>
+  rowActionLayout(
+    compact.value,
+    actionCount.value,
+    customActions ? (props.rowActionsWidth ?? 300) : undefined,
+    locale.value.startsWith("en")
+  )
+);
+const actionWidth = computed(() =>
+  showActions.value ? actionLayout.value.width : 0
+);
 const pinColumns = computed(() =>
   canPinColumns(
     tableWidth.value,
@@ -790,7 +781,55 @@ defineExpose({
       <span v-else class="crud-muted">{{ display(row, column) }}</span>
     </DefineListCell>
     <DefineRowActions v-slot="{ row }">
+      <el-dropdown
+        v-if="
+          actionLayout.menu &&
+          (allowedAction('info') || canMutate?.(row) !== false)
+        "
+        :key="String(row.id)"
+        trigger="click"
+        placement="bottom-end"
+        :disabled="saving"
+      >
+        <el-button
+          link
+          type="primary"
+          :disabled="saving"
+          :size="choices.density"
+          @click.stop
+          >{{ t("crud.actions")
+          }}<component :is="ArrowDownIcon" class="crud-caret"
+        /></el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-if="allowedAction('info')"
+              :icon="useRenderIcon(ViewIcon)"
+              :disabled="saving"
+              @click="view.edit(row, true)"
+              >{{ t("crud.info") }}</el-dropdown-item
+            >
+            <el-dropdown-item
+              v-if="allowedAction('update') && canMutate?.(row) !== false"
+              :icon="useRenderIcon(EditIcon)"
+              :disabled="saving"
+              @click="view.edit(row)"
+              >{{ t("crud.edit") }}</el-dropdown-item
+            >
+            <el-dropdown-item
+              v-if="canRemove && canMutate?.(row) !== false"
+              :icon="useRenderIcon(DeleteIcon)"
+              :disabled="saving"
+              @click="confirmRemove([String(row.id)])"
+              ><span class="crud-danger-action">{{
+                t("crud.remove")
+              }}</span></el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <slot
+        v-else-if="!actionLayout.menu"
         name="row-actions"
         :row="row"
         :disabled="saving"
@@ -1872,6 +1911,10 @@ defineExpose({
   width: 14px;
   height: 14px;
   margin-left: 4px;
+}
+
+.crud-danger-action {
+  color: var(--el-color-danger);
 }
 
 .crud-main.is-compact .crud-keyword-form {
