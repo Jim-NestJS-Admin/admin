@@ -2146,6 +2146,8 @@ approvalFields:
   download: "Download"
 
 runtimeMonitor:
+  failed: "Could not load the snapshot. Select Refresh to try again."
+  cleared: "Your session changed. Select Refresh to get a new snapshot."
   title: "Runtime monitor"
   note: "This snapshot covers the instance serving your request. Refresh to sample again."
   duration: "{hours}h {minutes}m {seconds}s"

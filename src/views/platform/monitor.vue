@@ -1,18 +1,54 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, onBeforeUnmount, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
+import { permission } from "@/platform/system/resources";
+import { useUserStoreHook } from "@/store/modules/user";
+import { hasPerms } from "@/utils/auth";
+import { RequestFailure } from "@/utils/http";
+import { onSessionReset } from "@/platform/lifecycle";
 import type { components } from "@/api/schema";
 import { useRequestScope } from "../workflow/model";
 import Refresh from "~icons/ri/refresh-line";
 const { t, locale } = useI18n();
-const { busy, error, run } = useRequestScope();
+const user = useUserStoreHook();
+const allowed = computed(
+  () =>
+    user.tenant?.platform === true &&
+    hasPerms(permission("platformMonitorInfo"))
+);
+const { busy, error, run, reset } = useRequestScope();
 const data = ref<components["schemas"]["RuntimeSnapshot"]>();
 const dependencies = ["database", "redis"] as const;
+// 会话切换时即使页面被缓存，也不沿用上一身份的运行快照。
+onBeforeUnmount(
+  onSessionReset(() => {
+    data.value = undefined;
+  })
+);
+watch(
+  [allowed, () => user.userId, () => user.organizationId],
+  () => {
+    reset();
+    data.value = undefined;
+  },
+  { flush: "sync" }
+);
 function refresh() {
+  if (!allowed.value) return;
   return run(async signal => {
-    const response = await api.platformMonitorInfo({}, { signal });
-    if (!signal.aborted) data.value = response.data;
+    data.value = undefined;
+    try {
+      const response = await api.platformMonitorInfo({}, { signal });
+      if (!signal.aborted) data.value = response.data;
+    } catch (reason) {
+      throw new Error(
+        reason instanceof RequestFailure && reason.failure.status === 403
+          ? "pageStatus.denied"
+          : "runtimeMonitor.failed",
+        { cause: reason }
+      );
+    }
   });
 }
 onMounted(refresh);
@@ -39,12 +75,33 @@ const runtime = computed(() => {
         <h2>{{ t("runtimeMonitor.title") }}</h2>
         <p>{{ t("runtimeMonitor.note") }}</p>
       </div>
-      <el-button :loading="busy" :icon="Refresh" @click="refresh">{{
-        t("runtimeMonitor.refresh")
-      }}</el-button>
+      <el-button
+        v-if="allowed"
+        :loading="busy"
+        :icon="Refresh"
+        @click="refresh"
+        >{{ t("runtimeMonitor.refresh") }}</el-button
+      >
     </header>
-    <el-alert v-if="error" type="error" :title="error" :closable="false" />
-    <el-skeleton v-else-if="!data" :rows="3" animated />
+    <el-alert
+      v-if="!allowed"
+      type="warning"
+      :title="t('pageStatus.denied')"
+      :closable="false"
+    />
+    <el-alert
+      v-else-if="error"
+      type="error"
+      :title="t(error)"
+      :closable="false"
+    />
+    <el-skeleton v-else-if="busy" :rows="3" animated />
+    <el-alert
+      v-else-if="!data"
+      type="info"
+      :title="t('runtimeMonitor.cleared')"
+      :closable="false"
+    />
     <template v-else>
       <dl class="metrics">
         <div>
