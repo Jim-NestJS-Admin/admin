@@ -2126,3 +2126,18 @@ approvalFields:
   wait: "请等待附件上传完成"
   preview: "预览"
   download: "下载"
+
+runtimeMonitor:
+  title: "运行监控"
+  note: "只显示本次请求所在的后端实例，点击刷新重新采样。"
+  duration: "{hours} 小时 {minutes} 分 {seconds} 秒"
+  refresh: "刷新"
+  uptime: "进程运行时长"
+  rss: "常驻内存"
+  heap: "堆内存 · 已用 / 已分配"
+  dependencies: "依赖服务"
+  database: "数据库"
+  redis: "Redis"
+  healthy: "正常"
+  unavailable: "检查失败"
+  sample: "采样时间 {time} · 检查耗时 {duration} 毫秒"

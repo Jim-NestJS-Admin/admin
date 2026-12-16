@@ -2198,6 +2198,17 @@ export function createApiClient(
         config
       );
     },
+    platformMonitorInfo(
+      input: OperationInput<"platformMonitorInfo"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformMonitorInfo">>(
+        "get",
+        interpolate("/admin/platform/monitor/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     platformPackageAdd(
       input: OperationInput<"platformPackageAdd"> & {
         body: OperationBody<"platformPackageAdd">;

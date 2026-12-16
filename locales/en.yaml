@@ -2126,3 +2126,18 @@ approvalFields:
   wait: "Wait for uploads to finish"
   preview: "Preview"
   download: "Download"
+
+runtimeMonitor:
+  title: "Runtime monitor"
+  note: "This snapshot covers the instance serving your request. Refresh to sample again."
+  duration: "{hours}h {minutes}m {seconds}s"
+  refresh: "Refresh"
+  uptime: "Process uptime"
+  rss: "Resident memory"
+  heap: "Heap · used / allocated"
+  dependencies: "Dependencies"
+  database: "Database"
+  redis: "Redis"
+  healthy: "Healthy"
+  unavailable: "Check failed"
+  sample: "Sampled {time} · Checked in {duration} ms"

@@ -24,6 +24,7 @@ export const navigationViews = new Map<string, () => Promise<unknown>>([
   ["task/plan", () => import("@/views/task/plan.vue")],
   ["task/run", () => import("@/views/task/run.vue")],
   ["task/queue", () => import("@/views/task/queue.vue")],
+  ["platform/monitor", () => import("@/views/platform/monitor.vue")],
   ["platform/realtime", () => import("@/views/platform/realtime.vue")],
   ["integration/app", () => import("@/views/integration/app.vue")],
   ["order/test", () => import("@/views/order/test/index.vue")],

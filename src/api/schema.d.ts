@@ -2902,6 +2902,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/platform/monitor/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看当前服务进程与依赖健康状态 */
+    get: operations["platformMonitorInfo"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/platform/package/add": {
     parameters: {
       query?: never;
@@ -10349,6 +10366,16 @@ export type components = {
     RevokeDevice: {
       id: string;
       sessionId: string;
+    };
+    RuntimeSnapshot: {
+      database: boolean;
+      elapsedMs: number;
+      heapTotalBytes: number;
+      heapUsedBytes: number;
+      redis: boolean;
+      rssBytes: number;
+      sampledAt: string;
+      uptimeSeconds: number;
     };
     SaveBody: {
       /** @description 生成配置（契约 codegen.md 第 2 节） */
@@ -20342,6 +20369,31 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  platformMonitorInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["RuntimeSnapshot"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };
