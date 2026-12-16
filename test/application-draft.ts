@@ -14,12 +14,15 @@ import { i18n } from "@/plugins/i18n";
 
 import { useUserStoreHook } from "@/store/modules/user";
 import { api } from "@/api/client";
+import { RequestFailure } from "@/utils/http";
 import { permission } from "@/platform/system/resources";
 import { resetSessionViews } from "@/platform/lifecycle";
 import StartApplication from "@/views/workflow/StartApplication.vue";
 import { setup } from "./approval-fixture";
 
-const english = new URLSearchParams(location.search).get("lang") === "en";
+const params = new URLSearchParams(location.search);
+const english = params.get("lang") === "en";
+const legacy = params.get("legacy");
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
@@ -66,7 +69,7 @@ const draft = {
   id: "52",
   definitionId: "29",
   version: 3,
-  selections: { panel: ["1", "4"] },
+  selections: { panel: legacy ? ["1", "1"] : ["1", "4"] },
   values: { reason: "Draft note" }
 };
 const record =
@@ -85,7 +88,18 @@ Object.assign(api, {
   async workflowInstanceDraftInfo() {
     return { data: structuredClone(draft) };
   },
-  async workflowDefinitionAvailable() {
+  async workflowDefinitionAvailable({
+    body
+  }: {
+    body: { selections?: { panel?: string[] } };
+  }) {
+    if (legacy && body.selections?.panel?.join() === "1,1")
+      throw new RequestFailure({
+        status: Number(legacy),
+        code: null,
+        message: "crud.recordUnavailable",
+        data: null
+      });
     const state = mode.value;
     if (state === "error") throw Error("crud.requestFailed");
     if (state === "hold")

@@ -10,6 +10,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import { api } from "@/api/client";
+import { RequestFailure } from "@/utils/http";
 import { onSessionReset } from "@/platform/lifecycle";
 import { permission } from "@/platform/system/resources";
 import { useUserStoreHook } from "@/store/modules/user";
@@ -39,6 +40,7 @@ const user = useUserStoreHook();
 const allowed = computed(() =>
   user.permissions.includes(permission("workflowInstanceStartApplication"))
 );
+const reselect = ref(false);
 const changedNodes = ref(new Set<string>());
 const canStart = computed(
   () =>
@@ -55,6 +57,7 @@ function clear() {
   initialValues.value = {};
   selections.value = {};
   changedNodes.value.clear();
+  reselect.value = false;
 }
 function invalidate() {
   clear();
@@ -96,6 +99,18 @@ function insufficient(node: Schema["WorkflowSelection"]) {
   return node.candidates && node.candidates.length < (node.minApprovals ?? 1);
 }
 
+async function available(
+  id: string,
+  signal: AbortSignal,
+  selected?: Record<string, string[]>
+) {
+  const { data } = await api.workflowDefinitionAvailable(
+    { body: { id, keyword: "", page: 1, size: 1, selections: selected } },
+    { signal }
+  );
+  return data.list[0];
+}
+
 watch(
   () => [route.name, route.params.id],
   async ([name, id]) => {
@@ -118,25 +133,28 @@ watch(
               .data
           : undefined;
       if (signal.aborted) return;
-      const { data } = await api.workflowDefinitionAvailable(
-        {
-          body: {
-            id: existing?.definitionId ?? id,
-            keyword: "",
-            page: 1,
-            size: 1,
-            selections: existing?.selections
-          }
-        },
-        { signal }
-      );
+      const definitionId = existing?.definitionId ?? id;
+      let saved = existing?.selections;
+      const row = await available(definitionId, signal, saved).catch(reason => {
+        // 老草稿可能存有不符合预览约束的选人数据。只重试读取，不改写草稿。
+        if (
+          signal.aborted ||
+          !(reason instanceof RequestFailure) ||
+          reason.failure.status !== 400 ||
+          !saved ||
+          !Object.keys(saved).length
+        )
+          throw reason;
+        saved = undefined;
+        return available(definitionId, signal);
+      });
       if (signal.aborted) return;
-      const row = data.list[0];
       if (!row?.form?.fields || !row.form.designer)
         throw Error(t("workflow.unavailableChoice"));
       draft.value = existing;
       initialValues.value = existing?.values ?? {};
-      reconcile(row.selections, existing?.selections ?? {});
+      reselect.value = !!existing?.selections && !saved;
+      reconcile(row.selections, saved ?? {});
       definition.value = row;
     });
   },
@@ -169,20 +187,8 @@ function refreshPreview() {
   if (!current || !allowed.value || busy.value) return;
   graphRequest.reset();
   void graphRequest.run(async signal => {
-    const { data } = await api.workflowDefinitionAvailable(
-      {
-        body: {
-          id: current.id,
-          keyword: "",
-          page: 1,
-          size: 1,
-          selections: copy(selections.value)
-        }
-      },
-      { signal }
-    );
+    const updated = await available(current.id, signal, copy(selections.value));
     if (signal.aborted || definition.value !== current) return;
-    const updated = data.list[0];
     if (
       !updated ||
       updated.id !== current.id ||
@@ -231,6 +237,7 @@ async function submit(action: "draft" | "start") {
       const { data } = await api.workflowInstanceDraftSave({ body }, config);
       if (signal.aborted) return;
       draft.value = data;
+      reselect.value = false;
       ElMessage.success(t("workflow.applicationDraftSaved"));
       await router.replace({
         name: "WorkflowApplicationDraft",
@@ -280,6 +287,12 @@ async function submit(action: "draft" | "start") {
           :aria-label="t('workflow.fillApplication')"
         >
           <div class="application-fields" tabindex="0" :inert="busy">
+            <el-alert
+              v-if="reselect"
+              type="warning"
+              :closable="false"
+              :title="t('workflow.draftSelectionInvalid')"
+            />
             <FormPreview
               ref="preview"
               :key="definition.id"

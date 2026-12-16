@@ -1407,6 +1407,7 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  draftSelectionInvalid: "无法恢复原审批人名单。已保留表单内容，请重新核对各节点的选人。"
   applicationContextChanged: "当前组织或权限已变化，请返回后重新打开申请。"
   removedCandidate: "已移除不再符合条件的成员，请核对名单。"
   insufficientCandidates: "当前有 {available} 人可选，至少需要 {required} 人。请先保存草稿，联系流程管理员。"

@@ -35,6 +35,31 @@ await runInBrowser(async (p, go) => {
       assert.doesNotMatch(await page.innerText(), /workflow\.|crud\./);
     };
     await p.setViewportSize({ width: 390, height: 844 });
+    const legacy = async status =>
+      go("application-draft.html?lang=" + lang + "&legacy=" + status);
+    await legacy(403);
+    await page.locator(".el-alert--error").waitFor();
+    assert.equal(await select.count(), 0);
+    assert.deepEqual(await writes(), []);
+    await legacy(400);
+    await note.waitFor();
+    assert.equal(await note.inputValue(), "Draft note");
+    const warning = page.locator(".el-alert--warning");
+    assert.match(
+      await warning.innerText(),
+      lang === "en" ? /could not be restored/ : /无法恢复原审批人名单/
+    );
+    assert.equal(await select.getByText("Reviewer 1").count(), 0);
+    assert.ok(await start.isDisabled());
+    assert.deepEqual(await writes(), []);
+    await pick(1);
+    await pick(3);
+    await ready();
+    await save.click();
+    await warning.waitFor({ state: "hidden" });
+    assert.deepEqual((await writes())[0].body.selections, {
+      panel: ["1", "3"]
+    });
     await visit();
     await note.fill("New note");
     await mode("few");
@@ -126,7 +151,7 @@ await runInBrowser(async (p, go) => {
     console.log(
       "PASS",
       lang,
-      "候选范围变化、草稿版本、预览失败重试、过期响应、组织与权限变化"
+      "旧草稿恢复与权限拒绝、候选范围变化、草稿版本、预览失败重试、过期响应、组织与权限变化"
     );
   }
 });

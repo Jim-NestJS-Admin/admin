@@ -1407,6 +1407,7 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  draftSelectionInvalid: "The saved reviewer list could not be restored. Your form is intact. Check each step and select reviewers again."
   applicationContextChanged: "Your organization or permissions changed. Go back and reopen the request."
   removedCandidate: "Ineligible members were removed. Review the selection."
   insufficientCandidates: "Only {available} eligible, {required} required. Save a draft and contact the workflow administrator."
