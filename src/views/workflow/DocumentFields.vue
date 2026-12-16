@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import FormAttachments from "../form/FormAttachments.vue";
 import DetailTable from "../form/DetailTable.vue";
 import { lineIssue, type Line } from "../form/detail";
+import BusinessReference from "../form/BusinessReference.vue";
 import ContentReference from "../cms/ContentReference.vue";
 import { type Document, type Field, text } from "./model";
 const props = defineProps<{
@@ -107,6 +108,14 @@ defineExpose({
         :model-value="modelValue[field.field] as Line[]"
         :columns="field.columns"
         :max="field.validation.max"
+        :readonly="form.fieldStates[field.field] !== 'editable'"
+        :disabled="disabled"
+        @update:model-value="set(field.field, $event)"
+      />
+      <BusinessReference
+        v-else-if="field.business && form.fieldStates[field.field] !== 'masked'"
+        :config="field.business"
+        :model-value="modelValue[field.field] as string"
         :readonly="form.fieldStates[field.field] !== 'editable'"
         :disabled="disabled"
         @update:model-value="set(field.field, $event)"

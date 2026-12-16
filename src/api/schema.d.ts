@@ -1576,6 +1576,57 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/form/reference/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按当前权限读取业务引用快照和实时字段 */
+    post: operations["formReferenceRead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/form/reference/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按来源权限分页选择业务数据 */
+    post: operations["formReferenceSearch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/form/reference/sources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 列出有列表权限的业务引用来源与字段 */
+    post: operations["formReferenceSources"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/form/submission/add": {
     parameters: {
       query?: never;
@@ -8056,6 +8107,7 @@ export type components = {
       schemaVersion: 1;
     };
     FormFieldDto: {
+      business?: components["schemas"]["ReferenceConfig"];
       /** @enum {string} */
       codeCharset?: "upper_alnum" | "lower_slug" | "digits" | "unrestricted";
       columns?: components["schemas"]["DetailColumnDto"][];
@@ -10118,6 +10170,46 @@ export type components = {
       connections: number;
       running: boolean;
       subscribed: boolean;
+    };
+    ReferenceColumn: {
+      key: string;
+      label: string;
+      live: boolean;
+    };
+    ReferenceConfig: {
+      fields: string[];
+      source: string;
+    };
+    ReferenceRead: {
+      fields: string[];
+      source: string;
+      value: string;
+    };
+    ReferenceResult: {
+      list: components["schemas"]["ReferenceRow"][];
+      size: number;
+      total: number;
+    };
+    ReferenceRow: {
+      cells: {
+        [key: string]: string;
+      };
+      changed: boolean;
+      value: string;
+    };
+    ReferenceSearch: {
+      fields: string[];
+      keyword?: string;
+      page?: number;
+      source: string;
+    };
+    ReferenceSource: {
+      columns: components["schemas"]["ReferenceColumn"][];
+      label: string;
+      source: string;
+    };
+    ReferenceSources: {
+      list: components["schemas"]["ReferenceSource"][];
     };
     ResetSystemPassword: {
       id: string;
@@ -17516,6 +17608,89 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  formReferenceRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReferenceRead"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ReferenceRow"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  formReferenceSearch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReferenceSearch"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ReferenceResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  formReferenceSources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ReferenceSources"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };

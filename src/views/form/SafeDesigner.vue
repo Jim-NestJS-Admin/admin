@@ -7,6 +7,7 @@ import type { Rule as FcRule } from "@form-create/element-ui";
 import en from "@form-create/designer/locale/en.es.js";
 import zh from "@form-create/designer/locale/zh-cn.es.js";
 import { formDesignMode } from "./uploads";
+import BusinessSettings from "./BusinessSettings.vue";
 import DetailColumns from "./DetailColumns.vue";
 import DetailTable from "./DetailTable.vue";
 import FormAttachments from "./FormAttachments.vue";
@@ -23,6 +24,7 @@ const props = defineProps<{ initial: Designer }>();
 const { t, locale } = useI18n();
 const designer = ref<InstanceType<typeof FcDesigner>>();
 FcDesigner.designerForm.component("SafeFormOptions", StaticOptions);
+FcDesigner.designerForm.component("BusinessSettings", BusinessSettings);
 FcDesigner.designerForm.component("DetailColumns", DetailColumns);
 FcDesigner.designerForm.component("detailTable", DetailTable);
 FcDesigner.designerForm.component("attachments", FormAttachments);
@@ -35,6 +37,11 @@ const menu = computed(() => [
       {
         name: "autoCode",
         label: t("autoCodes.dynamicField"),
+        icon: "icon-input"
+      },
+      {
+        name: "businessReference",
+        label: t("businessRef.field"),
         icon: "icon-input"
       },
       { name: "cmsReference", label: t("reference.field"), icon: "icon-input" },
@@ -78,6 +85,11 @@ const config: Config &
   autoActive: true,
   autoResetName: false,
   updateConfigOnBlur: false,
+  // 设计器默认只展开 props 等内置对象，编辑已有版本时补回业务来源。
+  appendConfigData: rule => ({
+    "formCreateMeta>business": (rule.meta as { business?: unknown } | undefined)
+      ?.business
+  }),
   baseRule: () => [
     field("formCreateField", "input", "forms.fieldKey"),
     field("formCreateTitle", "input", "forms.fieldTitle"),
@@ -224,12 +236,37 @@ onMounted(() => {
     meta: { reference: "cms/content", queryable: false }
   });
   reference.props = () => [];
+  const business = template("input");
+  business.name = "businessReference";
+  business.label = t("businessRef.field");
+  business.rule = options => ({
+    ...inputRule(options),
+    title: t("businessRef.field"),
+    meta: { queryable: false, business: { source: "", fields: [] } }
+  });
+  business.hiddenBaseField = [
+    "formCreateMeta>multilingual",
+    "formCreateMeta>queryable",
+    "formCreateMeta>generated",
+    "formCreateMeta>codeCharset"
+  ];
+  business.props = () => [
+    field("formCreateMeta>business", "BusinessSettings", "businessRef.source")
+  ];
   designer.value!.addComponent([
+    business,
     ...componentTypes.map(template),
     autoCode,
     reference
   ]);
-  designer.value!.setRule(JSON.parse(JSON.stringify(props.initial.rule)));
+  // 编辑已有表单时恢复设计器标记，导出仍只保留安全的 input 与业务元数据。
+  designer.value!.setRule(
+    JSON.parse(JSON.stringify(props.initial.rule), (_key, value) =>
+      value?.type === "input" && value.meta?.business
+        ? { ...value, _fc_drag_tag: "businessReference" }
+        : value
+    )
+  );
 });
 onBeforeUnmount(() => document.removeEventListener("paste", blockPaste, true));
 function rules() {

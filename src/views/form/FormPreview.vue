@@ -19,6 +19,7 @@ import FormAttachments from "./FormAttachments.vue";
 import DetailTable from "./DetailTable.vue";
 import { lineIssue, type Line } from "./detail";
 import { formUploads } from "./uploads";
+import BusinessReference from "../form/BusinessReference.vue";
 import ContentReference from "../cms/ContentReference.vue";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -50,6 +51,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 let mutationIntent = "",
   mutationKey = "";
+formCreate.component("BusinessReference", BusinessReference);
 formCreate.component("CmsReference", ContentReference);
 formCreate.component("attachments", FormAttachments);
 formCreate.component("detailTable", DetailTable);

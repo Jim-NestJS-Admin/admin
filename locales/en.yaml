@@ -947,6 +947,31 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+businessRef:
+  chooseSource: Select a data source
+  field: Business reference
+  source: Data source
+  order_test: sample order
+  cms_site: site
+  cms_channel: channel
+  orderNo: Order number
+  unitPrice: Unit price
+  qty: Quantity
+  saved: At submission
+  pending: Saved on submit
+  live: Live
+  hint: Saved fields keep their original values. Live fields refresh when the record opens.
+  pick: "Select {source}"
+  replace: "Change {source}"
+  select: Select
+  limited: Restricted
+  search: Search
+  placeholder: "Search by {key}"
+  changed: The source changed. Fields marked “At submission” keep their original values.
+  stale: The source changed. Select the record again before submitting.
+  denied: Record unavailable or access denied.
+  error: Could not load records. Please try again.
+  retry: Reload
 reference:
   field: CMS content reference
   choose: Choose content
