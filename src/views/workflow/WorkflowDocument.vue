@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import DeadlineTag from "../workflow/DeadlineTag.vue";
 import { formUploads } from "../form/uploads";
-import { computed, ref, onBeforeUnmount, provide } from "vue";
+import { computed, ref, nextTick, onBeforeUnmount, provide } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   ElDrawer,
@@ -87,6 +88,8 @@ const actionStyles = {
   withdraw: "danger",
   urge: "primary"
 } as const;
+const commentInput = ref<{ focus: () => void }>();
+const missingComment = ref(false);
 const comment = ref(""),
   activeAction = ref<Action>();
 const attachments = ref<{ id: string; name: string; uid: number }[]>([]),
@@ -146,7 +149,10 @@ const canResubmit = computed(
 );
 const permittedActions = computed(() => {
   const available: Action[] = [];
-  if (canAct.value) available.push("approve", "reject", "transfer");
+  if (canAct.value) {
+    available.push("approve", "reject");
+    if (document.value?.allowTransfer !== false) available.push("transfer");
+  }
   if (canResubmit.value) available.push("resubmit");
   if (
     own.value &&
@@ -393,6 +399,17 @@ async function submit(action: Action, targetUserId?: string) {
     (action === "transfer" && !targetUserId)
   )
     return;
+  if (
+    action === "reject" &&
+    document.value.requireRejectComment &&
+    !comment.value.trim()
+  ) {
+    detailTab.value = "form";
+    missingComment.value = true;
+    await nextTick();
+    commentInput.value?.focus();
+    return;
+  }
   activeAction.value = action;
   try {
     if (
@@ -521,6 +538,7 @@ function reset() {
   attachments.value = [];
   uploads.value = [];
   comment.value = "";
+  missingComment.value = false;
 }
 const stop = onSessionReset(() => {
   reset();
@@ -601,6 +619,16 @@ onBeforeUnmount(() => {
             )
           "
         >
+          <DeadlineTag
+            v-if="
+              canAct &&
+              task?.deadline &&
+              ['visible', 'readonly'].includes(
+                defaultCell(task, 'deadline').state
+              )
+            "
+            :value="task.deadline"
+          />
           <el-alert
             v-if="cmsReview && document.instance.status === 'returned'"
             :closable="false"
@@ -720,8 +748,20 @@ onBeforeUnmount(() => {
           </section>
           <section v-if="permittedActions.length" class="action-form">
             <el-form label-position="top" :disabled="busy">
-              <el-form-item :label="t('workflow.comment')"
+              <el-form-item
+                :label="
+                  document.requireRejectComment &&
+                  permittedActions.includes('reject')
+                    ? t('workflow.commentOnReject')
+                    : t('workflow.comment')
+                "
+                :error="
+                  missingComment && !comment.trim()
+                    ? t('workflow.rejectReason')
+                    : ''
+                "
                 ><el-input
+                  ref="commentInput"
                   v-model="comment"
                   type="textarea"
                   :rows="3"

@@ -1403,6 +1403,16 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  advanceMinutes: "Remind before deadline (minutes, 0 disables)"
+  repeatCount: "Extra reminders after timeout (0–5)"
+  repeatMinutes: "Reminder interval (minutes)"
+  dueSoon: "Due soon"
+  overdue: "Overdue"
+  dueAt: "Due"
+  allowTransfer: "Allow manual transfer"
+  requireRejectComment: "Require a comment on rejection"
+  commentOnReject: "Comment (required for rejection)"
+  rejectReason: "Enter a reason for returning this request"
   taskForm: "Task form"
   taskFormHelp: "Choose a version to complete on approval. Each reviewer submits a separate response without changing the main form."
   taskFormPolicy: "This step cannot be skipped. No response is needed to transfer or return a request."

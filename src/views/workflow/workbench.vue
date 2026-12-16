@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeadlineTag from "../workflow/DeadlineTag.vue";
 import type { TabsInstance } from "element-plus";
 import { useResizeObserver } from "@vueuse/core";
 import Add from "~icons/ri/add-line";
@@ -153,6 +154,13 @@ onBeforeUnmount(stop);
           t("workflow.startApplication")
         }}</el-button>
       </template>
+      <template #cell-deadline="{ row }"
+        ><DeadlineTag
+          :value="
+            approvalItem(row, tab === 'pending' ? 'pending' : 'processed')
+              .deadline
+          "
+      /></template>
       <template #cell-revision="{ value }"
         ><el-tag size="small">v{{ value }}</el-tag></template
       ><template #row-actions="{ row, disabled }"

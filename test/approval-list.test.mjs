@@ -85,3 +85,18 @@ test("消息中心安全通知与系统通知分开，铃铛兼容原有分类",
   );
   assert.ok(!inboxFilter("notice").items[0].value.includes("mcp.exempt"));
 });
+
+test("待办才显示可读的截止时间，已办不能保留超时标记", () => {
+  const item = {
+    id: "123",
+    instanceId: "9",
+    status: "pending",
+    deadline: "2026-12-17T15:00:00Z"
+  };
+  assert.equal(approvalItem(item, "pending").deadline, item.deadline);
+  assert.equal(
+    approvalItem({ ...item, status: "cancelled" }, "pending").deadline,
+    undefined
+  );
+  assert.equal(approvalItem(item, "processed").deadline, undefined);
+});

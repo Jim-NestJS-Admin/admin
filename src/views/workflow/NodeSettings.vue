@@ -364,6 +364,18 @@ function fieldState(key: string, state: string) {
         :label="t('workflow.advancedSettings')"
       >
         <el-form label-position="top" :disabled="readonly">
+          <el-form-item :label="t('workflow.allowTransfer')"
+            ><el-switch
+              :model-value="modelValue.allowTransfer !== false"
+              @update:model-value="set({ allowTransfer: Boolean($event) })"
+          /></el-form-item>
+          <el-form-item :label="t('workflow.requireRejectComment')"
+            ><el-switch
+              :model-value="modelValue.requireRejectComment === true"
+              @update:model-value="
+                set({ requireRejectComment: Boolean($event) })
+              "
+          /></el-form-item>
           <el-form-item :label="t('workflow.emptyPolicy')"
             ><el-select
               :model-value="modelValue.empty ?? 'stop'"
@@ -403,7 +415,15 @@ function fieldState(key: string, state: string) {
               :max="525600"
               @update:model-value="
                 set({
-                  timeout: { ...modelValue.timeout!, minutes: $event ?? 1 }
+                  timeout: {
+                    ...modelValue.timeout!,
+                    minutes: $event ?? 1,
+                    advanceMinutes:
+                      Math.min(
+                        modelValue.timeout!.advanceMinutes ?? 0,
+                        ($event ?? 1) - 1
+                      ) || undefined
+                  }
                 })
               "
           /></el-form-item>
@@ -413,7 +433,14 @@ function fieldState(key: string, state: string) {
             ><el-select
               :model-value="modelValue.timeout.action"
               @update:model-value="
-                set({ timeout: { ...modelValue.timeout!, action: $event } })
+                set({
+                  timeout: {
+                    ...modelValue.timeout!,
+                    action: $event,
+                    repeatCount: undefined,
+                    repeatMinutes: undefined
+                  }
+                })
               "
               ><el-option
                 value="remind"
@@ -421,6 +448,64 @@ function fieldState(key: string, state: string) {
                 value="supervisor"
                 :label="t('workflow.transferSupervisor')" /></el-select
           ></el-form-item>
+          <template v-if="modelValue.timeout">
+            <el-form-item :label="t('workflow.advanceMinutes')">
+              <el-input-number
+                :model-value="modelValue.timeout.advanceMinutes ?? 0"
+                :min="0"
+                :max="modelValue.timeout.minutes - 1"
+                :precision="0"
+                @update:model-value="
+                  set({
+                    timeout: {
+                      ...modelValue.timeout!,
+                      advanceMinutes: $event || undefined
+                    }
+                  })
+                "
+              />
+            </el-form-item>
+            <template v-if="modelValue.timeout.action === 'remind'">
+              <el-form-item :label="t('workflow.repeatCount')">
+                <el-input-number
+                  :model-value="modelValue.timeout.repeatCount ?? 0"
+                  :min="0"
+                  :max="5"
+                  :precision="0"
+                  @update:model-value="
+                    set({
+                      timeout: {
+                        ...modelValue.timeout!,
+                        repeatCount: $event || undefined,
+                        repeatMinutes: $event
+                          ? (modelValue.timeout!.repeatMinutes ?? 30)
+                          : undefined
+                      }
+                    })
+                  "
+                />
+              </el-form-item>
+              <el-form-item
+                v-if="modelValue.timeout.repeatCount"
+                :label="t('workflow.repeatMinutes')"
+              >
+                <el-input-number
+                  :model-value="modelValue.timeout.repeatMinutes"
+                  :min="1"
+                  :max="525600"
+                  :precision="0"
+                  @update:model-value="
+                    set({
+                      timeout: {
+                        ...modelValue.timeout!,
+                        repeatMinutes: $event || 1
+                      }
+                    })
+                  "
+                />
+              </el-form-item>
+            </template>
+          </template>
           <p class="hint">{{ t("workflow.timeoutHint") }}</p>
         </el-form>
       </el-tab-pane>

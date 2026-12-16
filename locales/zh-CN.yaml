@@ -1403,6 +1403,16 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  advanceMinutes: "提前提醒（分钟，0 关闭）"
+  repeatCount: "超时后追加提醒次数（0–5）"
+  repeatMinutes: "提醒间隔（分钟）"
+  dueSoon: "即将到期"
+  overdue: "已超时"
+  dueAt: "截止"
+  allowTransfer: "允许手动转交"
+  requireRejectComment: "驳回时必须填写意见"
+  commentOnReject: "意见（驳回时必填）"
+  rejectReason: "请填写驳回原因"
   taskForm: "办理表单"
   taskFormHelp: "选择一个表单版本，办理人同意时填写。会签时每人提交一份，内容不会覆盖主单。"
   taskFormPolicy: "绑定后不能自动跳过此节点。转交和驳回无需填写。"

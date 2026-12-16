@@ -67,6 +67,10 @@ export function approvalItem(row: CrudRecord, folder: ApprovalFolder) {
     id,
     target,
     name: read("name"),
+    deadline:
+      folder === "pending" && read("status") === "pending"
+        ? read("deadline")
+        : undefined,
     status: read("status"),
     time: (folder === "processed" && read("completedAt")) || read("createdAt")
   };

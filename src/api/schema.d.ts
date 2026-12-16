@@ -13330,6 +13330,7 @@ export type components = {
       taskId?: string;
     };
     WorkflowDocumentResult: {
+      allowTransfer?: boolean;
       businessSnapshot?: {
         [key: string]: string;
       };
@@ -13337,6 +13338,7 @@ export type components = {
       form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
       progress: components["schemas"]["WorkflowProgressNode"][];
+      requireRejectComment?: boolean;
       taskForm?: components["schemas"]["WorkflowFormView"];
       taskForms?: components["schemas"]["TaskFormRecord"][];
     };
@@ -13542,6 +13544,7 @@ export type components = {
     };
     WorkflowNode: {
       actor?: components["schemas"]["WorkflowActor"];
+      allowTransfer?: boolean;
       branches?: components["schemas"]["WorkflowBranch"][];
       /** @enum {string} */
       empty?: "pass" | "administrator" | "stop";
@@ -13556,6 +13559,7 @@ export type components = {
       rejectTo?: "applicant";
       /** @description 同意时必须填写的主单可编辑字段 */
       requiredFields?: string[];
+      requireRejectComment?: boolean;
       /** @description 可查看本轮已提交且有权限的办理表单 */
       reviewForms?: boolean;
       skipRepeated?: boolean;
@@ -13822,6 +13826,11 @@ export type components = {
       /** @description 创建人 */
       createdBy: string | null;
       /**
+       * Format: date-time
+       * @description 办理截止
+       */
+      deadline?: string | null;
+      /**
        * @description 编号
        * @example 1
        */
@@ -13865,7 +13874,10 @@ export type components = {
     WorkflowTimeout: {
       /** @enum {string} */
       action: "remind" | "supervisor";
+      advanceMinutes?: number;
       minutes: number;
+      repeatCount?: number;
+      repeatMinutes?: number;
     };
     WriteBody: {
       id: string;
