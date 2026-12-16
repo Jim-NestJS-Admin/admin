@@ -596,6 +596,7 @@ onBeforeRouteUpdate(confirmLeave);
               :key="form.formDefinitionId"
               kind="workflows"
               subprocess
+              :parent-code="record?.code"
               :definition-id="form.formDefinitionId"
               :model-value="designer.subprocessId ?? ''"
               :disabled="readonly || busy || !!designer.resumeRejected"

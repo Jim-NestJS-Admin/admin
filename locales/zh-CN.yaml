@@ -1407,6 +1407,9 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  sameWorkflow: "当前流程，不能引用自身"
+  nestedWorkflow: "已含子流程"
+  incompatibleWorkflow: "不符合复用条件"
   timeoutSupervisorHint: "到期后仅转给符合候选范围且未参与本节点的上级。没有合适的上级时，保留原待办并提醒办理人一次。"
   draftSelectionInvalid: "无法恢复原审批人名单。已保留表单内容，请重新核对各节点的选人。"
   applicationContextChanged: "当前组织或权限已变化，请返回后重新打开申请。"
