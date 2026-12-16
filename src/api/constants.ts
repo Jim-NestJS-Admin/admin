@@ -1793,6 +1793,10 @@ export const ENUMS = {
     "roles",
     "orgs"
   ],
+  "components.schemas.WorkflowDocumentResult.properties.attendanceStatus": [
+    "pending",
+    "recorded"
+  ],
   "components.schemas.WorkflowFormView.properties.fieldStates.additionalProperties":
     ["editable", "readonly", "masked", "hidden"],
   "components.schemas.WorkflowInstance.properties.status": [

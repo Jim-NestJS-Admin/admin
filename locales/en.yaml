@@ -1403,6 +1403,10 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  attendanceField: "Record leave on approval"
+  noAttendance: "Do not record leave"
+  attendancePending: "Leave pending entry"
+  attendanceRecorded: "Leave recorded"
   advanceMinutes: "Remind before deadline (minutes, 0 disables)"
   repeatCount: "Extra reminders after timeout (0–5)"
   repeatMinutes: "Reminder interval (minutes)"

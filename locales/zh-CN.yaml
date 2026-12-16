@@ -1403,6 +1403,10 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  attendanceField: "审批通过后登记请假日期"
+  noAttendance: "不登记考勤"
+  attendancePending: "考勤待登记"
+  attendanceRecorded: "考勤已登记"
   advanceMinutes: "提前提醒（分钟，0 关闭）"
   repeatCount: "超时后追加提醒次数（0–5）"
   repeatMinutes: "提醒间隔（分钟）"

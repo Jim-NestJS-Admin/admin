@@ -13286,6 +13286,8 @@ export type components = {
       version: number;
     };
     WorkflowDesignerDto: {
+      /** @description 请假考勤对应的主单日期字段 */
+      attendanceDateField?: string;
       /** @description 安全流程节点树，结构见docs/contracts/workflow.md；不接收BPMN或脚本 */
       nodes: components["schemas"]["WorkflowNode"][];
       /** @enum {number} */
@@ -13331,6 +13333,8 @@ export type components = {
     };
     WorkflowDocumentResult: {
       allowTransfer?: boolean;
+      /** @enum {string} */
+      attendanceStatus?: "pending" | "recorded";
       businessSnapshot?: {
         [key: string]: string;
       };

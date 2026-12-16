@@ -81,10 +81,23 @@ const fields = computed<Field[]>(() =>
       }))
     : (boundForm.value?.fields ?? [])
 );
+const dates = computed(() =>
+  fields.value.filter(
+    f => f.visible && f.required && f.type === "date" && !f.generated
+  )
+);
+function selectForm(value: unknown) {
+  if (form.value.formDefinitionId !== String(value))
+    delete designer.value.attendanceDateField;
+  form.value.formDefinitionId = String(value);
+}
 async function switchTarget(value: unknown) {
   if (readonly.value || busy.value) return;
   const nodes = allNodes(designer.value.nodes);
-  if (value === true && nodes.some(needsFormSettings)) {
+  if (
+    value === true &&
+    (designer.value.attendanceDateField || nodes.some(needsFormSettings))
+  ) {
     try {
       await ElMessageBox.confirm(
         t("workflow.resetFormSettings"),
@@ -95,6 +108,7 @@ async function switchTarget(value: unknown) {
       return;
     }
     clearFormSettings(nodes);
+    delete designer.value.attendanceDateField;
   }
   business.value = value === true;
   issues.value = [];
@@ -506,8 +520,29 @@ onBeforeRouteUpdate(confirmLeave);
               :model-value="form.formDefinitionId"
               kind="forms"
               :disabled="readonly || busy"
-              @update:model-value="form.formDefinitionId = String($event)"
+              @update:model-value="selectForm"
           /></el-form-item>
+          <el-form-item
+            v-if="!business && (dates.length || designer.attendanceDateField)"
+            :label="t('workflow.attendanceField')"
+          >
+            <el-select
+              :model-value="designer.attendanceDateField"
+              clearable
+              :placeholder="t('workflow.noAttendance')"
+              :disabled="readonly || busy"
+              @update:model-value="
+                designer.attendanceDateField = $event || undefined
+              "
+            >
+              <el-option
+                v-for="f in dates"
+                :key="f.field"
+                :label="f.title"
+                :value="f.field"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item :label="t('workflow.applicationCategory')">
             <el-input v-model="form.category" maxlength="50" />
           </el-form-item>

@@ -629,6 +629,19 @@ onBeforeUnmount(() => {
             "
             :value="task.deadline"
           />
+          <el-tag
+            v-if="document.attendanceStatus"
+            :type="
+              document.attendanceStatus === 'recorded' ? 'success' : 'warning'
+            "
+            >{{
+              t(
+                document.attendanceStatus === "recorded"
+                  ? "workflow.attendanceRecorded"
+                  : "workflow.attendancePending"
+              )
+            }}</el-tag
+          >
           <el-alert
             v-if="cmsReview && document.instance.status === 'returned'"
             :closable="false"
