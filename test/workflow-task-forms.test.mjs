@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  nodeRequirement,
   editableAnswers,
   issueTitle,
   taskFormBinding
@@ -32,4 +33,23 @@ test("主表和办理表单的同名字段分别显示各自的错误标题", ()
   assert.equal(issueTitle(doc, "taskValues.note"), "预算科目");
   assert.equal(issueTitle(doc, "data.note"), "采购事由");
   assert.equal(issueTitle(doc, "values.note"), "采购事由");
+});
+
+test("本节点必填只给审批节点可编辑字段，关闭跳过，取消后保留其他字段", () => {
+  const step = {
+    type: "approve",
+    fieldPermissions: { a: "editable", b: "editable", c: "readonly" },
+    requiredFields: ["a"],
+    empty: "pass",
+    skipRepeated: true
+  };
+  assert.deepEqual(nodeRequirement(step, "c", true), {});
+  assert.deepEqual(nodeRequirement({ ...step, type: "copy" }, "a", true), {});
+  const updated = { ...step, ...nodeRequirement(step, "b", true) };
+  assert.deepEqual(updated.requiredFields, ["a", "b"]);
+  assert.equal(updated.empty, "stop");
+  assert.equal(updated.skipRepeated, false);
+  assert.deepEqual(nodeRequirement(updated, "a", false).requiredFields, ["b"]);
+  assert.equal(nodeRequirement(step, "a", false).requiredFields, undefined);
+  assert.deepEqual(step.requiredFields, ["a"]);
 });

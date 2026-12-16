@@ -13554,6 +13554,8 @@ export type components = {
       name: string;
       /** @enum {string} */
       rejectTo?: "applicant";
+      /** @description 同意时必须填写的主单可编辑字段 */
+      requiredFields?: string[];
       /** @description 可查看本轮已提交且有权限的办理表单 */
       reviewForms?: boolean;
       skipRepeated?: boolean;

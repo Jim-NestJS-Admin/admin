@@ -19,7 +19,11 @@ test("单据流程只发送已获授权的来源，不提交旧表单编号或�
 test("切换为单据仅清除表单授权和自选人，保留固定审批人", () => {
   const actor = { type: "users", ids: ["8"] };
   const nodes = [
-    { actor, fieldPermissions: { title: "editable" } },
+    {
+      actor,
+      fieldPermissions: { title: "editable" },
+      requiredFields: ["title"]
+    },
     { actor: { type: "self_select" } }
   ];
   assert.ok(nodes.every(needsFormSettings));

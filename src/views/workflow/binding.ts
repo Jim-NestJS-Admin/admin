@@ -16,12 +16,14 @@ export function workflowBinding(
 export function needsFormSettings(node: Node) {
   return (
     node.actor?.type === "self_select" ||
+    !!node.requiredFields?.length ||
     !!Object.keys(node.fieldPermissions ?? {}).length
   );
 }
 export function clearFormSettings(nodes: Node[]) {
   for (const node of nodes) {
     delete node.fieldPermissions;
+    delete node.requiredFields;
     if (node.actor?.type === "self_select") delete node.actor;
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { api } from "@/api/client";
 import { useI18n } from "vue-i18n";
 import {
@@ -9,7 +9,7 @@ import {
   type Field,
   type Branch
 } from "./model";
-import { taskFormBinding } from "./task-forms";
+import { nodeRequirement, taskFormBinding } from "./task-forms";
 import ResourceSelect from "./ResourceSelect.vue";
 import ConditionEditor from "./ConditionEditor.vue";
 const props = defineProps<{
@@ -78,6 +78,11 @@ function removeBranch(index: number) {
   branches.splice(index, 1);
   set({ branches });
 }
+const manual = computed(() =>
+  Boolean(
+    props.modelValue.taskFormId || props.modelValue.requiredFields?.length
+  )
+);
 function fieldState(key: string, state: string) {
   const fieldPermissions = copy(props.modelValue.fieldPermissions ?? {});
   if (state === "normal") delete fieldPermissions[key];
@@ -85,7 +90,12 @@ function fieldState(key: string, state: string) {
     fieldPermissions[key] = state as NonNullable<
       Node["fieldPermissions"]
     >[string];
-  set({ fieldPermissions });
+  set({
+    fieldPermissions,
+    ...(state !== "editable"
+      ? nodeRequirement(props.modelValue, key, false)
+      : {})
+  });
 }
 </script>
 <template>
@@ -289,33 +299,62 @@ function fieldState(key: string, state: string) {
           <p class="form-context">
             {{ t("workflow.boundForm", { form: formLabel }) }}
           </p>
-          <p class="hint">{{ t("workflow.fieldPermissionHint") }}</p>
+          <p class="hint">
+            {{ t("workflow.fieldPermissionHint") }}
+            <template v-if="modelValue.type === 'approve'">{{
+              t("workflow.nodeRequiredHint")
+            }}</template>
+          </p>
           <el-form label-position="top" :disabled="readonly">
             <el-form-item
               v-for="field in fields"
               :key="field.field"
               :label="field.title"
-              ><el-select
-                :model-value="
-                  modelValue.fieldPermissions?.[field.field] ?? 'normal'
-                "
-                @update:model-value="fieldState(field.field, $event)"
-                ><el-option
-                  v-for="state in [
-                    'normal',
-                    'editable',
-                    'readonly',
-                    'masked',
-                    'hidden'
-                  ]"
-                  :key="state"
-                  :value="state"
-                  :disabled="
-                    state === 'editable' &&
-                    (Boolean(field.generated) || modelValue.type === 'copy')
+              ><div class="node-field">
+                <el-select
+                  :aria-label="field.title"
+                  :model-value="
+                    modelValue.fieldPermissions?.[field.field] ?? 'normal'
                   "
-                  :label="t(`workflow.fields.${state}`)" /></el-select
-            ></el-form-item>
+                  @update:model-value="fieldState(field.field, $event)"
+                  ><el-option
+                    v-for="state in [
+                      'normal',
+                      'editable',
+                      'readonly',
+                      'masked',
+                      'hidden'
+                    ]"
+                    :key="state"
+                    :value="state"
+                    :disabled="
+                      state === 'editable' &&
+                      (Boolean(field.generated) ||
+                        !field.visible ||
+                        modelValue.type === 'copy')
+                    "
+                    :label="t(`workflow.fields.${state}`)"
+                /></el-select>
+                <el-checkbox
+                  v-if="modelValue.type === 'approve'"
+                  :aria-label="field.title + ' ' + t('workflow.nodeRequired')"
+                  :disabled="
+                    modelValue.fieldPermissions?.[field.field] !== 'editable' ||
+                    Boolean(field.generated) ||
+                    !field.visible
+                  "
+                  :model-value="
+                    modelValue.requiredFields?.includes(field.field) ?? false
+                  "
+                  @change="
+                    set(
+                      nodeRequirement(modelValue, field.field, Boolean($event))
+                    )
+                  "
+                  >{{ t("workflow.nodeRequired") }}</el-checkbox
+                >
+              </div></el-form-item
+            >
           </el-form>
         </template>
       </el-tab-pane>
@@ -333,13 +372,13 @@ function fieldState(key: string, state: string) {
                 v-for="kind in ['stop', 'pass', 'administrator']"
                 :key="kind"
                 :value="kind"
-                :disabled="kind === 'pass' && !!modelValue.taskFormId"
+                :disabled="kind === 'pass' && manual"
                 :label="t(`workflow.empty.${kind}`)" /></el-select
           ></el-form-item>
           <p class="hint">{{ t("workflow.emptyPolicyHint") }}</p>
           <el-form-item :label="t('workflow.skipRepeated')"
             ><el-switch
-              :disabled="!!modelValue.taskFormId"
+              :disabled="manual"
               :model-value="modelValue.skipRepeated"
               @update:model-value="set({ skipRepeated: Boolean($event) })"
           /></el-form-item>
@@ -456,6 +495,18 @@ function fieldState(key: string, state: string) {
 .node-settings :deep(.el-select),
 .node-settings :deep(.el-input-number) {
   width: 100%;
+}
+
+.node-field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+}
+
+.node-field :deep(.el-select) {
+  flex: 1;
+  min-width: 0;
 }
 
 .branch-settings {

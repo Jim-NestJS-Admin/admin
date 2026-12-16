@@ -1493,6 +1493,8 @@ workflow:
   remind: "提醒当前审批人"
   transferSupervisor: "自动转交上级；无上级时提醒"
   fieldPermissions: "节点字段权限"
+  nodeRequired: 本节点必填
+  nodeRequiredHint: 选「可编辑」后可勾选「本节点必填」。仅同意时校验，勾选后关闭自动通过和重复审批人跳过。
   fieldPermissionHint: "仅显式配置的字段获得节点授权；不超过系统委派上限。自动编号、抄送和已办不可编辑。"
   branch: "分支"
   branchName: "分支名称"

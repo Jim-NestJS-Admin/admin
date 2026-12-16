@@ -1493,6 +1493,8 @@ workflow:
   remind: "Remind the current approver"
   transferSupervisor: "Transfer to supervisor, or remind if unavailable"
   fieldPermissions: "Node field permissions"
+  nodeRequired: Required here
+  nodeRequiredHint: Choose Editable to make a field required for approval at this step. This disables automatic approval and skipping repeat reviewers.
   fieldPermissionHint: "Only explicit grants provide node access, capped by system policy. Generated codes, copies and processed tasks are read-only."
   branch: "Branch"
   branchName: "Branch name"

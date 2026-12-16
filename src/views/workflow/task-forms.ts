@@ -1,5 +1,25 @@
 import type { Document, Node } from "./model";
 
+function manualStep(empty: Node["empty"]): Partial<Node> {
+  return { skipRepeated: false, empty: empty === "pass" ? "stop" : empty };
+}
+export function nodeRequirement(
+  node: Node,
+  key: string,
+  enabled: boolean
+): Partial<Node> {
+  const keys = new Set(node.requiredFields);
+  if (enabled) {
+    if (node.type !== "approve" || node.fieldPermissions?.[key] !== "editable")
+      return {};
+    keys.add(key);
+  } else keys.delete(key);
+  return {
+    requiredFields: keys.size ? [...keys] : undefined,
+    ...(enabled ? manualStep(node.empty) : {})
+  };
+}
+
 // 绑定后每个待办都必须由人办理，解绑不恢复旧的自动通过策略。
 export function taskFormBinding(
   id: string,
@@ -8,8 +28,7 @@ export function taskFormBinding(
   return id
     ? {
         taskFormId: id,
-        skipRepeated: false,
-        empty: empty === "pass" ? "stop" : empty
+        ...manualStep(empty)
       }
     : { taskFormId: undefined };
 }
