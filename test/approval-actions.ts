@@ -1,0 +1,160 @@
+// 使用审批工作台和内存路由，只记录测试页中的操作。
+import { createApp, h, ref } from "vue";
+import { createRouter, createMemoryHistory, RouterView } from "vue-router";
+import { useI18n } from "vue-i18n";
+import ElementPlus from "element-plus";
+import zh from "element-plus/es/locale/lang/zh-cn";
+import en from "element-plus/es/locale/lang/en";
+import "@/style/reset.scss";
+import "@/style/index.scss";
+import "@/style/tailwind.css";
+import "element-plus/dist/index.css";
+import { store } from "@/store";
+import { i18n } from "@/plugins/i18n";
+import { useWorkflowCounts } from "@/store/modules/workflow-counts";
+import { useUserStoreHook } from "@/store/modules/user";
+import { permission } from "@/platform/system/resources";
+import { api } from "@/api/client";
+import { resetSessionViews } from "@/platform/lifecycle";
+import Workbench from "@/views/workflow/workbench.vue";
+import schema from "./fixtures/t03-user-schema.json";
+import { setup } from "./approval-fixture";
+const english = new URLSearchParams(location.search).get("lang") === "en";
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: "/workflow/instance", component: Workbench }]
+});
+const writes = ref<unknown[]>([]);
+const user = useUserStoreHook();
+const open = (id: number) =>
+  router.push({
+    path: "/workflow/instance",
+    query: { instanceId: String(300 + id), taskId: String(20 + id) }
+  });
+const app = createApp({
+  setup() {
+    const { locale } = useI18n();
+    if (english) locale.value = "en";
+    return () => [
+      ...[1, 2, 3, 4].map(id =>
+        h("button", { id: "task" + id, onClick: () => open(id) }, "切换" + id)
+      ),
+      h("button", { id: "reset", onClick: resetSessionViews }, "切组织"),
+      h(
+        "button",
+        {
+          id: "revoke",
+          onClick: () =>
+            (user.permissions = user.permissions.filter(
+              p => p !== permission("workflowTaskApprove")
+            ))
+        },
+        "收回同意权限"
+      ),
+      h(
+        "button",
+        {
+          id: "grant",
+          onClick: () =>
+            user.permissions.push(permission("workflowTaskApprove"))
+        },
+        "恢复同意权限"
+      ),
+      h("output", JSON.stringify(writes.value)),
+      h(RouterView)
+    ];
+  }
+});
+setup(app);
+user.permissions.push(permission("workflowTaskTransfer"));
+useWorkflowCounts().refreshPending = async () => {};
+const record =
+  (action: string) =>
+  async (
+    { body }: { body: unknown },
+    config: { headers: Record<string, string> }
+  ) => {
+    if (!config.headers["Idempotency-Key"]) throw Error("缺少审批凭证");
+    writes.value.push({ action, body });
+    return { data: {} };
+  };
+Object.assign(api, {
+  async sessionPreferenceGet() {
+    return { data: { value: null } };
+  },
+  async workflowTaskSchema() {
+    return {
+      data: {
+        ...schema,
+        permPrefix: "workflow:task",
+        actions: { page: schema.actions.page }
+      }
+    };
+  },
+  async workflowTaskPage() {
+    return { data: { list: [], total: 0 } };
+  },
+  async workflowTaskInfo({ body }: { body: { id: string } }) {
+    return {
+      data: {
+        id: body.id,
+        kind: "approve",
+        status: "pending",
+        round: 1,
+        version: 1,
+        instanceId: String(280 + Number(body.id))
+      }
+    };
+  },
+  async workflowInstanceDocument({ body }: { body: { id: string } }) {
+    return {
+      data: {
+        instance: {
+          id: body.id,
+          applicantId: "18",
+          status: "running",
+          round: 1,
+          version: 1
+        },
+        progress: [],
+        form: {
+          name: "Approval " + body.id,
+          fields: [],
+          fieldStates: {},
+          values: {}
+        },
+        allowTransfer: body.id === "301",
+        allowCollaboration: body.id === "301",
+        requireRejectComment: true,
+        collaboration:
+          body.id === "303" ? "consult" : body.id === "304" ? "sign" : undefined
+      }
+    };
+  },
+  async workflowDirectoryOrganizations() {
+    return { data: { list: [] } };
+  },
+  async workflowDirectoryPage() {
+    return {
+      data: {
+        list: [
+          { id: "17", label: "Reviewer 17" },
+          { id: "18", label: "Applicant 18" },
+          { id: "24", label: "Reviewer 24" }
+        ],
+        total: 3
+      }
+    };
+  },
+  workflowTaskApprove: record("approve"),
+  workflowTaskReject: record("reject"),
+  workflowTaskTransfer: record("transfer")
+});
+app
+  .use(store)
+  .use(i18n)
+  .use(ElementPlus, { locale: english ? en : zh })
+  .use(router);
+await open(1);
+await router.isReady();
+app.mount("#app");

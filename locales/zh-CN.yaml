@@ -1407,6 +1407,8 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  cannotSelectSelf: "不能选择自己"
+  cannotInviteApplicant: "不能邀请本单申请人"
   delegationPast: "开始时间已过，请重新选择。"
   delegationOrder: "结束时间必须晚于开始时间。"
   delegationLimit: "结束时间须在未来 90 天内。"

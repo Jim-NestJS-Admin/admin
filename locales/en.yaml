@@ -1407,6 +1407,8 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  cannotSelectSelf: "You cannot select yourself"
+  cannotInviteApplicant: "You cannot invite the applicant"
   delegationPast: "The start time has passed. Choose a new start time."
   delegationOrder: "End time must be after start time."
   delegationLimit: "End time must be within the next 90 days."

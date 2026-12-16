@@ -572,9 +572,7 @@ onBeforeUnmount(() => {
                   <span>
                     {{ row.label }}
                     <small v-if="blockedMembers?.[row.id]">{{
-                      t("workflow.memberInBranch", {
-                        name: blockedMembers[row.id]
-                      })
+                      blockedMembers[row.id]
                     }}</small>
                   </span>
                 </span>
@@ -628,9 +626,7 @@ onBeforeUnmount(() => {
                     >
                     {{ row.label }}
                     <small v-if="blockedMembers?.[row.id]">{{
-                      t("workflow.memberInBranch", {
-                        name: blockedMembers[row.id]
-                      })
+                      blockedMembers[row.id]
                     }}</small>
                   </span>
                 </template>
@@ -690,9 +686,7 @@ onBeforeUnmount(() => {
                 <span>
                   {{ member.label }}
                   <small v-if="blockedMembers?.[member.id]">{{
-                    t("workflow.memberInBranch", {
-                      name: blockedMembers[member.id]
-                    })
+                    blockedMembers[member.id]
                   }}</small>
                 </span>
               </span>
@@ -744,9 +738,7 @@ onBeforeUnmount(() => {
               }}</el-avatar
               >{{ member.label }}
               <small v-if="blockedMembers?.[member.id]">{{
-                t("workflow.memberInBranch", {
-                  name: blockedMembers[member.id]
-                })
+                blockedMembers[member.id]
               }}</small>
             </span></el-tag
           ><span v-if="!draft.length" class="member-muted">{{

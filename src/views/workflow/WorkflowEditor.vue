@@ -155,6 +155,19 @@ const drawerOpen = computed({
     }
   }
 });
+const blockedMembers = computed(() => {
+  if (!selected.value) return {};
+  const branches = parallelApproverBlocks(
+    designer.value.nodes,
+    selected.value.id
+  );
+  return Object.fromEntries(
+    Object.entries(branches).map(([id, name]) => [
+      id,
+      t("workflow.memberInBranch", { name })
+    ])
+  );
+});
 function openNode(id: string) {
   nodeTab.value = "approval";
   selectedId.value = id;
@@ -620,7 +633,7 @@ onBeforeRouteUpdate(confirmLeave);
         :form-label="formLabel"
         :form-state="formState"
         :initial-tab="nodeTab"
-        :blocked-members="parallelApproverBlocks(designer.nodes, selected.id)"
+        :blocked-members="blockedMembers"
         :readonly="readonly || busy"
         @update:model-value="setNode"
         @bind-form="bindFormForNode"

@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import DeadlineTag from "../workflow/DeadlineTag.vue";
 import { formUploads } from "../form/uploads";
-import { computed, ref, nextTick, onBeforeUnmount, provide } from "vue";
+import {
+  computed,
+  ref,
+  nextTick,
+  onBeforeUnmount,
+  onDeactivated,
+  provide,
+  watch
+} from "vue";
 import { useI18n } from "vue-i18n";
 import {
   ElDrawer,
   ElMessage,
-  ElMessageBox,
   type UploadRequestOptions,
   type UploadUserFile
 } from "element-plus";
@@ -170,6 +177,48 @@ const permittedActions = computed(() => {
     user.permissions.includes(permission(operations[a]))
   );
 });
+type Prompt = Action | "discard";
+const prompt = ref<Prompt>("discard");
+const confirming = ref(false);
+let resolvePrompt: ((result: boolean) => void) | undefined;
+function ask(value: Prompt) {
+  if (confirming.value) return Promise.resolve(false);
+  prompt.value = value;
+  confirming.value = true;
+  return new Promise<boolean>(resolve => {
+    resolvePrompt = resolve;
+  });
+}
+function answer(result: boolean) {
+  confirming.value = false;
+  resolvePrompt?.(result);
+  resolvePrompt = undefined;
+}
+function dismissConfirmation() {
+  answer(false);
+}
+const selfBlock = computed(() => ({
+  [user.userId]: t("workflow.cannotSelectSelf")
+}));
+const inviteBlock = computed(() => {
+  const blocked = { ...selfBlock.value };
+  const applicant = document.value?.instance.applicantId;
+  if (applicant) blocked[applicant] = t("workflow.cannotInviteApplicant");
+  return blocked;
+});
+watch(
+  permittedActions,
+  allowed => {
+    if (
+      confirming.value &&
+      prompt.value !== "discard" &&
+      !allowed.includes(prompt.value)
+    )
+      dismissConfirmation();
+  },
+  { flush: "sync" }
+);
+onDeactivated(dismissConfirmation);
 const actionsDisabled = computed(
   () =>
     busy.value ||
@@ -405,6 +454,7 @@ async function submit(action: Action, targetUserId?: string) {
     !document.value ||
     actionsDisabled.value ||
     activeAction.value ||
+    confirming.value ||
     !permittedActions.value.includes(action) ||
     (["transfer", "sign", "consult"].includes(action) && !targetUserId)
   )
@@ -438,19 +488,22 @@ async function submit(action: Action, targetUserId?: string) {
       detailTab.value = "form";
       return;
     }
-    if (!["transfer", "sign", "consult"].includes(action)) {
-      const caption = label(action);
-      try {
-        await ElMessageBox.confirm(
-          t("workflow.actionConfirm", { action: caption }),
-          caption,
-          { type: "warning" }
-        );
-      } catch {
-        return;
-      }
-    }
-    if (document.value && permittedActions.value.includes(action))
+    if (
+      !document.value ||
+      !permittedActions.value.includes(action) ||
+      actionsDisabled.value
+    )
+      return;
+    if (
+      !["transfer", "sign", "consult"].includes(action) &&
+      !(await ask(action))
+    )
+      return;
+    if (
+      document.value &&
+      permittedActions.value.includes(action) &&
+      !actionsDisabled.value
+    )
       await executeAction(action, targetUserId);
   } finally {
     activeAction.value = undefined;
@@ -520,21 +573,14 @@ async function executeAction(action: Action, targetUserId?: string) {
   });
 }
 async function canLeave() {
-  if (uploading.value || activeAction.value) return false;
+  if (uploading.value || activeAction.value || confirming.value) return false;
   if (
     Object.keys(taskValues.value).length ||
     Object.keys(patch.value).length ||
     comment.value ||
     attachments.value.length
   ) {
-    try {
-      await ElMessageBox.confirm(
-        t("workflow.discardConfirm"),
-        t("workflow.leave")
-      );
-    } catch {
-      return false;
-    }
+    return ask("discard");
   }
   return true;
 }
@@ -545,6 +591,7 @@ async function close(done?: () => void) {
   emit("close");
 }
 function reset() {
+  dismissConfirmation();
   clearTimeout(previewTimer);
   previewRequest?.abort();
   uploadRequests.forEach(c => c.abort());
@@ -602,6 +649,43 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </template>
+    <el-dialog
+      :model-value="confirming"
+      :title="prompt === 'discard' ? t('workflow.leave') : label(prompt)"
+      width="min(420px, 92vw)"
+      append-to-body
+      @close="dismissConfirmation"
+    >
+      <p>
+        {{
+          prompt === "discard"
+            ? t("workflow.discardConfirm")
+            : t("workflow.actionConfirm", { action: label(prompt) })
+        }}
+      </p>
+      <p class="confirm-document">
+        {{
+          document?.form?.name ||
+          document?.instance.name ||
+          t("workflow.applicationDetail")
+        }}
+        · #{{ instanceId }}
+      </p>
+      <template #footer>
+        <el-button @click="dismissConfirmation">{{
+          t("crud.cancel")
+        }}</el-button>
+        <el-button
+          :type="
+            ['withdraw', 'reject', 'discard'].includes(prompt)
+              ? 'danger'
+              : 'primary'
+          "
+          @click="answer(true)"
+          >{{ t("crud.confirm") }}</el-button
+        >
+      </template>
+    </el-dialog>
     <el-skeleton v-if="!document && busy" :rows="6" animated />
     <el-alert
       v-if="error"
@@ -925,6 +1009,7 @@ onBeforeUnmount(() => {
             "
             class="document-transfer"
             :source="workflowMemberDirectory"
+            :blocked-members="action === 'transfer' ? selfBlock : inviteBlock"
             :disabled="actionsDisabled || Boolean(activeAction)"
             :confirm-label="label(action)"
             required
@@ -975,6 +1060,12 @@ onBeforeUnmount(() => {
   min-height: 0;
   padding-block-start: 4px;
   overflow: hidden;
+}
+
+.confirm-document {
+  margin-top: 8px;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
 }
 
 .document-feedback {
