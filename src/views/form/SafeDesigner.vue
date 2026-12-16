@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, provide, onBeforeUnmount, onMounted, ref } from "vue";
 import { ENUMS } from "@/api/constants";
 import { useI18n } from "vue-i18n";
 import FcDesigner, { type Config, type DragRule } from "@form-create/designer";
 import type { Rule as FcRule } from "@form-create/element-ui";
 import en from "@form-create/designer/locale/en.es.js";
 import zh from "@form-create/designer/locale/zh-cn.es.js";
+import { formDesignMode } from "./uploads";
+import DetailColumns from "./DetailColumns.vue";
+import DetailTable from "./DetailTable.vue";
+import FormAttachments from "./FormAttachments.vue";
 import StaticOptions from "./StaticOptions.vue";
 import {
   componentTypes,
@@ -14,10 +18,14 @@ import {
   type Designer
 } from "./model";
 
+provide(formDesignMode, true);
 const props = defineProps<{ initial: Designer }>();
 const { t, locale } = useI18n();
 const designer = ref<InstanceType<typeof FcDesigner>>();
 FcDesigner.designerForm.component("SafeFormOptions", StaticOptions);
+FcDesigner.designerForm.component("DetailColumns", DetailColumns);
+FcDesigner.designerForm.component("detailTable", DetailTable);
+FcDesigner.designerForm.component("attachments", FormAttachments);
 const lang = computed(() => (locale.value.startsWith("zh") ? zh : en));
 const menu = computed(() => [
   {
@@ -88,6 +96,14 @@ const config: Config &
 };
 function componentProps(type: string): FcRule[] {
   const list: FcRule[] = [];
+  if (type === "detailTable")
+    list.push(field("columns", "DetailColumns", "approvalFields.columns"));
+  if (["detailTable", "attachments"].includes(type))
+    list.push(
+      field("max", "inputNumber", "approvalFields.max", {
+        props: { min: 1, max: type === "attachments" ? 5 : 100, precision: 0 }
+      })
+    );
   if (["select", "radio", "checkbox"].includes(type))
     list.push(field("formCreateOptions", "SafeFormOptions", "forms.options"));
   if (type === "input")
@@ -129,11 +145,40 @@ function template(type: (typeof componentTypes)[number]): DragRule {
       field: `field_${crypto.randomUUID().replaceAll("-", "")}`,
       title: t(`forms.components.${type}`),
       $required: false,
-      meta: { multilingual: false, queryable: true },
+      meta: {
+        multilingual: false,
+        queryable: !["detailTable", "attachments"].includes(type)
+      },
       props:
-        type === "datePicker"
-          ? { type: "date", valueFormat: "YYYY-MM-DD" }
-          : {},
+        type === "attachments"
+          ? { max: 5 }
+          : type === "detailTable"
+            ? {
+                max: 100,
+                columns: [
+                  {
+                    field: "item",
+                    kind: "text",
+                    title: t("approvalFields.item"),
+                    required: true
+                  },
+                  {
+                    field: "qty",
+                    kind: "quantity",
+                    title: t("approvalFields.quantity"),
+                    required: true
+                  },
+                  {
+                    field: "price",
+                    kind: "price",
+                    title: t("approvalFields.price"),
+                    required: true
+                  }
+                ]
+              }
+            : type === "datePicker"
+              ? { type: "date", valueFormat: "YYYY-MM-DD" }
+              : {},
       ...(["select", "radio", "checkbox"].includes(type)
         ? {
             options: [

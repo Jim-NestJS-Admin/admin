@@ -298,6 +298,7 @@ export const OPERATION_PERMISSIONS = {
   devCodegenWrite: ["dev:codegen:write"],
   devCodegenWriteSpec: ["dev:codegen:write"],
   fileAssetDownload: ["file:asset:read"],
+  fileAssetFormUpload: ["file:asset:upload"],
   fileAssetInfo: ["file:asset:info"],
   fileAssetPage: ["file:asset:page"],
   fileAssetSchema: ["file:asset:page"],
@@ -565,6 +566,7 @@ export const OPERATION_PERMISSIONS = {
   workflowInstanceDraftInfo: ["workflow:instance:add"],
   workflowInstanceDraftPage: ["workflow:instance:add"],
   workflowInstanceDraftSave: ["workflow:instance:add"],
+  workflowInstanceFormAttachment: ["workflow:instance:info"],
   workflowInstanceInfo: ["workflow:instance:info"],
   workflowInstancePage: ["workflow:instance:page"],
   workflowInstancePreview: ["workflow:instance:info"],
@@ -817,6 +819,12 @@ export const ENUMS = {
     "date"
   ],
   "components.schemas.CrudSchemaSort.properties.order": ["asc", "desc"],
+  "components.schemas.DetailColumnDto.properties.kind": [
+    "text",
+    "number",
+    "quantity",
+    "price"
+  ],
   "components.schemas.DictionaryOption.properties.tagType": [
     "primary",
     "success",
@@ -978,7 +986,9 @@ export const ENUMS = {
     "select",
     "radio",
     "checkbox",
-    "datePicker"
+    "datePicker",
+    "attachments",
+    "detailTable"
   ],
   "components.schemas.FormFieldDto.properties.reference": ["cms/content"],
   "components.schemas.FormFieldDto.properties.type": [

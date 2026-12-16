@@ -1020,6 +1020,23 @@ export function createApiClient(
         { ...config, responseType: "blob", responseMode: "raw" }
       );
     },
+    fileAssetFormUpload(
+      input: OperationInput<"fileAssetFormUpload"> & {
+        body: OperationBody<"fileAssetFormUpload">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileAssetFormUpload">>(
+        "post",
+        interpolate("/admin/file/asset/form-upload", input.path),
+        {
+          params: input.query,
+          headers: input.headers,
+          data: multipart(input.body)
+        },
+        config
+      );
+    },
     fileAssetInfo(
       input: OperationInput<"fileAssetInfo"> & {
         body: OperationBody<"fileAssetInfo">;
@@ -4447,6 +4464,21 @@ export function createApiClient(
         interpolate("/admin/workflow/instance/draft-save", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
+      );
+    },
+    workflowInstanceFormAttachment(
+      input: OperationInput<"workflowInstanceFormAttachment"> & {
+        body: OperationBody<"workflowInstanceFormAttachment">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"workflowInstanceFormAttachment">
+      >(
+        "post",
+        interpolate("/admin/workflow/instance/form-attachment", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        { ...config, responseType: "blob", responseMode: "raw" }
       );
     },
     workflowInstanceInfo(

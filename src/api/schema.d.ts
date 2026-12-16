@@ -1304,6 +1304,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/file/asset/form-upload": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 上传受保护的表单附件 */
+    post: operations["fileAssetFormUpload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/file/asset/info": {
     parameters: {
       query?: never;
@@ -5948,6 +5965,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/instance/form-attachment": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按实例和字段权限下载主单或办理表单附件 */
+    post: operations["workflowInstanceFormAttachment"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/instance/info": {
     parameters: {
       query?: never;
@@ -7618,6 +7652,13 @@ export type components = {
       /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
       where?: components["schemas"]["QueryGroupDto"];
     };
+    DetailColumnDto: {
+      field: string;
+      /** @enum {string} */
+      kind: "text" | "number" | "quantity" | "price";
+      required: boolean;
+      title: string;
+    };
     DictionaryOption: {
       label: string;
       /** @enum {string} */
@@ -7795,6 +7836,15 @@ export type components = {
       mime: string;
       /** @description 系统生成的文件名，不使用客户端提供的名称 */
       name: string;
+    };
+    FormAttachmentBody: {
+      /** @description 办理表单记录编号，省略时查看主单 */
+      entryId?: string;
+      field: string;
+      fileId: string;
+      id: string;
+      /** @description 从本人待办打开时指定，编辑权限只按此待办计算；不传则只读查看 */
+      taskId?: string;
     };
     FormDefinition: {
       /** @description 已归档 */
@@ -8008,6 +8058,7 @@ export type components = {
     FormFieldDto: {
       /** @enum {string} */
       codeCharset?: "upper_alnum" | "lower_slug" | "digits" | "unrestricted";
+      columns?: components["schemas"]["DetailColumnDto"][];
       /** @enum {string} */
       component:
         | "input"
@@ -8016,7 +8067,9 @@ export type components = {
         | "select"
         | "radio"
         | "checkbox"
-        | "datePicker";
+        | "datePicker"
+        | "attachments"
+        | "detailTable";
       field: string;
       /** @description 保存时由编码规则生成，不接受用户填写 */
       generated?: boolean;
@@ -16698,6 +16751,88 @@ export interface operations {
         };
         content: {
           "application/octet-stream": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  fileAssetFormUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /** Format: binary */
+          file: Blob;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["FileReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
         };
       };
     };
@@ -27476,6 +27611,56 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowInstanceFormAttachment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormAttachmentBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": Blob;
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": components["schemas"]["ApiErrorBody"];
         };
       };
     };

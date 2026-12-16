@@ -902,6 +902,8 @@ forms:
     select: Select
     radio: Radio
     checkbox: Checkboxes
+    attachments: Attachments
+    detailTable: Line items
     datePicker: Date
   inputTypes:
     text: Single line
@@ -2009,3 +2011,27 @@ mcp:
   delegationWarning: Tenant administrators only. Exemptions bind an application, service account, organization and exact permission, without adding business access. Every execution creates an audit and notification. Leave permission empty to update only the approver.
   exemptPermission: Exempt action
   exemptEnabled: Skip manual approval
+
+approvalFields:
+  item: "Item"
+  column: "Add column"
+  columns: "Columns"
+  text: "Text"
+  number: "Number"
+  quantity: "Quantity"
+  price: "Unit price"
+  max: "Maximum count"
+  remove: "Remove"
+  subtotal: "Subtotal"
+  add: "Add row"
+  total: "Total"
+  cell: "Row {row} · {column}"
+  invalid: "Row {row} · Check {column}"
+  empty: "No line items"
+  limit: "PNG, JPG, WebP or PDF, up to 10 MB per file"
+  denied: "Your account cannot upload files"
+  failed: "Upload failed. Check the file type and retry."
+  unavailable: "File unavailable or access denied"
+  wait: "Wait for uploads to finish"
+  preview: "Preview"
+  download: "Download"
