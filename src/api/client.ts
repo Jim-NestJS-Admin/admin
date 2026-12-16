@@ -1230,6 +1230,43 @@ export function createApiClient(
         config
       );
     },
+    formReferenceRead(
+      input: OperationInput<"formReferenceRead"> & {
+        body: OperationBody<"formReferenceRead">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"formReferenceRead">>(
+        "post",
+        interpolate("/admin/form/reference/read", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    formReferenceSearch(
+      input: OperationInput<"formReferenceSearch"> & {
+        body: OperationBody<"formReferenceSearch">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"formReferenceSearch">>(
+        "post",
+        interpolate("/admin/form/reference/search", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    formReferenceSources(
+      input: OperationInput<"formReferenceSources"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"formReferenceSources">>(
+        "post",
+        interpolate("/admin/form/reference/sources", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     formSubmissionAdd(
       input: OperationInput<"formSubmissionAdd"> & {
         body: OperationBody<"formSubmissionAdd">;

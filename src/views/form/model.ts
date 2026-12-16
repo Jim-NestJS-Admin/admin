@@ -134,6 +134,13 @@ export function previewRules(
               : { title: field.title })
           };
         }
+        if (field.business) {
+          rule.type = "BusinessReference";
+          rule.props = {
+            config: field.business,
+            disabled: Boolean((rule.props as { disabled?: boolean })?.disabled)
+          };
+        }
         if (field.reference === "cms/content") {
           rule.type = "CmsReference";
           rule.props = {

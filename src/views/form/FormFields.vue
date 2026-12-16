@@ -24,9 +24,11 @@ const { t } = useI18n();
     <el-table-column :label="t('forms.component')" min-width="110"
       ><template #default="{ row }">{{
         t(
-          row.generated
-            ? "autoCodes.dynamicField"
-            : `forms.components.${row.component}`
+          row.business
+            ? "businessRef.field"
+            : row.generated
+              ? "autoCodes.dynamicField"
+              : `forms.components.${row.component}`
         )
       }}</template></el-table-column
     >

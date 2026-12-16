@@ -947,6 +947,31 @@ fileCenter:
   confirm: "确定将本租户新上传的文件保存到{name}吗？已有文件不会迁移。"
   saved: 存储设置已保存
   retry: 重新加载
+businessRef:
+  chooseSource: 请选择来源
+  field: 业务数据引用
+  source: 业务来源
+  order_test: 示例订单
+  cms_site: 站点
+  cms_channel: 栏目
+  orderNo: 订单编码
+  unitPrice: 单价
+  qty: 数量
+  saved: 提交时
+  pending: 提交时保存
+  live: 实时
+  hint: 提交时保存的字段保留原值，实时字段在查看时重新读取。
+  pick: "选择{source}"
+  replace: "更换{source}"
+  select: 选择
+  limited: 字段受限
+  search: 搜索
+  placeholder: "搜索{key}"
+  changed: 来源记录已更新。标为「提交时」的字段保留原值。
+  stale: 来源记录已变更，请重新选择后再提交。
+  denied: 记录不可用或暂无查看权限。
+  error: 未能加载记录，请重试。
+  retry: 重新加载
 reference:
   field: 关联 CMS 内容
   choose: 选择内容
