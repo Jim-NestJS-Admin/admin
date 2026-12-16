@@ -447,6 +447,17 @@ function fieldState(key: string, state: string) {
       >
         <el-form label-position="top" :disabled="readonly">
           <template v-if="!business">
+            <el-form-item :label="t('workflow.allowDelegation')">
+              <el-switch
+                :model-value="!!modelValue.allowDelegation"
+                @update:model-value="
+                  set({ allowDelegation: Boolean($event) || undefined })
+                "
+              />
+            </el-form-item>
+            <p v-if="modelValue.allowDelegation" class="hint">
+              {{ t("workflow.delegationHelp") }}
+            </p>
             <el-form-item :label="t('workflow.allowCollaboration')">
               <el-switch
                 :model-value="!!modelValue.allowCollaboration"

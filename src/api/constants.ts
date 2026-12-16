@@ -586,9 +586,11 @@ export const OPERATION_PERMISSIONS = {
   workflowRecordPage: ["workflow:record:page"],
   workflowRecordSchema: ["workflow:record:page"],
   workflowTaskApprove: ["workflow:task:approve"],
+  workflowTaskDelegation: ["workflow:task:page"],
   workflowTaskInfo: ["workflow:task:info"],
   workflowTaskPage: ["workflow:task:page"],
   workflowTaskReject: ["workflow:task:reject"],
+  workflowTaskSaveDelegation: ["workflow:task:transfer"],
   workflowTaskSchema: ["workflow:task:page"],
   workflowTaskTransfer: ["workflow:task:transfer"]
 } as const;
@@ -1894,6 +1896,7 @@ export const ENUMS = {
     "repeat_pass",
     "reject",
     "transfer",
+    "delegate",
     "pre_sign",
     "consult",
     "sign_ok",
@@ -1918,6 +1921,7 @@ export const ENUMS = {
     "repeat_pass",
     "reject",
     "transfer",
+    "delegate",
     "pre_sign",
     "consult",
     "sign_ok",

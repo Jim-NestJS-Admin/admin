@@ -6288,6 +6288,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/task/delegation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 我的当前组织休假委托 */
+    post: operations["workflowTaskDelegation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/task/info": {
     parameters: {
       query?: never;
@@ -6333,6 +6350,23 @@ export type paths = {
     put?: never;
     /** 本人待办驳回申请人，取消所有并行待办 */
     post: operations["workflowTaskReject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/workflow/task/save-delegation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 设置或停止本人当前组织休假委托 */
+    post: operations["workflowTaskSaveDelegation"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7736,6 +7770,19 @@ export type components = {
       sort?: components["schemas"]["FormDefinitionCurrentPageSort"][];
       /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
       where?: components["schemas"]["QueryGroupDto"];
+    };
+    DelegationBody: {
+      delegateId?: string;
+      enabled: boolean;
+      endsAt?: number;
+      startsAt?: number;
+      version: number;
+    };
+    DelegationView: {
+      delegateId?: string;
+      endsAt?: number;
+      startsAt?: number;
+      version: number;
     };
     DetailColumnDto: {
       field: string;
@@ -13562,6 +13609,7 @@ export type components = {
     WorkflowNode: {
       actor?: components["schemas"]["WorkflowActor"];
       allowCollaboration?: boolean;
+      allowDelegation?: boolean;
       allowTransfer?: boolean;
       branches?: components["schemas"]["WorkflowBranch"][];
       /** @enum {string} */
@@ -13662,6 +13710,7 @@ export type components = {
         | "repeat_pass"
         | "reject"
         | "transfer"
+        | "delegate"
         | "pre_sign"
         | "consult"
         | "sign_ok"
@@ -13714,6 +13763,7 @@ export type components = {
         | "repeat_pass"
         | "reject"
         | "transfer"
+        | "delegate"
         | "pre_sign"
         | "consult"
         | "sign_ok"
@@ -28657,6 +28707,40 @@ export interface operations {
       };
     };
   };
+  workflowTaskDelegation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["DelegationView"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
   workflowTaskInfo: {
     parameters: {
       query?: never;
@@ -28789,6 +28873,62 @@ export interface operations {
       };
       /** @description 4004：数据不存在或无权访问 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowTaskSaveDelegation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DelegationBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["DelegationView"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
         headers: {
           [name: string]: unknown;
         };

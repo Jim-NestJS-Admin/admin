@@ -4709,6 +4709,17 @@ export function createApiClient(
         config
       );
     },
+    workflowTaskDelegation(
+      input: OperationInput<"workflowTaskDelegation"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskDelegation">>(
+        "post",
+        interpolate("/admin/workflow/task/delegation", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowTaskInfo(
       input: OperationInput<"workflowTaskInfo"> & {
         body: OperationBody<"workflowTaskInfo">;
@@ -4744,6 +4755,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowTaskReject">>(
         "post",
         interpolate("/admin/workflow/task/reject", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskSaveDelegation(
+      input: OperationInput<"workflowTaskSaveDelegation"> & {
+        body: OperationBody<"workflowTaskSaveDelegation">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskSaveDelegation">>(
+        "post",
+        interpolate("/admin/workflow/task/save-delegation", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

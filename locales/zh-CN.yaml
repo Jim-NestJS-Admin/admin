@@ -1403,6 +1403,18 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  allowDelegation: "允许休假委托"
+  delegation: "休假委托"
+  delegationHelp: "仅限顶层单人指定节点，允许转交、无人时停止。不能同时开启协作、跳过审批或编辑表单。"
+  delegateTo: "受托人"
+  delegationPeriod: "委托时间（未来 90 天内）"
+  delegationFrom: "开始时间"
+  delegationUntil: "结束时间"
+  saveDelegation: "保存委托"
+  stopDelegation: "停止委托"
+  delegationNotice: "仅适用于当前组织中允许委托的节点。已有待办不变，过期后自动停止。"
+  delegationConfirm: "确认将有效期内新增的符合条件的待办交给所选成员？"
+  stopConfirm: "停止委托后，已派出的待办仍由受托人处理。确认停止？"
   sign: "前置加签"
   consult: "征询意见"
   reply: "回复意见"

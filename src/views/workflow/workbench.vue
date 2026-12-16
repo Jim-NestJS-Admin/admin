@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DelegationSettings from "./DelegationSettings.vue";
 import DeadlineTag from "../workflow/DeadlineTag.vue";
 import type { TabsInstance } from "element-plus";
 import { useResizeObserver } from "@vueuse/core";
@@ -132,6 +133,12 @@ onBeforeUnmount(stop);
           name="drafts"
         />
       </el-tabs>
+      <DelegationSettings
+        v-if="
+          user.permissions.includes(permission('workflowTaskSaveDelegation')) &&
+          user.permissions.includes(permission('workflowTaskPage'))
+        "
+      />
     </header>
     <ApplicationDrafts v-if="tab === 'drafts'" class="workbench-body">
       <template v-if="canApply" #toolbar>
@@ -201,8 +208,17 @@ onBeforeUnmount(stop);
 }
 
 .workbench-header {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
   padding: 6px 16px;
+}
+
+.workbench-header :deep(.el-tabs) {
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .workbench-header :deep(.el-tabs__header) {

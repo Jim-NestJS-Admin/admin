@@ -1403,6 +1403,18 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  allowDelegation: "Allow leave delegation"
+  delegation: "Leave delegation"
+  delegationHelp: "Use a top-level step with one named reviewer, transfer enabled and stop on missing reviewer. Disable collaboration, skipping and form editing."
+  delegateTo: "Delegate"
+  delegationPeriod: "Period within the next 90 days"
+  delegationFrom: "Start"
+  delegationUntil: "End"
+  saveDelegation: "Save delegation"
+  stopDelegation: "Stop delegation"
+  delegationNotice: "Only new tasks at eligible steps in this organization are delegated. Existing tasks stay assigned. Delegation expires automatically."
+  delegationConfirm: "Assign new eligible tasks to this member during the selected period?"
+  stopConfirm: "Previously assigned tasks will stay with the delegate. Stop delegation?"
   sign: "Request sign-off"
   consult: "Consult"
   reply: "Send reply"
