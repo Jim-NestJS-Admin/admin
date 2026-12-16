@@ -51,6 +51,17 @@ const designer = ref<Designer>(
     }
   )
 );
+if (props.mode === "revise" && designer.value.subprocessId) {
+  const prefix = "sub" + designer.value.subprocessId + "_";
+  designer.value.nodes = designer.value.nodes.filter(
+    n => !n.id.startsWith(prefix)
+  );
+}
+function chooseChild(choice: string | string[]) {
+  if (typeof choice === "string" && choice)
+    designer.value.subprocessId = choice;
+  else delete designer.value.subprocessId;
+}
 const boundForm = ref<components["schemas"]["FormDefinitionRow"]>(),
   formState = ref<"loading" | "ready" | "unavailable" | "error">("unavailable"),
   formLoadAttempt = ref(0),
@@ -87,8 +98,10 @@ const dates = computed(() =>
   )
 );
 function selectForm(value: unknown) {
-  if (form.value.formDefinitionId !== String(value))
+  if (form.value.formDefinitionId !== String(value)) {
+    delete designer.value.subprocessId;
     delete designer.value.attendanceDateField;
+  }
   form.value.formDefinitionId = String(value);
 }
 async function switchTarget(value: unknown) {
@@ -96,7 +109,10 @@ async function switchTarget(value: unknown) {
   const nodes = allNodes(designer.value.nodes);
   if (
     value === true &&
-    (designer.value.attendanceDateField || nodes.some(needsFormSettings))
+    (designer.value.subprocessId ||
+      designer.value.resumeRejected ||
+      designer.value.attendanceDateField ||
+      nodes.some(needsFormSettings))
   ) {
     try {
       await ElMessageBox.confirm(
@@ -110,7 +126,10 @@ async function switchTarget(value: unknown) {
     clearFormSettings(nodes);
     delete designer.value.attendanceDateField;
   }
-  if (value === true) delete designer.value.resumeRejected;
+  if (value === true) {
+    delete designer.value.subprocessId;
+    delete designer.value.resumeRejected;
+  }
   business.value = value === true;
   issues.value = [];
 }
@@ -548,12 +567,28 @@ onBeforeRouteUpdate(confirmLeave);
           <el-form-item v-if="!business" :label="t('workflow.resumeRejected')">
             <el-switch
               :model-value="designer.resumeRejected ?? false"
-              :disabled="readonly || busy"
+              :disabled="readonly || busy || !!designer.subprocessId"
               @update:model-value="
                 designer.resumeRejected = Boolean($event) || undefined
               "
             />
             <p class="hint">{{ t("workflow.resumeHelp") }}</p>
+          </el-form-item>
+          <el-form-item
+            v-if="!business && form.formDefinitionId"
+            v-perm="permission('workflowDefinitionInfo')"
+            :label="t('workflow.subprocess')"
+          >
+            <ResourceSelect
+              :key="form.formDefinitionId"
+              kind="workflows"
+              subprocess
+              :definition-id="form.formDefinitionId"
+              :model-value="designer.subprocessId ?? ''"
+              :disabled="readonly || busy || !!designer.resumeRejected"
+              @update:model-value="chooseChild"
+            />
+            <p class="hint">{{ t("workflow.subprocessHelp") }}</p>
           </el-form-item>
           <el-form-item :label="t('workflow.applicationCategory')">
             <el-input v-model="form.category" maxlength="50" />

@@ -14,6 +14,7 @@ const props = defineProps<{
   definitionId?: string;
   disabled?: boolean;
   published?: boolean;
+  subprocess?: boolean;
   showAvatars?: boolean;
   blockedMembers?: Record<string, string>;
 }>();
@@ -87,7 +88,10 @@ async function load(search: string, append = false, force = false) {
                 page,
                 size: 20,
                 eq: props.definitionId
-                  ? { formDefinitionId: props.definitionId }
+                  ? {
+                      formDefinitionId: props.definitionId,
+                      ...(props.subprocess ? { status: "published" } : {})
+                    }
                   : {}
               }
             },

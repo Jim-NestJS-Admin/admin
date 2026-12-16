@@ -1403,6 +1403,8 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  subprocess: "末尾子流程"
+  subprocessHelp: "选择同一表单已发布的直线流程。固定版本，沿用本单，驳回后从头审批。不可嵌套或开启原节点重提。"
   allowDelegation: "允许休假委托"
   delegation: "休假委托"
   delegationHelp: "仅限顶层单人指定节点，允许转交、无人时停止。不能同时开启协作、跳过审批或编辑表单。"

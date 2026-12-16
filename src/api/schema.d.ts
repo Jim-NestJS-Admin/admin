@@ -13348,6 +13348,8 @@ export type components = {
       resumeRejected?: boolean;
       /** @enum {number} */
       schemaVersion: 1;
+      /** @description 末尾嵌入的已发布流程版本编号 */
+      subprocessId?: string;
     };
     WorkflowDirectoryBody: {
       ids?: string[];

@@ -1403,6 +1403,8 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  subprocess: "Final subprocess"
+  subprocessHelp: "Select a published linear workflow for the same form. Its version is pinned. Both share one request and restart on resubmission. No nesting or resuming at rejection."
   allowDelegation: "Allow leave delegation"
   delegation: "Leave delegation"
   delegationHelp: "Use a top-level step with one named reviewer, transfer enabled and stop on missing reviewer. Disable collaboration, skipping and form editing."
