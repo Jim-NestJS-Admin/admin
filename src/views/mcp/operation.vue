@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import Refresh from "~icons/ri/refresh-line";
 import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
 import { useRoute } from "vue-router";
@@ -10,7 +11,7 @@ import { generatedCrud } from "@/platform/generated-crud";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "../workflow/model";
-const { t } = useI18n(),
+const { t, te } = useI18n(),
   route = useRoute(),
   { busy, error, run, reset } = useRequestScope();
 const rows = ref<components["schemas"]["McpReceipt"][]>([]),
@@ -18,6 +19,32 @@ const rows = ref<components["schemas"]["McpReceipt"][]>([]),
 const list = ref<InstanceType<typeof CrudPage>>(),
   generated = generatedCrud("mcpOperationList"),
   personal = computed(() => route.path === "/automation/confirm");
+const submission = computed(() => {
+  const current = detail.value;
+  if (current?.action !== "submit") return;
+  const plan: unknown = current.parameters?.submission;
+  if (!plan || typeof plan !== "object") return;
+  return plan as {
+    name: string;
+    revision: number;
+    id: string;
+    version: number;
+    fields: Record<string, unknown>;
+    total?: string;
+  };
+});
+function fieldName(key: string) {
+  const resource = detail.value?.resource;
+  const prefix =
+    resource === "purchasing.supplier"
+      ? "supplierReview"
+      : "documents." + resource;
+  return documentFieldLabel(prefix, { field: key, label: key }, te, t).label;
+}
+function statusName(status: string) {
+  const key = "mcp.operationState." + status;
+  return te(key) ? t(key) : status;
+}
 async function load() {
   await run(async signal => {
     const result = await api.mcpOperations({}, { signal });
@@ -36,7 +63,11 @@ async function decide(approve: boolean) {
   const confirmed = await ElMessageBox.confirm(
     t(approve ? "mcp.confirmWarning" : "mcp.rejectWarning"),
     t("mcp.pending"),
-    { type: "warning" }
+    {
+      type: "warning",
+      cancelButtonText: t("crud.cancel"),
+      confirmButtonText: t(approve ? "mcp.confirm" : "mcp.reject")
+    }
   ).catch(() => false);
   if (!confirmed) return;
   const saved = await run(async (signal, key) => {
@@ -111,6 +142,7 @@ onMounted(async () => {
           :label="t('mcp.operationId')"
         /><el-table-column
           prop="status"
+          :formatter="(row: { status: string }) => statusName(row.status)"
           :label="t('oauth.state')"
         /><el-table-column :label="t('crud.actions')" width="120" align="right"
           ><template #default="{ row }"
@@ -137,7 +169,7 @@ onMounted(async () => {
           type="warning"
           :closable="false"
         />
-        <el-descriptions class="panel-facts" :column="1" direction="vertical"
+        <el-descriptions class="panel-facts" :column="2" direction="vertical"
           ><el-descriptions-item :label="t('mcp.operationId')">{{
             detail.operationId
           }}</el-descriptions-item
@@ -157,20 +189,51 @@ onMounted(async () => {
             detail.approverId
           }}</el-descriptions-item
           ><el-descriptions-item :label="t('oauth.state')">{{
-            detail.status
+            statusName(detail.status)
           }}</el-descriptions-item
           ><el-descriptions-item :label="t('mcp.expires')">{{
             detail.expiresAt
           }}</el-descriptions-item></el-descriptions
         >
-        <p>{{ t("mcp.parameters") }}</p>
-        <pre class="mcp-preview">{{
-          JSON.stringify(detail.parameters, null, 2)
-        }}</pre>
-        <p>{{ t("mcp.targets") }}</p>
-        <pre class="mcp-preview">{{
-          JSON.stringify(detail.targets, null, 2)
-        }}</pre>
+        <section v-if="submission" class="submission">
+          <h3>
+            {{ submission.name }} ·
+            {{ t("mcp.revision", { n: submission.revision }) }}
+          </h3>
+          <p>
+            {{
+              t("mcp.record", {
+                id: submission.id,
+                version: submission.version
+              })
+            }}
+          </p>
+          <dl>
+            <div v-for="(value, key) in submission.fields" :key="key">
+              <dt>{{ fieldName(String(key)) }}</dt>
+              <dd>{{ value ?? "—" }}</dd>
+            </div>
+          </dl>
+          <strong v-if="submission.total"
+            >{{ t("mcp.submissionTotal") }} {{ submission.total }}</strong
+          >
+          <el-alert
+            :closable="false"
+            show-icon
+            type="warning"
+            :title="t('mcp.submitNotice')"
+          />
+        </section>
+        <template v-else>
+          <p>{{ t("mcp.parameters") }}</p>
+          <pre class="mcp-preview">{{
+            JSON.stringify(detail.parameters, null, 2)
+          }}</pre>
+          <p>{{ t("mcp.targets") }}</p>
+          <pre class="mcp-preview">{{
+            JSON.stringify(detail.targets, null, 2)
+          }}</pre>
+        </template>
       </template>
       <template #footer
         ><el-button
@@ -188,6 +251,30 @@ onMounted(async () => {
   </div>
 </template>
 <style scoped>
+.submission dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 16px;
+  padding: 16px;
+  margin: 12px 0;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+
+.submission dt,
+.submission p {
+  color: var(--el-text-color-secondary);
+}
+
+.submission dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.submission .el-alert {
+  margin-top: 16px;
+}
+
 .mcp-preview {
   max-height: 260px;
   padding: 12px;
