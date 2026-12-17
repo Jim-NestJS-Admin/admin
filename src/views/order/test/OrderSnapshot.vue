@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUserStoreHook } from "@/store/modules/user";
+import { useDocumentLabels } from "../../workflow/document-labels";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import BusinessDocument from "@/components/Crud/BusinessDocument.vue";
@@ -12,21 +13,8 @@ const props = defineProps<{
   instance?: CrudRecord;
 }>();
 const user = useUserStoreHook();
-const { t, te, locale } = useI18n();
-const definitions = Object.values(
-  import.meta.glob<{
-    source: string;
-    title: string;
-    labels: Record<string, string>;
-  }>("../../*/*/review.document.json", { eager: true, import: "default" })
-);
-const definition = computed(() =>
-  definitions.find(d => d.source === props.source)
-);
-function translate(name: string, fallback: string) {
-  const key = "documents." + props.source?.replace("/", ".") + "." + name;
-  return te(key) ? t(key) : fallback;
-}
+const { t, locale } = useI18n();
+const label = useDocumentLabels();
 const generic = computed(
   () =>
     !!props.source &&
@@ -45,7 +33,7 @@ const details = computed(() => {
       label: props.supplier
         ? t("supplierReview.name")
         : generic.value
-          ? translate(field, definition.value?.labels[field] ?? field)
+          ? label(props.source, field)
           : t("businessRef." + field)
     }))
     .concat(
@@ -82,7 +70,7 @@ const snapshot = computed(() => {
       supplier
         ? t('supplierReview.source')
         : generic
-          ? translate('title', definition?.title ?? String(source))
+          ? label(source)
           : t('businessRef.order_test')
     "
     :record="snapshot"

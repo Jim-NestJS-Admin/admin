@@ -935,7 +935,7 @@ onBeforeUnmount(() => {
             />
             <ReviewTrail
               v-if="document.businessSnapshot"
-              :key="document.instance.id"
+              :key="document.instance.id + '-' + document.instance.version"
               :doc="document"
               @records="detailTab = 'records'"
               @progress="detailTab = 'progress'"

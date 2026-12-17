@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from "vue-router";
 import { onSessionReset } from "@/platform/lifecycle";
+import { useDocumentLabels } from "./document-labels";
 import { useI18n } from "vue-i18n";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "@/api/client";
@@ -35,6 +36,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ saved: []; close: [] }>();
 const { t } = useI18n();
+const documentLabel = useDocumentLabels();
 const { busy, error, run } = useRequestScope();
 const publishVersion = useWorkflowPublish(run);
 const form = ref({
@@ -571,7 +573,7 @@ onBeforeRouteUpdate(confirmLeave);
                     'purchasing/supplier',
                     'cms/content'
                   ].includes(source.businessType)
-                    ? source.businessType
+                    ? documentLabel(source.businessType)
                     : t(
                         source.businessType === 'purchasing/supplier'
                           ? 'supplierReview.source'
