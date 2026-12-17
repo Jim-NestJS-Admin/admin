@@ -567,9 +567,11 @@ onBeforeRouteUpdate(confirmLeave);
                 :value="source.businessType"
                 :label="
                   t(
-                    source.businessType === 'order/test'
-                      ? 'businessRef.order_test'
-                      : 'workflow.cmsContent'
+                    source.businessType === 'purchasing/supplier'
+                      ? 'supplierReview.source'
+                      : source.businessType === 'order/test'
+                        ? 'businessRef.order_test'
+                        : 'workflow.cmsContent'
                   )
                 "
               />
@@ -577,9 +579,11 @@ onBeforeRouteUpdate(confirmLeave);
             <p v-if="selectedSource" class="hint">
               {{
                 t(
-                  businessType === "order/test"
-                    ? "orderReview.hint"
-                    : "workflow.businessHint"
+                  businessType === "purchasing/supplier"
+                    ? "supplierReview.hint"
+                    : businessType === "order/test"
+                      ? "orderReview.hint"
+                      : "workflow.businessHint"
                 )
               }}
             </p>

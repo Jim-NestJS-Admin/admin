@@ -57,9 +57,11 @@ async function publish(row: CrudRecord) {
           effect="plain"
           >{{
             t(
-              row.businessType === "order/test"
-                ? "businessRef.order_test"
-                : "workflow.cmsContent"
+              row.businessType === "purchasing/supplier"
+                ? "supplierReview.source"
+                : row.businessType === "order/test"
+                  ? "businessRef.order_test"
+                  : "workflow.cmsContent"
             )
           }}</el-tag
         ><span v-else>{{

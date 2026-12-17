@@ -1,0 +1,362 @@
+{
+  "resource": "purchasing/supplier",
+  "label": "供应商",
+  "permPrefix": "purchasing:supplier",
+  "api": [
+    "page",
+    "info",
+    "add",
+    "update",
+    "delete",
+    "recycle",
+    "restore",
+    "purge"
+  ],
+  "deleteMode": "soft",
+  "columns": [
+    {
+      "field": "name",
+      "label": "供应商名称",
+      "sortable": true,
+      "type": "text"
+    },
+    {
+      "field": "contactPhone",
+      "label": "联系电话",
+      "sortable": false,
+      "type": "text"
+    },
+    {
+      "field": "enabled",
+      "label": "启用",
+      "sortable": true,
+      "type": "boolean"
+    },
+    {
+      "field": "approvalStatus",
+      "label": "审批状态",
+      "sortable": false,
+      "type": "text"
+    },
+    {
+      "field": "createdBy",
+      "label": "创建人",
+      "sortable": false,
+      "type": "reference",
+      "hidden": true
+    },
+    {
+      "field": "createdAt",
+      "label": "创建时间",
+      "sortable": true,
+      "type": "datetime"
+    },
+    {
+      "field": "updatedBy",
+      "label": "修改人",
+      "sortable": false,
+      "type": "reference",
+      "hidden": true
+    },
+    {
+      "field": "updatedAt",
+      "label": "修改时间",
+      "sortable": true,
+      "type": "datetime",
+      "hidden": true
+    },
+    {
+      "field": "orgId",
+      "label": "所属组织",
+      "sortable": false,
+      "type": "reference",
+      "hidden": true
+    },
+    {
+      "field": "id",
+      "label": "编号",
+      "sortable": true,
+      "type": "text",
+      "hidden": true
+    },
+    {
+      "field": "version",
+      "label": "版本号",
+      "sortable": false,
+      "type": "number",
+      "hidden": true
+    }
+  ],
+  "form": [
+    {
+      "field": "name",
+      "label": "供应商名称",
+      "component": "input",
+      "required": true,
+      "edit": "both"
+    },
+    {
+      "field": "contactPhone",
+      "label": "联系电话",
+      "component": "input",
+      "required": false,
+      "edit": "both"
+    },
+    {
+      "field": "enabled",
+      "label": "启用",
+      "component": "switch",
+      "required": false,
+      "edit": "both"
+    }
+  ],
+  "query": [
+    {
+      "field": "enabled",
+      "label": "启用",
+      "operators": [
+        "eq",
+        "ne",
+        "isNull",
+        "notNull"
+      ],
+      "type": "boolean"
+    }
+  ],
+  "dictionaries": {},
+  "actions": {
+    "page": {
+      "readable": [
+        "id",
+        "version",
+        "orgId",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt",
+        "name",
+        "contactPhone",
+        "enabled",
+        "approvalStatus",
+        "approvalId"
+      ],
+      "sortable": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "name",
+        "enabled"
+      ],
+      "filterable": [
+        "enabled"
+      ],
+      "keyWords": [
+        "name"
+      ]
+    },
+    "add": {
+      "writable": [
+        "name",
+        "contactPhone",
+        "enabled"
+      ]
+    },
+    "update": {
+      "writable": [
+        "name",
+        "contactPhone",
+        "enabled"
+      ]
+    }
+  },
+  "defaultSort": [
+    {
+      "field": "id",
+      "order": "desc"
+    }
+  ],
+  "defaultTableMode": "normal",
+  "maxSize": 500,
+  "children": [],
+  "tree": null,
+  "fieldPerms": {
+    "name": {
+      "state": "editable",
+      "mask": null
+    },
+    "contactPhone": {
+      "state": "editable",
+      "mask": null
+    },
+    "enabled": {
+      "state": "editable",
+      "mask": null
+    },
+    "approvalStatus": {
+      "state": "editable",
+      "mask": null
+    },
+    "approvalId": {
+      "state": "editable",
+      "mask": null
+    }
+  },
+  "view": {
+    "list": {
+      "columns": [
+        {
+          "field": "name"
+        },
+        {
+          "field": "contactPhone"
+        },
+        {
+          "field": "enabled"
+        },
+        {
+          "field": "approvalStatus"
+        },
+        {
+          "field": "approvalId"
+        },
+        {
+          "field": "createdBy",
+          "hidden": true
+        },
+        {
+          "field": "createdAt"
+        },
+        {
+          "field": "updatedBy",
+          "hidden": true
+        },
+        {
+          "field": "updatedAt",
+          "hidden": true
+        },
+        {
+          "field": "orgId",
+          "hidden": true
+        },
+        {
+          "field": "id",
+          "hidden": true
+        },
+        {
+          "field": "version",
+          "hidden": true
+        }
+      ],
+      "keyWords": [
+        "name"
+      ],
+      "filterable": [
+        "enabled"
+      ],
+      "defaultSort": [
+        {
+          "field": "id",
+          "order": "desc"
+        }
+      ],
+      "pageSize": 20,
+      "tableMode": "normal",
+      "tree": true,
+      "toolbar": []
+    },
+    "form": {
+      "mode": "dialog",
+      "items": [
+        {
+          "field": "name"
+        },
+        {
+          "field": "contactPhone"
+        },
+        {
+          "field": "enabled"
+        }
+      ],
+      "readonly": false
+    }
+  },
+  "moduleView": {
+    "list": {
+      "columns": [
+        {
+          "field": "name"
+        },
+        {
+          "field": "contactPhone"
+        },
+        {
+          "field": "enabled"
+        },
+        {
+          "field": "approvalStatus"
+        },
+        {
+          "field": "approvalId"
+        },
+        {
+          "field": "createdBy",
+          "hidden": true
+        },
+        {
+          "field": "createdAt"
+        },
+        {
+          "field": "updatedBy",
+          "hidden": true
+        },
+        {
+          "field": "updatedAt",
+          "hidden": true
+        },
+        {
+          "field": "orgId",
+          "hidden": true
+        },
+        {
+          "field": "id",
+          "hidden": true
+        },
+        {
+          "field": "version",
+          "hidden": true
+        }
+      ],
+      "keyWords": [
+        "name"
+      ],
+      "filterable": [
+        "enabled"
+      ],
+      "defaultSort": [
+        {
+          "field": "id",
+          "order": "desc"
+        }
+      ],
+      "pageSize": 20,
+      "tableMode": "normal",
+      "tree": true,
+      "toolbar": []
+    },
+    "form": {
+      "mode": "dialog",
+      "items": [
+        {
+          "field": "name"
+        },
+        {
+          "field": "contactPhone"
+        },
+        {
+          "field": "enabled"
+        }
+      ],
+      "readonly": false
+    }
+  }
+}

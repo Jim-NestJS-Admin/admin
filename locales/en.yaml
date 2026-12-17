@@ -973,6 +973,34 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+supplierReview:
+  list: Suppliers
+  contactPhone: Contact phone
+  enabled: Enabled
+  approvalStatus: Approval status
+  approvalId: Last review
+  createdBy: Created by
+  createdAt: Created at
+  updatedBy: Updated by
+  updatedAt: Updated at
+  orgId: Organization
+  id: ID
+  version: Version
+  name: Supplier name
+  source: Supplier onboarding
+  title: Submit supplier for review
+  submit: Submit
+  confirm: Confirm submission
+  progress: Track review
+  hint: Submit from Suppliers. The review includes the supplier name only.
+  missing: Publish a Supplier onboarding workflow under Workflow definitions first.
+  stale: The supplier has changed. Review the latest version before submitting.
+  denied: Check supplier and field permissions to view this application.
+  lock: The name is saved for review. Pending and approved records cannot be edited or deleted.
+  returned: Edit the supplier in Suppliers and submit it again.
+  snapshot: Supplier at submission
+  draft: Draft
+  sent: Supplier submitted
 orderReview:
   title: Submit order for approval
   submit: Submit
@@ -2093,6 +2121,7 @@ mcp:
     oauth_event: "Authorization audit"
     oauth_grant: "Grants"
     oauth_service_account: "Service accounts"
+    purchasing_supplier: "Suppliers"
     order_test: "Test orders"
     social_config: "Third-party sign-in"
     system_code_rule: "Numbering rules"

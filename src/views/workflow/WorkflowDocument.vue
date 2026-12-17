@@ -121,13 +121,21 @@ const uploadRequests = new Set<AbortController>();
 const own = computed(
   () => document.value?.instance.applicantId === user.userId
 );
-const orderReview = computed(
-  () => document.value?.instance.businessType === "order/test"
+const supplierReview = computed(
+  () => document.value?.instance.businessType === "purchasing/supplier"
+);
+const reviewKey = computed(() =>
+  supplierReview.value ? "supplierReview" : "orderReview"
+);
+const reviewDocument = computed(
+  () =>
+    supplierReview.value ||
+    document.value?.instance.businessType === "order/test"
 );
 const readableVersion = ref<string>();
 const canAct = computed(
   () =>
-    (orderReview.value
+    (reviewDocument.value
       ? !!document.value?.businessSnapshot
       : !document.value?.businessVersionId ||
         readableVersion.value === document.value.businessVersionId) &&
@@ -156,7 +164,7 @@ const originalVersion = computed(() => {
 const canResubmit = computed(
   () =>
     !cmsReview.value &&
-    !orderReview.value &&
+    !reviewDocument.value &&
     own.value &&
     user.permissions.includes(permission(operations.resubmit)) &&
     document.value?.instance.status === "returned"
@@ -195,7 +203,7 @@ const permittedActions = computed(() => {
   if (
     own.value &&
     (document.value?.instance.status === "running" ||
-      (!orderReview.value && document.value?.instance.status === "returned"))
+      (!reviewDocument.value && document.value?.instance.status === "returned"))
   )
     available.push("withdraw");
   if (own.value && document.value?.instance.status === "running")
@@ -898,23 +906,24 @@ onBeforeUnmount(() => {
           >
             {{ t("workflow.taskOriginal") }}
           </h4>
-          <template v-if="orderReview">
+          <template v-if="reviewDocument">
             <el-alert
               v-if="document.instance.status === 'returned'"
               :closable="false"
               type="warning"
-              :title="t('orderReview.returned')"
+              :title="t(reviewKey + '.returned')"
             />
             <h4 class="task-section-title">{{ t("orderReview.snapshot") }}</h4>
             <OrderSnapshot
               v-if="document.businessSnapshot"
+              :supplier="supplierReview"
               :record="document.businessSnapshot"
             />
             <el-alert
               v-else
               type="info"
               :closable="false"
-              :title="t('orderReview.denied')"
+              :title="t(reviewKey + '.denied')"
             />
           </template>
           <ContentReference

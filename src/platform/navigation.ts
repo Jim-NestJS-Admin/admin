@@ -27,6 +27,10 @@ export const navigationViews = new Map<string, () => Promise<unknown>>([
   ["platform/monitor", () => import("@/views/platform/monitor.vue")],
   ["platform/realtime", () => import("@/views/platform/realtime.vue")],
   ["integration/app", () => import("@/views/integration/app.vue")],
+  [
+    "purchasing/supplier",
+    () => import("@/views/purchasing/supplier/index.vue")
+  ],
   ["order/test", () => import("@/views/order/test/index.vue")],
   ["workflow/definition", () => import("@/views/workflow/definition.vue")],
   ["workflow/workbench", () => import("@/views/workflow/workbench.vue")],

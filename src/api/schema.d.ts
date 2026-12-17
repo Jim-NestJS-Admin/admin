@@ -3259,6 +3259,193 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/purchasing/supplier/add": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 新增供应商 */
+    post: operations["purchasingSupplierAdd"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 删除供应商（整批成败） */
+    post: operations["purchasingSupplierDelete"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 供应商详情 */
+    post: operations["purchasingSupplierInfo"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 供应商分页列表 */
+    post: operations["purchasingSupplierPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/purge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 彻底删除供应商（整批成败，不能撤销） */
+    post: operations["purchasingSupplierPurge"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/recycle/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 供应商回收站列表 */
+    post: operations["purchasingSupplierRecyclePage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 从回收站恢复供应商（整批成败） */
+    post: operations["purchasingSupplierRestore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/review-plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查询当前租户生效的供应商审批流程 */
+    post: operations["purchasingSupplierReviewPlan"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/schema": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 供应商页面描述 */
+    get: operations["purchasingSupplierSchema"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按当前供应商和流程版本提交审批 */
+    post: operations["purchasingSupplierSubmit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/purchasing/supplier/update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 修改供应商 */
+    post: operations["purchasingSupplierUpdate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/realtime/ticket": {
     parameters: {
       query?: never;
@@ -8527,7 +8714,7 @@ export type components = {
     };
     InspectWorkflowBody: {
       /** @enum {string} */
-      businessType?: "cms/content" | "order/test";
+      businessType?: "cms/content" | "order/test" | "purchasing/supplier";
       designer: components["schemas"]["WorkflowDesignerDto"];
       formDefinitionId?: string;
     };
@@ -10292,6 +10479,181 @@ export type components = {
     PublishWorkflowBody: {
       id: string;
       version: number;
+    };
+    PurchasingSupplierAddBody: {
+      data: components["schemas"]["PurchasingSupplierAddData"];
+    };
+    PurchasingSupplierAddData: {
+      /** @description 联系电话 */
+      contactPhone?: string | null;
+      /** @description 启用 */
+      enabled?: boolean;
+      /** @description 供应商名称 */
+      name: string;
+    };
+    PurchasingSupplierDeleteBody: {
+      ids: string[];
+    };
+    PurchasingSupplierDeleteResult: {
+      /** @description 处理的行数 */
+      count: number;
+    };
+    PurchasingSupplierInfoBody: {
+      /** @example 1 */
+      id: string;
+    };
+    PurchasingSupplierPageBody: {
+      /** @description 按等于筛选 */
+      eq?: components["schemas"]["PurchasingSupplierPageEq"];
+      /** @description 搜索框，模糊匹配：name */
+      keyword?: string;
+      /** @default 1 */
+      page: number;
+      /** @default 20 */
+      size: number;
+      sort?: components["schemas"]["PurchasingSupplierPageSort"][];
+      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
+      where?: components["schemas"]["QueryGroupDto"];
+    };
+    PurchasingSupplierPageEq: {
+      /** @description 启用 */
+      enabled?: boolean;
+    };
+    PurchasingSupplierPageResult: {
+      list: components["schemas"]["PurchasingSupplierRow"][];
+      page: number;
+      size: number;
+      total: number;
+    };
+    PurchasingSupplierPageSort: {
+      /**
+       * @description 排序字段
+       * @enum {string}
+       */
+      field: "id" | "createdAt" | "updatedAt" | "name" | "enabled";
+      /** @enum {string} */
+      order: "asc" | "desc";
+    };
+    PurchasingSupplierRecycleActionBody: {
+      items: components["schemas"]["PurchasingSupplierRecycleItem"][];
+    };
+    PurchasingSupplierRecycleItem: {
+      /** @example 1 */
+      id: string;
+      /** @description 回收站列表里读到的版本号，原样带回 */
+      version: number;
+    };
+    PurchasingSupplierRecyclePageBody: {
+      keyword?: string;
+      /** @default 1 */
+      page: number;
+      /** @default 20 */
+      size: number;
+    };
+    PurchasingSupplierRecyclePageResult: {
+      list: components["schemas"]["PurchasingSupplierRecycleRow"][];
+      page: number;
+      size: number;
+      total: number;
+    };
+    PurchasingSupplierRecycleRow: {
+      /** @description 最近审批 */
+      approvalId?: string | null;
+      /** @description 审批状态 */
+      approvalStatus?: string;
+      /** @description 联系电话 */
+      contactPhone?: string | null;
+      /**
+       * Format: date-time
+       * @description 创建时间
+       */
+      createdAt: string;
+      /** @description 创建人 */
+      createdBy: string | null;
+      /**
+       * Format: date-time
+       * @description 删除时间
+       */
+      deletedAt: string;
+      /** @description 启用 */
+      enabled?: boolean;
+      /**
+       * @description 编号
+       * @example 1
+       */
+      id: string;
+      /** @description 供应商名称 */
+      name: string;
+      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
+      orgId: string | null;
+      /**
+       * Format: date-time
+       * @description 修改时间
+       */
+      updatedAt: string;
+      /** @description 修改人 */
+      updatedBy: string | null;
+      /** @description 版本号，修改时原样带回 */
+      version: number;
+    };
+    PurchasingSupplierRow: {
+      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
+      _display?: {
+        [key: string]: string;
+      };
+      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
+      _fieldState?: {
+        [key: string]: "readonly" | "masked" | "hidden";
+      };
+      /** @description 最近审批 */
+      approvalId?: string | null;
+      /** @description 审批状态 */
+      approvalStatus?: string;
+      /** @description 联系电话 */
+      contactPhone?: string | null;
+      /**
+       * Format: date-time
+       * @description 创建时间
+       */
+      createdAt: string;
+      /** @description 创建人 */
+      createdBy: string | null;
+      /** @description 启用 */
+      enabled?: boolean;
+      /**
+       * @description 编号
+       * @example 1
+       */
+      id: string;
+      /** @description 供应商名称 */
+      name?: string;
+      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
+      orgId: string | null;
+      /**
+       * Format: date-time
+       * @description 修改时间
+       */
+      updatedAt: string;
+      /** @description 修改人 */
+      updatedBy: string | null;
+      /** @description 版本号，修改时原样带回 */
+      version: number;
+    };
+    PurchasingSupplierUpdateBody: {
+      /** @description 只传要改的字段 */
+      data: components["schemas"]["PurchasingSupplierUpdateData"];
+      /** @example 1 */
+      id: string;
+      /** @description 读到的版本号，原样带回 */
+      version: number;
+    };
+    PurchasingSupplierUpdateData: {
+      /** @description 联系电话 */
+      contactPhone?: string | null;
+      /** @description 启用 */
+      enabled?: boolean;
+      /** @description 供应商名称 */
+      name?: string;
     };
     PushAccepted: {
       accepted: boolean;
@@ -13266,7 +13628,11 @@ export type components = {
        * @description 业务单据
        * @enum {string|null}
        */
-      businessType?: "cms/content" | "order/test" | null;
+      businessType?:
+        | "cms/content"
+        | "order/test"
+        | "purchasing/supplier"
+        | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13324,7 +13690,7 @@ export type components = {
     };
     WorkflowDefinitionInput: {
       /** @enum {string} */
-      businessType?: "cms/content" | "order/test";
+      businessType?: "cms/content" | "order/test" | "purchasing/supplier";
       /** @default  */
       category: string;
       /** @default  */
@@ -13389,7 +13755,11 @@ export type components = {
        * @description 业务单据
        * @enum {string|null}
        */
-      businessType?: "cms/content" | "order/test" | null;
+      businessType?:
+        | "cms/content"
+        | "order/test"
+        | "purchasing/supplier"
+        | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13951,7 +14321,7 @@ export type components = {
     };
     WorkflowSource: {
       /** @enum {string} */
-      businessType: "cms/content" | "order/test";
+      businessType: "cms/content" | "order/test" | "purchasing/supplier";
       fields: components["schemas"]["FormFieldDto"][];
     };
     WorkflowSources: {
@@ -21281,6 +21651,461 @@ export interface operations {
       };
       /** @description 4004：数据不存在或无权访问 */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierAdd: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierAddBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierRow"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierDelete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierDeleteBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierDeleteResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierInfo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierInfoBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierRow"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierPageBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierPageResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierPurge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierRecycleActionBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierDeleteResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierRecyclePage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierRecyclePageBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierRecyclePageResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierRestore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierRecycleActionBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierDeleteResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  purchasingSupplierReviewPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["OrderReviewPlan"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  purchasingSupplierSchema: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  purchasingSupplierSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrderReviewBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["OrderReviewReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  purchasingSupplierUpdate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchasingSupplierUpdateBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PurchasingSupplierRow"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
         headers: {
           [name: string]: unknown;
         };

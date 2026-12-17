@@ -2459,6 +2459,149 @@ export function createApiClient(
         config
       );
     },
+    purchasingSupplierAdd(
+      input: OperationInput<"purchasingSupplierAdd"> & {
+        body: OperationBody<"purchasingSupplierAdd">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierAdd">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/add", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierDelete(
+      input: OperationInput<"purchasingSupplierDelete"> & {
+        body: OperationBody<"purchasingSupplierDelete">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierDelete">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/delete", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierInfo(
+      input: OperationInput<"purchasingSupplierInfo"> & {
+        body: OperationBody<"purchasingSupplierInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierInfo">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierPage(
+      input: OperationInput<"purchasingSupplierPage"> & {
+        body: OperationBody<"purchasingSupplierPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierPage">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierPurge(
+      input: OperationInput<"purchasingSupplierPurge"> & {
+        body: OperationBody<"purchasingSupplierPurge">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierPurge">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/purge", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierRecyclePage(
+      input: OperationInput<"purchasingSupplierRecyclePage"> & {
+        body: OperationBody<"purchasingSupplierRecyclePage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"purchasingSupplierRecyclePage">
+      >(
+        "post",
+        interpolate("/admin/purchasing/supplier/recycle/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierRestore(
+      input: OperationInput<"purchasingSupplierRestore"> & {
+        body: OperationBody<"purchasingSupplierRestore">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierRestore">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/restore", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierReviewPlan(
+      input: OperationInput<"purchasingSupplierReviewPlan"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"purchasingSupplierReviewPlan">
+      >(
+        "post",
+        interpolate("/admin/purchasing/supplier/review-plan", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierSchema(
+      input: OperationInput<"purchasingSupplierSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierSchema">>(
+        "get",
+        interpolate("/admin/purchasing/supplier/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierSubmit(
+      input: OperationInput<"purchasingSupplierSubmit"> & {
+        body: OperationBody<"purchasingSupplierSubmit">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierSubmit">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/submit", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierUpdate(
+      input: OperationInput<"purchasingSupplierUpdate"> & {
+        body: OperationBody<"purchasingSupplierUpdate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierUpdate">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/update", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     realtimeTicket(
       input: OperationInput<"realtimeTicket"> = {},
       config: PureHttpRequestConfig = {}
