@@ -43,6 +43,7 @@ import {
 import { editableAnswers, issueTitle } from "./task-forms";
 import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
+import SubmissionHistory from "./SubmissionHistory.vue";
 import ReviewTrail from "./ReviewTrail.vue";
 import OrderSnapshot from "../order/test/OrderSnapshot.vue";
 import ContentReference from "../cms/ContentReference.vue";
@@ -52,6 +53,7 @@ const props = defineProps<{
   instanceId: string;
   taskId?: string;
   inline?: boolean;
+  historyTab?: "progress" | "records";
 }>();
 const emit = defineEmits<{ close: []; changed: []; loaded: [name: string] }>();
 const { t } = useI18n();
@@ -68,7 +70,8 @@ const currentNodes = computed(() =>
   pendingNodes(document.value?.progress ?? [])
 );
 const expandedForms = ref<string[]>([]);
-const detailTab = ref("form");
+const detailTab = ref<string>(props.historyTab ?? "form");
+const inspect = ref<{ id: string; tab: "progress" | "records" }>();
 const nodeNames = computed(() => {
   const names = new Map<string, string>();
   function visit(nodes: Document["progress"]) {
@@ -192,6 +195,7 @@ watch(
 );
 const permittedActions = computed(() => {
   const available: Action[] = [];
+  if (props.historyTab) return available;
   if (canAct.value) {
     available.push("approve");
     if (document.value?.collaboration !== "consult") available.push("reject");
@@ -674,6 +678,7 @@ async function close(done?: () => void) {
   emit("close");
 }
 function reset() {
+  inspect.value = undefined;
   dismissConfirmation();
   clearTimeout(previewTimer);
   previewRequest?.abort();
@@ -726,7 +731,7 @@ onBeforeUnmount(() => {
               t(`workflow.instanceStatus.${document.instance.status}`)
             }}</el-tag
           >
-          <el-tag type="info" effect="plain">
+          <el-tag v-if="!reviewDocument" type="info" effect="plain">
             {{ t("workflow.round") }} {{ document.instance.round }}
           </el-tag>
         </template>
@@ -1115,8 +1120,29 @@ onBeforeUnmount(() => {
           </CrudPage>
         </section>
       </el-tab-pane>
+      <el-tab-pane
+        v-if="reviewDocument && document.businessSnapshot && !historyTab"
+        name="history"
+        :label="t('businessDoc.history')"
+        lazy
+      >
+        <section class="document-form-pane" tabindex="0">
+          <SubmissionHistory
+            v-if="detailTab === 'history'"
+            :id="instanceId"
+            @inspect="(id, tab) => (inspect = { id, tab })"
+          />
+        </section>
+      </el-tab-pane>
     </el-tabs>
-    <template v-if="permittedActions.length" #footer>
+    <WorkflowDocument
+      v-if="inspect"
+      :key="inspect.id"
+      :instance-id="inspect.id"
+      :history-tab="inspect.tab"
+      @close="inspect = undefined"
+    />
+    <template v-if="permittedActions.length && detailTab !== 'history'" #footer>
       <div class="document-actions">
         <template v-for="action in permittedActions" :key="action">
           <MemberPicker

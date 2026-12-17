@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import Send from "~icons/ri/send-plane-line";
 import Progress from "~icons/ri/node-tree";
+import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -56,24 +57,25 @@ const fields = props.adapter
     ? ["name", "enabled"]
     : ["orderNo", "unitPrice", "qty", "state"];
 const { t, te, locale } = useI18n();
-if (supplier) {
-  const describe = port.describe;
-  port.describe = async signal => {
-    const schema = await describe(signal);
-    if (locale.value !== "en") return schema;
-    const localized = <T extends { field: string; label: string }>(item: T) => {
-      const key = "supplierReview." + item.field;
-      return te(key) ? { ...item, label: t(key) } : item;
-    };
-    return {
-      ...schema,
-      label: t("supplierReview.list"),
-      columns: schema.columns.map(localized),
-      form: schema.form.map(localized),
-      query: schema.query.map(localized)
-    };
+const labels = supplier
+  ? "supplierReview"
+  : "documents." + props.source.replaceAll("/", ".");
+const describe = port.describe;
+port.describe = async signal => {
+  const schema = await describe(signal);
+  if (locale.value !== "en") return schema;
+  const titleKey = labels + (supplier ? ".list" : ".title");
+  const localized = <T extends { field: string; label: string }>(item: T) => {
+    return documentFieldLabel(labels, item, te, t);
   };
-}
+  return {
+    ...schema,
+    label: te(titleKey) ? t(titleKey) : schema.label,
+    columns: schema.columns.map(localized),
+    form: schema.form.map(localized),
+    query: schema.query.map(localized)
+  };
+};
 const user = useUserStoreHook();
 const page = ref<InstanceType<typeof CrudPage>>();
 const { busy, error, run, reset } = useRequestScope();

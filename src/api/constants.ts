@@ -605,6 +605,7 @@ export const OPERATION_PERMISSIONS = {
   workflowInstanceSchema: ["workflow:instance:page"],
   workflowInstanceStart: ["workflow:instance:add"],
   workflowInstanceStartApplication: ["workflow:instance:add"],
+  workflowInstanceSubmissionHistory: ["workflow:instance:info"],
   workflowInstanceUrge: ["workflow:instance:urge"],
   workflowInstanceWithdraw: ["workflow:instance:withdraw"],
   workflowRecordInfo: ["workflow:record:info"],

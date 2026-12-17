@@ -6407,6 +6407,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/instance/submission-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 分页查看同一业务单据中本人参与的历次送审 */
+    post: operations["workflowInstanceSubmissionHistory"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/instance/urge": {
     parameters: {
       query?: never;
@@ -11092,6 +11109,22 @@ export type components = {
       revision: number;
       secretId?: string;
       secretKey?: string;
+    };
+    SubmissionHistory: {
+      list: components["schemas"]["SubmissionSummary"][];
+      more: boolean;
+    };
+    SubmissionHistoryBody: {
+      /** @description 上一页末尾的实例编号 */
+      before?: string;
+      /** @description 已获授权的流程实例编号 */
+      id: string;
+    };
+    SubmissionSummary: {
+      /** Format: date-time */
+      createdAt: string;
+      id: string;
+      status: string;
     };
     SwitchOrgDto: {
       /** @description 要切换到的组织编号 */
@@ -29381,6 +29414,62 @@ export interface operations {
       };
       /** @description 4009：数据已被他人修改，请刷新后重试 */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowInstanceSubmissionHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmissionHistoryBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["SubmissionHistory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
         headers: {
           [name: string]: unknown;
         };

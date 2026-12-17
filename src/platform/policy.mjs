@@ -41,7 +41,8 @@ export function adaptNavigation(
   items,
   grants,
   allowedViews,
-  report = () => {}
+  report = () => {},
+  titleFor = item => item.title
 ) {
   const seenKeys = new Set(),
     seenPaths = new Set();
@@ -84,7 +85,7 @@ export function adaptNavigation(
           name: `Resource_${item.key}`,
           ...(item.kind === "page" ? { component: item.view } : {}),
           meta: {
-            title: item.title,
+            title: titleFor(item),
             ...(depth > 0 ? { showParent: true } : {}),
             rank: Number.isFinite(item.rank) ? item.rank : 10,
             showLink: !item.hidden,

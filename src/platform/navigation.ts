@@ -1,3 +1,5 @@
+import { i18n } from "@/plugins/i18n";
+import { documentMenuTitle, matchesDefaultTitle } from "./document-labels.mjs";
 import { adaptNavigation } from "./policy.mjs";
 import { useUserStoreHook } from "@/store/modules/user";
 // 只注册实际实现的业务页，T14/T13 添加页面时显式扩展，禁止任意组件路径。
@@ -65,7 +67,11 @@ export async function getAsyncRoutes() {
     user.menus,
     user.permissions,
     new Set(navigationViews.keys()),
-    reason => console.warn("导航配置忽略：", reason)
+    reason => console.warn("导航配置忽略：", reason),
+    item =>
+      documentMenuTitle(item, (key: string, title: string) =>
+        matchesDefaultTitle(i18n.global, key, title)
+      )
   );
   return { data };
 }

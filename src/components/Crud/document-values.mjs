@@ -35,3 +35,10 @@ export function exactSum(lines, col, locale) {
     maximumFractionDigits: 2
   }).format(value);
 }
+
+export function reviewDisplay(instance, field) {
+  const value = raw(instance, field);
+  return typeof value === "string" && value.trim() && value !== instance[field]
+    ? value
+    : undefined;
+}

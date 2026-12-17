@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUserStoreHook } from "@/store/modules/user";
+import { reviewDisplay } from "@/components/Crud/document-values.mjs";
 import { useDocumentLabels } from "../../workflow/document-labels";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -12,7 +12,6 @@ const props = defineProps<{
   fields?: string[];
   instance?: CrudRecord;
 }>();
-const user = useUserStoreHook();
 const { t, locale } = useI18n();
 const label = useDocumentLabels();
 const generic = computed(
@@ -54,13 +53,8 @@ const snapshot = computed(() => {
     _reviewSubmitted: i.createdAt
       ? new Date(String(i.createdAt)).toLocaleString(locale.value)
       : undefined,
-    _reviewApplicant:
-      i.applicantId === user.userId
-        ? user.nickname || user.username
-        : i.applicantId
-          ? "#" + i.applicantId
-          : undefined,
-    _reviewOrganization: i.orgId ? "#" + i.orgId : undefined
+    _reviewApplicant: reviewDisplay(i, "applicantId"),
+    _reviewOrganization: reviewDisplay(i, "orgId")
   };
 });
 </script>
