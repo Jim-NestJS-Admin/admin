@@ -37,6 +37,8 @@ import RefreshIcon from "~icons/ri/refresh-line";
 import ErrorIcon from "~icons/ri/error-warning-line";
 import OkIcon from "~icons/ri/checkbox-circle-line";
 import FieldEditor from "./FieldEditor.vue";
+import ReviewOptions from "./ReviewOptions.vue";
+
 import PagePreview from "./PagePreview.vue";
 import CodePreview from "./CodePreview.vue";
 import { requestMessage, specErrorsOf } from "./request";
@@ -237,6 +239,10 @@ const templates: { value: Template; icon: unknown }[] = [
   { value: "masterDetail", icon: MasterIcon }
 ];
 function setTemplate(value: Template) {
+  if (draft.options.reviewFields && value !== draft.template) {
+    ElMessage.warning(t("codegen.reviewSwitchFirst"));
+    return;
+  }
   draft.template = value;
   if (value === "masterDetail" && !draft.children.length)
     draft.children.push({ ...newChild(draft), title: t("codegen.detail") });
@@ -1173,6 +1179,7 @@ const statusType = computed(() =>
                   type="button"
                   class="choice-card is-row"
                   :class="{ 'is-active': draft.options.deleteMode === mode }"
+                  :disabled="mode === 'hard' && !!draft.options.reviewFields"
                   @click="draft.options.deleteMode = mode"
                 >
                   <el-radio
@@ -1192,7 +1199,10 @@ const statusType = computed(() =>
                   <strong>{{ t("codegen.scope") }}</strong>
                   <small>{{ t("codegen.scopeTip") }}</small>
                 </span>
-                <el-switch v-model="draft.options.scopeEnabled" />
+                <el-switch
+                  v-model="draft.options.scopeEnabled"
+                  :disabled="!!draft.options.reviewFields"
+                />
               </div>
               <div class="switch-row">
                 <span>
@@ -1201,6 +1211,11 @@ const statusType = computed(() =>
                 </span>
                 <el-switch v-model="draft.options.exportEnabled" />
               </div>
+              <ReviewOptions
+                v-if="draft.template !== 'tree'"
+                :draft="draft"
+                @add-enabled="draft.fields.push($event)"
+              />
               <el-alert
                 :title="t('codegen.displayLater')"
                 type="info"

@@ -16,6 +16,36 @@ async function load(path) {
   }
 }
 
+test("送审映射往返保留，受控字段不进入快照，禁用时清除映射", async () => {
+  const { module: m, server } = await load("/src/views/dev/codegen/spec.ts");
+  try {
+    const draft = m.readSpec(customer);
+    m.toggleReview(draft, true);
+    draft.options.reviewFields = ["name"];
+    draft.options.reviewLines = {
+      fields: ["name", "qty", "price"],
+      quantity: "qty",
+      unitPrice: "price"
+    };
+    const spec = m.writeSpec(draft);
+    assert.deepEqual(m.writeSpec(m.readSpec(spec)), spec);
+    const f = draft.fields[0];
+    assert.deepEqual(
+      m.reviewCandidates([
+        f,
+        { ...f, nullable: true },
+        { ...f, declaredPerm: true },
+        { ...f, permDefault: "hidden" }
+      ]),
+      [f]
+    );
+    m.toggleReview(draft, false);
+    assert.deepEqual(m.writeSpec(draft).options, customer.options);
+  } finally {
+    await server.close();
+  }
+});
+
 const catalog = [
   {
     type: "string",
