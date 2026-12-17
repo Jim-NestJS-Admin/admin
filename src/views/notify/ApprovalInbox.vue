@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeadlineTag from "../workflow/DeadlineTag.vue";
 import {
   computed,
   ref,
@@ -213,6 +214,7 @@ onBeforeUnmount(stop);
               @click="open(item)"
             >
               <strong>{{ itemName(item) }}</strong>
+              <DeadlineTag v-if="item.deadline" :value="item.deadline" />
               <span class="meta">
                 <span v-if="folder !== 'mine' && item.name">{{
                   t("notifications.node", { name: item.name })

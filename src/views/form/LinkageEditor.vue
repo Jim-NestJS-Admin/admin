@@ -24,6 +24,7 @@ const sources = computed(() =>
     (field, i) =>
       !field.generated &&
       !field.multiple &&
+      !field.duration &&
       !field.business &&
       props.fields.slice(i + 1).some(next => !next.generated)
   )

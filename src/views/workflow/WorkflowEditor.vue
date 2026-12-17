@@ -51,6 +51,17 @@ const designer = ref<Designer>(
     }
   )
 );
+if (props.mode === "revise" && designer.value.subprocessId) {
+  const prefix = "sub" + designer.value.subprocessId + "_";
+  designer.value.nodes = designer.value.nodes.filter(
+    n => !n.id.startsWith(prefix)
+  );
+}
+function chooseChild(choice: string | string[]) {
+  if (typeof choice === "string" && choice)
+    designer.value.subprocessId = choice;
+  else delete designer.value.subprocessId;
+}
 const boundForm = ref<components["schemas"]["FormDefinitionRow"]>(),
   formState = ref<"loading" | "ready" | "unavailable" | "error">("unavailable"),
   formLoadAttempt = ref(0),
@@ -81,10 +92,57 @@ const fields = computed<Field[]>(() =>
       }))
     : (boundForm.value?.fields ?? [])
 );
+const dates = computed(() => {
+  const linked = new Set(
+    boundForm.value?.designer?.linkages?.map(rule => rule.target)
+  );
+  return fields.value.filter(
+    f =>
+      f.visible &&
+      f.required &&
+      (f.type === "date" || !!f.duration) &&
+      !f.generated &&
+      !linked.has(f.field)
+  );
+});
+const endDates = computed(() =>
+  dates.value.some(
+    f => f.field === designer.value.attendanceDateField && f.duration
+  )
+    ? []
+    : dates.value.filter(
+        f => !f.duration && f.field !== designer.value.attendanceDateField
+      )
+);
+function selectAttendanceStart(value: string | undefined) {
+  if (
+    !value ||
+    dates.value.some(f => f.field === value && f.duration) ||
+    value === designer.value.attendanceEndDateField
+  )
+    delete designer.value.attendanceEndDateField;
+  designer.value.attendanceDateField = value || undefined;
+}
+function selectForm(value: unknown) {
+  if (form.value.formDefinitionId !== String(value)) {
+    delete designer.value.subprocessId;
+    for (const node of allNodes(designer.value.nodes))
+      if (node.actor?.field !== undefined) delete node.actor;
+    delete designer.value.attendanceDateField;
+    delete designer.value.attendanceEndDateField;
+  }
+  form.value.formDefinitionId = String(value);
+}
 async function switchTarget(value: unknown) {
   if (readonly.value || busy.value) return;
   const nodes = allNodes(designer.value.nodes);
-  if (value === true && nodes.some(needsFormSettings)) {
+  if (
+    value === true &&
+    (designer.value.subprocessId ||
+      designer.value.resumeRejected ||
+      designer.value.attendanceDateField ||
+      nodes.some(needsFormSettings))
+  ) {
     try {
       await ElMessageBox.confirm(
         t("workflow.resetFormSettings"),
@@ -95,6 +153,12 @@ async function switchTarget(value: unknown) {
       return;
     }
     clearFormSettings(nodes);
+    delete designer.value.attendanceDateField;
+    delete designer.value.attendanceEndDateField;
+  }
+  if (value === true) {
+    delete designer.value.subprocessId;
+    delete designer.value.resumeRejected;
   }
   business.value = value === true;
   issues.value = [];
@@ -120,6 +184,33 @@ const drawerOpen = computed({
       selectedId.value = "";
     }
   }
+});
+const routingFields = computed(() =>
+  allNodes(designer.value.nodes).flatMap(n =>
+    n.actor?.field ? [n.actor.field] : []
+  )
+);
+const unavailableRoutingFields = computed(() => [
+  ...(boundForm.value?.designer?.linkages ?? []).map(rule => rule.target),
+  ...allNodes(designer.value.nodes).flatMap(n => [
+    ...(n.id !== selected.value?.id && n.actor?.field ? [n.actor.field] : []),
+    ...Object.keys(n.fieldPermissions ?? {}).filter(
+      k => n.fieldPermissions?.[k] === "editable"
+    )
+  ])
+]);
+const blockedMembers = computed(() => {
+  if (!selected.value) return {};
+  const branches = parallelApproverBlocks(
+    designer.value.nodes,
+    selected.value.id
+  );
+  return Object.fromEntries(
+    Object.entries(branches).map(([id, name]) => [
+      id,
+      t("workflow.memberInBranch", { name })
+    ])
+  );
 });
 function openNode(id: string) {
   nodeTab.value = "approval";
@@ -223,7 +314,9 @@ function validateLocal() {
     if (
       (node.type === "approve" || node.type === "copy") &&
       (!node.actor ||
-        (["users", "roles"].includes(node.actor.type) &&
+        node.actor.field === "" ||
+        ((node.actor.candidateType ||
+          ["users", "roles"].includes(node.actor.type)) &&
           !node.actor.ids?.length))
     )
       issues.value.push(`${node.name}：${t("workflow.needPeople")}`);
@@ -474,9 +567,11 @@ onBeforeRouteUpdate(confirmLeave);
                 :value="source.businessType"
                 :label="
                   t(
-                    source.businessType === 'order/test'
-                      ? 'businessRef.order_test'
-                      : 'workflow.cmsContent'
+                    source.businessType === 'purchasing/supplier'
+                      ? 'supplierReview.source'
+                      : source.businessType === 'order/test'
+                        ? 'businessRef.order_test'
+                        : 'workflow.cmsContent'
                   )
                 "
               />
@@ -484,9 +579,11 @@ onBeforeRouteUpdate(confirmLeave);
             <p v-if="selectedSource" class="hint">
               {{
                 t(
-                  businessType === "order/test"
-                    ? "orderReview.hint"
-                    : "workflow.businessHint"
+                  businessType === "purchasing/supplier"
+                    ? "supplierReview.hint"
+                    : businessType === "order/test"
+                      ? "orderReview.hint"
+                      : "workflow.businessHint"
                 )
               }}
             </p>
@@ -506,8 +603,82 @@ onBeforeRouteUpdate(confirmLeave);
               :model-value="form.formDefinitionId"
               kind="forms"
               :disabled="readonly || busy"
-              @update:model-value="form.formDefinitionId = String($event)"
+              @update:model-value="selectForm"
           /></el-form-item>
+          <el-form-item
+            v-if="!business && (dates.length || designer.attendanceDateField)"
+            :label="t('workflow.attendanceField')"
+          >
+            <el-select
+              :aria-label="t('workflow.attendanceField')"
+              :model-value="designer.attendanceDateField"
+              clearable
+              :placeholder="t('workflow.noAttendance')"
+              :disabled="readonly || busy"
+              @update:model-value="selectAttendanceStart"
+            >
+              <el-option
+                v-for="f in dates"
+                :key="f.field"
+                :label="f.title"
+                :value="f.field"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item
+            v-if="
+              !business &&
+              designer.attendanceDateField &&
+              (endDates.length || designer.attendanceEndDateField)
+            "
+            :label="t('workflow.attendanceEndField')"
+          >
+            <el-select
+              :aria-label="t('workflow.attendanceEndField')"
+              :model-value="designer.attendanceEndDateField"
+              clearable
+              :placeholder="t('workflow.attendanceSingleDay')"
+              :disabled="readonly || busy"
+              @update:model-value="
+                designer.attendanceEndDateField = $event || undefined
+              "
+            >
+              <el-option
+                v-for="f in endDates"
+                :key="f.field"
+                :label="f.title"
+                :value="f.field"
+              />
+            </el-select>
+            <p class="hint">{{ t("workflow.attendancePeriodHint") }}</p>
+          </el-form-item>
+          <el-form-item v-if="!business" :label="t('workflow.resumeRejected')">
+            <el-switch
+              :model-value="designer.resumeRejected ?? false"
+              :disabled="readonly || busy || !!designer.subprocessId"
+              @update:model-value="
+                designer.resumeRejected = Boolean($event) || undefined
+              "
+            />
+            <p class="hint">{{ t("workflow.resumeHelp") }}</p>
+          </el-form-item>
+          <el-form-item
+            v-if="!business && form.formDefinitionId"
+            v-perm="permission('workflowDefinitionInfo')"
+            :label="t('workflow.subprocess')"
+          >
+            <ResourceSelect
+              :key="form.formDefinitionId"
+              kind="workflows"
+              subprocess
+              :parent-code="record?.code"
+              :definition-id="form.formDefinitionId"
+              :model-value="designer.subprocessId ?? ''"
+              :disabled="readonly || busy || !!designer.resumeRejected"
+              @update:model-value="chooseChild"
+            />
+            <p class="hint">{{ t("workflow.subprocessHelp") }}</p>
+          </el-form-item>
           <el-form-item :label="t('workflow.applicationCategory')">
             <el-input v-model="form.category" maxlength="50" />
           </el-form-item>
@@ -538,7 +709,9 @@ onBeforeRouteUpdate(confirmLeave);
         :form-label="formLabel"
         :form-state="formState"
         :initial-tab="nodeTab"
-        :blocked-members="parallelApproverBlocks(designer.nodes, selected.id)"
+        :routing-fields="routingFields"
+        :unavailable-routing-fields="unavailableRoutingFields"
+        :blocked-members="blockedMembers"
         :readonly="readonly || busy"
         @update:model-value="setNode"
         @bind-form="bindFormForNode"

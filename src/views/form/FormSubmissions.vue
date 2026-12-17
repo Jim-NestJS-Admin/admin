@@ -40,6 +40,28 @@ function text(value: unknown) {
   return serialized === "{}" ? "—" : serialized;
 }
 function displayValue(record: CrudRecord, field: string, value: unknown) {
+  if (
+    value &&
+    typeof value === "object" &&
+    "automatic" in value &&
+    "total" in value &&
+    "start" in value &&
+    "end" in value
+  ) {
+    const p = value as Record<string, unknown>;
+    return [
+      p.start + " — " + p.end,
+      t("duration.auto") + " " + p.automatic,
+      t("duration.total") +
+        " " +
+        p.total +
+        " " +
+        t(String(p.start).length > 10 ? "duration.hour" : "duration.day"),
+      p.reason
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
   const labels = record._display as Record<string, string> | undefined;
   return labels?.[`values.${field}`] ?? text(value);
 }

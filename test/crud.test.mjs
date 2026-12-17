@@ -7,6 +7,7 @@ import { renderToString } from "vue/server-renderer";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import {
+  canEditRank,
   columnChoices,
   constrainFieldSchema,
   defaultCell,
@@ -568,4 +569,34 @@ test("控制器拒绝旧上下文/乱序回填，保留失败表单和重试幂�
   } finally {
     await vite.close();
   }
+});
+
+test("快速排序只允许可编辑整数和当前可见原值，不能借列表权限写只读字段", () => {
+  const item = { field: "rank", component: "number", edit: "both" };
+  const schema = {
+    actions: { update: { writable: ["rank"] } },
+    form: [item],
+    api: ["update"]
+  };
+  const row = { id: "2", version: 1, rank: 0 };
+  const allowed = (config = {}, data = {}) =>
+    canEditRank({ ...schema, ...config }, { ...row, ...data }, "rank");
+  assert.equal(allowed(), true);
+  for (const state of ["readonly", "masked", "hidden"]) {
+    assert.equal(allowed({}, { _fieldState: { rank: state } }), false);
+    assert.equal(allowed({ fieldPerms: { rank: { state } } }), false);
+  }
+  for (const rank of [undefined, null, "3", 2.5, -1, 1000001])
+    assert.equal(allowed({}, { rank }), false);
+  for (const config of [
+    { actions: {} },
+    { api: [] },
+    { tree: {} },
+    { children: [{}] },
+    { form: [{ ...item, edit: "add" }] },
+    { form: [{ ...item, generated: true }] }
+  ])
+    assert.equal(allowed(config), false);
+  assert.equal(allowed({}, { version: 0 }), false);
+  assert.equal(allowed({}, { _display: { rank: "隐藏" } }), false);
 });

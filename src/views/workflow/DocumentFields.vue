@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import type { FormInstance } from "element-plus";
 import { useI18n } from "vue-i18n";
 import FormAttachments from "../form/FormAttachments.vue";
+import DurationField from "../form/DurationField.vue";
 import DetailTable from "../form/DetailTable.vue";
 import { lineIssue, type Line } from "../form/detail";
 import BusinessReference from "../form/BusinessReference.vue";
@@ -86,8 +87,16 @@ defineExpose({
       "
       :required="field.required && form.fieldStates[field.field] === 'editable'"
     >
+      <DurationField
+        v-if="field.duration && form.fieldStates[field.field] !== 'masked'"
+        v-bind="field.duration"
+        :readonly="form.fieldStates[field.field] !== 'editable'"
+        :disabled="disabled"
+        :model-value="modelValue[field.field]"
+        @update:model-value="set(field.field, $event)"
+      />
       <FormAttachments
-        v-if="
+        v-else-if="
           field.component === 'attachments' &&
           form.fieldStates[field.field] !== 'masked'
         "
@@ -144,7 +153,7 @@ defineExpose({
         </div></template
       >
       <el-select
-        v-else-if="field.options.length"
+        v-else-if="field.component === 'select' || field.options.length"
         :model-value="modelValue[field.field]"
         :multiple="field.type === 'array'"
         clearable

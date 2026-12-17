@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import { onSessionReset } from "@/platform/lifecycle";
 import { RequestFailure } from "@/utils/http";
-import { date } from "./model";
+import { date, type Definition } from "./model";
 import MemberPicker from "@/components/MemberPicker/index.vue";
 import { workflowMemberDirectory } from "./member-directory";
 const props = defineProps<{
@@ -14,13 +14,79 @@ const props = defineProps<{
   definitionId?: string;
   disabled?: boolean;
   published?: boolean;
+  subprocess?: boolean;
+  parentCode?: string;
   showAvatars?: boolean;
   blockedMembers?: Record<string, string>;
 }>();
 const emit = defineEmits<{ "update:modelValue": [value: string | string[]] }>();
 const { t } = useI18n();
-const options = ref<{ id: string; label: string }[]>([]),
-  selected = ref<{ id: string; label: string }[]>([]);
+type Option = { id: string; label: string; disabled?: boolean };
+const options = ref<Option[]>([]),
+  selected = ref<Option[]>([]);
+
+// 复用分页结果提示不可选原因，不为每个候选版本再请求一次详情。
+function workflowOption(
+  row: Pick<
+    Definition,
+    | "id"
+    | "name"
+    | "revision"
+    | "designer"
+    | "code"
+    | "_fieldState"
+    | "formDefinitionId"
+  >
+): Option {
+  let label = (row.name ?? "") + " · v" + (row.revision ?? "");
+  if (!props.subprocess) return { id: row.id, label };
+  const designer = row.designer;
+  if (
+    !row.formDefinitionId ||
+    !row.name ||
+    !row.revision ||
+    !Array.isArray(designer?.nodes) ||
+    row._fieldState?.name === "masked" ||
+    row._fieldState?.revision === "masked"
+  )
+    return {
+      id: row.id,
+      label: t("workflow.unavailableChoice"),
+      disabled: true
+    };
+  let reason = "";
+  if (props.parentCode && row.code === props.parentCode)
+    reason = "workflow.sameWorkflow";
+  else if (designer.subprocessId) reason = "workflow.nestedWorkflow";
+  else if (
+    designer.attendanceDateField ||
+    designer.resumeRejected ||
+    designer.nodes.some(n => n.branches || n.skipRepeated || n.reviewForms)
+  )
+    reason = "workflow.incompatibleWorkflow";
+  else if (row.formDefinitionId !== props.definitionId) {
+    const first = designer.nodes[0];
+    if (
+      designer.nodes.length !== 1 ||
+      first?.type !== "approve" ||
+      first.taskFormId ||
+      first.requiredFields?.length ||
+      first.allowCollaboration ||
+      first.allowDelegation ||
+      first.empty !== "stop" ||
+      first.actor?.field ||
+      !(
+        first.actor?.type === "applicant" ||
+        (first.actor?.type === "users" && first.actor.ids?.length === 1)
+      )
+    )
+      reason = "workflow.separateBlocked";
+    else label += " · " + t("workflow.separateForm");
+  }
+  return reason
+    ? { id: row.id, label: label + " · " + t(reason), disabled: true }
+    : { id: row.id, label };
+}
 const busy = ref(false),
   error = ref(""),
   more = ref(false);
@@ -48,7 +114,7 @@ async function load(search: string, append = false, force = false) {
     keyword = search;
   }
   try {
-    let rows: { id: string; label: string }[], total: number;
+    let rows: Option[], total: number;
     if (["users", "roles", "orgs"].includes(props.kind)) {
       const r = await api.workflowDirectoryPage(
         {
@@ -87,16 +153,17 @@ async function load(search: string, append = false, force = false) {
                 page,
                 size: 20,
                 eq: props.definitionId
-                  ? { formDefinitionId: props.definitionId }
+                  ? {
+                      ...(props.subprocess
+                        ? { status: "published" }
+                        : { formDefinitionId: props.definitionId })
+                    }
                   : {}
               }
             },
             { signal: current.signal }
           );
-      rows = r.data.list.map(x => ({
-        id: x.id,
-        label: `${x.name ?? ""} · v${x.revision ?? ""}`
-      }));
+      rows = r.data.list.map(workflowOption);
       total = r.data.total;
     } else {
       if (!props.definitionId) {
@@ -143,13 +210,13 @@ function search(value: string) {
 }
 async function hydrate() {
   if (props.kind === "users") return;
+  selectedRequest?.abort();
   cache();
   const missing = ids().filter(id => !selected.value.some(x => x.id === id));
   if (!missing.length) return;
-  selectedRequest?.abort();
   const c = (selectedRequest = new AbortController());
   try {
-    let rows: { id: string; label: string }[] = [];
+    let rows: Option[] = [];
     if (["users", "roles", "orgs"].includes(props.kind))
       rows = (
         await api.workflowDirectoryPage(
@@ -191,12 +258,9 @@ async function hydrate() {
                   { signal: c.signal }
                 )
               ).data;
-          return {
-            id,
-            label: r
-              ? `${r.name} · v${r.revision}`
-              : t("workflow.unavailableChoice")
-          };
+          return r
+            ? workflowOption(r)
+            : { id, label: t("workflow.unavailableChoice"), disabled: true };
         })
       );
     if (!c.signal.aborted)
@@ -217,7 +281,13 @@ async function hydrate() {
   }
 }
 watch(
-  () => [props.kind, props.definitionId, props.published],
+  () => [
+    props.kind,
+    props.definitionId,
+    props.published,
+    props.subprocess,
+    props.parentCode
+  ],
   () => {
     request?.abort();
     selectedRequest?.abort();
@@ -288,6 +358,8 @@ onBeforeUnmount(() => {
         ]"
         :key="item.id"
         :label="item.label"
+        :disabled="item.disabled"
+        :title="item.disabled ? item.label : undefined"
         :value="item.id"
       />
       <template #footer

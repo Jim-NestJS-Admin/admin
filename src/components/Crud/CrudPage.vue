@@ -55,11 +55,17 @@ import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
 import CrudRecordDetails from "./CrudRecordDetails.vue";
+import CrudRankEditor from "./CrudRankEditor.vue";
+import CrudRowMenu from "./CrudRowMenu.vue";
 import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
+  canEditRank,
   canPinColumns,
+  canPinActionMenu,
+  autoWidth,
+  rowActionLayout,
   cellText,
   columnChoices,
   defaultCell,
@@ -68,7 +74,7 @@ import {
   tableModeOf
 } from "./model.mjs";
 import { useCrud } from "./useCrud";
-import { walkTreeRows } from "./tree.mjs";
+import { canRemoveRows, walkTreeRows } from "./tree.mjs";
 import type {
   CrudPort,
   CrudCell,
@@ -109,6 +115,8 @@ const props = withDefaults(
     addExtraFields?: readonly string[];
     /** 自定义行操作插槽的列宽；默认操作仍按按钮数量计算。 */
     rowActionsWidth?: number;
+    /** 允许在列表里直接调整排序值，默认关闭。 */
+    rankField?: string;
     canMutate?: (row: CrudRecord) => boolean;
     /** 只读详情可省略底部关闭，仍保留右上角关闭与Esc。 */
     hideDetailFooter?: boolean;
@@ -546,6 +554,20 @@ function writable(item: CrudSchema["form"][number]): boolean {
     (!editor.record || readCell(editor.record, item.field).state === "visible")
   );
 }
+function editableRank(row: CrudRecord, field: string) {
+  return (
+    props.rankField === field &&
+    !!schema.value &&
+    !recycledView.value &&
+    !slots[`cell-${field}`] &&
+    allowedAction("update") &&
+    props.canMutate?.(row) !== false &&
+    canEditRank(schema.value, row, field, readCell)
+  );
+}
+function changeRank(row: CrudRecord, field: string, value: number) {
+  if (editableRank(row, field)) void view.saveRank(row, field, value);
+}
 function display(row: CrudRecord, column) {
   const cell = readCell(row, column.field);
   if (
@@ -576,21 +598,6 @@ function columnAlign(column) {
   return ["boolean", "datetime", "date", "number"].includes(column.type)
     ? "center"
     : "left";
-}
-/** 没设列宽时的最小宽度：按类型给一个够用的值，表格有空余时再按比例撑开 */
-const TYPE_WIDTH = {
-  boolean: 80,
-  number: 90,
-  date: 110,
-  datetime: 160,
-  reference: 140,
-  json: 160
-};
-function autoWidth(column) {
-  const base = TYPE_WIDTH[column.type] ?? 100;
-  const title =
-    [...String(column.label ?? "")].length * 14 + (column.sortable ? 52 : 32);
-  return Math.max(base, title);
 }
 function allowedAction(
   action: "info" | "update" | "remove" | "restore" | "purge"
@@ -653,13 +660,17 @@ const virtualColumns = computed(() => [
       ]
     : [])
 ]);
-/** 保留专用插槽的宽度约定，默认操作按当前可用按钮数留位。 */
-const actionWidth = computed(() => {
-  if (!showActions.value) return 0;
-  if (customActions) return props.rowActionsWidth ?? 300;
-  const perAction = locale.value.startsWith("en") ? 78 : 66;
-  return Math.max(90, actionCount.value * perAction + 14);
-});
+const actionLayout = computed(() =>
+  rowActionLayout(
+    compact.value,
+    actionCount.value,
+    customActions ? (props.rowActionsWidth ?? 300) : undefined,
+    locale.value.startsWith("en")
+  )
+);
+const actionWidth = computed(() =>
+  showActions.value ? actionLayout.value.width : 0
+);
 const pinColumns = computed(() =>
   canPinColumns(
     tableWidth.value,
@@ -672,7 +683,27 @@ const pinColumns = computed(() =>
     )
   )
 );
+const pinActions = computed(
+  () =>
+    pinColumns.value ||
+    canPinActionMenu(tableWidth.value, showSelection.value, actionLayout.value)
+);
+function validRemoval(ids: string[]) {
+  return (
+    !loading.value &&
+    !saving.value &&
+    !recycledView.value &&
+    allowedAction("remove") &&
+    canRemoveRows(
+      rowTree.value ? walkTreeRows(rows.value) : rows.value,
+      ids,
+      props.canMutate
+    )
+  );
+}
+const batchRemovable = computed(() => validRemoval(selected.value));
 async function confirmRemove(ids: string[]) {
+  if (!validRemoval(ids)) return;
   if (props.batchRemoveLimit && ids.length > props.batchRemoveLimit) {
     ElMessage.warning(
       t("crud.batchRemoveLimit", { limit: props.batchRemoveLimit })
@@ -694,14 +725,11 @@ async function confirmRemove(ids: string[]) {
   } catch {
     return;
   }
-  // 确认框打开期间发生组织切换时，旧选择已清除，不能提交旧上下文的删除。
-  const currentRows = rowTree.value ? walkTreeRows(rows.value) : rows.value;
-  const currentIds = new Set(Array.from(currentRows, row => row.id));
+  // 列表刷新后，即使 ID 相同也必须重新确认。组织权限和行锁可能已改变。
   if (
-    !schema.value ||
     schema.value !== description ||
-    (virtualTable.value && confirmedRows !== rows.value) ||
-    !ids.every(id => currentIds.has(id))
+    confirmedRows !== rows.value ||
+    !validRemoval(ids)
   )
     return;
   await view.remove(ids);
@@ -730,6 +758,8 @@ async function confirmRecycle(action: "restore" | "purge") {
   }
   if (
     schema.value !== description ||
+    loading.value ||
+    !allowedAction(action) ||
     !recycledView.value ||
     !records.every(record =>
       rows.value.some(
@@ -760,8 +790,17 @@ defineExpose({
     :aria-label="schema?.label ?? t('crud.title')"
   >
     <DefineListCell v-slot="{ row, column }">
+      <CrudRankEditor
+        v-if="editableRank(row, column.field)"
+        :key="column.field + ':' + row.id + ':' + row.version"
+        :row-id="String(row.id)"
+        :value="Number(row[column.field])"
+        :scroll-host="tableEl"
+        :disabled="saving || loading || editor.open || retrySeconds > 0"
+        @save="changeRank(row, column.field, $event)"
+      />
       <slot
-        v-if="
+        v-else-if="
           ['visible', 'readonly'].includes(readCell(row, column.field).state)
         "
         :name="`cell-${column.field}`"
@@ -790,7 +829,55 @@ defineExpose({
       <span v-else class="crud-muted">{{ display(row, column) }}</span>
     </DefineListCell>
     <DefineRowActions v-slot="{ row }">
+      <CrudRowMenu
+        v-if="
+          !loading &&
+          actionLayout.menu &&
+          (allowedAction('info') || canMutate?.(row) !== false)
+        "
+        :key="String(row.id)"
+        :scroll-host="tableEl"
+        :disabled="saving"
+      >
+        <el-button
+          link
+          type="primary"
+          :disabled="saving"
+          :size="choices.density"
+          @click.stop
+          >{{ t("crud.actions")
+          }}<component :is="ArrowDownIcon" class="crud-caret"
+        /></el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item
+              v-if="allowedAction('info')"
+              :icon="useRenderIcon(ViewIcon)"
+              :disabled="saving"
+              @click="view.edit(row, true)"
+              >{{ t("crud.info") }}</el-dropdown-item
+            >
+            <el-dropdown-item
+              v-if="allowedAction('update') && canMutate?.(row) !== false"
+              :icon="useRenderIcon(EditIcon)"
+              :disabled="saving"
+              @click="view.edit(row)"
+              >{{ t("crud.edit") }}</el-dropdown-item
+            >
+            <el-dropdown-item
+              v-if="canRemove && canMutate?.(row) !== false"
+              :icon="useRenderIcon(DeleteIcon)"
+              :disabled="saving"
+              @click="confirmRemove([String(row.id)])"
+              ><span class="crud-danger-action">{{
+                t("crud.remove")
+              }}</span></el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </CrudRowMenu>
       <slot
+        v-else-if="!actionLayout.menu"
         name="row-actions"
         :row="row"
         :disabled="saving"
@@ -1017,15 +1104,7 @@ defineExpose({
                     type="danger"
                     plain
                     :icon="useRenderIcon(DeleteIcon)"
-                    :disabled="
-                      saving ||
-                      !selected.length ||
-                      rows.some(
-                        row =>
-                          selectedIds.has(String(row.id)) &&
-                          canMutate?.(row) === false
-                      )
-                    "
+                    :disabled="!batchRemovable"
                     @click="confirmRemove([...selected])"
                     >{{ batchActionLabel("crud.batchRemove") }}</el-button
                   >
@@ -1234,6 +1313,7 @@ defineExpose({
                   :selectable="showSelection"
                   :action-width="actionWidth"
                   :pin-columns="pinColumns"
+                  :pin-actions="pinActions"
                   :density="choices.density"
                   :loading="loading"
                   :expand-all="expandTree"
@@ -1324,7 +1404,7 @@ defineExpose({
                   <el-table-column
                     v-if="showActions"
                     :label="t('crud.actions')"
-                    :fixed="pinColumns ? 'right' : false"
+                    :fixed="pinActions ? 'right' : false"
                     :width="actionWidth"
                     align="center"
                   >
@@ -1872,6 +1952,10 @@ defineExpose({
   width: 14px;
   height: 14px;
   margin-left: 4px;
+}
+
+.crud-danger-action {
+  color: var(--el-color-danger);
 }
 
 .crud-main.is-compact .crud-keyword-form {

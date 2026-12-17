@@ -73,6 +73,7 @@ const account = ref("");
 const remember = ref(false);
 const password = ref("");
 const proof = ref("");
+const secondCode = ref("");
 const captchaId = ref("");
 const revision = ref(0);
 const busy = ref(false);
@@ -83,6 +84,10 @@ const timer = setInterval(() => {
 onBeforeUnmount(() => clearInterval(timer));
 /** 租户：域名绑定了租户就不用填；否则填租户编码（不填为默认租户），验证码绑定租户，改了要重新出题 */
 const hint = ref<TenantHint | null>(null);
+const hintError = ref(false);
+const lifetime = new AbortController();
+onBeforeUnmount(() => lifetime.abort());
+const socialAllowed = computed(() => !!hint.value && !hint.value.secondFactor);
 const tenantCode = ref(readTenantCode());
 const loginTenant = computed(() =>
   hint.value?.mode === "domain"
@@ -99,11 +104,15 @@ function forgetIfUnchecked(checked: unknown) {
 const options = ref<{ platforms: SocialPlatform[]; legacyWecom: boolean }>();
 const returnKey = "jna-social-login-return";
 const embedded = /wxwork/i.test(navigator.userAgent);
+let startEmbedded = false;
 watch(
-  tenantCode,
+  [tenantCode, socialAllowed],
   (_code, _old, cleanup) => {
     options.value = undefined;
-    if (!gatewayReady()) return;
+    if (!gatewayReady() || !socialAllowed.value) return;
+    // 仅首次加载时自动进入企微，切换租户后由用户选择。
+    const autoLogin = startEmbedded;
+    startEmbedded = false;
     const request = new AbortController();
     const delay = setTimeout(async () => {
       try {
@@ -111,7 +120,13 @@ watch(
           {},
           { signal: request.signal }
         );
-        if (!request.signal.aborted) options.value = response.data;
+        if (request.signal.aborted) return;
+        options.value = response.data;
+        if (autoLogin) {
+          if (response.data.platforms.includes("wecom"))
+            void socialLogin("wecom");
+          else if (response.data.legacyWecom) void wecomLogin();
+        }
       } catch {
         if (!request.signal.aborted) options.value = undefined;
       }
@@ -123,12 +138,16 @@ watch(
   },
   { immediate: true }
 );
-onMounted(async () => {
+async function loadLoginSettings() {
   if (!gatewayReady()) return;
+  hintError.value = false;
   try {
-    hint.value = await getAdminGateway().tenantHint();
+    const settings = await getAdminGateway().tenantHint(lifetime.signal);
+    if (lifetime.signal.aborted) return;
+    hint.value = settings;
   } catch {
-    hint.value = { mode: "code" };
+    if (!lifetime.signal.aborted) hintError.value = true;
+    return;
   }
   const days = hint.value.rememberDays;
   if (days?.length) loginDay.value = days.includes(7) ? 7 : days[0];
@@ -141,6 +160,10 @@ onMounted(async () => {
   if (social !== undefined) {
     const next = safeReturnPath(sessionStorage.getItem(returnKey));
     sessionStorage.removeItem(returnKey);
+    if (!socialAllowed.value) {
+      message(t("admin.factorLoginRequired"), { type: "warning" });
+      return;
+    }
     if (!social) {
       message(t("social.failed"), { type: "warning" });
       return;
@@ -168,6 +191,10 @@ onMounted(async () => {
     url.searchParams.delete("wecom");
     url.searchParams.delete("next");
     history.replaceState(history.state, "", url);
+    if (!socialAllowed.value) {
+      message(t("admin.factorLoginRequired"), { type: "warning" });
+      return;
+    }
     busy.value = true;
     try {
       await useUserStoreHook().loginByWecom({ code, state });
@@ -182,18 +209,13 @@ onMounted(async () => {
     } finally {
       busy.value = false;
     }
-  } else if (embedded) {
-    try {
-      options.value = (await api.socialLoginOptions({})).data;
-      if (options.value.platforms.includes("wecom")) await socialLogin("wecom");
-      else if (options.value.legacyWecom) await wecomLogin();
-    } catch {
-      // 无法获取该租户的外部登录方式时，继续允许账号密码登录。
-    }
+  } else {
+    startEmbedded = embedded && socialAllowed.value;
   }
-});
+}
+onMounted(loadLoginSettings);
 async function socialLogin(platform: SocialPlatform) {
-  if (busy.value) return;
+  if (busy.value || !socialAllowed.value) return;
   busy.value = true;
   try {
     const result = await api.socialLoginStart({
@@ -212,7 +234,7 @@ async function socialLogin(platform: SocialPlatform) {
   }
 }
 async function wecomLogin() {
-  if (busy.value) return;
+  if (busy.value || !socialAllowed.value) return;
   busy.value = true;
   try {
     const start = getAdminGateway().wecomStart;
@@ -260,12 +282,13 @@ watch(loginTenant, () => {
   restoreAccount();
 });
 watch([account, locale, tenantCode], () => {
+  secondCode.value = "";
   proof.value = "";
   captchaId.value = "";
   revision.value++;
 });
 async function signIn() {
-  if (busy.value || retry.value > 0) return;
+  if (!hint.value || busy.value || retry.value > 0) return;
   if (!gatewayReady()) {
     message(t("admin.serviceUnavailable"), { type: "error" });
     return;
@@ -281,6 +304,10 @@ async function signIn() {
     );
     return;
   }
+  if (hint.value?.secondFactor && !secondCode.value.trim()) {
+    message(t("admin.secondCode"), { type: "warning" });
+    return;
+  }
   if (!proof.value || !captchaId.value) {
     message(t("admin.verificationRequired"), { type: "warning" });
     return;
@@ -293,7 +320,10 @@ async function signIn() {
       account: account.value.trim(),
       password: password.value,
       captchaId: captchaId.value,
-      captchaCode: proof.value
+      captchaCode: proof.value,
+      ...(hint.value?.secondFactor
+        ? { oneTimePassword: secondCode.value.trim() }
+        : {})
     });
     if (remember.value)
       void offerBrowserPasswordSave(account.value.trim(), password.value);
@@ -328,6 +358,7 @@ async function signIn() {
   } finally {
     busy.value = false;
     if (!keepPassword) password.value = "";
+    secondCode.value = "";
     proof.value = "";
     captchaId.value = "";
     revision.value++;
@@ -399,6 +430,17 @@ async function signIn() {
             :closable="false"
             show-icon
           />
+          <el-alert
+            v-else-if="hintError"
+            :title="t('admin.loginSettingsFailed')"
+            type="error"
+            :closable="false"
+            show-icon
+          >
+            <el-button link type="primary" @click="loadLoginSettings">{{
+              t("admin.retry")
+            }}</el-button>
+          </el-alert>
           <p v-if="hint?.mode === 'domain'" class="login-tenant">
             {{ hint.tenant.name }}
           </p>
@@ -448,9 +490,21 @@ async function signIn() {
               :disabled="busy"
               size="large"
             />
+            <el-input
+              v-if="hint?.secondFactor"
+              id="second-factor"
+              v-model="secondCode"
+              autocomplete="one-time-code"
+              :placeholder="t('admin.secondCode')"
+              :aria-label="t('admin.secondCode')"
+              maxlength="16"
+              :prefix-icon="Lock"
+              size="large"
+              :disabled="busy"
+            />
             <Verification
               :key="revision"
-              :account="account.trim()"
+              :account="hint ? account.trim() : ''"
               :language="locale"
               @proof="proof = $event"
               @challenge="captchaId = $event"
@@ -516,12 +570,17 @@ async function signIn() {
               class="login-submit"
               native-type="submit"
               type="primary"
-              :loading="busy"
-              :disabled="!gatewayReady() || retry > 0"
+              :loading="busy || (gatewayReady() && !hint && !hintError)"
+              :disabled="!gatewayReady() || !hint || retry > 0"
               >{{ t("admin.signIn") }}</el-button
             >
           </form>
-          <template v-if="options?.platforms.length || options?.legacyWecom">
+          <template
+            v-if="
+              socialAllowed &&
+              (options?.platforms.length || options?.legacyWecom)
+            "
+          >
             <el-divider>{{ t("social.signIn") }}</el-divider>
             <div class="login-platforms">
               <el-button

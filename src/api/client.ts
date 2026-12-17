@@ -2198,6 +2198,17 @@ export function createApiClient(
         config
       );
     },
+    platformMonitorInfo(
+      input: OperationInput<"platformMonitorInfo"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformMonitorInfo">>(
+        "get",
+        interpolate("/admin/platform/monitor/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     platformPackageAdd(
       input: OperationInput<"platformPackageAdd"> & {
         body: OperationBody<"platformPackageAdd">;
@@ -2444,6 +2455,149 @@ export function createApiClient(
       return transport.request<OperationResponse<"platformTenantUsage">>(
         "post",
         interpolate("/admin/platform/tenant/usage", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierAdd(
+      input: OperationInput<"purchasingSupplierAdd"> & {
+        body: OperationBody<"purchasingSupplierAdd">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierAdd">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/add", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierDelete(
+      input: OperationInput<"purchasingSupplierDelete"> & {
+        body: OperationBody<"purchasingSupplierDelete">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierDelete">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/delete", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierInfo(
+      input: OperationInput<"purchasingSupplierInfo"> & {
+        body: OperationBody<"purchasingSupplierInfo">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierInfo">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/info", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierPage(
+      input: OperationInput<"purchasingSupplierPage"> & {
+        body: OperationBody<"purchasingSupplierPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierPage">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierPurge(
+      input: OperationInput<"purchasingSupplierPurge"> & {
+        body: OperationBody<"purchasingSupplierPurge">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierPurge">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/purge", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierRecyclePage(
+      input: OperationInput<"purchasingSupplierRecyclePage"> & {
+        body: OperationBody<"purchasingSupplierRecyclePage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"purchasingSupplierRecyclePage">
+      >(
+        "post",
+        interpolate("/admin/purchasing/supplier/recycle/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierRestore(
+      input: OperationInput<"purchasingSupplierRestore"> & {
+        body: OperationBody<"purchasingSupplierRestore">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierRestore">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/restore", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierReviewPlan(
+      input: OperationInput<"purchasingSupplierReviewPlan"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"purchasingSupplierReviewPlan">
+      >(
+        "post",
+        interpolate("/admin/purchasing/supplier/review-plan", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierSchema(
+      input: OperationInput<"purchasingSupplierSchema"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierSchema">>(
+        "get",
+        interpolate("/admin/purchasing/supplier/schema", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierSubmit(
+      input: OperationInput<"purchasingSupplierSubmit"> & {
+        body: OperationBody<"purchasingSupplierSubmit">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierSubmit">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/submit", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    purchasingSupplierUpdate(
+      input: OperationInput<"purchasingSupplierUpdate"> & {
+        body: OperationBody<"purchasingSupplierUpdate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"purchasingSupplierUpdate">>(
+        "post",
+        interpolate("/admin/purchasing/supplier/update", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -4349,6 +4503,17 @@ export function createApiClient(
         config
       );
     },
+    workflowDefinitionHooks(
+      input: OperationInput<"workflowDefinitionHooks"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowDefinitionHooks">>(
+        "post",
+        interpolate("/admin/workflow/definition/hooks", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowDefinitionInfo(
       input: OperationInput<"workflowDefinitionInfo"> & {
         body: OperationBody<"workflowDefinitionInfo">;
@@ -4709,6 +4874,17 @@ export function createApiClient(
         config
       );
     },
+    workflowTaskDelegation(
+      input: OperationInput<"workflowTaskDelegation"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskDelegation">>(
+        "post",
+        interpolate("/admin/workflow/task/delegation", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowTaskInfo(
       input: OperationInput<"workflowTaskInfo"> & {
         body: OperationBody<"workflowTaskInfo">;
@@ -4735,6 +4911,19 @@ export function createApiClient(
         config
       );
     },
+    workflowTaskRecall(
+      input: OperationInput<"workflowTaskRecall"> & {
+        body: OperationBody<"workflowTaskRecall">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskRecall">>(
+        "post",
+        interpolate("/admin/workflow/task/recall", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowTaskReject(
       input: OperationInput<"workflowTaskReject"> & {
         body: OperationBody<"workflowTaskReject">;
@@ -4744,6 +4933,32 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowTaskReject">>(
         "post",
         interpolate("/admin/workflow/task/reject", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskRework(
+      input: OperationInput<"workflowTaskRework"> & {
+        body: OperationBody<"workflowTaskRework">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskRework">>(
+        "post",
+        interpolate("/admin/workflow/task/rework", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskSaveDelegation(
+      input: OperationInput<"workflowTaskSaveDelegation"> & {
+        body: OperationBody<"workflowTaskSaveDelegation">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskSaveDelegation">>(
+        "post",
+        interpolate("/admin/workflow/task/save-delegation", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

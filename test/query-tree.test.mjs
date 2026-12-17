@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 import {
+  canRemoveRows,
   treeRows,
   treeSelection,
   walkTreeRows
@@ -105,4 +106,27 @@ test("查询草稿保留0/false，拒绝失效字段、超过100个in值和深�
   } finally {
     await vite.close();
   }
+});
+
+test("T99 普通和虚拟表格删除前复核全部选中行，不接受失效或重复选择", () => {
+  const rows = [{ id: "1" }, { id: "2" }];
+  assert.equal(canRemoveRows(rows, []), false);
+  assert.equal(canRemoveRows(rows, ["1", "1"]), false);
+  assert.equal(canRemoveRows(rows, ["2", "3"]), false);
+  assert.equal(canRemoveRows(rows, ["2", "1"]), true);
+  assert.equal(canRemoveRows(rows.slice(1), ["1"]), false);
+});
+
+test("T99 子节点办理中时拦截批量删除，确认期间状态改变也重新检查", () => {
+  const rows = treeRows(
+    [{ id: "1" }, { id: "2", parentId: "1" }, { id: "3" }],
+    "parentId"
+  );
+  const allowed = ids =>
+    canRemoveRows(walkTreeRows(rows), ids, row => !row.locked);
+  assert.equal(allowed(["1", "2"]), true);
+  rows[0].__crudTreeChildren[0].locked = true;
+  assert.equal(allowed(["1", "2"]), false);
+  assert.equal(allowed(["2"]), false);
+  assert.equal(allowed(["3"]), true);
 });

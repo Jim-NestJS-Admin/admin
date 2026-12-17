@@ -1,4 +1,4 @@
-// 仅供 /test/inbox-browser.html?workflow 使用，阻断所有真实接口请求。
+// 仅供收件箱和审批工作台隔离测试使用，阻断所有真实接口请求。
 import type { App } from "vue";
 import { api } from "@/api/client";
 import { useWorkflowCounts } from "@/store/modules/workflow-counts";
@@ -37,6 +37,7 @@ export function setup(app: App) {
     status: "pending",
     round: 1,
     version: 1,
+    deadline: new Date(Date.now() + (i ? -1 : 15) * 60000).toISOString(),
     createdAt: new Date().toISOString()
   }));
   const messages = tasks.map(task => ({

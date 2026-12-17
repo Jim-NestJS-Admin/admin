@@ -54,6 +54,9 @@ const menuPage = computed(() => props.resource === "menu" && !props.fixed);
 const menuBatchRemoveLimit = 500;
 const port = computed<CrudPort>(() => {
   const scoped = scopePort(definition.value.port, props.fixed);
+  // 字典归属仅在新增时填写。更新按记录 ID、版本号校验，不能带只允许新增的 typeId。
+  if (props.resource === "dict-item")
+    return { ...scoped, update: resources["dict-item"].port.update };
   if (!menuPage.value) return scoped;
   return {
     ...scoped,
@@ -429,6 +432,7 @@ function cell(row: CrudRecord, field: string): CrudCell {
       :key="`${resource}:${JSON.stringify(fixed)}`"
       :port="port"
       :fill="fill"
+      :rank-field="resource === 'dict-item' ? 'rank' : undefined"
       :collapse-tree="menuPage"
       :batch-remove-limit="menuPage ? menuBatchRemoveLimit : undefined"
       :page-key="`system/${resource}`"

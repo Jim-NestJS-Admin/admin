@@ -250,6 +250,9 @@ admin:
   serviceUnavailable: Service unavailable. Please try again later.
   requestCanceled: Request canceled
   verificationUnavailable: Verification is unavailable. Please try again later.
+  loginSettingsFailed: Unable to load sign-in settings. Please retry.
+  factorLoginRequired: Sign in with your account, password and one-time security code.
+  secondCode: Enter your one-time security code
   verificationRequired: Enter the verification code
   captcha: Verification code
   refreshCaptcha: Refresh verification code
@@ -269,6 +272,8 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  editRank: "Edit sort order"
+  rankHint: "Enter a whole number from 0 to 1,000,000"
   basicInfo: Basic information
   recordInfo: Record information
   generatedHint: Generated when saved
@@ -799,7 +804,27 @@ pageConfig:
   changedBy: Changed by
   date: Changed at
   confirmChange: Apply this change? The current version will remain in history.
+duration:
+  mode: Calculation
+  adjustable: Allow adjustments
+  calendar: Calendar days (inclusive)
+  weekdays: Monday to Friday (inclusive, excluding weekends)
+  hours: Hours (no breaks deducted)
+  day: days
+  hour: hours
+  start: Start
+  end: End
+  auto: Calculated
+  total: For approval
+  invalid: End time must be later than start time
+  adjust: Adjust duration
+  reset: Reset duration
+  reason: Enter a reason for adjusting (required)
+  reasonLabel: Reason
 forms:
+  archiveLibrary: "Form archive"
+  retire: "Archive form"
+  retireConfirm: "Archive “{name}” v{revision} and remove it from the current list? You can restore it from the form archive. Archive earlier versions first. Forms in use cannot be archived."
   unsupportedRichText: "Rich text fields are not supported in this form"
   nameRequired: Please enter a form name
   content: Form content
@@ -903,6 +928,7 @@ forms:
     radio: Radio
     checkbox: Checkboxes
     attachments: Attachments
+    duration: Duration
     detailTable: Line items
     datePicker: Date
   inputTypes:
@@ -947,6 +973,34 @@ fileCenter:
   confirm: "Store new uploads for this tenant in {name}? This does not move any files."
   saved: Storage settings saved
   retry: Reload
+supplierReview:
+  list: Suppliers
+  contactPhone: Contact phone
+  enabled: Enabled
+  approvalStatus: Approval status
+  approvalId: Last review
+  createdBy: Created by
+  createdAt: Created at
+  updatedBy: Updated by
+  updatedAt: Updated at
+  orgId: Organization
+  id: ID
+  version: Version
+  name: Supplier name
+  source: Supplier onboarding
+  title: Submit supplier for review
+  submit: Submit
+  confirm: Confirm submission
+  progress: Track review
+  hint: Submit from Suppliers. The review includes the supplier name only.
+  missing: Publish a Supplier onboarding workflow under Workflow definitions first.
+  stale: The supplier has changed. Review the latest version before submitting.
+  denied: Check supplier and field permissions to view this application.
+  lock: The name is saved for review. Pending and approved records cannot be edited or deleted.
+  returned: Edit the supplier in Suppliers and submit it again.
+  snapshot: Supplier at submission
+  draft: Draft
+  sent: Supplier submitted
 orderReview:
   title: Submit order for approval
   submit: Submit
@@ -1403,6 +1457,96 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  fieldMember: "Form member · named users"
+  fieldRole: "Form member · by role"
+  fieldLeader: "Form department · department head"
+  routingField: "Main form field"
+  routingHelp: "Choose a required text field. It becomes a single selection on the request. Reassignment is disabled."
+  routingOrgs: "Allowed departments"
+  separateForm: "Separate form"
+  separateBlocked: "One reviewer and one step, without node-required fields or a task form"
+  bothReturnReason: "Comment (required for either return action)"
+  recallDeadline: "You can recall this approval before {time} if the next reviewer has not acted."
+  recallReason: "Reason for recall (required)"
+  reworkReason: "Comment (required for parallel review)"
+  rewindReason: "Enter a reason for this action"
+  recallConfirm: "The next task will be canceled and the request will return to your inbox. Saved changes and past comments are kept."
+  reworkConfirm: "Return to “{target}” and restart all parallel branches. Current tasks will close. Saved form values stay, but unsaved edits will be discarded."
+  resumeConfirm: "The form is unchanged. The request will go back to the reviewer who returned it."
+  restartConfirm: "Approval will restart at the first step."
+  withdrawConfirm: "Withdrawal ends this request. Unsaved form changes will be discarded."
+  sameWorkflow: "Same workflow"
+  nestedWorkflow: "Already has a subprocess"
+  incompatibleWorkflow: "Incompatible settings"
+  timeoutSupervisorHint: "At the deadline, only an eligible supervisor not already assigned to this step can take over. Otherwise the task stays with the current reviewer, who receives one reminder."
+  draftSelectionInvalid: "The saved reviewer list could not be restored. Your form is intact. Check each step and select reviewers again."
+  applicationContextChanged: "Your organization or permissions changed. Go back and reopen the request."
+  removedCandidate: "Ineligible members were removed. Review the selection."
+  insufficientCandidates: "Only {available} eligible, {required} required. Save a draft and contact the workflow administrator."
+  selectionMissing: "Select {count} more"
+  cannotSelectSelf: "You cannot select yourself"
+  cannotInviteApplicant: "You cannot invite the applicant"
+  delegationPast: "The start time has passed. Choose a new start time."
+  delegationOrder: "End time must be after start time."
+  delegationLimit: "End time must be within the next 90 days."
+  subprocess: "Final subprocess"
+  subprocessHelp: "Select a published linear workflow. A different form is filled in by the single child reviewer. The version is pinned and resubmission starts from the beginning."
+  allowDelegation: "Allow leave delegation"
+  delegation: "Leave delegation"
+  delegationHelp: "Use a top-level step with one named reviewer, transfer enabled and stop on missing reviewer. Disable collaboration, skipping and form editing."
+  delegateTo: "Delegate"
+  delegationPeriod: "Period within the next 90 days"
+  delegationFrom: "Start"
+  delegationUntil: "End"
+  saveDelegation: "Save delegation"
+  stopDelegation: "Stop delegation"
+  delegationNotice: "Only new tasks at eligible steps in this organization are delegated. Existing tasks stay assigned. Delegation expires automatically."
+  delegationConfirm: "Assign new eligible tasks to this member during the selected period?"
+  stopConfirm: "Previously assigned tasks will stay with the delegate. Stop delegation?"
+  sign: "Request sign-off"
+  consult: "Consult"
+  reply: "Send reply"
+  needReply: "Enter a reply"
+  allowCollaboration: "Allow sign-off and consultation"
+  collaborationHelp: "Once per round. Assign one member and allow transfer. Disable form edits, task forms, prior form review, automatic skipping and escalation."
+  replyNotice: "Reply with your advice. The original reviewer will decide."
+  signNotice: "Signing off returns the task to the original reviewer. Rejecting returns it to the applicant."
+  resumeRejected: "Return to rejecting reviewer for comments only"
+  resumeHelp: "Use a linear flow with one named reviewer per step. Stop on missing reviewers, disable skipping and omit task forms. Form edits restart approval."
+  resumeRestart: "The form has changed. Approval will start over."
+  resumeNotice: "Comments go back to the reviewer who rejected the request. Form edits restart approval."
+  useMinimum: "Use an approval threshold"
+  minimum: "Minimum approvals"
+  minimumHelp: "Insufficient reviewers block assignment. Reaching the threshold cancels remaining tasks. An earlier rejection returns the request."
+  selectAtLeast: "{name} (select at least {count})"
+  candidateScope: "Candidate pool"
+  allCandidates: "All available members"
+  noCandidates: "No eligible members. Contact your workflow administrator."
+  attendanceField: "Record leave on approval · Start date"
+  attendanceEndField: "Leave end date (optional)"
+  attendanceSingleDay: "Single day if empty"
+  attendancePeriodHint: "Select another required date field. Leave includes the end date."
+  noAttendance: "Do not record leave"
+  attendanceRefresh: "Refresh leave status"
+  attendancePending: "Leave pending entry"
+  attendanceRecorded: "Leave recorded"
+  advanceMinutes: "Remind before deadline (minutes, 0 disables)"
+  repeatCount: "Extra reminders after timeout (0–5)"
+  repeatMinutes: "Reminder interval (minutes)"
+  dueSoon: "Due soon"
+  overdue: "Overdue"
+  dueAt: "Due"
+  allowTransfer: "Allow manual transfer"
+  needApprovalComment: Comment required to approve
+  nodeHooks: Node hooks
+  hooksHint: Select registered handlers
+  hooksRetry: Failed to load. Retry
+  hookManual: Manual decisions only. Automatic approval and skipping are disabled.
+  beforeApprove: Before approval
+  afterDecision: After decision
+  requireRejectComment: "Require a comment on rejection"
+  commentOnReject: "Comment (required for rejection)"
+  rejectReason: "Enter a reason for returning this request"
   taskForm: "Task form"
   taskFormHelp: "Choose a version to complete on approval. Each reviewer submits a separate response without changing the main form."
   taskFormPolicy: "This step cannot be skipped. No response is needed to transfer or return a request."
@@ -1602,6 +1746,8 @@ workflow:
     copy: "Copied to me"
   actions:
     approve: "Approve"
+    recall: "Recall approval"
+    rework: "Restart parallel review"
     reject: "Return to applicant"
     transfer: "Transfer"
     withdraw: "Withdraw"
@@ -1975,6 +2121,7 @@ mcp:
     oauth_event: "Authorization audit"
     oauth_grant: "Grants"
     oauth_service_account: "Service accounts"
+    purchasing_supplier: "Suppliers"
     order_test: "Test orders"
     social_config: "Third-party sign-in"
     system_code_rule: "Numbering rules"
@@ -2076,3 +2223,20 @@ approvalFields:
   wait: "Wait for uploads to finish"
   preview: "Preview"
   download: "Download"
+
+runtimeMonitor:
+  failed: "Could not load the snapshot. Select Refresh to try again."
+  cleared: "Your session changed. Select Refresh to get a new snapshot."
+  title: "Runtime monitor"
+  note: "This snapshot covers the instance serving your request. Refresh to sample again."
+  duration: "{hours}h {minutes}m {seconds}s"
+  refresh: "Refresh"
+  uptime: "Process uptime"
+  rss: "Resident memory"
+  heap: "Heap · used / allocated"
+  dependencies: "Dependencies"
+  database: "Database"
+  redis: "Redis"
+  healthy: "Healthy"
+  unavailable: "Check failed"
+  sample: "Sampled {time} · Checked in {duration} ms"

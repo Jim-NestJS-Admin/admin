@@ -93,6 +93,7 @@ export const PERMISSIONS = [
   "order:test:page",
   "order:test:submit",
   "order:test:update",
+  "platform:monitor:info",
   "platform:package:add",
   "platform:package:delete",
   "platform:package:export",
@@ -107,6 +108,15 @@ export const PERMISSIONS = [
   "platform:tenant:info",
   "platform:tenant:page",
   "platform:tenant:update",
+  "purchasing:supplier:add",
+  "purchasing:supplier:delete",
+  "purchasing:supplier:info",
+  "purchasing:supplier:page",
+  "purchasing:supplier:purge",
+  "purchasing:supplier:recycle",
+  "purchasing:supplier:restore",
+  "purchasing:supplier:submit",
+  "purchasing:supplier:update",
   "system:code-rule:add",
   "system:code-rule:bind",
   "system:code-rule:delete",
@@ -212,7 +222,9 @@ export const PERMISSIONS = [
   "workflow:task:approve",
   "workflow:task:info",
   "workflow:task:page",
+  "workflow:task:recall",
   "workflow:task:reject",
+  "workflow:task:rework",
   "workflow:task:transfer"
 ] as const;
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -393,6 +405,7 @@ export const OPERATION_PERMISSIONS = {
   orderTestSchema: ["order:test:page"],
   orderTestSubmit: ["order:test:submit"],
   orderTestUpdate: ["order:test:update"],
+  platformMonitorInfo: ["platform:monitor:info"],
   platformPackageAdd: ["platform:package:add"],
   platformPackageDelete: ["platform:package:delete"],
   platformPackageExport: ["platform:package:export"],
@@ -413,6 +426,17 @@ export const OPERATION_PERMISSIONS = {
   platformTenantSchema: ["platform:tenant:page"],
   platformTenantUpdate: ["platform:tenant:update"],
   platformTenantUsage: ["platform:tenant:info"],
+  purchasingSupplierAdd: ["purchasing:supplier:add"],
+  purchasingSupplierDelete: ["purchasing:supplier:delete"],
+  purchasingSupplierInfo: ["purchasing:supplier:info"],
+  purchasingSupplierPage: ["purchasing:supplier:page"],
+  purchasingSupplierPurge: ["purchasing:supplier:purge"],
+  purchasingSupplierRecyclePage: ["purchasing:supplier:recycle"],
+  purchasingSupplierRestore: ["purchasing:supplier:restore"],
+  purchasingSupplierReviewPlan: ["purchasing:supplier:submit"],
+  purchasingSupplierSchema: ["purchasing:supplier:page"],
+  purchasingSupplierSubmit: ["purchasing:supplier:submit"],
+  purchasingSupplierUpdate: ["purchasing:supplier:update"],
   realtimeTicket: [],
   sessionMenu: [],
   sessionPreferenceDelete: [],
@@ -558,6 +582,7 @@ export const OPERATION_PERMISSIONS = {
   taskRunStats: ["task:queue:info"],
   workflowDefinitionAdd: ["workflow:definition:add"],
   workflowDefinitionAvailable: ["workflow:instance:add"],
+  workflowDefinitionHooks: ["workflow:definition:info"],
   workflowDefinitionInfo: ["workflow:definition:info"],
   workflowDefinitionInspect: ["workflow:definition:info"],
   workflowDefinitionPage: ["workflow:definition:page"],
@@ -586,9 +611,13 @@ export const OPERATION_PERMISSIONS = {
   workflowRecordPage: ["workflow:record:page"],
   workflowRecordSchema: ["workflow:record:page"],
   workflowTaskApprove: ["workflow:task:approve"],
+  workflowTaskDelegation: ["workflow:task:page"],
   workflowTaskInfo: ["workflow:task:info"],
   workflowTaskPage: ["workflow:task:page"],
+  workflowTaskRecall: ["workflow:task:recall"],
   workflowTaskReject: ["workflow:task:reject"],
+  workflowTaskRework: ["workflow:task:rework"],
+  workflowTaskSaveDelegation: ["workflow:task:transfer"],
   workflowTaskSchema: ["workflow:task:page"],
   workflowTaskTransfer: ["workflow:task:transfer"]
 } as const;
@@ -617,6 +646,9 @@ export const SCOPES = [
   "order:read",
   "order:risk",
   "order:write",
+  "purchasing:read",
+  "purchasing:risk",
+  "purchasing:write",
   "system:read",
   "system:risk",
   "system:write",
@@ -838,6 +870,11 @@ export const ENUMS = {
     "warning",
     "danger"
   ],
+  "components.schemas.DurationRule.properties.mode": [
+    "calendar",
+    "weekdays",
+    "hours"
+  ],
   "components.schemas.FieldConfigurationChange.properties.delegable": [
     "editable",
     "readonly",
@@ -994,7 +1031,8 @@ export const ENUMS = {
     "checkbox",
     "datePicker",
     "attachments",
-    "detailTable"
+    "detailTable",
+    "duration"
   ],
   "components.schemas.FormFieldDto.properties.reference": ["cms/content"],
   "components.schemas.FormFieldDto.properties.type": [
@@ -1002,7 +1040,8 @@ export const ENUMS = {
     "number",
     "boolean",
     "array",
-    "date"
+    "date",
+    "duration"
   ],
   "components.schemas.FormLinkageDto.properties.action": [
     "visible",
@@ -1022,7 +1061,8 @@ export const ENUMS = {
   "components.schemas.FormValidationResult.properties.valid": [true],
   "components.schemas.InspectWorkflowBody.properties.businessType": [
     "cms/content",
-    "order/test"
+    "order/test",
+    "purchasing/supplier"
   ],
   "components.schemas.IntegrationAppPageSort.properties.field": [
     "id",
@@ -1187,6 +1227,19 @@ export const ENUMS = {
   ],
   "components.schemas.PlatformTenantPageSort.properties.order": ["asc", "desc"],
   "components.schemas.PlatformTenantRow.properties._fieldState.additionalProperties":
+    ["readonly", "masked", "hidden"],
+  "components.schemas.PurchasingSupplierPageSort.properties.field": [
+    "id",
+    "createdAt",
+    "updatedAt",
+    "name",
+    "enabled"
+  ],
+  "components.schemas.PurchasingSupplierPageSort.properties.order": [
+    "asc",
+    "desc"
+  ],
+  "components.schemas.PurchasingSupplierRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
   "components.schemas.QueryConditionDto.properties.op": [
     "eq",
@@ -1727,6 +1780,15 @@ export const ENUMS = {
   ],
   "components.schemas.TenantHintResult.properties.mode": ["domain", "code"],
   "components.schemas.TokenResult.properties.tokenType": ["Bearer"],
+  "components.schemas.TransferWorkflowBody.properties.collaboration": [
+    "sign",
+    "consult"
+  ],
+  "components.schemas.WorkflowActor.properties.candidateType": [
+    "users",
+    "roles",
+    "orgs"
+  ],
   "components.schemas.WorkflowActor.properties.type": [
     "users",
     "roles",
@@ -1753,7 +1815,8 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowDefinition.properties.businessType": [
     "cms/content",
-    "order/test"
+    "order/test",
+    "purchasing/supplier"
   ],
   "components.schemas.WorkflowDefinition.properties.status": [
     "draft",
@@ -1761,7 +1824,8 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowDefinitionInput.properties.businessType": [
     "cms/content",
-    "order/test"
+    "order/test",
+    "purchasing/supplier"
   ],
   "components.schemas.WorkflowDefinitionPageEq.properties.status": [
     "draft",
@@ -1781,7 +1845,8 @@ export const ENUMS = {
     ["readonly", "masked", "hidden"],
   "components.schemas.WorkflowDefinitionRow.properties.businessType": [
     "cms/content",
-    "order/test"
+    "order/test",
+    "purchasing/supplier"
   ],
   "components.schemas.WorkflowDefinitionRow.properties.status": [
     "draft",
@@ -1793,8 +1858,20 @@ export const ENUMS = {
     "roles",
     "orgs"
   ],
+  "components.schemas.WorkflowDocumentResult.properties.attendanceStatus": [
+    "pending",
+    "recorded"
+  ],
+  "components.schemas.WorkflowDocumentResult.properties.collaboration": [
+    "sign",
+    "consult"
+  ],
   "components.schemas.WorkflowFormView.properties.fieldStates.additionalProperties":
     ["editable", "readonly", "masked", "hidden"],
+  "components.schemas.WorkflowHookInfo.properties.phase": [
+    "beforeApprove",
+    "afterDecision"
+  ],
   "components.schemas.WorkflowInstance.properties.status": [
     "running",
     "approved",
@@ -1877,7 +1954,14 @@ export const ENUMS = {
     "empty_pass",
     "repeat_pass",
     "reject",
+    "recall",
+    "rework",
     "transfer",
+    "delegate",
+    "pre_sign",
+    "consult",
+    "sign_ok",
+    "reply",
     "withdraw",
     "resubmit",
     "urge",
@@ -1897,7 +1981,14 @@ export const ENUMS = {
     "empty_pass",
     "repeat_pass",
     "reject",
+    "recall",
+    "rework",
     "transfer",
+    "delegate",
+    "pre_sign",
+    "consult",
+    "sign_ok",
+    "reply",
     "withdraw",
     "resubmit",
     "urge",
@@ -1905,7 +1996,8 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowSource.properties.businessType": [
     "cms/content",
-    "order/test"
+    "order/test",
+    "purchasing/supplier"
   ],
   "components.schemas.WorkflowTaskPageEq.properties.kind": ["approve", "copy"],
   "components.schemas.WorkflowTaskPageEq.properties.status": [

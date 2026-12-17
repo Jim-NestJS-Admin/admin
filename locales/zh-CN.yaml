@@ -250,6 +250,9 @@ admin:
   serviceUnavailable: 服务暂不可用，请稍后再试
   requestCanceled: 请求已取消
   verificationUnavailable: 暂时无法加载验证，请稍后再试
+  loginSettingsFailed: 登录设置加载失败，请重试
+  factorLoginRequired: 请使用账号、密码和动态安全码登录
+  secondCode: 请输入动态安全码
   verificationRequired: 请填写验证码
   captcha: 验证码
   refreshCaptcha: 点击刷新验证码
@@ -269,6 +272,8 @@ admin:
   accountPlaceholder: 请输入账号
   passwordPlaceholder: 请输入密码
 crud:
+  editRank: "修改排序"
+  rankHint: "请输入 0 到 1000000 之间的整数"
   basicInfo: 基本信息
   recordInfo: 记录信息
   generatedHint: 保存后自动生成
@@ -799,7 +804,27 @@ pageConfig:
   changedBy: 修改人
   date: 修改时间
   confirmChange: 确定应用此配置变更吗？当前版本会保留在历史中。
+duration:
+  mode: 计算方式
+  adjustable: 允许调整时长
+  calendar: 自然日（含首尾）
+  weekdays: 周一至周五（含首尾，不含周末）
+  hours: 小时（按起止时间，不扣休息时间）
+  day: 天
+  hour: 小时
+  start: 开始
+  end: 结束
+  auto: 自动计算
+  total: 审批时长
+  invalid: 结束时间须晚于开始时间
+  adjust: 调整时长
+  reset: 恢复计算值
+  reason: 请填写调整原因（必填）
+  reasonLabel: 调整原因
 forms:
+  archiveLibrary: "表单归档库"
+  retire: "归档表单"
+  retireConfirm: "归档「{name}」v{revision} 后，它将从当前列表移除，可在表单归档库恢复。请先从版本历史归档其他版本。已使用的表单不能归档。"
   unsupportedRichText: "当前表单不支持富文本控件"
   nameRequired: 请输入表单名称
   content: 表单内容
@@ -903,6 +928,7 @@ forms:
     radio: 单选
     checkbox: 多选
     attachments: 附件上传
+    duration: 区间时长
     detailTable: 明细表格
     datePicker: 日期
   inputTypes:
@@ -947,6 +973,34 @@ fileCenter:
   confirm: "确定将本租户新上传的文件保存到{name}吗？已有文件不会迁移。"
   saved: 存储设置已保存
   retry: 重新加载
+supplierReview:
+  list: 供应商
+  contactPhone: 联系电话
+  enabled: 启用
+  approvalStatus: 审批状态
+  approvalId: 最近审批
+  createdBy: 创建人
+  createdAt: 创建时间
+  updatedBy: 修改人
+  updatedAt: 修改时间
+  orgId: 所属组织
+  id: 编号
+  version: 版本号
+  name: 供应商名称
+  source: 供应商准入
+  title: 供应商送审
+  submit: 送审
+  confirm: 确认送审
+  progress: 查看审批
+  hint: 从供应商列表发起，审批单仅显示名称，不包含联系电话。
+  missing: 请先在流程管理中选择业务单据「供应商准入」并发布流程。
+  stale: 供应商资料已更新，请核对后重新送审。
+  denied: 请检查供应商详情和字段权限。
+  lock: 仅提交供应商名称。审批中和已通过的供应商不能修改或删除。
+  returned: 请从供应商列表修改资料后重新送审。
+  snapshot: 送审时的供应商
+  draft: 未送审
+  sent: 供应商已送审
 orderReview:
   title: 订单送审
   submit: 送审
@@ -1403,6 +1457,96 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  fieldMember: "主单选成员 · 指定成员"
+  fieldRole: "主单选成员 · 按角色"
+  fieldLeader: "主单选部门 · 负责人审批"
+  routingField: "主单选人字段"
+  routingHelp: "选择一个必填的单行文本字段。发起时将显示为单选框，审批中不可改派。"
+  routingOrgs: "可选部门"
+  separateForm: "独立填表"
+  separateBlocked: "独立填表需单人单步，不可含主单节点必填或其他办理表"
+  bothReturnReason: "意见（驳回或跨并行退回时必填）"
+  recallDeadline: "下游尚未办理，可在 {time} 前收回。"
+  recallReason: "收回原因（必填）"
+  reworkReason: "意见（跨并行退回时必填）"
+  rewindReason: "请填写收回或退回原因"
+  recallConfirm: "下一步待办将取消，申请回到你的待办。已保存的主单内容和历史意见会保留。"
+  reworkConfirm: "退回到「{target}」后，当前待办会取消，所有并行分支都要重审。保留已保存的主单内容，未提交的修改会丢弃。"
+  resumeConfirm: "仅补充说明，申请将回到驳回人。"
+  restartConfirm: "重新提交后将从第一步审批。"
+  withdrawConfirm: "撤回后申请将结束，未提交的主单修改不会保存。"
+  sameWorkflow: "当前流程，不能引用自身"
+  nestedWorkflow: "已含子流程"
+  incompatibleWorkflow: "不符合复用条件"
+  timeoutSupervisorHint: "到期后仅转给符合候选范围且未参与本节点的上级。没有合适的上级时，保留原待办并提醒办理人一次。"
+  draftSelectionInvalid: "无法恢复原审批人名单。已保留表单内容，请重新核对各节点的选人。"
+  applicationContextChanged: "当前组织或权限已变化，请返回后重新打开申请。"
+  removedCandidate: "已移除不再符合条件的成员，请核对名单。"
+  insufficientCandidates: "当前有 {available} 人可选，至少需要 {required} 人。请先保存草稿，联系流程管理员。"
+  selectionMissing: "还需选择 {count} 人"
+  cannotSelectSelf: "不能选择自己"
+  cannotInviteApplicant: "不能邀请本单申请人"
+  delegationPast: "开始时间已过，请重新选择。"
+  delegationOrder: "结束时间必须晚于开始时间。"
+  delegationLimit: "结束时间须在未来 90 天内。"
+  subprocess: "末尾子流程"
+  subprocessHelp: "选择已发布的直线流程。同一表单沿用主单，独立表单由子流程的单名审批人填写。绑定版本固定，驳回后从头审批。"
+  allowDelegation: "允许休假委托"
+  delegation: "休假委托"
+  delegationHelp: "仅限顶层单人指定节点，允许转交、无人时停止。不能同时开启协作、跳过审批或编辑表单。"
+  delegateTo: "受托人"
+  delegationPeriod: "委托时间（未来 90 天内）"
+  delegationFrom: "开始时间"
+  delegationUntil: "结束时间"
+  saveDelegation: "保存委托"
+  stopDelegation: "停止委托"
+  delegationNotice: "仅适用于当前组织中允许委托的节点。已有待办不变，过期后自动停止。"
+  delegationConfirm: "确认将有效期内新增的符合条件的待办交给所选成员？"
+  stopConfirm: "停止委托后，已派出的待办仍由受托人处理。确认停止？"
+  sign: "前置加签"
+  consult: "征询意见"
+  reply: "回复意见"
+  needReply: "请填写回复意见"
+  allowCollaboration: "允许前置加签和征询"
+  collaborationHelp: "每轮限一次。仅限允许转交的单人指定节点，不能编辑主单、绑定或复核办理表单、跳过重复审批或超时转上级。"
+  replyNotice: "请回复意见，原办理人将继续审批。"
+  signNotice: "同意后交回原办理人，驳回将退回申请人。"
+  resumeRejected: "仅补充说明时回到驳回人"
+  resumeHelp: "仅限直线流程，每步指定一位成员、无人时停止、不跳过重复审批、不绑定办理表单。修改主单会从头审批。"
+  resumeRestart: "已修改主单，重提后从第一步审批。"
+  resumeNotice: "仅补充说明会回到驳回人，修改主单将从头审批。"
+  useMinimum: "按同意人数通过"
+  minimum: "最少同意人数"
+  minimumHelp: "人数不足时停止派单。达标后取消剩余待办，此前有人驳回则退回申请人。"
+  selectAtLeast: "{name}（至少选择 {count} 人）"
+  candidateScope: "可选范围"
+  allCandidates: "全部可用成员"
+  noCandidates: "暂无可选成员，请联系流程管理员"
+  attendanceField: "审批通过后登记请假 · 开始日期"
+  attendanceEndField: "请假结束日期（可选）"
+  attendanceSingleDay: "留空按单日登记"
+  attendancePeriodHint: "选择另一个必填日期字段，登记时包含结束当天。"
+  noAttendance: "不登记考勤"
+  attendanceRefresh: "刷新登记状态"
+  attendancePending: "考勤待登记"
+  attendanceRecorded: "考勤已登记"
+  advanceMinutes: "提前提醒（分钟，0 关闭）"
+  repeatCount: "超时后追加提醒次数（0–5）"
+  repeatMinutes: "提醒间隔（分钟）"
+  dueSoon: "即将到期"
+  overdue: "已超时"
+  dueAt: "截止"
+  allowTransfer: "允许手动转交"
+  needApprovalComment: 同意时请填写意见
+  nodeHooks: 节点钩子
+  hooksHint: 选择已注册的处理器
+  hooksRetry: 加载失败，重新获取钩子
+  hookManual: 仅人工办理时触发，不能自动通过或跳过。
+  beforeApprove: 同意前
+  afterDecision: 办理后
+  requireRejectComment: "驳回时必须填写意见"
+  commentOnReject: "意见（驳回时必填）"
+  rejectReason: "请填写驳回原因"
   taskForm: "办理表单"
   taskFormHelp: "选择一个表单版本，办理人同意时填写。会签时每人提交一份，内容不会覆盖主单。"
   taskFormPolicy: "绑定后不能自动跳过此节点。转交和驳回无需填写。"
@@ -1602,6 +1746,8 @@ workflow:
     copy: "抄送我的"
   actions:
     approve: "同意"
+    recall: "收回已办"
+    rework: "跨并行退回"
     reject: "驳回给申请人"
     transfer: "转交"
     withdraw: "撤回申请"
@@ -1975,6 +2121,7 @@ mcp:
     oauth_event: "授权审计"
     oauth_grant: "授权记录"
     oauth_service_account: "服务账号"
+    purchasing_supplier: "供应商"
     order_test: "测试订单"
     social_config: "第三方登录配置"
     system_code_rule: "编码规则"
@@ -2076,3 +2223,20 @@ approvalFields:
   wait: "请等待附件上传完成"
   preview: "预览"
   download: "下载"
+
+runtimeMonitor:
+  failed: "未能获取运行数据，请点击刷新重试。"
+  cleared: "会话已切换，请点击刷新获取当前数据。"
+  title: "运行监控"
+  note: "只显示本次请求所在的后端实例，点击刷新重新采样。"
+  duration: "{hours} 小时 {minutes} 分 {seconds} 秒"
+  refresh: "刷新"
+  uptime: "进程运行时长"
+  rss: "常驻内存"
+  heap: "堆内存 · 已用 / 已分配"
+  dependencies: "依赖服务"
+  database: "数据库"
+  redis: "Redis"
+  healthy: "正常"
+  unavailable: "检查失败"
+  sample: "采样时间 {time} · 检查耗时 {duration} 毫秒"

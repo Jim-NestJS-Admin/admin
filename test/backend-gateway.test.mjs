@@ -30,6 +30,7 @@ test("正式生成客户端的认证适配与会话边界", async t => {
       tokenType: "Bearer",
       expiresIn: 60
     };
+    let secondFactor = false;
     const gateway = createBackendGateway(() => "切组织前凭据", {
       async request(config) {
         calls.push(config);
@@ -43,7 +44,7 @@ test("正式生成客户端的认证适配与会话边界", async t => {
           return {
             data: {
               code: 1000,
-              data: { mode: "code", rememberDays: [1, 7, 30, 90] }
+              data: { mode: "code", secondFactor, rememberDays: [1, 7, 30, 90] }
             }
           };
         if (config.url.endsWith("/captcha"))
@@ -128,6 +129,54 @@ test("正式生成客户端的认证适配与会话边界", async t => {
         user.clearSession(false);
       }
     );
+    await t.test("登录策略缺失或格式错误时不能回退到普通登录", async () => {
+      const hint = data =>
+        createBackendGateway(() => "", {
+          async request() {
+            return { data: { code: 1000, data } };
+          }
+        }).tenantHint();
+      for (const data of [
+        null,
+        { mode: "other", rememberDays: [] },
+        { mode: "code", rememberDays: [], secondFactor: "false" },
+        { mode: "domain", rememberDays: [] },
+        {
+          mode: "domain",
+          rememberDays: [],
+          tenant: { code: " ", name: "站点" }
+        }
+      ])
+        await assert.rejects(hint(data));
+      const bound = {
+        mode: "domain",
+        rememberDays: [1],
+        secondFactor: true,
+        tenant: { code: "fixture", name: "站点" }
+      };
+      assert.deepEqual(await hint(bound), bound);
+    });
+    await t.test("二次验证提示与动态码只用于登录请求", async () => {
+      secondFactor = true;
+      try {
+        assert.equal((await gateway.tenantHint()).secondFactor, true);
+        const start = calls.length;
+        const snapshot = await gateway.signIn({
+          account: "tester",
+          password: "仅测试输入",
+          captchaId: "image-id",
+          captchaCode: "aB12",
+          oneTimePassword: "test-only-factor"
+        });
+        assert.equal(calls[start].data.oneTimePassword, "test-only-factor");
+        assert.ok(
+          calls.slice(start + 1).every(item => !item.data?.oneTimePassword)
+        );
+        assert.ok(!JSON.stringify(snapshot).includes("test-only-factor"));
+      } finally {
+        secondFactor = false;
+      }
+    });
     await t.test("图形验证码解包成功信封、绑定账号并支持取消", async () => {
       assert.deepEqual(
         await gateway.challenge(

@@ -2,13 +2,18 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import CrudRecordDetails from "@/components/Crud/CrudRecordDetails.vue";
-defineProps<{ record: Record<string, unknown> }>();
+const props = defineProps<{
+  supplier?: boolean;
+  record: Record<string, unknown>;
+}>();
 const { t } = useI18n();
 const items = computed(() =>
-  ["orderNo", "unitPrice", "qty"].map(field => ({
+  (props.supplier ? ["name"] : ["orderNo", "unitPrice", "qty"]).map(field => ({
     field,
-    label: t("businessRef." + field),
-    wide: field === "orderNo"
+    label: props.supplier
+      ? t("supplierReview.name")
+      : t("businessRef." + field),
+    wide: props.supplier || field === "orderNo"
   }))
 );
 </script>

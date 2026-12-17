@@ -1,11 +1,19 @@
 <script setup lang="ts">
+import DeadlineTag from "../workflow/DeadlineTag.vue";
 import { formUploads } from "../form/uploads";
-import { computed, ref, onBeforeUnmount, provide } from "vue";
+import {
+  computed,
+  ref,
+  nextTick,
+  onBeforeUnmount,
+  onDeactivated,
+  provide,
+  watch
+} from "vue";
 import { useI18n } from "vue-i18n";
 import {
   ElDrawer,
   ElMessage,
-  ElMessageBox,
   type UploadRequestOptions,
   type UploadUserFile
 } from "element-plus";
@@ -74,7 +82,11 @@ const nodeNames = computed(() => {
 const operations = {
   approve: "workflowTaskApprove",
   reject: "workflowTaskReject",
+  recall: "workflowTaskRecall",
+  rework: "workflowTaskRework",
   transfer: "workflowTaskTransfer",
+  sign: "workflowTaskTransfer",
+  consult: "workflowTaskTransfer",
   resubmit: "workflowInstanceResubmit",
   withdraw: "workflowInstanceWithdraw",
   urge: "workflowInstanceUrge"
@@ -83,10 +95,14 @@ type Action = keyof typeof operations;
 const actionStyles = {
   approve: "success",
   reject: "danger",
+  recall: "warning",
+  rework: "warning",
   resubmit: "primary",
   withdraw: "danger",
   urge: "primary"
 } as const;
+const commentInput = ref<{ focus: () => void }>();
+const missingComment = ref("");
 const comment = ref(""),
   activeAction = ref<Action>();
 const attachments = ref<{ id: string; name: string; uid: number }[]>([]),
@@ -105,13 +121,21 @@ const uploadRequests = new Set<AbortController>();
 const own = computed(
   () => document.value?.instance.applicantId === user.userId
 );
-const orderReview = computed(
-  () => document.value?.instance.businessType === "order/test"
+const supplierReview = computed(
+  () => document.value?.instance.businessType === "purchasing/supplier"
+);
+const reviewKey = computed(() =>
+  supplierReview.value ? "supplierReview" : "orderReview"
+);
+const reviewDocument = computed(
+  () =>
+    supplierReview.value ||
+    document.value?.instance.businessType === "order/test"
 );
 const readableVersion = ref<string>();
 const canAct = computed(
   () =>
-    (orderReview.value
+    (reviewDocument.value
       ? !!document.value?.businessSnapshot
       : !document.value?.businessVersionId ||
         readableVersion.value === document.value.businessVersionId) &&
@@ -140,18 +164,46 @@ const originalVersion = computed(() => {
 const canResubmit = computed(
   () =>
     !cmsReview.value &&
-    !orderReview.value &&
+    !reviewDocument.value &&
     own.value &&
+    user.permissions.includes(permission(operations.resubmit)) &&
     document.value?.instance.status === "returned"
+);
+const recallOpen = ref(false);
+watch(
+  () => document.value?.recallUntil,
+  (until, _, cleanup) => {
+    const remaining = until ? Date.parse(until) - Date.now() : 0;
+    recallOpen.value = remaining > 0;
+    if (remaining > 0) {
+      const timer = setTimeout(() => {
+        recallOpen.value = false;
+      }, remaining);
+      cleanup(() => clearTimeout(timer));
+    }
+  }
 );
 const permittedActions = computed(() => {
   const available: Action[] = [];
-  if (canAct.value) available.push("approve", "reject", "transfer");
+  if (canAct.value) {
+    available.push("approve");
+    if (document.value?.collaboration !== "consult") available.push("reject");
+    if (document.value?.reworkTarget) available.push("rework");
+    if (document.value?.allowCollaboration) available.push("sign", "consult");
+    if (document.value?.allowTransfer !== false) available.push("transfer");
+  }
+  if (
+    recallOpen.value &&
+    task.value?.status === "approved" &&
+    task.value.round === document.value?.instance.round &&
+    document.value?.instance.status === "running"
+  )
+    available.push("recall");
   if (canResubmit.value) available.push("resubmit");
   if (
     own.value &&
     (document.value?.instance.status === "running" ||
-      (!orderReview.value && document.value?.instance.status === "returned"))
+      (!reviewDocument.value && document.value?.instance.status === "returned"))
   )
     available.push("withdraw");
   if (own.value && document.value?.instance.status === "running")
@@ -160,16 +212,83 @@ const permittedActions = computed(() => {
     user.permissions.includes(permission(operations[a]))
   );
 });
-const actionsDisabled = computed(
-  () =>
-    busy.value ||
-    uploading.value > 0 ||
-    previewing.value ||
-    Boolean(previewError.value)
+const commentLabel = computed(() => {
+  const actions = permittedActions.value;
+  if (actions.includes("recall")) return "workflow.recallReason";
+  const rejectRequired =
+    actions.includes("reject") && document.value?.requireRejectComment;
+  if (actions.includes("rework"))
+    return rejectRequired
+      ? "workflow.bothReturnReason"
+      : "workflow.reworkReason";
+  return rejectRequired ? "workflow.commentOnReject" : "workflow.comment";
+});
+type Prompt = Action | "discard";
+const prompt = ref<Prompt>("discard");
+const confirming = ref(false);
+let resolvePrompt: ((result: boolean) => void) | undefined;
+function ask(value: Prompt) {
+  if (confirming.value) return Promise.resolve(false);
+  prompt.value = value;
+  confirming.value = true;
+  return new Promise<boolean>(resolve => {
+    resolvePrompt = resolve;
+  });
+}
+function answer(result: boolean) {
+  confirming.value = false;
+  resolvePrompt?.(result);
+  resolvePrompt = undefined;
+}
+function dismissConfirmation() {
+  answer(false);
+}
+const selfBlock = computed(() => ({
+  [user.userId]: t("workflow.cannotSelectSelf")
+}));
+const inviteBlock = computed(() => {
+  const blocked = { ...selfBlock.value };
+  const applicant = document.value?.instance.applicantId;
+  if (applicant) blocked[applicant] = t("workflow.cannotInviteApplicant");
+  return blocked;
+});
+watch(
+  permittedActions,
+  allowed => {
+    if (
+      confirming.value &&
+      prompt.value !== "discard" &&
+      !allowed.includes(prompt.value)
+    )
+      dismissConfirmation();
+  },
+  { flush: "sync" }
 );
+onDeactivated(dismissConfirmation);
+function actionDisabled(action: Action) {
+  if (busy.value || uploading.value > 0 || previewing.value) return true;
+  // 撤回只提交申请版本和意见，主单预览失败不应阻止申请人结束流程。
+  if (action === "withdraw") return false;
+  return Boolean(
+    previewError.value ||
+      (action === "approve" && document.value?.taskForm?.blocked) ||
+      ((action === "resubmit" || action === "approve") &&
+        document.value?.form?.blocked)
+  );
+}
+const hasChanges = computed(() => Object.keys(patch.value).length > 0);
+const confirmationHint = computed(() => {
+  if (prompt.value === "recall") return "workflow.recallConfirm";
+  if (prompt.value === "rework") return "workflow.reworkConfirm";
+  if (prompt.value === "withdraw") return "workflow.withdrawConfirm";
+  if (prompt.value !== "resubmit") return;
+  if (!document.value?.resumeRejected) return "workflow.restartConfirm";
+  return hasChanges.value ? "workflow.resumeRestart" : "workflow.resumeConfirm";
+});
 const generated = generatedCrud("workflowRecord");
 const recordFields = [
   "action",
+  "round",
   "nodeId",
   "actorId",
   "comment",
@@ -381,18 +500,47 @@ async function download(recordId: string, fileId: string, index: number) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
-function transfer(value: string | string[]) {
-  if (typeof value === "string" && value) void submit("transfer", value);
+function label(action: Action) {
+  if (action === "approve" && document.value?.collaboration === "consult")
+    return t("workflow.reply");
+  if (action === "sign" || action === "consult") return t("workflow." + action);
+  return t("workflow.actions." + action);
+}
+function transfer(action: Action, value: string | string[]) {
+  if (typeof value === "string" && value) void submit(action, value);
 }
 async function submit(action: Action, targetUserId?: string) {
   if (
     !document.value ||
-    actionsDisabled.value ||
+    actionDisabled(action) ||
     activeAction.value ||
+    confirming.value ||
     !permittedActions.value.includes(action) ||
-    (action === "transfer" && !targetUserId)
+    (["transfer", "sign", "consult"].includes(action) && !targetUserId)
   )
     return;
+  if (
+    ((action === "approve" &&
+      (document.value.collaboration === "consult" ||
+        document.value.requireApproveComment)) ||
+      action === "recall" ||
+      action === "rework" ||
+      (action === "reject" && document.value.requireRejectComment)) &&
+    !comment.value.trim()
+  ) {
+    detailTab.value = "form";
+    missingComment.value =
+      action === "approve"
+        ? document.value.requireApproveComment
+          ? "workflow.needApprovalComment"
+          : "workflow.needReply"
+        : action === "reject"
+          ? "workflow.rejectReason"
+          : "workflow.rewindReason";
+    await nextTick();
+    commentInput.value?.focus();
+    return;
+  }
   activeAction.value = action;
   try {
     if (
@@ -411,19 +559,22 @@ async function submit(action: Action, targetUserId?: string) {
       detailTab.value = "form";
       return;
     }
-    if (action !== "transfer") {
-      const label = t(`workflow.actions.${action}`);
-      try {
-        await ElMessageBox.confirm(
-          t("workflow.actionConfirm", { action: label }),
-          label,
-          { type: "warning" }
-        );
-      } catch {
-        return;
-      }
-    }
-    if (document.value && permittedActions.value.includes(action))
+    if (
+      !document.value ||
+      !permittedActions.value.includes(action) ||
+      actionDisabled(action)
+    )
+      return;
+    if (
+      !["transfer", "sign", "consult"].includes(action) &&
+      !(await ask(action))
+    )
+      return;
+    if (
+      document.value &&
+      permittedActions.value.includes(action) &&
+      !actionDisabled(action)
+    )
       await executeAction(action, targetUserId);
   } finally {
     activeAction.value = undefined;
@@ -455,13 +606,25 @@ async function executeAction(action: Action, targetUserId?: string) {
           ...(document.value?.taskForm ? { taskValues: taskValues.value } : {})
         };
         await api.workflowTaskApprove({ body }, requestConfig(body));
+      } else if (action === "recall" || action === "rework") {
+        const body = { ...taskBody, instanceVersion: current.version };
+        if (action === "recall")
+          await api.workflowTaskRecall({ body }, requestConfig(body));
+        else await api.workflowTaskRework({ body }, requestConfig(body));
       } else if (action === "reject")
         await api.workflowTaskReject(
           { body: taskBody },
           requestConfig(taskBody)
         );
-      else if (action === "transfer" && targetUserId) {
-        const body = { ...taskBody, targetUserId };
+      else if (
+        (action === "transfer" || action === "sign" || action === "consult") &&
+        targetUserId
+      ) {
+        const body = {
+          ...taskBody,
+          targetUserId,
+          collaboration: action === "transfer" ? undefined : action
+        };
         await api.workflowTaskTransfer({ body }, requestConfig(body));
       } else if (action === "withdraw")
         await api.workflowInstanceWithdraw({ body: base }, requestConfig(base));
@@ -486,21 +649,14 @@ async function executeAction(action: Action, targetUserId?: string) {
   });
 }
 async function canLeave() {
-  if (uploading.value || activeAction.value) return false;
+  if (uploading.value || activeAction.value || confirming.value) return false;
   if (
     Object.keys(taskValues.value).length ||
     Object.keys(patch.value).length ||
     comment.value ||
     attachments.value.length
   ) {
-    try {
-      await ElMessageBox.confirm(
-        t("workflow.discardConfirm"),
-        t("workflow.leave")
-      );
-    } catch {
-      return false;
-    }
+    return ask("discard");
   }
   return true;
 }
@@ -511,6 +667,7 @@ async function close(done?: () => void) {
   emit("close");
 }
 function reset() {
+  dismissConfirmation();
   clearTimeout(previewTimer);
   previewRequest?.abort();
   uploadRequests.forEach(c => c.abort());
@@ -521,6 +678,7 @@ function reset() {
   attachments.value = [];
   uploads.value = [];
   comment.value = "";
+  missingComment.value = "";
 }
 const stop = onSessionReset(() => {
   reset();
@@ -567,6 +725,53 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </template>
+    <el-dialog
+      :model-value="confirming"
+      :title="prompt === 'discard' ? t('workflow.leave') : label(prompt)"
+      width="min(420px, 92vw)"
+      append-to-body
+      @close="dismissConfirmation"
+    >
+      <p>
+        {{
+          prompt === "discard"
+            ? t("workflow.discardConfirm")
+            : t("workflow.actionConfirm", { action: label(prompt) })
+        }}
+      </p>
+      <p class="confirm-document">
+        {{
+          document?.form?.name ||
+          document?.instance.name ||
+          t("workflow.applicationDetail")
+        }}
+        · #{{ instanceId }}
+      </p>
+      <el-alert
+        v-if="confirmationHint"
+        :title="t(confirmationHint, { target: document?.reworkTarget ?? '' })"
+        :closable="false"
+        :type="
+          ['withdraw', 'recall', 'rework'].includes(prompt) ? 'warning' : 'info'
+        "
+      />
+      <template #footer>
+        <el-button @click="dismissConfirmation">{{
+          t("crud.cancel")
+        }}</el-button>
+        <el-button
+          :type="
+            ['withdraw', 'reject', 'discard', 'recall', 'rework'].includes(
+              prompt
+            )
+              ? 'danger'
+              : 'primary'
+          "
+          @click="answer(true)"
+          >{{ t("crud.confirm") }}</el-button
+        >
+      </template>
+    </el-dialog>
     <el-skeleton v-if="!document && busy" :rows="6" animated />
     <el-alert
       v-if="error"
@@ -601,6 +806,70 @@ onBeforeUnmount(() => {
             )
           "
         >
+          <el-alert
+            v-if="permittedActions.includes('recall') && document.recallUntil"
+            :title="
+              t('workflow.recallDeadline', {
+                time: new Date(document.recallUntil).toLocaleTimeString()
+              })
+            "
+            :closable="false"
+            type="info"
+            show-icon
+          />
+          <DeadlineTag
+            v-if="
+              canAct &&
+              task?.deadline &&
+              ['visible', 'readonly'].includes(
+                defaultCell(task, 'deadline').state
+              )
+            "
+            :value="task.deadline"
+          />
+          <el-space v-if="document.attendanceStatus" wrap>
+            <el-tag
+              role="status"
+              :type="
+                document.attendanceStatus === 'recorded' ? 'success' : 'warning'
+              "
+              >{{
+                t(
+                  document.attendanceStatus === "recorded"
+                    ? "workflow.attendanceRecorded"
+                    : "workflow.attendancePending"
+                )
+              }}</el-tag
+            >
+            <el-button
+              v-if="document.attendanceStatus === 'pending'"
+              link
+              type="primary"
+              :disabled="busy"
+              @click="load"
+              >{{ t("workflow.attendanceRefresh") }}</el-button
+            >
+          </el-space>
+          <el-alert
+            v-if="document.collaboration"
+            :title="
+              t(
+                document.collaboration === 'consult'
+                  ? 'workflow.replyNotice'
+                  : 'workflow.signNotice'
+              )
+            "
+            type="info"
+            :closable="false"
+          />
+          <el-alert
+            v-if="canResubmit && document.resumeRejected"
+            :closable="false"
+            type="info"
+            :title="
+              t(hasChanges ? 'workflow.resumeRestart' : 'workflow.resumeNotice')
+            "
+          />
           <el-alert
             v-if="cmsReview && document.instance.status === 'returned'"
             :closable="false"
@@ -637,23 +906,24 @@ onBeforeUnmount(() => {
           >
             {{ t("workflow.taskOriginal") }}
           </h4>
-          <template v-if="orderReview">
+          <template v-if="reviewDocument">
             <el-alert
               v-if="document.instance.status === 'returned'"
               :closable="false"
               type="warning"
-              :title="t('orderReview.returned')"
+              :title="t(reviewKey + '.returned')"
             />
             <h4 class="task-section-title">{{ t("orderReview.snapshot") }}</h4>
             <OrderSnapshot
               v-if="document.businessSnapshot"
+              :supplier="supplierReview"
               :record="document.businessSnapshot"
             />
             <el-alert
               v-else
               type="info"
               :closable="false"
-              :title="t('orderReview.denied')"
+              :title="t(reviewKey + '.denied')"
             />
           </template>
           <ContentReference
@@ -720,8 +990,19 @@ onBeforeUnmount(() => {
           </section>
           <section v-if="permittedActions.length" class="action-form">
             <el-form label-position="top" :disabled="busy">
-              <el-form-item :label="t('workflow.comment')"
+              <el-form-item
+                :label="
+                  t(commentLabel) +
+                  (document.requireApproveComment &&
+                  permittedActions.includes('approve')
+                    ? ' · ' + t('workflow.needApprovalComment')
+                    : '')
+                "
+                :error="
+                  missingComment && !comment.trim() ? t(missingComment) : ''
+                "
                 ><el-input
+                  ref="commentInput"
                   v-model="comment"
                   type="textarea"
                   :rows="3"
@@ -790,7 +1071,9 @@ onBeforeUnmount(() => {
           >
             <template #cell-action="{ row, value, text }">
               <span class="record-detail-text">{{
-                (value === "transfer" && transferDescription(row)) || text
+                value === "recall" || value === "rework"
+                  ? label(value)
+                  : (value === "transfer" && transferDescription(row)) || text
               }}</span>
             </template>
             <template #cell-nodeId="{ value }">{{
@@ -822,22 +1105,25 @@ onBeforeUnmount(() => {
       <div class="document-actions">
         <template v-for="action in permittedActions" :key="action">
           <MemberPicker
-            v-if="action === 'transfer'"
+            v-if="
+              action === 'transfer' || action === 'sign' || action === 'consult'
+            "
             class="document-transfer"
             :source="workflowMemberDirectory"
-            :disabled="actionsDisabled || Boolean(activeAction)"
-            :confirm-label="t('workflow.actions.transfer')"
+            :blocked-members="action === 'transfer' ? selfBlock : inviteBlock"
+            :disabled="actionDisabled(action) || Boolean(activeAction)"
+            :confirm-label="label(action)"
             required
             show-avatars
-            @update:model-value="transfer"
+            @update:model-value="transfer(action, $event)"
           >
             <template #trigger="{ open, disabled }">
               <el-button
                 :disabled="disabled"
-                :loading="busy && activeAction === 'transfer'"
+                :loading="busy && activeAction === action"
                 aria-haspopup="dialog"
                 @click="open"
-                >{{ t("workflow.actions.transfer") }}</el-button
+                >{{ label(action) }}</el-button
               >
             </template>
           </MemberPicker>
@@ -845,14 +1131,9 @@ onBeforeUnmount(() => {
             v-else
             :type="actionStyles[action]"
             :loading="busy && activeAction === action"
-            :disabled="
-              actionsDisabled ||
-              Boolean(activeAction) ||
-              (action === 'approve' &&
-                (document.taskForm?.blocked || document.form?.blocked))
-            "
+            :disabled="actionDisabled(action) || Boolean(activeAction)"
             @click="submit(action)"
-            >{{ t(`workflow.actions.${action}`) }}</el-button
+            >{{ label(action) }}</el-button
           >
         </template>
       </div>
@@ -875,6 +1156,12 @@ onBeforeUnmount(() => {
   min-height: 0;
   padding-block-start: 4px;
   overflow: hidden;
+}
+
+.confirm-document {
+  margin-top: 8px;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
 }
 
 .document-feedback {

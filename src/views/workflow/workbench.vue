@@ -1,9 +1,16 @@
 <script setup lang="ts">
+import DelegationSettings from "./DelegationSettings.vue";
+import DeadlineTag from "../workflow/DeadlineTag.vue";
 import type { TabsInstance } from "element-plus";
 import { useResizeObserver } from "@vueuse/core";
 import Add from "~icons/ri/add-line";
 import { computed, ref, onBeforeUnmount, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import {
+  onBeforeRouteLeave,
+  onBeforeRouteUpdate,
+  useRoute,
+  useRouter
+} from "vue-router";
 import { useI18n } from "vue-i18n";
 import { approvalPort } from "./approval-port";
 import { approvalItem, type ApprovalFolder } from "./approval-list";
@@ -36,6 +43,18 @@ const catalogOpen = ref(false);
 const canApply = computed(() =>
   user.permissions.includes(permission("workflowInstanceStart"))
 );
+const reader = ref<InstanceType<typeof WorkflowDocument>>();
+function maySwitch() {
+  return !detail.value || !reader.value || reader.value.canLeave();
+}
+onBeforeRouteLeave(maySwitch);
+onBeforeRouteUpdate((to, from) => {
+  if (
+    to.query.instanceId !== from.query.instanceId ||
+    to.query.taskId !== from.query.taskId
+  )
+    return maySwitch();
+});
 const route = useRoute();
 const router = useRouter();
 watch(
@@ -47,7 +66,7 @@ watch(
     route.query.apply,
     route.query.pending
   ],
-  ([value, taskId, mine, drafts, apply, pending]) => {
+  ([value, taskId, mine, drafts, apply, pending], previous) => {
     if (typeof value === "string" && /^[1-9]\d{0,19}$/.test(value))
       detail.value = {
         instanceId: value,
@@ -55,6 +74,7 @@ watch(
           ? { taskId }
           : {})
       };
+    else if (previous?.[0]) detail.value = undefined;
     if (
       mine === "1" &&
       user.permissions.includes(permission("workflowInstancePage"))
@@ -131,6 +151,12 @@ onBeforeUnmount(stop);
           name="drafts"
         />
       </el-tabs>
+      <DelegationSettings
+        v-if="
+          user.permissions.includes(permission('workflowTaskSaveDelegation')) &&
+          user.permissions.includes(permission('workflowTaskPage'))
+        "
+      />
     </header>
     <ApplicationDrafts v-if="tab === 'drafts'" class="workbench-body">
       <template v-if="canApply" #toolbar>
@@ -153,6 +179,13 @@ onBeforeUnmount(stop);
           t("workflow.startApplication")
         }}</el-button>
       </template>
+      <template #cell-deadline="{ row }"
+        ><DeadlineTag
+          :value="
+            approvalItem(row, tab === 'pending' ? 'pending' : 'processed')
+              .deadline
+          "
+      /></template>
       <template #cell-revision="{ value }"
         ><el-tag size="small">v{{ value }}</el-tag></template
       ><template #row-actions="{ row, disabled }"
@@ -175,6 +208,8 @@ onBeforeUnmount(stop);
     <ApplicationCatalog v-if="catalogOpen" @close="closeCatalog" />
     <WorkflowDocument
       v-if="detail"
+      :key="[detail.instanceId, detail.taskId].join(':')"
+      ref="reader"
       :instance-id="detail.instanceId"
       :task-id="detail.taskId"
       @close="closeDocument"
@@ -193,8 +228,17 @@ onBeforeUnmount(stop);
 }
 
 .workbench-header {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
   padding: 6px 16px;
+}
+
+.workbench-header :deep(.el-tabs) {
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .workbench-header :deep(.el-tabs__header) {

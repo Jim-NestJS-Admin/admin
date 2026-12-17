@@ -35,6 +35,7 @@ const props = defineProps<{
   selectable: boolean;
   actionWidth: number;
   pinColumns: boolean;
+  pinActions: boolean;
   expandAll?: boolean;
   sort?: { field: string; direction: "asc" | "desc" };
 }>();
@@ -158,7 +159,7 @@ const tableColumns = computed(() => {
       key: actionsKey,
       title: t("crud.actions"),
       width: props.actionWidth,
-      fixed: props.pinColumns ? TableV2FixedDir.RIGHT : undefined,
+      fixed: props.pinActions ? TableV2FixedDir.RIGHT : undefined,
       align: TableV2Alignment.CENTER
     });
   return columns;

@@ -142,7 +142,10 @@ export function createBackendGateway(
           username: input.account,
           password: input.password,
           captchaId: input.captchaId,
-          captchaCode: input.captchaCode
+          captchaCode: input.captchaCode,
+          ...(input.oneTimePassword
+            ? { oneTimePassword: input.oneTimePassword }
+            : {})
         }
       });
       return hydrate(result.data);
@@ -174,16 +177,32 @@ export function createBackendGateway(
     async tenantHint(signal) {
       const result = await client().authTenantHint({}, { signal });
       const data = result.data;
+      if (
+        (data?.mode !== "domain" && data?.mode !== "code") ||
+        (data.secondFactor !== undefined &&
+          typeof data.secondFactor !== "boolean") ||
+        !Array.isArray(data.rememberDays)
+      )
+        throw new RequestFailure(normalizeFailure(null));
       const rememberDays = ENUMS[
         "components.schemas.LoginDto.properties.rememberDays"
-      ].filter(day => data?.rememberDays?.includes(day));
-      return data?.mode === "domain" && data.tenant?.code
-        ? {
-            mode: "domain",
-            rememberDays,
-            tenant: { code: data.tenant.code, name: data.tenant.name }
-          }
-        : { mode: "code", rememberDays };
+      ].filter(day => data.rememberDays.includes(day));
+      const factor = data.secondFactor ? { secondFactor: true } : {};
+      if (data.mode === "code")
+        return { mode: "code", rememberDays, ...factor };
+      if (
+        typeof data.tenant?.code !== "string" ||
+        !data.tenant.code.trim() ||
+        typeof data.tenant.name !== "string" ||
+        !data.tenant.name.trim()
+      )
+        throw new RequestFailure(normalizeFailure(null));
+      return {
+        mode: "domain",
+        rememberDays,
+        ...factor,
+        tenant: { code: data.tenant.code, name: data.tenant.name }
+      };
     },
     async challenge(account, _language, signal) {
       const result = await client().authCaptcha(

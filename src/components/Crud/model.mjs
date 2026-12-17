@@ -119,6 +119,34 @@ export function editableValues(schema, mode, values, record, cell) {
   }
   return output;
 }
+/** 快速排序只允许显式开启的普通列表，逐行检查权限和原始值。 */
+export function canEditRank(schema, row, field, cell = defaultCell) {
+  const v = row[field];
+  return (
+    !schema.tree &&
+    !schema.children?.length &&
+    Number.isSafeInteger(v) &&
+    v >= 0 &&
+    v <= 1000000 &&
+    typeof row.id === "string" &&
+    !!row.id &&
+    Number.isSafeInteger(row.version) &&
+    row.version >= 1 &&
+    schema.api.includes("update") &&
+    !!schema.actions.update?.writable.includes(field) &&
+    (schema.fieldPerms?.[field]?.state ?? "editable") === "editable" &&
+    schema.form.some(
+      item =>
+        item.field === field &&
+        item.component === "number" &&
+        item.edit === "both" &&
+        !item.generated &&
+        !item.dict
+    ) &&
+    cell(row, field).state === "visible" &&
+    cell(row, field).display === v
+  );
+}
 export function defaultCell(row, field) {
   const state = row?._fieldState?.[field];
   if (
@@ -346,4 +374,36 @@ export function fitColumnWidths(minimums, available) {
 /** 窄面板优先保证数据可滚动查看，临时解除固定，不修改列偏好。 */
 export function canPinColumns(width, selection, actions, pinned) {
   return width >= 520 && width - (selection ? 48 : 0) - actions - pinned >= 160;
+}
+
+/** 仅固定收起的操作菜单，为可滚动的数据区留出 160px 和滚动条。 */
+export function canPinActionMenu(width, selection, layout) {
+  return layout.menu && width - (selection ? 48 : 0) - layout.width >= 168;
+}
+
+/** 没设列宽时的最小宽度：按类型给一个够用的值，表格有空余时再按比例撑开 */
+const TYPE_WIDTH = {
+  boolean: 80,
+  number: 90,
+  date: 110,
+  datetime: 160,
+  reference: 140,
+  json: 160
+};
+export function autoWidth(column) {
+  const base = TYPE_WIDTH[column.type] ?? 100;
+  const title =
+    Array.from(String(column.label ?? "")).reduce(
+      (sum, char) => sum + (/^[A-Za-z0-9 _-]$/.test(char) ? 8 : 14),
+      0
+    ) + (column.sortable ? 52 : 32);
+  return Math.max(base, title);
+}
+
+/** 操作列由普通表格与虚拟表格共同使用，业务插槽仍由调用方约定宽度。 */
+export function rowActionLayout(compact, count, customWidth, english) {
+  if (customWidth !== undefined) return { width: customWidth, menu: false };
+  if (!count) return { width: 0, menu: false };
+  if (compact && count > 1) return { width: english ? 112 : 92, menu: true };
+  return { width: Math.max(90, count * (english ? 78 : 66) + 14), menu: false };
 }

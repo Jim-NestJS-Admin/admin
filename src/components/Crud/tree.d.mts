@@ -8,3 +8,9 @@ export function treeSelection(
   rows: TreeRow[],
   selected: ReadonlySet<string>
 ): Map<string, { checked: boolean; indeterminate: boolean }>;
+
+export function canRemoveRows(
+  rows: Iterable<CrudRecord>,
+  ids: readonly string[],
+  canMutate?: (row: CrudRecord) => boolean
+): boolean;
