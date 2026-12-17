@@ -1,10 +1,18 @@
-import { computed, onBeforeUnmount, reactive, ref, shallowRef } from "vue";
+import {
+  toRaw,
+  computed,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  shallowRef
+} from "vue";
 import { onSessionReset } from "@/platform/lifecycle";
 import { onPageConfigChanged } from "@/platform/page-config-events";
 import { RequestFailure } from "@/utils/http";
 import { childDraft, childIssues, relatedChanges } from "./children.mjs";
 import { treeRows } from "./tree.mjs";
 import {
+  canEditRank,
   columnChoices,
   choiceDifference,
   applyPageView,
@@ -542,6 +550,45 @@ export function useCrud(
       if (context === generation) saving.value = false;
     }
   }
+  async function saveRank(row: CrudRecord, field: string, rank: number) {
+    if (
+      !port.update ||
+      loading.value ||
+      saving.value ||
+      editor.open ||
+      recycledView.value ||
+      Date.now() < retryUntil.value ||
+      !schema.value ||
+      !rows.value.some(item => toRaw(item) === toRaw(row)) ||
+      !canEditRank(schema.value, row, field, cell) ||
+      !Number.isSafeInteger(rank) ||
+      rank < 0 ||
+      rank > 1000000 ||
+      row[field] === rank
+    )
+      return;
+    const current = identity(row);
+    const values = { [field]: rank };
+    const key = mutationKey(JSON.stringify(["rank", current, values]));
+    const context = generation,
+      request = start();
+    saving.value = true;
+    error.value = "";
+    try {
+      await port.update(current, values, {
+        signal: request.signal,
+        idempotencyKey: key
+      });
+      if (context !== generation) return;
+      intent = undefined;
+      await load();
+    } catch (reason) {
+      if (context === generation) await recordFailure(reason);
+    } finally {
+      pending.delete(request);
+      if (context === generation) saving.value = false;
+    }
+  }
   async function remove(ids: string[]) {
     if (recycledView.value) return;
     if (
@@ -685,6 +732,7 @@ export function useCrud(
     closeEditor,
     validateEditor,
     save,
+    saveRank,
     remove,
     showRecycled,
     recycleAction,

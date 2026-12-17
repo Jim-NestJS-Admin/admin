@@ -40,6 +40,7 @@ let savedPreferences,
 let records: CrudRecord[] = Array.from({ length: 32 }, (_, i) => ({
   id: String(i + 1),
   version: 1,
+  rank: i,
   username: `member_${String(i + 1).padStart(2, "0")}`,
   nickname: i === 1 ? "李*" : `测试人员 ${i + 1}`,
   status: i % 3 ? "enabled" : "disabled",
@@ -51,10 +52,28 @@ let records: CrudRecord[] = Array.from({ length: 32 }, (_, i) => ({
       : "仅用于组件验证"
 }));
 const schema = structuredClone(description) as CrudSchema;
+if (params.has("rank")) {
+  schema.columns.unshift({
+    field: "rank",
+    label: "排序",
+    type: "number",
+    width: 106,
+    sortable: false
+  });
+  schema.form.push({
+    field: "rank",
+    label: "排序",
+    component: "number",
+    edit: "both",
+    required: true
+  });
+  schema.actions.update.writable.push("rank");
+  schema.actions.page.readable.push("rank");
+}
 if (params.get("mode") === "virtual") schema.defaultTableMode = "virtual";
 schema.label = "成员列表";
 schema.columns = schema.columns.filter(column =>
-  ["username", "nickname", "status"].includes(column.field)
+  ["rank", "username", "nickname", "status"].includes(column.field)
 );
 schema.defaultSort = [];
 if (params.has("dialog"))
@@ -74,6 +93,8 @@ if (params.has("details")) {
 schema.dictionaries.status[0].tagType = "success";
 schema.dictionaries.status[1].tagType = "info";
 function cell(row: CrudRecord, field: string): CrudCell {
+  if (field === "rank" && row.id === "2")
+    return { state: "readonly", display: row.rank };
   return row.id === "2" && field === "nickname"
     ? { state: "masked", display: "李*" }
     : row.id === "3" && field === "nickname"
@@ -131,6 +152,8 @@ const port: CrudPort = {
   },
   update: async (current, values, options) => {
     beforeWrite(options);
+    if (params.has("rank"))
+      console.log("rank-write", JSON.stringify({ current, values }));
     if (conflict.value)
       throw new RequestFailure({
         code: 4009,
@@ -171,7 +194,9 @@ const port: CrudPort = {
         ><el-button @click="page.reload()">重新加载</el-button>
         <template v-if="params.has('changes')">
           <el-button @click="page.refresh()">刷新行</el-button>
-          <el-button @click="user.permissions = ['test-info']">仅可查看</el-button>
+          <el-button @click="user.permissions = ['test-info']"
+            >仅可查看</el-button
+          >
         </template>
       </div>
     </header>
@@ -179,6 +204,7 @@ const port: CrudPort = {
     ><CrudPage
       ref="page"
       :port="port"
+      :rank-field="params.has('rank') ? 'rank' : undefined"
       page-key="test-users"
       :cell="cell"
       :quick-filter="

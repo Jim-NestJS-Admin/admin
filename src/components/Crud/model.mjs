@@ -119,6 +119,34 @@ export function editableValues(schema, mode, values, record, cell) {
   }
   return output;
 }
+/** 快速排序只允许显式开启的普通列表，逐行检查权限和原始值。 */
+export function canEditRank(schema, row, field, cell = defaultCell) {
+  const v = row[field];
+  return (
+    !schema.tree &&
+    !schema.children?.length &&
+    Number.isSafeInteger(v) &&
+    v >= 0 &&
+    v <= 1000000 &&
+    typeof row.id === "string" &&
+    !!row.id &&
+    Number.isSafeInteger(row.version) &&
+    row.version >= 1 &&
+    schema.api.includes("update") &&
+    !!schema.actions.update?.writable.includes(field) &&
+    (schema.fieldPerms?.[field]?.state ?? "editable") === "editable" &&
+    schema.form.some(
+      item =>
+        item.field === field &&
+        item.component === "number" &&
+        item.edit === "both" &&
+        !item.generated &&
+        !item.dict
+    ) &&
+    cell(row, field).state === "visible" &&
+    cell(row, field).display === v
+  );
+}
 export function defaultCell(row, field) {
   const state = row?._fieldState?.[field];
   if (

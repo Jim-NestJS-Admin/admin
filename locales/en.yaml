@@ -272,6 +272,8 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  editRank: "Edit sort order"
+  rankHint: "Enter a whole number from 0 to 1,000,000"
   basicInfo: Basic information
   recordInfo: Record information
   generatedHint: Generated when saved

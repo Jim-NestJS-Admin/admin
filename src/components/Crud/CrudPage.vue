@@ -55,11 +55,13 @@ import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
 import CrudRecordDetails from "./CrudRecordDetails.vue";
+import CrudRankEditor from "./CrudRankEditor.vue";
 import CrudRowMenu from "./CrudRowMenu.vue";
 import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
+  canEditRank,
   canPinColumns,
   canPinActionMenu,
   autoWidth,
@@ -113,6 +115,8 @@ const props = withDefaults(
     addExtraFields?: readonly string[];
     /** 自定义行操作插槽的列宽；默认操作仍按按钮数量计算。 */
     rowActionsWidth?: number;
+    /** 允许在列表里直接调整排序值，默认关闭。 */
+    rankField?: string;
     canMutate?: (row: CrudRecord) => boolean;
     /** 只读详情可省略底部关闭，仍保留右上角关闭与Esc。 */
     hideDetailFooter?: boolean;
@@ -550,6 +554,20 @@ function writable(item: CrudSchema["form"][number]): boolean {
     (!editor.record || readCell(editor.record, item.field).state === "visible")
   );
 }
+function editableRank(row: CrudRecord, field: string) {
+  return (
+    props.rankField === field &&
+    !!schema.value &&
+    !recycledView.value &&
+    !slots[`cell-${field}`] &&
+    allowedAction("update") &&
+    props.canMutate?.(row) !== false &&
+    canEditRank(schema.value, row, field, readCell)
+  );
+}
+function changeRank(row: CrudRecord, field: string, value: number) {
+  if (editableRank(row, field)) void view.saveRank(row, field, value);
+}
 function display(row: CrudRecord, column) {
   const cell = readCell(row, column.field);
   if (
@@ -772,8 +790,17 @@ defineExpose({
     :aria-label="schema?.label ?? t('crud.title')"
   >
     <DefineListCell v-slot="{ row, column }">
+      <CrudRankEditor
+        v-if="editableRank(row, column.field)"
+        :key="column.field + ':' + row.id + ':' + row.version"
+        :row-id="String(row.id)"
+        :value="Number(row[column.field])"
+        :scroll-host="tableEl"
+        :disabled="saving || loading || editor.open || retrySeconds > 0"
+        @save="changeRank(row, column.field, $event)"
+      />
       <slot
-        v-if="
+        v-else-if="
           ['visible', 'readonly'].includes(readCell(row, column.field).state)
         "
         :name="`cell-${column.field}`"
