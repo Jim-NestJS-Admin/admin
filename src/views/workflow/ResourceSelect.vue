@@ -29,13 +29,20 @@ const options = ref<Option[]>([]),
 function workflowOption(
   row: Pick<
     Definition,
-    "id" | "name" | "revision" | "designer" | "code" | "_fieldState"
+    | "id"
+    | "name"
+    | "revision"
+    | "designer"
+    | "code"
+    | "_fieldState"
+    | "formDefinitionId"
   >
 ): Option {
-  const label = (row.name ?? "") + " · v" + (row.revision ?? "");
+  let label = (row.name ?? "") + " · v" + (row.revision ?? "");
   if (!props.subprocess) return { id: row.id, label };
   const designer = row.designer;
   if (
+    !row.formDefinitionId ||
     !row.name ||
     !row.revision ||
     !Array.isArray(designer?.nodes) ||
@@ -57,6 +64,24 @@ function workflowOption(
     designer.nodes.some(n => n.branches || n.skipRepeated || n.reviewForms)
   )
     reason = "workflow.incompatibleWorkflow";
+  else if (row.formDefinitionId !== props.definitionId) {
+    const first = designer.nodes[0];
+    if (
+      designer.nodes.length !== 1 ||
+      first?.type !== "approve" ||
+      first.taskFormId ||
+      first.allowCollaboration ||
+      first.allowDelegation ||
+      first.empty !== "stop" ||
+      first.actor?.field ||
+      !(
+        first.actor?.type === "applicant" ||
+        (first.actor?.type === "users" && first.actor.ids?.length === 1)
+      )
+    )
+      reason = "workflow.separateBlocked";
+    else label += " · " + t("workflow.separateForm");
+  }
   return reason
     ? { id: row.id, label: label + " · " + t(reason), disabled: true }
     : { id: row.id, label };
@@ -128,8 +153,9 @@ async function load(search: string, append = false, force = false) {
                 size: 20,
                 eq: props.definitionId
                   ? {
-                      formDefinitionId: props.definitionId,
-                      ...(props.subprocess ? { status: "published" } : {})
+                      ...(props.subprocess
+                        ? { status: "published" }
+                        : { formDefinitionId: props.definitionId })
                     }
                   : {}
               }

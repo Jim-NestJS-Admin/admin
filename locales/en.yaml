@@ -1411,6 +1411,14 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  fieldMember: "Form member · named users"
+  fieldRole: "Form member · by role"
+  fieldLeader: "Form department · department head"
+  routingField: "Main form field"
+  routingHelp: "Choose a required text field. It becomes a single selection on the request. Reassignment is disabled."
+  routingOrgs: "Allowed departments"
+  separateForm: "Separate form"
+  separateBlocked: "Requires one reviewer and one step"
   bothReturnReason: "Comment (required for either return action)"
   recallDeadline: "You can recall this approval before {time} if the next reviewer has not acted."
   recallReason: "Reason for recall (required)"
@@ -1436,7 +1444,7 @@ workflow:
   delegationOrder: "End time must be after start time."
   delegationLimit: "End time must be within the next 90 days."
   subprocess: "Final subprocess"
-  subprocessHelp: "Select a published linear workflow for the same form. Its version is pinned. Both share one request and restart on resubmission. No nesting or resuming at rejection."
+  subprocessHelp: "Select a published linear workflow. A different form is filled in by the single child reviewer. The version is pinned and resubmission starts from the beginning."
   allowDelegation: "Allow leave delegation"
   delegation: "Leave delegation"
   delegationHelp: "Use a top-level step with one named reviewer, transfer enabled and stop on missing reviewer. Disable collaboration, skipping and form editing."

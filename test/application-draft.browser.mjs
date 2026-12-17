@@ -21,6 +21,30 @@ await runInBrowser(async (p, go) => {
   };
   const ready = async () => start.click({ trial: true });
   for (const lang of ["zh", "en"]) {
+    await p.setViewportSize({ width: lang === "en" ? 1080 : 390, height: 844 });
+    await go("application-draft.html?routing&lang=" + lang);
+    await note.waitFor({ timeout: 35000 });
+    await select.nth(1).waitFor();
+    assert.equal(await select.count(), 2);
+    assert.ok(await start.isDisabled());
+    for (const [i, name] of (lang === "en"
+      ? ["Alex Chen", "Operations"]
+      : ["陈小满", "运营部"]
+    ).entries()) {
+      await select.nth(i).click();
+      await p.getByRole("option", { name, exact: true }).click();
+      await select.nth(i).getByText(name, { exact: true }).waitFor();
+    }
+    await ready();
+    await save.click();
+    await p.locator("output").filter({ hasText: "department" }).waitFor();
+    assert.deepEqual((await writes())[0].body.values, {
+      reason: "Draft note",
+      owner: "21",
+      department: "32"
+    });
+    assert.deepEqual((await writes())[0].body.selections, {});
+    console.log("routing", lang, "主单成员和部门单选、保存、无重复选人");
     const visit = async () => {
       await go("application-draft.html?lang=" + lang);
       await note.waitFor({ timeout: 35000 });

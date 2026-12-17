@@ -23,6 +23,7 @@ import { setup } from "./approval-fixture";
 const params = new URLSearchParams(location.search);
 const english = params.get("lang") === "en";
 const legacy = params.get("legacy");
+const routing = params.has("routing");
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
@@ -69,7 +70,7 @@ const draft = {
   id: "52",
   definitionId: "29",
   version: 3,
-  selections: { panel: legacy ? ["1", "1"] : ["1", "4"] },
+  selections: routing ? {} : { panel: legacy ? ["1", "1"] : ["1", "4"] },
   values: { reason: "Draft note" }
 };
 const record =
@@ -119,6 +120,16 @@ Object.assign(api, {
       visible: true,
       options: []
     };
+    const routedFields = routing
+      ? ["owner", "department"].map((key, i) => ({
+          ...field,
+          field: key,
+          required: true,
+          title: english
+            ? ["Reviewer", "Department"][i]
+            : ["项目负责人", "申请部门"][i]
+        }))
+      : [];
     return {
       data: {
         list: [
@@ -128,14 +139,38 @@ Object.assign(api, {
             name: "Panel review",
             progress: [],
             form: {
-              fields: [field],
+              fields: [field, ...routedFields],
               designer: {
-                rule: [{ field: "reason", type: "input", title: "Note" }]
+                rule: [
+                  { field: "reason", type: "input", title: "Note" },
+                  ...routedFields.map(f => ({
+                    field: f.field,
+                    type: "input",
+                    title: f.title
+                  }))
+                ]
               }
             },
-            selections: [
-              { id: "panel", name: "Review", minApprovals: 2, candidates }
-            ]
+            selections: routing
+              ? [
+                  {
+                    id: "member",
+                    field: "owner",
+                    name: "Person",
+                    candidates: [
+                      { id: "21", name: english ? "Alex Chen" : "陈小满" }
+                    ]
+                  },
+                  {
+                    id: "leader",
+                    field: "department",
+                    name: "Leader",
+                    candidates: [
+                      { id: "32", name: english ? "Operations" : "运营部" }
+                    ]
+                  }
+                ]
+              : [{ id: "panel", name: "Review", minApprovals: 2, candidates }]
           }
         ],
         total: 1

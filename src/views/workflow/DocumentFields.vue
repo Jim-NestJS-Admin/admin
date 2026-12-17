@@ -144,7 +144,7 @@ defineExpose({
         </div></template
       >
       <el-select
-        v-else-if="field.options.length"
+        v-else-if="field.component === 'select' || field.options.length"
         :model-value="modelValue[field.field]"
         :multiple="field.type === 'array'"
         clearable

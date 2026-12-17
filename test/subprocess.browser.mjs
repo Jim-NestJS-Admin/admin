@@ -15,8 +15,8 @@ await runInBrowser(async (p, go) => {
     await child.getByText("Compliance · v1", { exact: true }).waitFor();
     await child.click();
     const options = p.getByRole("option");
-    await options.nth(5).waitFor();
-    assert.equal(await options.count(), 6);
+    await options.nth(6).waitFor();
+    assert.equal(await options.count(), 7);
     const labels = await options.allInnerTexts();
     assert.doesNotMatch(labels.join(" "), /Private|workflow\./);
     assert.match(labels[1], lang === "en" ? /Same workflow/ : /不能引用自身/);
@@ -30,6 +30,11 @@ await runInBrowser(async (p, go) => {
     );
     for (const i of [1, 3, 4, 5])
       assert.match(await options.nth(i).getAttribute("class"), /is-disabled/);
+    await p
+      .getByRole("option", { name: /Checklist.*(独立填表|Separate form)/ })
+      .click();
+    await child.getByText(/Checklist/).waitFor();
+    await child.click();
     await p
       .getByRole("option", { name: "Compliance · v2", exact: true })
       .click();
@@ -68,6 +73,20 @@ await runInBrowser(async (p, go) => {
     assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await panel.locator(".el-drawer__close-btn").click();
     await panel.waitFor({ state: "hidden" });
+    await p.getByText("Review", { exact: true }).click();
+    const picks = panel.locator(".el-select:visible");
+    for (const [i, label] of [
+      /发起人自选|Selected by applicant/,
+      /主单选部门|Form department/,
+      /Owner/,
+      /Operations/
+    ].entries()) {
+      await picks.nth(i).click();
+      await p.getByRole("option", { name: label }).click();
+    }
+    await p.keyboard.press("Escape");
+    await panel.locator(".el-drawer__close-btn").click();
+    await panel.waitFor({ state: "hidden" });
     await actions
       .getByRole("button", {
         name: lang === "en" ? "Save draft" : "保存草稿",
@@ -78,6 +97,13 @@ await runInBrowser(async (p, go) => {
       () => document.querySelector("output").innerText !== "[]"
     );
     const [body] = JSON.parse(await p.locator("output").innerText());
+    assert.deepEqual(body.data.designer.nodes[0].actor, {
+      type: "self_select",
+      field: "owner",
+      candidateType: "orgs",
+      ids: ["32"]
+    });
+    assert.equal(body.data.designer.nodes[0].allowTransfer, false);
     assert.equal(body.definitionId, "42");
     assert.equal(body.baseRevision, 2);
     assert.equal(body.data.designer.subprocessId, "12");

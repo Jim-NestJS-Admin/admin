@@ -116,6 +116,8 @@ function selectAttendanceStart(value: string | undefined) {
 function selectForm(value: unknown) {
   if (form.value.formDefinitionId !== String(value)) {
     delete designer.value.subprocessId;
+    for (const node of allNodes(designer.value.nodes))
+      if (node.actor?.field !== undefined) delete node.actor;
     delete designer.value.attendanceDateField;
     delete designer.value.attendanceEndDateField;
   }
@@ -173,6 +175,20 @@ const drawerOpen = computed({
     }
   }
 });
+const routingFields = computed(() =>
+  allNodes(designer.value.nodes).flatMap(n =>
+    n.actor?.field ? [n.actor.field] : []
+  )
+);
+const unavailableRoutingFields = computed(() => [
+  ...(boundForm.value?.designer?.linkages ?? []).map(rule => rule.target),
+  ...allNodes(designer.value.nodes).flatMap(n => [
+    ...(n.id !== selected.value?.id && n.actor?.field ? [n.actor.field] : []),
+    ...Object.keys(n.fieldPermissions ?? {}).filter(
+      k => n.fieldPermissions?.[k] === "editable"
+    )
+  ])
+]);
 const blockedMembers = computed(() => {
   if (!selected.value) return {};
   const branches = parallelApproverBlocks(
@@ -288,6 +304,7 @@ function validateLocal() {
     if (
       (node.type === "approve" || node.type === "copy") &&
       (!node.actor ||
+        node.actor.field === "" ||
         ((node.actor.candidateType ||
           ["users", "roles"].includes(node.actor.type)) &&
           !node.actor.ids?.length))
@@ -678,6 +695,8 @@ onBeforeRouteUpdate(confirmLeave);
         :form-label="formLabel"
         :form-state="formState"
         :initial-tab="nodeTab"
+        :routing-fields="routingFields"
+        :unavailable-routing-fields="unavailableRoutingFields"
         :blocked-members="blockedMembers"
         :readonly="readonly || busy"
         @update:model-value="setNode"

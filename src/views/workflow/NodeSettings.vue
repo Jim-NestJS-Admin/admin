@@ -20,6 +20,8 @@ const props = defineProps<{
   formLabel: string;
   formState: "loading" | "ready" | "unavailable" | "error";
   initialTab: "approval" | "fields";
+  routingFields?: string[];
+  unavailableRoutingFields?: string[];
   blockedMembers?: Record<string, string>;
   readonly?: boolean;
 }>();
@@ -28,6 +30,64 @@ const emit = defineEmits<{
   "bind-form": [];
   "retry-form": [];
 }>();
+const routed = computed(() => props.modelValue.actor?.field !== undefined);
+const sourceKind = computed(() => {
+  const actor = props.modelValue.actor;
+  if (!routed.value) return actor?.candidateType ?? "unrestricted";
+  return actor?.candidateType === "orgs"
+    ? "fieldLeader"
+    : actor?.candidateType === "roles"
+      ? "fieldRole"
+      : "fieldMember";
+});
+function selectScope(kind: string) {
+  const route = kind.startsWith("field");
+  const candidateType =
+    kind === "fieldLeader"
+      ? "orgs"
+      : kind === "fieldRole" || kind === "roles"
+        ? "roles"
+        : "users";
+  set({
+    actor:
+      kind === "unrestricted"
+        ? { type: "self_select" }
+        : {
+            type: "self_select",
+            candidateType,
+            ids: [],
+            ...(route ? { field: "" } : {})
+          },
+    ...(route
+      ? {
+          allowTransfer: false,
+          allowDelegation: false,
+          allowCollaboration: false,
+          empty: "stop",
+          skipRepeated: false,
+          minApprovals: undefined,
+          timeout: props.modelValue.timeout
+            ? { ...props.modelValue.timeout, action: "remind" }
+            : undefined
+        }
+      : {})
+  });
+}
+const routeFields = computed(() =>
+  props.fields.filter(
+    f =>
+      !props.unavailableRoutingFields?.includes(f.field) &&
+      f.component === "input" &&
+      f.type === "string" &&
+      f.visible &&
+      f.required &&
+      !f.generated &&
+      !f.business &&
+      !f.reference &&
+      !f.multilingual &&
+      !f.multiple
+  )
+);
 const previewFields = ref<Field[]>([]);
 const formError = ref(false);
 watch(
@@ -151,19 +211,8 @@ function fieldState(key: string, state: string) {
           <template v-if="modelValue.actor?.type === 'self_select'">
             <el-form-item :label="t('workflow.candidateScope')">
               <el-select
-                :model-value="modelValue.actor.candidateType ?? 'unrestricted'"
-                @update:model-value="
-                  set({
-                    actor:
-                      $event === 'unrestricted'
-                        ? { type: 'self_select' }
-                        : {
-                            type: 'self_select',
-                            candidateType: $event,
-                            ids: []
-                          }
-                  })
-                "
+                :model-value="sourceKind"
+                @update:model-value="selectScope"
               >
                 <el-option
                   value="unrestricted"
@@ -175,7 +224,35 @@ function fieldState(key: string, state: string) {
                   :value="kind"
                   :label="t('workflow.actors.' + kind)"
                 />
+                <el-option
+                  v-for="kind in modelValue.type === 'approve'
+                    ? ['fieldMember', 'fieldRole', 'fieldLeader']
+                    : []"
+                  :key="kind"
+                  :value="kind"
+                  :label="t('workflow.' + kind)"
+                />
               </el-select>
+            </el-form-item>
+            <el-form-item
+              v-if="routed"
+              required
+              :label="t('workflow.routingField')"
+            >
+              <el-select
+                :model-value="modelValue.actor.field"
+                @update:model-value="
+                  set({ actor: { ...modelValue.actor!, field: $event } })
+                "
+              >
+                <el-option
+                  v-for="f in routeFields"
+                  :key="f.field"
+                  :value="f.field"
+                  :label="f.title"
+                />
+              </el-select>
+              <small>{{ t("workflow.routingHelp") }}</small>
             </el-form-item>
           </template>
           <el-form-item
@@ -184,7 +261,13 @@ function fieldState(key: string, state: string) {
               (modelValue.actor.candidateType ||
                 ['users', 'roles'].includes(modelValue.actor.type))
             "
-            :label="t('workflow.people')"
+            :label="
+              t(
+                modelValue.actor.candidateType === 'orgs'
+                  ? 'workflow.routingOrgs'
+                  : 'workflow.people'
+              )
+            "
             required
             ><ResourceSelect
               :key="modelValue.actor.candidateType ?? modelValue.actor.type"
@@ -221,7 +304,7 @@ function fieldState(key: string, state: string) {
                 set({ actor: { ...modelValue.actor!, level: $event ?? 1 } })
               "
           /></el-form-item>
-          <template v-if="modelValue.type === 'approve'">
+          <template v-if="modelValue.type === 'approve' && !routed">
             <el-form-item :label="t('workflow.approvalMode')"
               ><el-select
                 :model-value="modelValue.mode"
@@ -236,6 +319,7 @@ function fieldState(key: string, state: string) {
             ></el-form-item>
             <template
               v-if="
+                !routed &&
                 modelValue.mode === 'all' &&
                 modelValue.actor &&
                 ['users', 'roles', 'self_select'].includes(
@@ -411,7 +495,8 @@ function fieldState(key: string, state: string) {
                     :value="state"
                     :disabled="
                       state === 'editable' &&
-                      (Boolean(field.generated) ||
+                      (routingFields?.includes(field.field) ||
+                        Boolean(field.generated) ||
                         !field.visible ||
                         modelValue.type === 'copy')
                     "
@@ -449,6 +534,7 @@ function fieldState(key: string, state: string) {
           <template v-if="!business">
             <el-form-item :label="t('workflow.allowDelegation')">
               <el-switch
+                :disabled="routed"
                 :model-value="!!modelValue.allowDelegation"
                 @update:model-value="
                   set({ allowDelegation: Boolean($event) || undefined })
@@ -460,6 +546,7 @@ function fieldState(key: string, state: string) {
             </p>
             <el-form-item :label="t('workflow.allowCollaboration')">
               <el-switch
+                :disabled="routed"
                 :model-value="!!modelValue.allowCollaboration"
                 @update:model-value="
                   set({ allowCollaboration: Boolean($event) || undefined })
@@ -472,6 +559,7 @@ function fieldState(key: string, state: string) {
           </template>
           <el-form-item :label="t('workflow.allowTransfer')"
             ><el-switch
+              :disabled="routed"
               :model-value="modelValue.allowTransfer !== false"
               @update:model-value="set({ allowTransfer: Boolean($event) })"
           /></el-form-item>
@@ -484,7 +572,7 @@ function fieldState(key: string, state: string) {
           /></el-form-item>
           <el-form-item :label="t('workflow.emptyPolicy')"
             ><el-select
-              :disabled="!!modelValue.minApprovals"
+              :disabled="routed || !!modelValue.minApprovals"
               :model-value="modelValue.empty ?? 'stop'"
               @update:model-value="set({ empty: $event })"
               ><el-option
@@ -497,7 +585,7 @@ function fieldState(key: string, state: string) {
           <p class="hint">{{ t("workflow.emptyPolicyHint") }}</p>
           <el-form-item :label="t('workflow.skipRepeated')"
             ><el-switch
-              :disabled="manual"
+              :disabled="routed || manual"
               :model-value="modelValue.skipRepeated"
               @update:model-value="set({ skipRepeated: Boolean($event) })"
           /></el-form-item>
@@ -553,6 +641,7 @@ function fieldState(key: string, state: string) {
               ><el-option
                 value="remind"
                 :label="t('workflow.remind')" /><el-option
+                :disabled="routed"
                 value="supervisor"
                 :label="t('workflow.transferSupervisor')" /></el-select
           ></el-form-item>

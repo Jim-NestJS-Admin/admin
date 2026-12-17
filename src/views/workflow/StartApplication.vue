@@ -42,12 +42,51 @@ const allowed = computed(() =>
 );
 const reselect = ref(false);
 const changedNodes = ref(new Set<string>());
+const direct = computed(
+  () => definition.value?.selections.filter(n => !n.field) ?? []
+);
+const bound = computed(
+  () => definition.value?.selections.filter(n => n.field) ?? []
+);
+const choices = computed(() =>
+  bound.value.length
+    ? Object.fromEntries(
+        bound.value.map(n => [
+          n.field!,
+          (n.candidates ?? []).map(o => ({ label: o.name, value: o.id }))
+        ])
+      )
+    : undefined
+);
+function fieldChoice(n: Schema["WorkflowSelection"]) {
+  const value = preview.value?.fieldValue(n.field!);
+  return typeof value === "string" && n.candidates?.some(o => o.id === value)
+    ? value
+    : "";
+}
+function previewSelections() {
+  const selected = copy(selections.value);
+  for (const n of bound.value) {
+    const id = fieldChoice(n);
+    if (id) selected[n.id] = [id];
+  }
+  return selected;
+}
+watch(
+  () => JSON.stringify(bound.value.map(fieldChoice)),
+  value => {
+    if (value !== "[]" && preview.value) refreshPreview();
+  },
+  { flush: "post" }
+);
 const canStart = computed(
   () =>
     allowed.value &&
     !graphRequest.busy.value &&
     !graphRequest.error.value &&
-    definition.value?.selections.every(node => shortfall(node) === 0)
+    !!definition.value &&
+    direct.value.every(node => shortfall(node) === 0) &&
+    bound.value.every(fieldChoice)
 );
 function clear() {
   reset();
@@ -80,6 +119,7 @@ function reconcile(
 ) {
   const next: Record<string, string[]> = {};
   for (const node of nodes) {
+    if (node.field) continue;
     const selected = saved[node.id] ?? [];
     const ids =
       node.candidates && new Set(node.candidates.map(member => member.id));
@@ -152,8 +192,17 @@ watch(
       if (!row?.form?.fields || !row.form.designer)
         throw Error(t("workflow.unavailableChoice"));
       draft.value = existing;
-      initialValues.value = existing?.values ?? {};
+      initialValues.value = copy(existing?.values ?? {});
       reselect.value = !!existing?.selections && !saved;
+      for (const n of row.selections)
+        if (
+          n.field &&
+          initialValues.value[n.field] &&
+          !n.candidates?.some(o => o.id === initialValues.value[n.field!])
+        ) {
+          delete initialValues.value[n.field];
+          reselect.value = true;
+        }
       reconcile(row.selections, saved ?? {});
       definition.value = row;
     });
@@ -187,7 +236,7 @@ function refreshPreview() {
   if (!current || !allowed.value || busy.value) return;
   graphRequest.reset();
   void graphRequest.run(async signal => {
-    const updated = await available(current.id, signal, copy(selections.value));
+    const updated = await available(current.id, signal, previewSelections());
     if (signal.aborted || definition.value !== current) return;
     if (
       !updated ||
@@ -299,12 +348,13 @@ async function submit(action: "draft" | "start") {
               :definition-id="definition.formDefinitionId"
               :fields="definition.form.fields"
               :designer="definition.form.designer"
+              :choices="choices"
               :initial-values="initialValues"
               embedded
             />
             <el-form label-position="top" :disabled="busy">
               <el-form-item
-                v-for="node in definition.selections"
+                v-for="node in direct"
                 :key="node.id"
                 :label="
                   node.minApprovals

@@ -51,7 +51,8 @@ const list = [
   workflow("12", "Compliance", 2),
   workflow("22", "Nested", 1, { subprocessId: "11" }),
   workflow("23", "Branch", 1, { nodes: [{ type: "condition", branches: [] }] }),
-  { ...workflow("24", "Private", 1), designer: undefined }
+  { ...workflow("24", "Private", 1), designer: undefined },
+  { ...workflow("25", "Checklist", 1), formDefinitionId: "8" }
 ];
 const forms = [
   {
@@ -60,6 +61,14 @@ const forms = [
     designer: { linkages: [{ target: "linkedDay" }] },
     revision: 1,
     fields: [
+      {
+        field: "owner",
+        title: "Owner",
+        type: "string",
+        component: "input",
+        visible: true,
+        required: true
+      },
       {
         field: "fromDay",
         title: "Leave start",
@@ -125,6 +134,10 @@ user.permissions.push(
   permission("workflowDefinitionRevise")
 );
 Object.assign(api, {
+  async workflowDirectoryPage({ body }: { body: { kind: string } }) {
+    if (body.kind !== "orgs") throw Error("Expected departments");
+    return { data: { list: [{ id: "32", label: "Operations" }], total: 1 } };
+  },
   async formDefinitionInfo({ body }: { body: { id: string } }) {
     return { data: forms.find(x => x.id === body.id) };
   },
@@ -141,7 +154,7 @@ Object.assign(api, {
     body: { eq: { formDefinitionId: string; status: string } };
   }) {
     if (body.eq.status !== "published") throw Error("只能选择发布版本");
-    const rows = body.eq.formDefinitionId === "7" ? list : [];
+    const rows = !body.eq.formDefinitionId ? list : [];
     return { data: { list: rows, total: rows.length } };
   },
   async workflowDefinitionInspect() {

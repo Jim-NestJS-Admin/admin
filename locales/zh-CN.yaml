@@ -1411,6 +1411,14 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  fieldMember: "主单选成员 · 指定成员"
+  fieldRole: "主单选成员 · 按角色"
+  fieldLeader: "主单选部门 · 负责人审批"
+  routingField: "主单选人字段"
+  routingHelp: "选择一个必填的单行文本字段。发起时将显示为单选框，审批中不可改派。"
+  routingOrgs: "可选部门"
+  separateForm: "独立填表"
+  separateBlocked: "独立填表需单人单步"
   bothReturnReason: "意见（驳回或跨并行退回时必填）"
   recallDeadline: "下游尚未办理，可在 {time} 前收回。"
   recallReason: "收回原因（必填）"
@@ -1436,7 +1444,7 @@ workflow:
   delegationOrder: "结束时间必须晚于开始时间。"
   delegationLimit: "结束时间须在未来 90 天内。"
   subprocess: "末尾子流程"
-  subprocessHelp: "选择同一表单已发布的直线流程。固定版本，沿用本单，驳回后从头审批。不可嵌套或开启原节点重提。"
+  subprocessHelp: "选择已发布的直线流程。同一表单沿用主单，独立表单由子流程的单名审批人填写。绑定版本固定，驳回后从头审批。"
   allowDelegation: "允许休假委托"
   delegation: "休假委托"
   delegationHelp: "仅限顶层单人指定节点，允许转交、无人时停止。不能同时开启协作、跳过审批或编辑表单。"

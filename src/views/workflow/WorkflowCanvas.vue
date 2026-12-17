@@ -161,8 +161,15 @@ function toChain(
     const actor = "actor" in node ? node.actor : undefined;
     const actorType = progress?.actorType ?? actor?.type;
     const level = progress?.actorLevel ?? actor?.level ?? 1;
-    const actorLabel =
-      actorType === "department_leader"
+    const actorLabel = actor?.field
+      ? t(
+          actor.candidateType === "orgs"
+            ? "workflow.fieldLeader"
+            : actor.candidateType === "roles"
+              ? "workflow.fieldRole"
+              : "workflow.fieldMember"
+        )
+      : actorType === "department_leader"
         ? t(
             level > 1
               ? "workflow.cardDepartmentLeaderLevel"

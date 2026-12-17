@@ -44,6 +44,7 @@ const props = defineProps<{
   submit?: boolean;
   embedded?: boolean;
   initialValues?: Record<string, unknown>;
+  choices?: Record<string, { value: string; label: string }[]>;
 }>();
 const emit = defineEmits<{
   submitted: [record: components["schemas"]["FormSubmissionRow"]];
@@ -95,6 +96,22 @@ const issues = ref<FieldIssue[]>([]),
   busy = ref(false);
 let request: AbortController | undefined,
   lastEffects = "";
+function decorate(items: FcRule[]) {
+  if (!props.choices) return items;
+  for (const rule of items) {
+    if (Array.isArray(rule.children)) decorate(rule.children as FcRule[]);
+    if (
+      rule.type !== "input" ||
+      !rule.field ||
+      !Object.hasOwn(props.choices, rule.field)
+    )
+      continue;
+    rule.type = "select";
+    rule.options = copy(props.choices[rule.field]);
+    rule.props = { filterable: true, clearable: true };
+  }
+  return items;
+}
 watch(
   () => props.designer,
   () => {
@@ -105,9 +122,11 @@ watch(
     valid.value = false;
     busy.value = false;
     lastEffects = "";
-    rules.value = copy(
-      previewRules(props.designer, props.fields, values.value).rules
-    ) as FcRule[];
+    rules.value = decorate(
+      copy(
+        previewRules(props.designer, props.fields, values.value).rules
+      ) as FcRule[]
+    );
   },
   { immediate: true }
 );
@@ -139,6 +158,7 @@ function applyEffects() {
           formApi.value?.updateRule(String(rule.field), rule as FcRule);
       }
     };
+    decorate(effective.rules as FcRule[]);
     apply(effective.rules);
   }
 }
@@ -149,6 +169,20 @@ watch(
     applyEffects();
   },
   { deep: true }
+);
+watch(
+  () => props.choices,
+  () => {
+    if (!props.choices || !formApi.value) return;
+    for (const [field, options] of Object.entries(props.choices)) {
+      formApi.value.updateRule(field, { options: copy(options) });
+      if (
+        values.value[field] &&
+        !options.some(o => o.value === values.value[field])
+      )
+        formApi.value.setValue(field, null);
+    }
+  }
 );
 watch(formApi, applyEffects);
 async function validate() {
@@ -240,7 +274,11 @@ const dirty = computed(
   () =>
     baseline.value !== undefined && baseline.value !== fingerprint(values.value)
 );
-defineExpose({ applicationValues, dirty });
+defineExpose({
+  applicationValues,
+  dirty,
+  fieldValue: (field: string) => values.value[field]
+});
 </script>
 <template>
   <section class="form-preview">

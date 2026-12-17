@@ -13158,7 +13158,9 @@ export type components = {
     };
     WorkflowActor: {
       /** @enum {string} */
-      candidateType?: "users" | "roles";
+      candidateType?: "users" | "roles" | "orgs";
+      /** @description 取主单指定字段的成员编号或组织编号 */
+      field?: string;
       ids?: string[];
       level?: number;
       /** @enum {string} */
@@ -13906,6 +13908,7 @@ export type components = {
     };
     WorkflowSelection: {
       candidates?: components["schemas"]["WorkflowCandidate"][];
+      field?: string;
       id: string;
       minApprovals?: number;
       name: string;

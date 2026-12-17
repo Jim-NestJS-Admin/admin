@@ -1741,7 +1741,8 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowActor.properties.candidateType": [
     "users",
-    "roles"
+    "roles",
+    "orgs"
   ],
   "components.schemas.WorkflowActor.properties.type": [
     "users",
