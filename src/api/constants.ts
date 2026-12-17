@@ -213,7 +213,9 @@ export const PERMISSIONS = [
   "workflow:task:approve",
   "workflow:task:info",
   "workflow:task:page",
+  "workflow:task:recall",
   "workflow:task:reject",
+  "workflow:task:rework",
   "workflow:task:transfer"
 ] as const;
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -591,7 +593,9 @@ export const OPERATION_PERMISSIONS = {
   workflowTaskDelegation: ["workflow:task:page"],
   workflowTaskInfo: ["workflow:task:info"],
   workflowTaskPage: ["workflow:task:page"],
+  workflowTaskRecall: ["workflow:task:recall"],
   workflowTaskReject: ["workflow:task:reject"],
+  workflowTaskRework: ["workflow:task:rework"],
   workflowTaskSaveDelegation: ["workflow:task:transfer"],
   workflowTaskSchema: ["workflow:task:page"],
   workflowTaskTransfer: ["workflow:task:transfer"]
@@ -1897,6 +1901,8 @@ export const ENUMS = {
     "empty_pass",
     "repeat_pass",
     "reject",
+    "recall",
+    "rework",
     "transfer",
     "delegate",
     "pre_sign",
@@ -1922,6 +1928,8 @@ export const ENUMS = {
     "empty_pass",
     "repeat_pass",
     "reject",
+    "recall",
+    "rework",
     "transfer",
     "delegate",
     "pre_sign",

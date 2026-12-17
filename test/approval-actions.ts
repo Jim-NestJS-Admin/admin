@@ -31,7 +31,7 @@ const open = (id: number) =>
     path: "/workflow/instance",
     query: {
       instanceId: String(300 + id),
-      ...(id < 5 ? { taskId: String(20 + id) } : {})
+      ...(id < 5 || id >= 8 ? { taskId: String(20 + id) } : {})
     }
   });
 const app = createApp({
@@ -39,10 +39,22 @@ const app = createApp({
     const { locale } = useI18n();
     if (english) locale.value = "en";
     return () => [
-      ...[1, 2, 3, 4, 5, 6, 7].map(id =>
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(id =>
         h("button", { id: "task" + id, onClick: () => open(id) }, "切换" + id)
       ),
       h("button", { id: "reset", onClick: resetSessionViews }, "切组织"),
+      h(
+        "button",
+        {
+          id: "revokeRecall",
+          onClick: () => {
+            user.permissions = user.permissions.filter(
+              p => p !== permission("workflowTaskRecall")
+            );
+          }
+        },
+        "收回权限"
+      ),
       h(
         "button",
         {
@@ -92,6 +104,8 @@ const app = createApp({
 setup(app);
 user.permissions.push(
   permission("workflowTaskTransfer"),
+  permission("workflowTaskRecall"),
+  permission("workflowTaskRework"),
   permission("workflowInstanceResubmit"),
   permission("workflowInstanceWithdraw")
 );
@@ -156,7 +170,7 @@ Object.assign(api, {
         deadline: new Date(
           Date.now() + (body.id === "21" ? 15 : -1) * 60000
         ).toISOString(),
-        status: "pending",
+        status: ["28", "30"].includes(body.id) ? "approved" : "pending",
         round: 1,
         version: 1,
         instanceId: String(280 + Number(body.id))
@@ -220,6 +234,13 @@ Object.assign(api, {
           fieldStates: {},
           values: {}
         },
+        recallUntil:
+          body.id === "308"
+            ? new Date(Date.now() + 600000).toISOString()
+            : body.id === "310"
+              ? new Date(Date.now() - 60000).toISOString()
+              : undefined,
+        reworkTarget: body.id === "309" ? "Financial review" : undefined,
         allowTransfer: body.id === "301",
         allowCollaboration: body.id === "301",
         requireRejectComment: true,
@@ -244,6 +265,8 @@ Object.assign(api, {
     };
   },
   workflowTaskApprove: record("approve"),
+  workflowTaskRecall: record("recall"),
+  workflowTaskRework: record("rework"),
   workflowTaskReject: record("reject"),
   workflowTaskTransfer: record("transfer")
 });

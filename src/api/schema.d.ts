@@ -6356,6 +6356,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/task/recall": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 本人收回尚未被下游办理的同意操作 */
+    post: operations["workflowTaskRecall"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/task/reject": {
     parameters: {
       query?: never;
@@ -6367,6 +6384,23 @@ export type paths = {
     put?: never;
     /** 本人待办驳回申请人，取消所有并行待办 */
     post: operations["workflowTaskReject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/workflow/task/rework": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 跨并行退回，取消旧轮待办并重新派单 */
+    post: operations["workflowTaskRework"];
     delete?: never;
     options?: never;
     head?: never;
@@ -10369,6 +10403,14 @@ export type components = {
       id: string;
       sessionId: string;
     };
+    RewindWorkflowBody: {
+      attachmentIds?: string[];
+      comment?: string;
+      id: string;
+      /** @description 打开详情时的实例版本，id 和 version 对应本人任务 */
+      instanceVersion: number;
+      version: number;
+    };
     RuntimeSnapshot: {
       database: boolean;
       elapsedMs: number;
@@ -13438,8 +13480,15 @@ export type components = {
       form?: components["schemas"]["WorkflowFormView"];
       instance: components["schemas"]["WorkflowInstance"];
       progress: components["schemas"]["WorkflowProgressNode"][];
+      /**
+       * Format: date-time
+       * @description 本人已办允许收回的截止时间
+       */
+      recallUntil?: string;
       requireRejectComment?: boolean;
       resumeRejected?: boolean;
+      /** @description 跨并行退回时将重新办理的节点或并行组名称 */
+      reworkTarget?: string;
       taskForm?: components["schemas"]["WorkflowFormView"];
       taskForms?: components["schemas"]["TaskFormRecord"][];
     };
@@ -13746,6 +13795,8 @@ export type components = {
         | "empty_pass"
         | "repeat_pass"
         | "reject"
+        | "recall"
+        | "rework"
         | "transfer"
         | "delegate"
         | "pre_sign"
@@ -13799,6 +13850,8 @@ export type components = {
         | "empty_pass"
         | "repeat_pass"
         | "reject"
+        | "recall"
+        | "rework"
         | "transfer"
         | "delegate"
         | "pre_sign"
@@ -28888,6 +28941,71 @@ export interface operations {
       };
     };
   };
+  workflowTaskRecall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RewindWorkflowBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["WorkflowInstance"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
   workflowTaskReject: {
     parameters: {
       query?: never;
@@ -28898,6 +29016,71 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ApproveWorkflowBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["WorkflowInstance"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowTaskRework: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RewindWorkflowBody"];
       };
     };
     responses: {

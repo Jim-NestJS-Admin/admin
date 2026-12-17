@@ -262,6 +262,83 @@ await runInBrowser(async (p, go) => {
       "重提路线、恢复原值、撤销权限、切换组织、预览失败后撤回不带改动"
     );
   }
+  for (const lang of ["zh", "en"]) {
+    const en = lang === "en";
+    const recall = en ? "Recall approval" : "收回已办",
+      rework = en ? "Restart parallel review" : "跨并行退回";
+    const confirm = en ? "Confirm" : "确定";
+    await p.setViewportSize({ width: 390, height: 844 });
+    await go("approval-actions.html?lang=" + lang);
+    await actions.waitFor();
+    await next(8);
+    await p.getByText(en ? /You can recall/ : /下游尚未办理/).waitFor();
+    await button(actions, recall).click();
+    await p
+      .getByText(
+        en ? "Enter a reason for this action" : "请填写收回或退回原因",
+        { exact: true }
+      )
+      .waitFor();
+    assert.equal((await output()).length, 0);
+    await comment.fill("Recheck");
+    await button(actions, recall).click();
+    await dialog
+      .getByText(en ? /next task will be canceled/ : /下一步待办将取消/)
+      .waitFor();
+    await event("revokeRecall");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal((await output()).length, 0);
+    await go("approval-actions.html?lang=" + lang + "&restart=1");
+    await actions.waitFor();
+    await next(8);
+    await comment.fill("Recheck");
+    await button(actions, recall).click();
+    await button(dialog, confirm).click();
+    await closed();
+    const expected = {
+      id: "28",
+      version: 1,
+      instanceVersion: 1,
+      comment: "Recheck",
+      attachmentIds: []
+    };
+    assert.deepEqual(await output(), [{ action: "recall", body: expected }]);
+    await next(9);
+    await button(actions, rework).click();
+    assert.equal(await dialog.count(), 0);
+    await comment.fill("Return");
+    await button(actions, rework).click();
+    await dialog.getByText(/Financial review/).waitFor();
+    await button(dialog, en ? "Cancel" : "取消").click();
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal((await output()).length, 1);
+    assert.equal(await comment.inputValue(), "Return");
+    for (const ctrl of await actions.getByRole("button").all()) {
+      const box = await ctrl.boundingBox();
+      assert.ok(
+        box &&
+          box.x >= 0 &&
+          box.x + box.width <= 390 &&
+          box.y + box.height <= 844
+      );
+    }
+    await button(actions, rework).click();
+    await button(dialog, confirm).click();
+    await closed();
+    assert.deepEqual((await output()).at(-1), {
+      action: "rework",
+      body: { ...expected, id: "29", comment: "Return" }
+    });
+    await event("task10");
+    await topic.filter({ hasText: "Approval 310" }).waitFor();
+    await actions.waitFor({ state: "hidden" });
+    assert.equal(await button(actions, recall).count(), 0);
+    console.log(
+      "PASS",
+      lang,
+      "收回权限与时限、退回目的地、必填、取消和确认、窄屏按钮"
+    );
+  }
   // 消息中心以嵌入方式打开同一审批单，验证取消、确认和切换下一张。
   for (const width of [390, 1270]) {
     await p.setViewportSize({ width, height: 844 });

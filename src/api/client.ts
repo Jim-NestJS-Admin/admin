@@ -4757,6 +4757,19 @@ export function createApiClient(
         config
       );
     },
+    workflowTaskRecall(
+      input: OperationInput<"workflowTaskRecall"> & {
+        body: OperationBody<"workflowTaskRecall">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskRecall">>(
+        "post",
+        interpolate("/admin/workflow/task/recall", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowTaskReject(
       input: OperationInput<"workflowTaskReject"> & {
         body: OperationBody<"workflowTaskReject">;
@@ -4766,6 +4779,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowTaskReject">>(
         "post",
         interpolate("/admin/workflow/task/reject", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskRework(
+      input: OperationInput<"workflowTaskRework"> & {
+        body: OperationBody<"workflowTaskRework">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskRework">>(
+        "post",
+        interpolate("/admin/workflow/task/rework", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

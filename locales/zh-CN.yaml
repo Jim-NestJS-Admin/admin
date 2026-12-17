@@ -1409,6 +1409,13 @@ autoCodes:
     digits: 纯数字
 
 workflow:
+  bothReturnReason: "意见（驳回或跨并行退回时必填）"
+  recallDeadline: "下游尚未办理，可在 {time} 前收回。"
+  recallReason: "收回原因（必填）"
+  reworkReason: "意见（跨并行退回时必填）"
+  rewindReason: "请填写收回或退回原因"
+  recallConfirm: "下一步待办将取消，申请回到你的待办。已保存的主单内容和历史意见会保留。"
+  reworkConfirm: "退回到「{target}」后，当前待办会取消，所有并行分支都要重审。保留已保存的主单内容，未提交的修改会丢弃。"
   resumeConfirm: "仅补充说明，申请将回到驳回人。"
   restartConfirm: "重新提交后将从第一步审批。"
   withdrawConfirm: "撤回后申请将结束，未提交的主单修改不会保存。"
@@ -1676,6 +1683,8 @@ workflow:
     copy: "抄送我的"
   actions:
     approve: "同意"
+    recall: "收回已办"
+    rework: "跨并行退回"
     reject: "驳回给申请人"
     transfer: "转交"
     withdraw: "撤回申请"

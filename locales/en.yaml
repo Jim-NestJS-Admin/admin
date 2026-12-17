@@ -1409,6 +1409,13 @@ autoCodes:
     digits: Digits only
 
 workflow:
+  bothReturnReason: "Comment (required for either return action)"
+  recallDeadline: "You can recall this approval before {time} if the next reviewer has not acted."
+  recallReason: "Reason for recall (required)"
+  reworkReason: "Comment (required for parallel review)"
+  rewindReason: "Enter a reason for this action"
+  recallConfirm: "The next task will be canceled and the request will return to your inbox. Saved changes and past comments are kept."
+  reworkConfirm: "Return to “{target}” and restart all parallel branches. Current tasks will close. Saved form values stay, but unsaved edits will be discarded."
   resumeConfirm: "The form is unchanged. The request will go back to the reviewer who returned it."
   restartConfirm: "Approval will restart at the first step."
   withdrawConfirm: "Withdrawal ends this request. Unsaved form changes will be discarded."
@@ -1676,6 +1683,8 @@ workflow:
     copy: "Copied to me"
   actions:
     approve: "Approve"
+    recall: "Recall approval"
+    rework: "Restart parallel review"
     reject: "Return to applicant"
     transfer: "Transfer"
     withdraw: "Withdraw"
