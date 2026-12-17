@@ -9,6 +9,7 @@ import zh from "@form-create/designer/locale/zh-cn.es.js";
 import { formDesignMode } from "./uploads";
 import BusinessSettings from "./BusinessSettings.vue";
 import DetailColumns from "./DetailColumns.vue";
+import DurationField from "./DurationField.vue";
 import DetailTable from "./DetailTable.vue";
 import FormAttachments from "./FormAttachments.vue";
 import StaticOptions from "./StaticOptions.vue";
@@ -27,6 +28,7 @@ FcDesigner.designerForm.component("SafeFormOptions", StaticOptions);
 FcDesigner.designerForm.component("BusinessSettings", BusinessSettings);
 FcDesigner.designerForm.component("DetailColumns", DetailColumns);
 FcDesigner.designerForm.component("detailTable", DetailTable);
+FcDesigner.designerForm.component("duration", DurationField);
 FcDesigner.designerForm.component("attachments", FormAttachments);
 const lang = computed(() => (locale.value.startsWith("zh") ? zh : en));
 const menu = computed(() => [
@@ -108,6 +110,15 @@ const config: Config &
 };
 function componentProps(type: string): FcRule[] {
   const list: FcRule[] = [];
+  if (type === "duration")
+    list.push(
+      field("mode", "select", "duration.mode", {
+        options: ENUMS["components.schemas.DurationRule.properties.mode"].map(
+          value => ({ value, label: t("duration." + value) })
+        )
+      }),
+      field("adjustable", "switch", "duration.adjustable")
+    );
   if (type === "detailTable")
     list.push(field("columns", "DetailColumns", "approvalFields.columns"));
   if (["detailTable", "attachments"].includes(type))
@@ -162,35 +173,37 @@ function template(type: (typeof componentTypes)[number]): DragRule {
         queryable: !["detailTable", "attachments"].includes(type)
       },
       props:
-        type === "attachments"
-          ? { max: 5 }
-          : type === "detailTable"
-            ? {
-                max: 100,
-                columns: [
-                  {
-                    field: "item",
-                    kind: "text",
-                    title: t("approvalFields.item"),
-                    required: true
-                  },
-                  {
-                    field: "qty",
-                    kind: "quantity",
-                    title: t("approvalFields.quantity"),
-                    required: true
-                  },
-                  {
-                    field: "price",
-                    kind: "price",
-                    title: t("approvalFields.price"),
-                    required: true
-                  }
-                ]
-              }
-            : type === "datePicker"
-              ? { type: "date", valueFormat: "YYYY-MM-DD" }
-              : {},
+        type === "duration"
+          ? { mode: "calendar", adjustable: false }
+          : type === "attachments"
+            ? { max: 5 }
+            : type === "detailTable"
+              ? {
+                  max: 100,
+                  columns: [
+                    {
+                      field: "item",
+                      kind: "text",
+                      title: t("approvalFields.item"),
+                      required: true
+                    },
+                    {
+                      field: "qty",
+                      kind: "quantity",
+                      title: t("approvalFields.quantity"),
+                      required: true
+                    },
+                    {
+                      field: "price",
+                      kind: "price",
+                      title: t("approvalFields.price"),
+                      required: true
+                    }
+                  ]
+                }
+              : type === "datePicker"
+                ? { type: "date", valueFormat: "YYYY-MM-DD" }
+                : {},
       ...(["select", "radio", "checkbox"].includes(type)
         ? {
             options: [

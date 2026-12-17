@@ -512,7 +512,9 @@ async function submit(action: Action, targetUserId?: string) {
   )
     return;
   if (
-    ((action === "approve" && document.value.collaboration === "consult") ||
+    ((action === "approve" &&
+      (document.value.collaboration === "consult" ||
+        document.value.requireApproveComment)) ||
       action === "recall" ||
       action === "rework" ||
       (action === "reject" && document.value.requireRejectComment)) &&
@@ -521,7 +523,9 @@ async function submit(action: Action, targetUserId?: string) {
     detailTab.value = "form";
     missingComment.value =
       action === "approve"
-        ? "workflow.needReply"
+        ? document.value.requireApproveComment
+          ? "workflow.needApprovalComment"
+          : "workflow.needReply"
         : action === "reject"
           ? "workflow.rejectReason"
           : "workflow.rewindReason";
@@ -978,7 +982,13 @@ onBeforeUnmount(() => {
           <section v-if="permittedActions.length" class="action-form">
             <el-form label-position="top" :disabled="busy">
               <el-form-item
-                :label="t(commentLabel)"
+                :label="
+                  t(commentLabel) +
+                  (document.requireApproveComment &&
+                  permittedActions.includes('approve')
+                    ? ' · ' + t('workflow.needApprovalComment')
+                    : '')
+                "
                 :error="
                   missingComment && !comment.trim() ? t(missingComment) : ''
                 "

@@ -5829,6 +5829,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/definition/hooks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 审批节点可选钩子 */
+    post: operations["workflowDefinitionHooks"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/definition/info": {
     parameters: {
       query?: never;
@@ -7851,6 +7868,11 @@ export type components = {
     DictionaryOptions: {
       items: components["schemas"]["DictionaryOption"][];
     };
+    DurationRule: {
+      adjustable: boolean;
+      /** @enum {string} */
+      mode: "calendar" | "weekdays" | "hours";
+    };
     FieldConfigurationChange: {
       /** @enum {string|null} */
       delegable?: "editable" | "readonly" | "masked" | "hidden" | null;
@@ -8253,7 +8275,9 @@ export type components = {
         | "checkbox"
         | "datePicker"
         | "attachments"
-        | "detailTable";
+        | "detailTable"
+        | "duration";
+      duration?: components["schemas"]["DurationRule"];
       field: string;
       /** @description 保存时由编码规则生成，不接受用户填写 */
       generated?: boolean;
@@ -8269,7 +8293,7 @@ export type components = {
       required: boolean;
       title: string;
       /** @enum {string} */
-      type: "string" | "number" | "boolean" | "array" | "date";
+      type: "string" | "number" | "boolean" | "array" | "date" | "duration";
       validation: components["schemas"]["FormValidationDto"];
       visible: boolean;
     };
@@ -13487,6 +13511,7 @@ export type components = {
        * @description 本人已办允许收回的截止时间
        */
       recallUntil?: string;
+      requireApproveComment?: boolean;
       requireRejectComment?: boolean;
       resumeRejected?: boolean;
       /** @description 跨并行退回时将重新办理的节点或并行组名称 */
@@ -13514,6 +13539,16 @@ export type components = {
       avatar?: string;
       id: string;
       name: string;
+    };
+    WorkflowHookInfo: {
+      key: string;
+      /** @enum {string} */
+      phase: "beforeApprove" | "afterDecision";
+      title: string;
+      titleEn: string;
+    };
+    WorkflowHooks: {
+      list: components["schemas"]["WorkflowHookInfo"][];
     };
     WorkflowInspection: {
       /** @description 仅由服务端生成的BPMN模板，执行需T38运行时服务 */
@@ -13705,6 +13740,7 @@ export type components = {
       fieldPermissions?: {
         [key: string]: "editable" | "readonly" | "masked" | "hidden";
       };
+      hooks?: string[];
       id: string;
       minApprovals?: number;
       /** @enum {string} */
@@ -27489,6 +27525,31 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["WorkflowAvailableResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  workflowDefinitionHooks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["WorkflowHooks"];
             /** @example ok */
             message: string;
           };

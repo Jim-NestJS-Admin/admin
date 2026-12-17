@@ -16,6 +16,7 @@ import formCreate, {
   type Rule as FcRule
 } from "@form-create/element-ui";
 import FormAttachments from "./FormAttachments.vue";
+import DurationField from "./DurationField.vue";
 import DetailTable from "./DetailTable.vue";
 import { lineIssue, type Line } from "./detail";
 import { formUploads } from "./uploads";
@@ -56,6 +57,7 @@ formCreate.component("BusinessReference", BusinessReference);
 formCreate.component("CmsReference", ContentReference);
 formCreate.component("attachments", FormAttachments);
 formCreate.component("detailTable", DetailTable);
+formCreate.component("duration", DurationField);
 const uploading = ref(0);
 provide(formUploads, uploading);
 function ready() {

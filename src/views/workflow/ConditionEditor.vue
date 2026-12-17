@@ -62,7 +62,9 @@ function remove(index: number) {
 }
 function values(value: unknown) {
   const convert = (v: unknown) =>
-    field.value?.type === "number" ? Number(v) : String(v);
+    ["number", "duration"].includes(field.value?.type ?? "")
+      ? Number(v)
+      : String(v);
   set({ value: Array.isArray(value) ? value.map(convert) : convert(value) });
 }
 </script>
@@ -161,7 +163,7 @@ function values(value: unknown) {
               'ne',
               'in',
               'not_in',
-              ...(['number', 'date'].includes(field?.type ?? '') &&
+              ...(['number', 'date', 'duration'].includes(field?.type ?? '') &&
               leaf.source === 'field'
                 ? ['gt', 'gte', 'lt', 'lte']
                 : [])
@@ -206,7 +208,7 @@ function values(value: unknown) {
           @update:model-value="values($event)"
         />
         <el-input-number
-          v-else-if="field?.type === 'number'"
+          v-else-if="field?.type === 'number' || field?.type === 'duration'"
           :model-value="typeof leaf.value === 'number' ? leaf.value : undefined"
           :disabled="disabled"
           @update:model-value="set({ value: $event ?? 0 })"

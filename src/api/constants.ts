@@ -562,6 +562,7 @@ export const OPERATION_PERMISSIONS = {
   taskRunStats: ["task:queue:info"],
   workflowDefinitionAdd: ["workflow:definition:add"],
   workflowDefinitionAvailable: ["workflow:instance:add"],
+  workflowDefinitionHooks: ["workflow:definition:info"],
   workflowDefinitionInfo: ["workflow:definition:info"],
   workflowDefinitionInspect: ["workflow:definition:info"],
   workflowDefinitionPage: ["workflow:definition:page"],
@@ -846,6 +847,11 @@ export const ENUMS = {
     "warning",
     "danger"
   ],
+  "components.schemas.DurationRule.properties.mode": [
+    "calendar",
+    "weekdays",
+    "hours"
+  ],
   "components.schemas.FieldConfigurationChange.properties.delegable": [
     "editable",
     "readonly",
@@ -1002,7 +1008,8 @@ export const ENUMS = {
     "checkbox",
     "datePicker",
     "attachments",
-    "detailTable"
+    "detailTable",
+    "duration"
   ],
   "components.schemas.FormFieldDto.properties.reference": ["cms/content"],
   "components.schemas.FormFieldDto.properties.type": [
@@ -1010,7 +1017,8 @@ export const ENUMS = {
     "number",
     "boolean",
     "array",
-    "date"
+    "date",
+    "duration"
   ],
   "components.schemas.FormLinkageDto.properties.action": [
     "visible",
@@ -1820,6 +1828,10 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowFormView.properties.fieldStates.additionalProperties":
     ["editable", "readonly", "masked", "hidden"],
+  "components.schemas.WorkflowHookInfo.properties.phase": [
+    "beforeApprove",
+    "afterDecision"
+  ],
   "components.schemas.WorkflowInstance.properties.status": [
     "running",
     "approved",

@@ -70,6 +70,7 @@ function workflowOption(
       designer.nodes.length !== 1 ||
       first?.type !== "approve" ||
       first.taskFormId ||
+      first.requiredFields?.length ||
       first.allowCollaboration ||
       first.allowDelegation ||
       first.empty !== "stop" ||

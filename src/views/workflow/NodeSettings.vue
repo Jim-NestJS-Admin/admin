@@ -115,7 +115,31 @@ function chooseTaskForm(value: string | string[]) {
   set(taskFormBinding(id, props.modelValue.empty));
 }
 const tab = ref<string | number>(props.initialTab);
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const hooks = ref<
+  import("@/api/schema").components["schemas"]["WorkflowHookInfo"][]
+>([]);
+const hookError = ref(false);
+const hookAttempt = ref(0);
+watch(
+  () => [tab.value, props.modelValue.type, hookAttempt.value],
+  async ([active, type], _, onCleanup) => {
+    if (active !== "advanced" || type !== "approve") return;
+    const request = new AbortController();
+    onCleanup(() => request.abort());
+    hookError.value = false;
+    hooks.value = [];
+    try {
+      const { data } = await api.workflowDefinitionHooks(
+        {},
+        { signal: request.signal }
+      );
+      if (!request.signal.aborted) hooks.value = data.list;
+    } catch {
+      if (!request.signal.aborted) hookError.value = true;
+    }
+  }
+);
 function set(change: Partial<Node>) {
   emit("update:modelValue", { ...copy(props.modelValue), ...change });
 }
@@ -142,7 +166,8 @@ const manual = computed(() =>
   Boolean(
     props.modelValue.minApprovals ||
       props.modelValue.taskFormId ||
-      props.modelValue.requiredFields?.length
+      props.modelValue.requiredFields?.length ||
+      props.modelValue.hooks?.length
   )
 );
 function fieldState(key: string, state: string) {
@@ -557,6 +582,45 @@ function fieldState(key: string, state: string) {
               {{ t("workflow.collaborationHelp") }}
             </p>
           </template>
+          <el-form-item class="hook-field" :label="t('workflow.nodeHooks')">
+            <el-select
+              multiple
+              clearable
+              :multiple-limit="8"
+              :model-value="modelValue.hooks ?? []"
+              :disabled="hookError || !hooks.length"
+              :placeholder="t('workflow.hooksHint')"
+              @update:model-value="
+                keys =>
+                  set(
+                    keys.length
+                      ? { hooks: keys, empty: 'stop', skipRepeated: false }
+                      : { hooks: undefined }
+                  )
+              "
+            >
+              <el-option
+                v-for="h in hooks"
+                :key="h.key"
+                :value="h.key"
+                :label="
+                  t('workflow.' + h.phase) +
+                  ' · ' +
+                  (locale.startsWith('zh') ? h.title : h.titleEn)
+                "
+              />
+            </el-select>
+            <el-button
+              v-if="hookError"
+              link
+              type="primary"
+              @click="hookAttempt++"
+              >{{ t("workflow.hooksRetry") }}</el-button
+            >
+            <p v-else-if="modelValue.hooks?.length" class="hint">
+              {{ t("workflow.hookManual") }}
+            </p>
+          </el-form-item>
           <el-form-item :label="t('workflow.allowTransfer')"
             ><el-switch
               :disabled="routed"
@@ -572,7 +636,11 @@ function fieldState(key: string, state: string) {
           /></el-form-item>
           <el-form-item :label="t('workflow.emptyPolicy')"
             ><el-select
-              :disabled="routed || !!modelValue.minApprovals"
+              :disabled="
+                routed ||
+                !!modelValue.minApprovals ||
+                !!modelValue.hooks?.length
+              "
               :model-value="modelValue.empty ?? 'stop'"
               @update:model-value="set({ empty: $event })"
               ><el-option
@@ -813,5 +881,17 @@ function fieldState(key: string, state: string) {
   font-size: 12px;
   line-height: 1.6;
   color: var(--el-text-color-secondary);
+}
+
+.hook-field :deep(.el-tag__content),
+.hook-field :deep(.el-select__tags-text) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.hook-field :deep(.el-tag) {
+  height: auto;
+  padding-block: 3px;
+  line-height: 1.5;
 }
 </style>

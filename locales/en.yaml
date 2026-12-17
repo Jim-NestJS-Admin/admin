@@ -804,6 +804,23 @@ pageConfig:
   changedBy: Changed by
   date: Changed at
   confirmChange: Apply this change? The current version will remain in history.
+duration:
+  mode: Calculation
+  adjustable: Allow adjustments
+  calendar: Calendar days (inclusive)
+  weekdays: Monday to Friday (inclusive, excluding weekends)
+  hours: Hours (no breaks deducted)
+  day: days
+  hour: hours
+  start: Start
+  end: End
+  auto: Calculated
+  total: For approval
+  invalid: End time must be later than start time
+  adjust: Adjust duration
+  reset: Reset duration
+  reason: Enter a reason for adjusting (required)
+  reasonLabel: Reason
 forms:
   archiveLibrary: "Form archive"
   retire: "Archive form"
@@ -911,6 +928,7 @@ forms:
     radio: Radio
     checkbox: Checkboxes
     attachments: Attachments
+    duration: Duration
     detailTable: Line items
     datePicker: Date
   inputTypes:
@@ -1418,7 +1436,7 @@ workflow:
   routingHelp: "Choose a required text field. It becomes a single selection on the request. Reassignment is disabled."
   routingOrgs: "Allowed departments"
   separateForm: "Separate form"
-  separateBlocked: "Requires one reviewer and one step"
+  separateBlocked: "One reviewer and one step, without node-required fields or a task form"
   bothReturnReason: "Comment (required for either return action)"
   recallDeadline: "You can recall this approval before {time} if the next reviewer has not acted."
   recallReason: "Reason for recall (required)"
@@ -1491,6 +1509,13 @@ workflow:
   overdue: "Overdue"
   dueAt: "Due"
   allowTransfer: "Allow manual transfer"
+  needApprovalComment: Comment required to approve
+  nodeHooks: Node hooks
+  hooksHint: Select registered handlers
+  hooksRetry: Failed to load. Retry
+  hookManual: Manual decisions only. Automatic approval and skipping are disabled.
+  beforeApprove: Before approval
+  afterDecision: After decision
   requireRejectComment: "Require a comment on rejection"
   commentOnReject: "Comment (required for rejection)"
   rejectReason: "Enter a reason for returning this request"

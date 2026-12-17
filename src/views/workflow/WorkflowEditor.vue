@@ -100,16 +100,26 @@ const dates = computed(() => {
     f =>
       f.visible &&
       f.required &&
-      f.type === "date" &&
+      (f.type === "date" || !!f.duration) &&
       !f.generated &&
       !linked.has(f.field)
   );
 });
 const endDates = computed(() =>
-  dates.value.filter(f => f.field !== designer.value.attendanceDateField)
+  dates.value.some(
+    f => f.field === designer.value.attendanceDateField && f.duration
+  )
+    ? []
+    : dates.value.filter(
+        f => !f.duration && f.field !== designer.value.attendanceDateField
+      )
 );
 function selectAttendanceStart(value: string | undefined) {
-  if (!value || value === designer.value.attendanceEndDateField)
+  if (
+    !value ||
+    dates.value.some(f => f.field === value && f.duration) ||
+    value === designer.value.attendanceEndDateField
+  )
     delete designer.value.attendanceEndDateField;
   designer.value.attendanceDateField = value || undefined;
 }

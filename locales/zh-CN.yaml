@@ -804,6 +804,23 @@ pageConfig:
   changedBy: 修改人
   date: 修改时间
   confirmChange: 确定应用此配置变更吗？当前版本会保留在历史中。
+duration:
+  mode: 计算方式
+  adjustable: 允许调整时长
+  calendar: 自然日（含首尾）
+  weekdays: 周一至周五（含首尾，不含周末）
+  hours: 小时（按起止时间，不扣休息时间）
+  day: 天
+  hour: 小时
+  start: 开始
+  end: 结束
+  auto: 自动计算
+  total: 审批时长
+  invalid: 结束时间须晚于开始时间
+  adjust: 调整时长
+  reset: 恢复计算值
+  reason: 请填写调整原因（必填）
+  reasonLabel: 调整原因
 forms:
   archiveLibrary: "表单归档库"
   retire: "归档表单"
@@ -911,6 +928,7 @@ forms:
     radio: 单选
     checkbox: 多选
     attachments: 附件上传
+    duration: 区间时长
     detailTable: 明细表格
     datePicker: 日期
   inputTypes:
@@ -1418,7 +1436,7 @@ workflow:
   routingHelp: "选择一个必填的单行文本字段。发起时将显示为单选框，审批中不可改派。"
   routingOrgs: "可选部门"
   separateForm: "独立填表"
-  separateBlocked: "独立填表需单人单步"
+  separateBlocked: "独立填表需单人单步，不可含主单节点必填或其他办理表"
   bothReturnReason: "意见（驳回或跨并行退回时必填）"
   recallDeadline: "下游尚未办理，可在 {time} 前收回。"
   recallReason: "收回原因（必填）"
@@ -1491,6 +1509,13 @@ workflow:
   overdue: "已超时"
   dueAt: "截止"
   allowTransfer: "允许手动转交"
+  needApprovalComment: 同意时请填写意见
+  nodeHooks: 节点钩子
+  hooksHint: 选择已注册的处理器
+  hooksRetry: 加载失败，重新获取钩子
+  hookManual: 仅人工办理时触发，不能自动通过或跳过。
+  beforeApprove: 同意前
+  afterDecision: 办理后
   requireRejectComment: "驳回时必须填写意见"
   commentOnReject: "意见（驳回时必填）"
   rejectReason: "请填写驳回原因"

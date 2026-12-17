@@ -4360,6 +4360,17 @@ export function createApiClient(
         config
       );
     },
+    workflowDefinitionHooks(
+      input: OperationInput<"workflowDefinitionHooks"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowDefinitionHooks">>(
+        "post",
+        interpolate("/admin/workflow/definition/hooks", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowDefinitionInfo(
       input: OperationInput<"workflowDefinitionInfo"> & {
         body: OperationBody<"workflowDefinitionInfo">;
