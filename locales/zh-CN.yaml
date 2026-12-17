@@ -2145,6 +2145,12 @@ oauth:
   copied: 已复制
   copyManually: 自动复制失败，请手动选择并复制。
 mcp:
+  operationState:
+    pending: 待确认
+    succeeded: 已执行
+    rejected: 已拒绝
+    invalid: 已失效
+    expired: 已过期
   revision: "流程第 {n} 版"
   record: "单据 #{id} · 版本 {version}"
   submissionTotal: 单据合计

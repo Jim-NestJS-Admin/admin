@@ -2145,6 +2145,12 @@ oauth:
   copied: Copied
   copyManually: Automatic copying failed. Select and copy the value manually.
 mcp:
+  operationState:
+    pending: Pending
+    succeeded: Executed
+    rejected: Rejected
+    invalid: Invalid
+    expired: Expired
   revision: "Workflow revision {n}"
   record: "Record #{id} · Version {version}"
   submissionTotal: Total
