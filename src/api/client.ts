@@ -4798,6 +4798,21 @@ export function createApiClient(
         config
       );
     },
+    workflowInstanceSubmissionHistory(
+      input: OperationInput<"workflowInstanceSubmissionHistory"> & {
+        body: OperationBody<"workflowInstanceSubmissionHistory">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"workflowInstanceSubmissionHistory">
+      >(
+        "post",
+        interpolate("/admin/workflow/instance/submission-history", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowInstanceUrge(
       input: OperationInput<"workflowInstanceUrge"> & {
         body: OperationBody<"workflowInstanceUrge">;

@@ -38,7 +38,9 @@ export function childWritable(child, row, field, cell = defaultCell) {
   );
 }
 export function childValue(row, field, cell = defaultCell) {
-  if (Object.hasOwn(row.values, field)) return row.values[field];
+  // Vue 需要通过 in 跟踪尚未写入的草稿字段，首次输入也要触发计算。
+  if (field in row.values && Object.hasOwn(row.values, field))
+    return row.values[field];
   if (!row.original) return undefined;
   const state = cell(row.original, field);
   return state.state === "hidden" ? undefined : state.display;

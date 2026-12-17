@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { useDocumentLabels } from "./document-labels";
 import { useI18n } from "vue-i18n";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { generatedCrud } from "@/platform/generated-crud";
@@ -10,6 +11,7 @@ import { useRequestScope } from "./model";
 import { useWorkflowPublish } from "./useWorkflowPublish";
 defineOptions({ name: "WorkflowDefinitionPage" });
 const { t } = useI18n();
+const documentLabel = useDocumentLabels();
 const generated = generatedCrud("workflowDefinition");
 const port: CrudPort = {
   describe: generated.port.describe,
@@ -56,13 +58,17 @@ async function publish(row: CrudRecord) {
           type="success"
           effect="plain"
           >{{
-            t(
-              row.businessType === "purchasing/supplier"
-                ? "supplierReview.source"
-                : row.businessType === "order/test"
-                  ? "businessRef.order_test"
-                  : "workflow.cmsContent"
+            !["order/test", "purchasing/supplier", "cms/content"].includes(
+              String(row.businessType)
             )
+              ? documentLabel(String(row.businessType))
+              : t(
+                  row.businessType === "purchasing/supplier"
+                    ? "supplierReview.source"
+                    : row.businessType === "order/test"
+                      ? "businessRef.order_test"
+                      : "workflow.cmsContent"
+                )
           }}</el-tag
         ><span v-else>{{
           value ? t("workflow.formTarget") + " #" + value : "—"

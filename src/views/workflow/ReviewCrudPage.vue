@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import Send from "~icons/ri/send-plane-line";
 import Progress from "~icons/ri/node-tree";
+import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -14,48 +15,78 @@ import { generatedCrud } from "@/platform/generated-crud";
 import { useRequestScope } from "./model";
 import WorkflowDocument from "./WorkflowDocument.vue";
 import OrderSnapshot from "../order/test/OrderSnapshot.vue";
-const props = defineProps<{ source: "order/test" | "purchasing/supplier" }>();
+const props = defineProps<{
+  source: string;
+  adapter?: { prefix: string; fields: string[] };
+}>();
 const supplier = props.source === "purchasing/supplier";
-const prefix = supplier ? "supplierReview" : "orderReview";
-const { port, permissions } = supplier
-  ? generatedCrud("purchasingSupplier", "purchasing:supplier")
-  : generatedCrud("orderTest", "order:test");
-const reviewPlan = supplier
-  ? api.purchasingSupplierReviewPlan
-  : api.orderTestReviewPlan;
-const infoForReview = supplier ? api.purchasingSupplierInfo : api.orderTestInfo;
-const submitReview = supplier
-  ? api.purchasingSupplierSubmit
-  : api.orderTestSubmit;
-const fields = supplier
-  ? ["name", "enabled"]
-  : ["orderNo", "unitPrice", "qty", "state"];
+const prefix = props.adapter
+  ? "businessDoc"
+  : supplier
+    ? "supplierReview"
+    : "orderReview";
+const { port, permissions } = props.adapter
+  ? generatedCrud(props.adapter.prefix, props.source.replace("/", ":"))
+  : supplier
+    ? generatedCrud("purchasingSupplier", "purchasing:supplier")
+    : generatedCrud("orderTest", "order:test");
+const reviewPlan = props.adapter
+  ? (api[
+      (props.adapter.prefix + "ReviewPlan") as keyof typeof api
+    ] as typeof api.orderTestReviewPlan)
+  : supplier
+    ? api.purchasingSupplierReviewPlan
+    : api.orderTestReviewPlan;
+const infoForReview = props.adapter
+  ? (api[
+      (props.adapter.prefix + "Info") as keyof typeof api
+    ] as typeof api.orderTestInfo)
+  : supplier
+    ? api.purchasingSupplierInfo
+    : api.orderTestInfo;
+const submitReview = props.adapter
+  ? (api[
+      (props.adapter.prefix + "Submit") as keyof typeof api
+    ] as typeof api.orderTestSubmit)
+  : supplier
+    ? api.purchasingSupplierSubmit
+    : api.orderTestSubmit;
+const fields = props.adapter
+  ? [...props.adapter.fields, "enabled"]
+  : supplier
+    ? ["name", "enabled"]
+    : ["orderNo", "unitPrice", "qty", "state"];
 const { t, te, locale } = useI18n();
-if (supplier) {
-  const describe = port.describe;
-  port.describe = async signal => {
-    const schema = await describe(signal);
-    if (locale.value !== "en") return schema;
-    const localized = <T extends { field: string; label: string }>(item: T) => {
-      const key = "supplierReview." + item.field;
-      return te(key) ? { ...item, label: t(key) } : item;
-    };
-    return {
-      ...schema,
-      label: t("supplierReview.list"),
-      columns: schema.columns.map(localized),
-      form: schema.form.map(localized),
-      query: schema.query.map(localized)
-    };
+const labels = supplier
+  ? "supplierReview"
+  : "documents." + props.source.replaceAll("/", ".");
+const describe = port.describe;
+port.describe = async signal => {
+  const schema = await describe(signal);
+  if (locale.value !== "en") return schema;
+  const titleKey = labels + (supplier ? ".list" : ".title");
+  const localized = <T extends { field: string; label: string }>(item: T) => {
+    return documentFieldLabel(labels, item, te, t);
   };
-}
+  return {
+    ...schema,
+    label: te(titleKey) ? t(titleKey) : schema.label,
+    columns: schema.columns.map(localized),
+    form: schema.form.map(localized),
+    query: schema.query.map(localized)
+  };
+};
 const user = useUserStoreHook();
 const page = ref<InstanceType<typeof CrudPage>>();
 const { busy, error, run, reset } = useRequestScope();
 const canSubmit = computed(() =>
   [
-    permission(supplier ? "purchasingSupplierInfo" : "orderTestInfo"),
-    permission(supplier ? "purchasingSupplierSubmit" : "orderTestSubmit"),
+    props.adapter
+      ? props.source.replace("/", ":") + ":info"
+      : permission(supplier ? "purchasingSupplierInfo" : "orderTestInfo"),
+    props.adapter
+      ? props.source.replace("/", ":") + ":submit"
+      : permission(supplier ? "purchasingSupplierSubmit" : "orderTestSubmit"),
     permission("workflowInstanceStart")
   ].every(p => user.permissions.includes(p))
 );
@@ -170,7 +201,7 @@ function status(value: unknown) {
         <el-button
           v-if="
             canSubmit &&
-            (supplier ? row.enabled : row.state === '1') &&
+            (supplier || adapter ? row.enabled : row.state === '1') &&
             canMutate(row)
           "
           link
@@ -217,7 +248,12 @@ function status(value: unknown) {
             <Progress />{{ review.name }}
             <el-tag size="small" type="info">v{{ review.revision }}</el-tag>
           </div>
-          <OrderSnapshot :supplier="supplier" :record="review.record" />
+          <OrderSnapshot
+            :source="source"
+            :fields="adapter?.fields"
+            :supplier="supplier"
+            :record="review.record"
+          />
           <el-alert
             type="info"
             :closable="false"

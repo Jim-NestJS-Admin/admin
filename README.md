@@ -2,7 +2,7 @@
 
 基于 **Vue 3 + Element Plus** 的后台管理前端，配套 [jim-nestjs-admin-server](https://github.com/Jim-NestJS-Admin/server)（NestJS）使用。界面底座来自 [Pure Admin](https://github.com/pure-admin/pure-admin-thin)（国际化精简版），在此之上实现了通用 CRUD 页面、字段权限、在线页面配置和代码生成器。
 
-<!-- TODO: 放一张真实系统页面截图（如用户管理），例如 ![用户管理](docs/images/user.png) -->
+[首次运行](https://jim-nestjs-admin.github.io/doc/start.html) · [功能地图](https://jim-nestjs-admin.github.io/doc/modules.html) · [开发 Skills](https://github.com/Jim-NestJS-Admin/skills)
 
 ## 功能特性
 
@@ -14,6 +14,9 @@
 - **代码生成器**：分步配置字段，选单表 / 树表 / 主子表模板，一次生成前后端代码（仅开发环境）
 - **系统管理**：用户、角色、组织、菜单、字典、参数、操作日志、登录日志
 - **会话安全**：访问令牌只放内存不落盘；多标签页刷新令牌单飞协调；图形验证码登录
+- **业务单据与审批** 在列表送审，从消息中心办理，在同一抽屉核对业务快照、流程进度和历次送审。
+- **站点与会员** 管理多站点、多语言内容和独立会员的登录设备。
+- **文件与任务** 支持私有文件预览、存储设置、定时任务和执行记录。
 - **中英双语**，页面响应式适配手机
 
 ## 技术栈
@@ -22,7 +25,7 @@ Vue 3.5 · Element Plus 2 · Vite 7 · TypeScript · Pinia · Vue Router · vue-
 
 ## 快速开始
 
-环境要求：Node.js 22、pnpm 10。请先按[后端说明](https://github.com/Jim-NestJS-Admin/server#快速开始)启动后端。
+环境要求：Node.js 22.13+、pnpm 10。请先按[后端说明](https://github.com/Jim-NestJS-Admin/server#快速开始)启动后端。
 
 ```bash
 git clone https://github.com/Jim-NestJS-Admin/admin.git
@@ -54,6 +57,16 @@ pnpm dev
 | `pnpm gen:api:check` | 检查生成的接口代码是否与快照一致 |
 
 `src/api/` 下的文件由 `pnpm gen:api` 生成，请勿手改。
+
+## 业务单据审批
+
+配套后端导出 OpenAPI 后，在 admin 目录执行 `pnpm gen:api` 和 `pnpm gen:crud-schema`。新模块使用 [ReviewCrudPage](src/views/workflow/ReviewCrudPage.vue) 接入列表，在 [navigation.ts](src/platform/navigation.ts) 登记页面组件。
+
+1. 以 `asset/access` 为例，在 `locales/zh-CN.yaml` 和 `locales/en.yaml` 中配置 `documents.asset.access.title` 和业务字段。默认菜单与页面共用标题，管理员改名后保留自定义名称。审计列复用 `businessDoc.fields`。
+2. 打开「审批进度 → 历次送审」，对照驳回时和修正后的快照。展开记录会重新检查权限。申请人及所属组织取自 `_display`，缺少显示值时不要拼接用户或组织编号。
+3. 切换英文并缩窄至 390px，核对菜单、创建时间、审批状态、换行及完整记录。验证其他组织不能读取受限记录。
+
+[操作与接入示例](https://jim-nestjs-admin.github.io/doc/starter.html)
 
 ## 参与贡献
 

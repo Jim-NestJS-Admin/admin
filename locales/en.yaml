@@ -176,6 +176,70 @@ panel:
   pureHiddenFooter: Hidden Footer
   pureMultiTagsCache: MultiTags Cache
 menus:
+  routes:
+    platform: "Platform"
+    platform__tenant: "Tenants"
+    platform__package: "Plans"
+    system__menu: "Menus"
+    tasks: "Task center"
+    task__plan: "Scheduled tasks"
+    task__run: "Run history"
+    task__queue: "Queues"
+    files: "File center"
+    file__asset: "Files"
+    file__storage: "Storage settings"
+    automation: "MCP"
+    automation__config: "MCP settings"
+    automation__operations: "Pending confirmations"
+    automation__event: "MCP audit"
+    authorization: "Apps and access"
+    authorization__client: "OAuth apps"
+    authorization__grant: "My authorizations"
+    authorization__event: "Authorization audit"
+    ai: "AI"
+    ai__task: "AI drafts and usage"
+    ai__template: "Prompt templates"
+    ai__reconciliation: "Billing reconciliation"
+    ai__config: "AI settings"
+    connections: "Messages and integrations"
+    notify__message: "My messages"
+    integration__app: "WeCom"
+    forms: "Forms and workflows"
+    form__definition: "Forms"
+    form__submission: "Form submissions"
+    workflow__definition: "Workflows"
+    workflow__instance: "Approval center"
+    platform__realtime: "Real-time messaging"
+    platform__monitor: "Runtime monitoring"
+    system: "Organization and access"
+    system__user: "Users"
+    system__org: "Organizations"
+    system__role: "Roles"
+    system__user-role: "Role assignments"
+    system__user-supervisor: "Supervisors"
+    system__field: "Field permissions"
+    settings: "System settings"
+    system__dict-type: "Dictionaries"
+    system__dict-item: "Dictionary entries"
+    system__parameter: "System parameters"
+    system__code-rule: "Numbering rules"
+    system__page-config: "Module settings"
+    audit: "Audit logs"
+    system__operation-log: "Activity logs"
+    system__login-log: "Sign-in logs"
+    business: "Business modules"
+    member: "Membership"
+    member__account: "Members"
+    member__client: "Sign-in settings"
+    cms: "Content management"
+    cms__locale: "Languages"
+    cms__site: "Sites"
+    cms__channel: "Channels"
+    cms__content: "Content workspace"
+    dev: "Developer tools"
+    dev__codegen: "Code generator"
+    order__test: "Sample orders"
+    purchasing__supplier: "Suppliers"
   pureHome: Home
   pureLogin: Login
   pureAbnormal: Abnormal Page
@@ -2240,3 +2304,41 @@ runtimeMonitor:
   healthy: "Healthy"
   unavailable: "Check failed"
   sample: "Sampled {time} · Checked in {duration} ms"
+
+businessDoc:
+  history: Submissions
+  current: Current
+  more: Load earlier submissions
+  unavailable: Submission unavailable
+  empty: No visible submissions
+  fields:
+    id: ID
+    createdAt: Created at
+    createdBy: Created by
+    updatedAt: Updated at
+    updatedBy: Updated by
+    orgId: Organization
+    version: Version
+    enabled: Enabled
+    approvalStatus: Approval status
+    approvalId: Latest review
+  total: Total
+  details: Document details
+  submitted: Submitted
+  applicant: Applicant
+  org: Organization
+  records: Recent activity
+  view: All activity
+  submit: Submit
+  progress: Track review
+  title: Submit for approval
+  confirm: Confirm
+  stale: Reopen the updated document
+  denied: Document unavailable
+  returned: Edit and resubmit the document
+  missing: Publish a matching workflow first
+  lock: Pending and approved documents are locked
+  draft: Draft
+  sent: Submitted
+  start: Submitted
+  hint: Submit from the document list

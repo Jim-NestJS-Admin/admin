@@ -176,6 +176,70 @@ panel:
   pureHiddenFooter: 隐藏页脚
   pureMultiTagsCache: 页签持久化
 menus:
+  routes:
+    platform: "平台管理"
+    platform__tenant: "租户管理"
+    platform__package: "套餐管理"
+    system__menu: "菜单管理"
+    tasks: "任务中心"
+    task__plan: "定时任务"
+    task__run: "执行记录"
+    task__queue: "队列监控"
+    files: "文件中心"
+    file__asset: "文件管理"
+    file__storage: "存储设置"
+    automation: "MCP"
+    automation__config: "MCP设置"
+    automation__operations: "待确认操作"
+    automation__event: "MCP调用审计"
+    authorization: "应用与授权"
+    authorization__client: "OAuth应用"
+    authorization__grant: "我的授权"
+    authorization__event: "授权审计"
+    ai: "AI能力"
+    ai__task: "AI草稿与用量"
+    ai__template: "提示词模板"
+    ai__reconciliation: "异常账单核对"
+    ai__config: "AI配置"
+    connections: "消息与接入"
+    notify__message: "我的消息"
+    integration__app: "企业微信"
+    forms: "表单与流程"
+    form__definition: "表单定义"
+    form__submission: "提交记录"
+    workflow__definition: "流程管理"
+    workflow__instance: "审批工作台"
+    platform__realtime: "实时通信"
+    platform__monitor: "运行监控"
+    system: "组织与权限"
+    system__user: "用户管理"
+    system__org: "组织管理"
+    system__role: "角色管理"
+    system__user-role: "角色分配"
+    system__user-supervisor: "上级关系"
+    system__field: "字段权限"
+    settings: "系统配置"
+    system__dict-type: "字典管理"
+    system__dict-item: "字典项"
+    system__parameter: "系统参数"
+    system__code-rule: "编码规则"
+    system__page-config: "模块配置"
+    audit: "日志审计"
+    system__operation-log: "操作日志"
+    system__login-log: "登录日志"
+    business: "业务模块"
+    member: "会员管理"
+    member__account: "会员列表"
+    member__client: "登录设置"
+    cms: "内容管理"
+    cms__locale: "语言管理"
+    cms__site: "站点管理"
+    cms__channel: "栏目管理"
+    cms__content: "内容工作台"
+    dev: "开发工具"
+    dev__codegen: "代码生成"
+    order__test: "订单测试"
+    purchasing__supplier: "供应商"
   pureHome: 首页
   pureLogin: 登录
   pureAbnormal: 异常页面
@@ -2240,3 +2304,41 @@ runtimeMonitor:
   healthy: "正常"
   unavailable: "检查失败"
   sample: "采样时间 {time} · 检查耗时 {duration} 毫秒"
+
+businessDoc:
+  history: 历次送审
+  current: 当前实例
+  more: 加载更早记录
+  unavailable: 本次送审内容不可用
+  empty: 暂无可见的送审记录
+  fields:
+    id: 编号
+    createdAt: 创建时间
+    createdBy: 创建人
+    updatedAt: 修改时间
+    updatedBy: 修改人
+    orgId: 所属组织
+    version: 版本号
+    enabled: 启用
+    approvalStatus: 审批状态
+    approvalId: 最近审批
+  total: 合计
+  details: 单据明细
+  submitted: 送审时间
+  applicant: 申请人
+  org: 所属组织
+  records: 最近审批记录
+  view: 完整记录
+  submit: 提交审批
+  progress: 审批进度
+  title: 单据送审
+  confirm: 确认送审
+  stale: 单据已变更，请重新打开
+  denied: 无权查看完整单据
+  returned: 请修改原单后重新提交
+  missing: 请先发布对应审批流程
+  lock: 审批中和已通过的单据不可修改
+  draft: 草稿
+  sent: 已送审
+  start: 提交申请
+  hint: 在对应业务列表发起审批
