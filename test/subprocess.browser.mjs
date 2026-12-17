@@ -34,6 +34,38 @@ await runInBrowser(async (p, go) => {
       .getByRole("option", { name: "Compliance · v2", exact: true })
       .click();
     await child.getByText("Compliance · v2", { exact: true }).waitFor();
+    const dateSelector = name => ({
+      input: panel
+        .locator(".el-select")
+        .filter({ has: p.getByRole("combobox", { name }) }),
+      list: p.getByRole("listbox", { name })
+    });
+    const start = dateSelector(/开始日期|Start date/);
+    const end = dateSelector(/请假结束日期|Leave end date/);
+    const pick = async ({ input, list }, name, choices) => {
+      await input.click();
+      const option = list.getByRole("option", { name, exact: true });
+      await option.waitFor();
+      assert.deepEqual(await list.getByRole("option").allInnerTexts(), choices);
+      await option.click();
+      await list.waitFor({ state: "hidden" });
+    };
+    await start.input.waitFor();
+    assert.equal(await end.input.count(), 0);
+    const both = ["Leave start", "Leave end"];
+    await pick(start, "Leave start", both);
+    await pick(end, "Leave end", ["Leave end"]);
+    await pick(start, "Leave end", both);
+    await end.input
+      .getByText(lang === "en" ? "Single day if empty" : "留空按单日登记", {
+        exact: true
+      })
+      .waitFor();
+    await pick(end, "Leave start", ["Leave start"]);
+    await pick(start, "Leave start", both);
+    await pick(end, "Leave end", ["Leave end"]);
+    assert.doesNotMatch(await panel.innerText(), /workflow\.\w+/);
+    assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await panel.locator(".el-drawer__close-btn").click();
     await panel.waitFor({ state: "hidden" });
     await actions
@@ -49,6 +81,8 @@ await runInBrowser(async (p, go) => {
     assert.equal(body.definitionId, "42");
     assert.equal(body.baseRevision, 2);
     assert.equal(body.data.designer.subprocessId, "12");
+    assert.equal(body.data.designer.attendanceDateField, "fromDay");
+    assert.equal(body.data.designer.attendanceEndDateField, "toDay");
     assert.deepEqual(
       body.data.designer.nodes.map(x => x.id),
       ["review"]
@@ -60,10 +94,12 @@ await runInBrowser(async (p, go) => {
       .getByText("Compliance · v2", { exact: true })
       .waitFor({ state: "hidden" });
     assert.doesNotMatch(await child.innerText(), /Compliance/);
+    await start.input.waitFor({ state: "hidden" });
+    assert.equal(await end.input.count(), 0);
     console.log(
       "PASS",
       lang,
-      "回显分页外旧版本、禁用不兼容版本、修订仅提交主流程节点、换表单清除子流程"
+      "回显分页外旧版本、禁用不兼容版本、修订仅提交主流程节点、请假区间字段筛选和保存、换表单清除子流程与日期"
     );
   }
 });

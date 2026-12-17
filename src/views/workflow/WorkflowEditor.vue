@@ -92,15 +92,32 @@ const fields = computed<Field[]>(() =>
       }))
     : (boundForm.value?.fields ?? [])
 );
-const dates = computed(() =>
-  fields.value.filter(
-    f => f.visible && f.required && f.type === "date" && !f.generated
-  )
+const dates = computed(() => {
+  const linked = new Set(
+    boundForm.value?.designer?.linkages?.map(rule => rule.target)
+  );
+  return fields.value.filter(
+    f =>
+      f.visible &&
+      f.required &&
+      f.type === "date" &&
+      !f.generated &&
+      !linked.has(f.field)
+  );
+});
+const endDates = computed(() =>
+  dates.value.filter(f => f.field !== designer.value.attendanceDateField)
 );
+function selectAttendanceStart(value: string | undefined) {
+  if (!value || value === designer.value.attendanceEndDateField)
+    delete designer.value.attendanceEndDateField;
+  designer.value.attendanceDateField = value || undefined;
+}
 function selectForm(value: unknown) {
   if (form.value.formDefinitionId !== String(value)) {
     delete designer.value.subprocessId;
     delete designer.value.attendanceDateField;
+    delete designer.value.attendanceEndDateField;
   }
   form.value.formDefinitionId = String(value);
 }
@@ -125,6 +142,7 @@ async function switchTarget(value: unknown) {
     }
     clearFormSettings(nodes);
     delete designer.value.attendanceDateField;
+    delete designer.value.attendanceEndDateField;
   }
   if (value === true) {
     delete designer.value.subprocessId;
@@ -561,13 +579,12 @@ onBeforeRouteUpdate(confirmLeave);
             :label="t('workflow.attendanceField')"
           >
             <el-select
+              :aria-label="t('workflow.attendanceField')"
               :model-value="designer.attendanceDateField"
               clearable
               :placeholder="t('workflow.noAttendance')"
               :disabled="readonly || busy"
-              @update:model-value="
-                designer.attendanceDateField = $event || undefined
-              "
+              @update:model-value="selectAttendanceStart"
             >
               <el-option
                 v-for="f in dates"
@@ -576,6 +593,33 @@ onBeforeRouteUpdate(confirmLeave);
                 :value="f.field"
               />
             </el-select>
+          </el-form-item>
+          <el-form-item
+            v-if="
+              !business &&
+              designer.attendanceDateField &&
+              (endDates.length || designer.attendanceEndDateField)
+            "
+            :label="t('workflow.attendanceEndField')"
+          >
+            <el-select
+              :aria-label="t('workflow.attendanceEndField')"
+              :model-value="designer.attendanceEndDateField"
+              clearable
+              :placeholder="t('workflow.attendanceSingleDay')"
+              :disabled="readonly || busy"
+              @update:model-value="
+                designer.attendanceEndDateField = $event || undefined
+              "
+            >
+              <el-option
+                v-for="f in endDates"
+                :key="f.field"
+                :label="f.title"
+                :value="f.field"
+              />
+            </el-select>
+            <p class="hint">{{ t("workflow.attendancePeriodHint") }}</p>
           </el-form-item>
           <el-form-item v-if="!business" :label="t('workflow.resumeRejected')">
             <el-switch

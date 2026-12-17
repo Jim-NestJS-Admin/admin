@@ -13376,6 +13376,8 @@ export type components = {
     WorkflowDesignerDto: {
       /** @description 请假考勤对应的主单日期字段 */
       attendanceDateField?: string;
+      /** @description 请假结束日期字段，包含当日，省略时按单日登记 */
+      attendanceEndDateField?: string;
       /** @description 安全流程节点树，结构见docs/contracts/workflow.md；不接收BPMN或脚本 */
       nodes: components["schemas"]["WorkflowNode"][];
       resumeRejected?: boolean;

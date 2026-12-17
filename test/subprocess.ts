@@ -54,7 +54,42 @@ const list = [
   { ...workflow("24", "Private", 1), designer: undefined }
 ];
 const forms = [
-  { id: "7", name: "Purchase", revision: 1, fields: [] },
+  {
+    id: "7",
+    name: "Purchase",
+    designer: { linkages: [{ target: "linkedDay" }] },
+    revision: 1,
+    fields: [
+      {
+        field: "fromDay",
+        title: "Leave start",
+        type: "date",
+        required: true,
+        visible: true
+      },
+      {
+        field: "toDay",
+        title: "Leave end",
+        type: "date",
+        required: true,
+        visible: true
+      },
+      {
+        field: "linkedDay",
+        title: "Linked date",
+        type: "date",
+        required: true,
+        visible: true
+      },
+      {
+        field: "optionalDay",
+        title: "Optional date",
+        type: "date",
+        required: false,
+        visible: true
+      }
+    ]
+  },
   { id: "8", name: "Expense", revision: 1, fields: [] }
 ];
 const writes = ref<unknown[]>([]);
