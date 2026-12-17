@@ -18,6 +18,20 @@ const rows = ref<components["schemas"]["McpReceipt"][]>([]),
 const list = ref<InstanceType<typeof CrudPage>>(),
   generated = generatedCrud("mcpOperationList"),
   personal = computed(() => route.path === "/automation/confirm");
+const submission = computed(() => {
+  const current = detail.value;
+  if (current?.action !== "submit") return;
+  const plan: unknown = current.parameters?.submission;
+  if (!plan || typeof plan !== "object") return;
+  return plan as {
+    name: string;
+    revision: number;
+    id: string;
+    version: number;
+    fields: Record<string, unknown>;
+    total?: string;
+  };
+});
 async function load() {
   await run(async signal => {
     const result = await api.mcpOperations({}, { signal });
@@ -163,14 +177,45 @@ onMounted(async () => {
             detail.expiresAt
           }}</el-descriptions-item></el-descriptions
         >
-        <p>{{ t("mcp.parameters") }}</p>
-        <pre class="mcp-preview">{{
-          JSON.stringify(detail.parameters, null, 2)
-        }}</pre>
-        <p>{{ t("mcp.targets") }}</p>
-        <pre class="mcp-preview">{{
-          JSON.stringify(detail.targets, null, 2)
-        }}</pre>
+        <section v-if="submission" class="submission">
+          <h3>
+            {{ submission.name }} ·
+            {{ t("mcp.revision", { n: submission.revision }) }}
+          </h3>
+          <p>
+            {{
+              t("mcp.record", {
+                id: submission.id,
+                version: submission.version
+              })
+            }}
+          </p>
+          <dl>
+            <div v-for="(value, key) in submission.fields" :key="key">
+              <dt>{{ key }}</dt>
+              <dd>{{ value ?? "—" }}</dd>
+            </div>
+          </dl>
+          <strong v-if="submission.total"
+            >{{ t("mcp.submissionTotal") }} {{ submission.total }}</strong
+          >
+          <el-alert
+            :closable="false"
+            show-icon
+            type="warning"
+            :title="t('mcp.submitNotice')"
+          />
+        </section>
+        <template v-else>
+          <p>{{ t("mcp.parameters") }}</p>
+          <pre class="mcp-preview">{{
+            JSON.stringify(detail.parameters, null, 2)
+          }}</pre>
+          <p>{{ t("mcp.targets") }}</p>
+          <pre class="mcp-preview">{{
+            JSON.stringify(detail.targets, null, 2)
+          }}</pre>
+        </template>
       </template>
       <template #footer
         ><el-button
@@ -188,6 +233,30 @@ onMounted(async () => {
   </div>
 </template>
 <style scoped>
+.submission dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 16px;
+  padding: 16px;
+  margin: 12px 0;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+
+.submission dt,
+.submission p {
+  color: var(--el-text-color-secondary);
+}
+
+.submission dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.submission .el-alert {
+  margin-top: 16px;
+}
+
 .mcp-preview {
   max-height: 260px;
   padding: 12px;

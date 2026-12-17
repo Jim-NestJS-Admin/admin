@@ -91,3 +91,9 @@ pnpm dev
 ## 许可证
 
 [MIT](LICENSE)。本项目基于 Pure Admin（MIT，© pure-admin）修改，保留其原始版权声明。
+
+## 用 MCP 接入生成模块
+
+按 [MCP 开发入门](https://jim-nestjs-admin.github.io/doc/connect.html) 连接本地开发工具。server、admin 需同级，先从 server 预览 `pnpm jim install spec.json`。确认应用后检查 `src/platform/installed.ts` 的静态页面入口、中文标题和英文默认译名。不要直接编辑生成文件。同步契约、菜单和授权后重建并重启，分别用两种语言核对菜单和审批详情。
+
+业务 MCP 待确认操作会显示送审单据、冻结版本、流程版本和可见字段。确认只触发送审，审批结果在审批工作台查看。

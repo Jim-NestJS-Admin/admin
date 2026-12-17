@@ -2145,6 +2145,10 @@ oauth:
   copied: Copied
   copyManually: Automatic copying failed. Select and copy the value manually.
 mcp:
+  revision: "Workflow revision {n}"
+  record: "Record #{id} · Version {version}"
+  submissionTotal: Total
+  submitNotice: Confirm to submit for review. Preview again if the record or workflow changes.
   specific:
     notify_message_info: "Mark as read"
     form_definition_page: "List current versions"
