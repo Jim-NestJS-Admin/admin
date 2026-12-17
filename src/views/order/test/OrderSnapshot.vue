@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { reviewDisplay } from "@/components/Crud/document-values.mjs";
-import { useDocumentLabels } from "../../workflow/document-labels";
+import {
+  reviewDisplay,
+  reviewRows
+} from "@/components/Crud/document-values.mjs";
+import {
+  useDocumentLabels,
+  reviewLineDefinition
+} from "../../workflow/document-labels";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import BusinessDocument from "@/components/Crud/BusinessDocument.vue";
@@ -19,6 +25,25 @@ const generic = computed(
     !!props.source &&
     !["purchasing/supplier", "order/test"].includes(props.source)
 );
+const lines = computed(() => reviewLineDefinition(props.source));
+const columns = computed(() => {
+  const l = lines.value;
+  if (!l) return [];
+  return [
+    ...l.columns.map(c => ({
+      field: c.field,
+      label: label(props.source, "lines." + c.field),
+      kind: c.type === "money" ? ("money" as const) : undefined,
+      sum: c.field === l.quantity
+    })),
+    {
+      field: "lineAmount",
+      label: t("businessDoc.lineAmount"),
+      kind: "money" as const,
+      sum: true
+    }
+  ];
+});
 const details = computed(() => {
   const keys = props.supplier
     ? ["name"]
@@ -27,6 +52,7 @@ const details = computed(() => {
         Object.keys(props.record).filter(k => !k.startsWith("_")))
       : ["unitPrice", "qty"];
   return keys
+    .filter(k => !lines.value || k !== "reviewTotal")
     .map(field => ({
       field,
       label: props.supplier
@@ -70,5 +96,17 @@ const snapshot = computed(() => {
     :record="snapshot"
     :number-field="supplier || generic ? undefined : 'orderNo'"
     :fields="details"
+    :amount="
+      lines
+        ? {
+            field: 'reviewTotal',
+            label: t('businessDoc.fields.reviewTotal'),
+            kind: 'money'
+          }
+        : undefined
+    "
+    :lines="reviewRows(record, lines, !!instance)"
+    :line-title="lines ? label(source, 'lines.title') : undefined"
+    :columns="columns"
   />
 </template>

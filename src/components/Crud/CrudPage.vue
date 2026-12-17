@@ -87,6 +87,7 @@ import type {
 } from "./types";
 const props = withDefaults(
   defineProps<{
+    detailIncludesChildren?: boolean;
     port: CrudPort;
     pageKey: string;
     permissions?: {
@@ -1651,7 +1652,14 @@ defineExpose({
             </PlusForm>
           </div>
           <el-tabs
-            v-if="schema?.children?.length"
+            v-if="
+              schema?.children?.length &&
+              !(
+                editor.readOnly &&
+                slots['detail-content'] &&
+                detailIncludesChildren
+              )
+            "
             v-model="activeChild"
             class="crud-children-tabs"
           >
@@ -1682,6 +1690,15 @@ defineExpose({
                     childCell
                       ? childCell(child.resource, row, field)
                       : defaultCell(row, field)
+                "
+              />
+              <slot
+                v-if="!editor.readOnly"
+                name="child-summary"
+                :draft="
+                  editor.related.find(
+                    group => group.resource === child.resource
+                  )
                 "
               />
             </el-tab-pane>

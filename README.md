@@ -68,6 +68,12 @@ pnpm dev
 
 [操作与接入示例](https://jim-nestjs-admin.github.io/doc/starter.html)
 
+### 带明细的领用单
+
+后端使用 `supply.json` 生成的 `review.document.json` 声明明细资源和数量、单价字段。在两个语言包中维护 `documents.supply.request.lines` 下的 title、item、quantity、unitPrice。编辑时看预计合计，保存后以服务端的 reviewTotal 为准。详情、送审预览与历次送审共用 BusinessDocument。旧稿只读本次获准查看的快照，手机端逐行展示。
+
+验收时用 5 × 28.50 和 10 × 3.25 送审。驳回后把第一行数量改为 4，再提交。审批进度中的两次送审应分别显示 175.00、146.50。接口或菜单缺失时先在 server 中运行 `pnpm jim doctor`，再核对角色、套餐及已发布的流程。
+
 ## 参与贡献
 
 欢迎提交 Issue 和 Pull Request，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。发现安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
