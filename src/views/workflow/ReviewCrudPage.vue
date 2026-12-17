@@ -10,7 +10,10 @@ import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useUserStoreHook } from "@/store/modules/user";
 import CrudPage from "@/components/Crud/CrudPage.vue";
-import type { CrudRecord } from "@/components/Crud/types";
+import { childValue } from "@/components/Crud/children.mjs";
+import { exactSum, lineAmount } from "@/components/Crud/document-values.mjs";
+import { reviewLineDefinition, useDocumentLabels } from "./document-labels";
+import type { CrudRecord, CrudChildDraft } from "@/components/Crud/types";
 import { generatedCrud } from "@/platform/generated-crud";
 import { useRequestScope } from "./model";
 import WorkflowDocument from "./WorkflowDocument.vue";
@@ -60,6 +63,21 @@ const { t, te, locale } = useI18n();
 const labels = supplier
   ? "supplierReview"
   : "documents." + props.source.replaceAll("/", ".");
+const lines = reviewLineDefinition(props.source);
+// 生成的主子单据通过 loadChildren 读取完整明细，其他资源保持各自的分页策略。
+if (lines) port.relatedComplete = resource => resource === lines.resource;
+const label = useDocumentLabels();
+function estimate(draft?: CrudChildDraft) {
+  if (!lines || !draft?.loaded || !draft.complete) return "—";
+  const { quantity, unitPrice } = lines;
+  return exactSum(
+    draft.rows.map(row => ({
+      amount: lineAmount(childValue(row, quantity), childValue(row, unitPrice))
+    })),
+    { field: "amount", kind: "money" },
+    locale.value
+  );
+}
 const describe = port.describe;
 port.describe = async signal => {
   const schema = await describe(signal);
@@ -73,7 +91,19 @@ port.describe = async signal => {
     label: te(titleKey) ? t(titleKey) : schema.label,
     columns: schema.columns.map(localized),
     form: schema.form.map(localized),
-    query: schema.query.map(localized)
+    query: schema.query.map(localized),
+    children: schema.children?.map(child => {
+      if (child.resource !== lines?.resource) return child;
+      const localLine = <T extends { field: string; label: string }>(
+        item: T
+      ) => ({ ...item, label: label(props.source, "lines." + item.field) });
+      return {
+        ...child,
+        label: label(props.source, "lines.title"),
+        form: child.form.map(localLine),
+        columns: child.columns.map(localLine)
+      };
+    })
   };
 };
 const user = useUserStoreHook();
@@ -175,9 +205,23 @@ function status(value: unknown) {
       :port="port"
       :permissions="permissions"
       :page-key="source"
+      :detail-includes-children="!!lines"
       :row-actions-width="330"
       :can-mutate="canMutate"
     >
+      <template v-if="lines" #detail-content="{ record }">
+        <OrderSnapshot
+          :source="source"
+          :record="record"
+          :fields="adapter?.fields"
+        />
+      </template>
+      <template v-if="lines" #child-summary="{ draft }">
+        <div class="line-summary">
+          {{ t("businessDoc.estimate", { count: draft?.rows.length ?? 0 }) }}
+          <strong>{{ estimate(draft) }}</strong>
+        </div>
+      </template>
       <template #cell-approvalStatus="{ value }">
         <el-tag
           effect="light"
@@ -300,5 +344,19 @@ function status(value: unknown) {
 
 .record-details {
   margin-bottom: 16px;
+}
+
+.line-summary {
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+  text-align: end;
+}
+
+.line-summary strong {
+  margin-inline-start: 8px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
 }
 </style>

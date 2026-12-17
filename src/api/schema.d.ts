@@ -11033,6 +11033,7 @@ export type components = {
       deleteMode?: "soft" | "hard";
       exportEnabled?: boolean;
       reviewFields?: string[];
+      reviewLines?: components["schemas"]["SpecReviewLines"];
       scopeEnabled?: boolean;
     };
     SpecPreviewResult: {
@@ -11054,6 +11055,11 @@ export type components = {
       status: "notGenerated" | "generated" | "modified" | "invalid";
       updatedAt: string;
       version: number;
+    };
+    SpecReviewLines: {
+      fields: string[];
+      quantity: string;
+      unitPrice: string;
     };
     SpecSaveResult: {
       id: string;

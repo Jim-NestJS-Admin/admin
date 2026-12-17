@@ -2306,12 +2306,15 @@ runtimeMonitor:
   sample: "采样时间 {time} · 检查耗时 {duration} 毫秒"
 
 businessDoc:
+  estimate: "共 {count} 行 · 预计合计（元）"
+  lineAmount: 小计（元）
   history: 历次送审
   current: 当前实例
   more: 加载更早记录
   unavailable: 本次送审内容不可用
   empty: 暂无可见的送审记录
   fields:
+    reviewTotal: 总额（元）
     id: 编号
     createdAt: 创建时间
     createdBy: 创建人
