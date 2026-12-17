@@ -614,6 +614,21 @@ query:
     notNull: 不为空
 
 codegen:
+  enabled: 启用
+  reviewSwitchFirst: 请先在选项中关闭审批，再切换模板
+  review:
+    title: 业务单据审批
+    tip: 开启后使用组织数据范围和软删除。送审快照只允许必填且未设置字段权限的公开字段。
+    needsEnabled: 主表需要必填的布尔字段 enabled
+    addEnabled: 补充启用字段
+    header: 主单送审字段（1–20 项）
+    detail: 明细送审字段（3–20 项，含数量和单价）
+    choose: 选择要给审批人查看的字段
+    quantity: 数量（整数）
+    unitPrice: 单价（两位小数金额）
+    map: 请先选择对应的明细字段
+    oneChild: 请在关系步骤保留一张明细表
+    noSelf: 服务端按数量和单价计算合计。申请人不能审批自己的明细单据。
   title: 代码生成
   developmentOnly: 仅开发环境可用。只生成文件，不会自动建表、安装依赖或发布。
   newModule: 新建模块

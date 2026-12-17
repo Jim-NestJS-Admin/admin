@@ -614,6 +614,21 @@ query:
     notNull: Is not null
 
 codegen:
+  enabled: Enabled
+  reviewSwitchFirst: Turn off approval in Options before switching templates
+  review:
+    title: Document approval
+    tip: Enables organization scope and soft deletion. Only required public fields without field permissions are eligible.
+    needsEnabled: Add a required boolean property named enabled to the main table
+    addEnabled: Add enabled field
+    header: Header fields (1–20)
+    detail: Line fields (3–20, including quantity and unit price)
+    choose: Select the fields visible to reviewers
+    quantity: Quantity (integer)
+    unitPrice: Unit price (money, two decimals)
+    map: Select matching line fields first
+    oneChild: Keep exactly one child table in Relationships
+    noSelf: The server calculates totals. Applicants cannot approve their own itemized requests.
   title: Code generator
   developmentOnly: Development only. Generates files; never creates tables, installs packages or deploys.
   newModule: New module

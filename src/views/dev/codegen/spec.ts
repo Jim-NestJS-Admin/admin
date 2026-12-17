@@ -49,6 +49,7 @@ export interface FieldDraft {
   unique: boolean;
   codeCharset: NonNullable<SpecField["codeCharset"]> | "";
   dictCode: string;
+  declaredPerm?: boolean;
   permDefault: PermState;
   mask: MaskRule | "";
   /** 属性名、显示名称是否还跟着列名 / 注释自动变 */
@@ -70,7 +71,7 @@ export interface SpecDraft {
   tableName: string;
   template: Template;
   tree: { parentField: string; nameField: string; sortField: string };
-  options: {
+  options: NonNullable<ModuleSpec["options"]> & {
     deleteMode: "soft" | "hard";
     scopeEnabled: boolean;
     exportEnabled: boolean;
@@ -251,6 +252,7 @@ function readField(field: SpecField): FieldDraft {
     unique: field.unique === true,
     codeCharset: field.codeCharset ?? "",
     dictCode: field.dictCode ?? "",
+    declaredPerm: !!field.fieldPerm,
     permDefault: field.fieldPerm?.default ?? "editable",
     mask: field.fieldPerm?.mask ?? "",
     autoProperty:
@@ -279,12 +281,40 @@ function writeField(field: FieldDraft): SpecField {
   if (field.unique) result.unique = true;
   if (field.codeCharset) result.codeCharset = field.codeCharset;
   if (field.dictCode.trim()) result.dictCode = field.dictCode.trim();
-  if (field.permDefault !== "editable" || field.mask)
+  if (field.declaredPerm || field.permDefault !== "editable" || field.mask)
     result.fieldPerm = {
       default: field.permDefault,
       ...(field.mask ? { mask: field.mask } : {})
     };
   return result;
+}
+
+export function reviewCandidates(fields: FieldDraft[]) {
+  return fields.filter(
+    f =>
+      f.property.trim() &&
+      !f.nullable &&
+      !f.declaredPerm &&
+      f.permDefault === "editable" &&
+      !f.mask &&
+      ["string", "date", "money", "decimal", "int"].includes(f.type)
+  );
+}
+
+export function toggleReview(draft: SpecDraft, on: boolean) {
+  const opts = draft.options;
+  if (!on) {
+    delete opts.reviewFields;
+    delete opts.reviewLines;
+    return;
+  }
+  if (draft.template === "tree") return;
+  opts.scopeEnabled = true;
+  opts.deleteMode = "soft";
+  opts.reviewFields ??= [];
+  if (draft.template === "masterDetail") {
+    opts.reviewLines ??= { fields: [], quantity: "", unitPrice: "" };
+  } else delete opts.reviewLines;
 }
 
 export function emptyDraft(): SpecDraft {
@@ -318,6 +348,15 @@ export function readSpec(spec: ModuleSpec): SpecDraft {
       sortField: spec.tree?.sortField ?? ""
     },
     options: {
+      ...(spec.options?.reviewFields && {
+        reviewFields: spec.options.reviewFields.slice()
+      }),
+      ...(spec.options?.reviewLines && {
+        reviewLines: {
+          ...spec.options.reviewLines,
+          fields: spec.options.reviewLines.fields.slice()
+        }
+      }),
       deleteMode: spec.options?.deleteMode ?? "soft",
       scopeEnabled: spec.options?.scopeEnabled ?? false,
       exportEnabled: spec.options?.exportEnabled ?? true
