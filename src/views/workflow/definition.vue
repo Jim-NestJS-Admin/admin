@@ -56,13 +56,17 @@ async function publish(row: CrudRecord) {
           type="success"
           effect="plain"
           >{{
-            t(
-              row.businessType === "purchasing/supplier"
-                ? "supplierReview.source"
-                : row.businessType === "order/test"
-                  ? "businessRef.order_test"
-                  : "workflow.cmsContent"
+            !["order/test", "purchasing/supplier", "cms/content"].includes(
+              String(row.businessType)
             )
+              ? row.businessType
+              : t(
+                  row.businessType === "purchasing/supplier"
+                    ? "supplierReview.source"
+                    : row.businessType === "order/test"
+                      ? "businessRef.order_test"
+                      : "workflow.cmsContent"
+                )
           }}</el-tag
         ><span v-else>{{
           value ? t("workflow.formTarget") + " #" + value : "—"

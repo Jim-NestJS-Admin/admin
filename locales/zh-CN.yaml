@@ -2240,3 +2240,25 @@ runtimeMonitor:
   healthy: "正常"
   unavailable: "检查失败"
   sample: "采样时间 {time} · 检查耗时 {duration} 毫秒"
+
+businessDoc:
+  total: 合计
+  details: 单据明细
+  submitted: 送审时间
+  applicant: 申请人
+  org: 所属组织
+  records: 最近审批记录
+  view: 完整记录
+  submit: 提交审批
+  progress: 审批进度
+  title: 单据送审
+  confirm: 确认送审
+  stale: 单据已变更，请重新打开
+  denied: 无权查看完整单据
+  returned: 请修改原单后重新提交
+  missing: 请先发布对应审批流程
+  lock: 审批中和已通过的单据不可修改
+  draft: 草稿
+  sent: 已送审
+  start: 提交申请
+  hint: 在对应业务列表发起审批

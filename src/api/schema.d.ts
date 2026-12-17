@@ -8713,8 +8713,7 @@ export type components = {
       fields: components["schemas"]["FormFieldDto"][];
     };
     InspectWorkflowBody: {
-      /** @enum {string} */
-      businessType?: "cms/content" | "order/test" | "purchasing/supplier";
+      businessType?: string;
       designer: components["schemas"]["WorkflowDesignerDto"];
       formDefinitionId?: string;
     };
@@ -11016,6 +11015,7 @@ export type components = {
       /** @enum {string} */
       deleteMode?: "soft" | "hard";
       exportEnabled?: boolean;
+      reviewFields?: string[];
       scopeEnabled?: boolean;
     };
     SpecPreviewResult: {
@@ -13624,15 +13624,8 @@ export type components = {
     WorkflowDefinition: {
       /** @description BPMN */
       bpmn?: string;
-      /**
-       * @description 业务单据
-       * @enum {string|null}
-       */
-      businessType?:
-        | "cms/content"
-        | "order/test"
-        | "purchasing/supplier"
-        | null;
+      /** @description 业务单据 */
+      businessType?: string | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -13689,8 +13682,7 @@ export type components = {
       id: string;
     };
     WorkflowDefinitionInput: {
-      /** @enum {string} */
-      businessType?: "cms/content" | "order/test" | "purchasing/supplier";
+      businessType?: string;
       /** @default  */
       category: string;
       /** @default  */
@@ -13751,15 +13743,8 @@ export type components = {
       };
       /** @description BPMN */
       bpmn?: string;
-      /**
-       * @description 业务单据
-       * @enum {string|null}
-       */
-      businessType?:
-        | "cms/content"
-        | "order/test"
-        | "purchasing/supplier"
-        | null;
+      /** @description 业务单据 */
+      businessType?: string | null;
       /** @description 事项分组 */
       category?: string;
       /** @description 流程编码 */
@@ -14320,8 +14305,7 @@ export type components = {
       name: string;
     };
     WorkflowSource: {
-      /** @enum {string} */
-      businessType: "cms/content" | "order/test" | "purchasing/supplier";
+      businessType: string;
       fields: components["schemas"]["FormFieldDto"][];
     };
     WorkflowSources: {

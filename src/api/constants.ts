@@ -1059,11 +1059,6 @@ export const ENUMS = {
     ["readonly", "masked", "hidden"],
   "components.schemas.FormValidationDto.properties.format": ["email", "url"],
   "components.schemas.FormValidationResult.properties.valid": [true],
-  "components.schemas.InspectWorkflowBody.properties.businessType": [
-    "cms/content",
-    "order/test",
-    "purchasing/supplier"
-  ],
   "components.schemas.IntegrationAppPageSort.properties.field": [
     "id",
     "createdAt",
@@ -1813,19 +1808,9 @@ export const ENUMS = {
     "applicant_org",
     "applicant_role"
   ],
-  "components.schemas.WorkflowDefinition.properties.businessType": [
-    "cms/content",
-    "order/test",
-    "purchasing/supplier"
-  ],
   "components.schemas.WorkflowDefinition.properties.status": [
     "draft",
     "published"
-  ],
-  "components.schemas.WorkflowDefinitionInput.properties.businessType": [
-    "cms/content",
-    "order/test",
-    "purchasing/supplier"
   ],
   "components.schemas.WorkflowDefinitionPageEq.properties.status": [
     "draft",
@@ -1843,11 +1828,6 @@ export const ENUMS = {
   ],
   "components.schemas.WorkflowDefinitionRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
-  "components.schemas.WorkflowDefinitionRow.properties.businessType": [
-    "cms/content",
-    "order/test",
-    "purchasing/supplier"
-  ],
   "components.schemas.WorkflowDefinitionRow.properties.status": [
     "draft",
     "published"
@@ -1993,11 +1973,6 @@ export const ENUMS = {
     "resubmit",
     "urge",
     "timeout"
-  ],
-  "components.schemas.WorkflowSource.properties.businessType": [
-    "cms/content",
-    "order/test",
-    "purchasing/supplier"
   ],
   "components.schemas.WorkflowTaskPageEq.properties.kind": ["approve", "copy"],
   "components.schemas.WorkflowTaskPageEq.properties.status": [

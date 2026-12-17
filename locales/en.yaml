@@ -2240,3 +2240,25 @@ runtimeMonitor:
   healthy: "Healthy"
   unavailable: "Check failed"
   sample: "Sampled {time} · Checked in {duration} ms"
+
+businessDoc:
+  total: Total
+  details: Document details
+  submitted: Submitted
+  applicant: Applicant
+  org: Organization
+  records: Recent activity
+  view: All activity
+  submit: Submit
+  progress: Track review
+  title: Submit for approval
+  confirm: Confirm
+  stale: Reopen the updated document
+  denied: Document unavailable
+  returned: Edit and resubmit the document
+  missing: Publish a matching workflow first
+  lock: Pending and approved documents are locked
+  draft: Draft
+  sent: Submitted
+  start: Submitted
+  hint: Submit from the document list

@@ -43,6 +43,7 @@ import {
 import { editableAnswers, issueTitle } from "./task-forms";
 import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
+import ReviewTrail from "./ReviewTrail.vue";
 import OrderSnapshot from "../order/test/OrderSnapshot.vue";
 import ContentReference from "../cms/ContentReference.vue";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
@@ -125,12 +126,18 @@ const supplierReview = computed(
   () => document.value?.instance.businessType === "purchasing/supplier"
 );
 const reviewKey = computed(() =>
-  supplierReview.value ? "supplierReview" : "orderReview"
+  supplierReview.value
+    ? "supplierReview"
+    : document.value?.instance.businessType === "order/test"
+      ? "orderReview"
+      : "businessDoc"
 );
 const reviewDocument = computed(
   () =>
-    supplierReview.value ||
-    document.value?.instance.businessType === "order/test"
+    !!document.value?.instance.businessType &&
+    !["form/submission", "cms/content"].includes(
+      document.value.instance.businessType
+    )
 );
 const readableVersion = ref<string>();
 const canAct = computed(
@@ -913,17 +920,25 @@ onBeforeUnmount(() => {
               type="warning"
               :title="t(reviewKey + '.returned')"
             />
-            <h4 class="task-section-title">{{ t("orderReview.snapshot") }}</h4>
             <OrderSnapshot
               v-if="document.businessSnapshot"
               :supplier="supplierReview"
               :record="document.businessSnapshot"
+              :source="document.instance.businessType"
+              :instance="document.instance"
             />
             <el-alert
               v-else
               type="info"
               :closable="false"
               :title="t(reviewKey + '.denied')"
+            />
+            <ReviewTrail
+              v-if="document.businessSnapshot"
+              :key="document.instance.id"
+              :doc="document"
+              @records="detailTab = 'records'"
+              @progress="detailTab = 'progress'"
             />
           </template>
           <ContentReference
