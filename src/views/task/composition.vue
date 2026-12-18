@@ -3,6 +3,7 @@ import { createReusableTemplate, useElementSize } from "@vueuse/core";
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
+import CompositionHistory from "./CompositionHistory.vue";
 import Refresh from "~icons/ep/refresh";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -11,6 +12,7 @@ import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "../workflow/model";
 type Item = components["schemas"]["CompositionItem"];
 type Phase = components["schemas"]["CompositionFilter"]["phase"];
+const selected = ref<Item>();
 const panel = ref<HTMLElement>();
 const { width } = useElementSize(panel);
 const [DefineStatus, RunStatus] = createReusableTemplate<{ row: Item }>();
@@ -33,6 +35,7 @@ let generation = 0;
 onBeforeUnmount(
   onSessionReset(() => {
     generation++;
+    selected.value = undefined;
     rows.value = [];
     total.value = 0;
     page.value = 1;
@@ -115,7 +118,9 @@ async function resume(row: Item) {
       <small v-else-if="row.phase === 'paused'">{{
         label("unavailable")
       }}</small>
-      <span v-else>—</span></DefineActions
+      <el-button link type="primary" @click="selected = row">{{
+        label("history")
+      }}</el-button></DefineActions
     >
     <header>
       <div>
@@ -161,7 +166,7 @@ async function resume(row: Item) {
           {{ row.failedAction }}
           {{ row.failureCode ? label(row.failureCode) : "" }}
         </p>
-        <RunActions v-if="row.canResume || row.phase === 'paused'" :row="row" />
+        <RunActions :row="row" />
       </article>
     </div>
     <el-table
@@ -208,7 +213,7 @@ async function resume(row: Item) {
           new Date(row.updatedAt).toLocaleString()
         }}</template></el-table-column
       >
-      <el-table-column :label="label('actions')" fixed="right" width="112"
+      <el-table-column :label="label('actions')" fixed="right" width="182"
         ><template #default="{ row }">
           <RunActions :row="row as Item" /></template
       ></el-table-column>
@@ -222,6 +227,12 @@ async function resume(row: Item) {
       :layout="width < 540 ? 'prev,pager,next' : 'total,prev,pager,next'"
       :pager-count="5"
       @current-change="load"
+    />
+    <CompositionHistory
+      v-if="selected"
+      :key="selected.id"
+      :row="selected"
+      @close="selected = undefined"
     />
   </section>
 </template>

@@ -615,6 +615,20 @@ query:
     notNull: 不为空
 
 plugins:
+  desired: 目标状态
+  preview: 预览影响
+  affected: 本批涉及模块
+  blockedAdded: 新增受限权限
+  blockedRemoved: 解除受限权限
+  saveState: 保存声明
+  confirmState: "确认将「{name}」设为「{state}」？只修改源码声明，实际登记前还需核对整批变更。"
+  saved: 声明已保存，请核对同步计划
+  pending: 运行 pnpm jim sync 预览整批变更，确认登记后构建、重启。归档保留数据。
+  unchanged: 声明已是所选状态
+  target:
+    enabled: 启用
+    disabled: 停用
+    archived: 归档
   list: 模块列表
   graph: 依赖关系
   focus: 选择要检查的模块
@@ -643,7 +657,8 @@ plugins:
   blocked: "暂停的操作权限为 {names}"
   empty: 还没有发现业务模块
   noMatch: 没有匹配的模块
-  hint: 本页只读。内置模块用 jim profile，生成模块用 jim install 预览。应用后重建并重启，另行核对菜单和授权。
+  waiting: "待同步 · {state}"
+  hint: 内置模块用 jim profile 预览。有声明的模块可在此保存目标状态，再用 jim sync 登记。无声明的旧模块用 jim install 预览。
   help:
     archived: 重新登记原规格并同步菜单后可恢复，请复核原授权。
     discovered: 已发现源码，尚未登记。请先核对安装计划。
@@ -2459,6 +2474,17 @@ businessDoc:
   hint: 在对应业务列表发起审批
 
 composition:
+  history: 执行历史
+  latest: 当前组织中由我发起的操作，最新记录在前
+  noEvents: 该任务暂无执行记录
+  more: 加载更早的记录
+  events:
+    committed: 步骤已提交
+    failed: 步骤失败
+    retry: 重新尝试
+    resume: 我发起了恢复
+    cancel: 我发起了取消
+    compensated: 已执行补偿
   title: "编排监控"
   scope: "当前组织中由我发起的任务"
   name: "编排名称"

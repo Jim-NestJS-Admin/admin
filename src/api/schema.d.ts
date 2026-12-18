@@ -1117,6 +1117,40 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/dev/codegen/module-impact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 预览声明与整批登记影响 */
+    post: operations["devCodegenImpact"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/dev/codegen/module-state": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按预览摘要只保存模块目标状态 */
+    post: operations["devCodegenState"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/dev/codegen/plugins": {
     parameters: {
       query?: never;
@@ -5846,6 +5880,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/task/composition/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 本人编排的步骤与恢复历史 */
+    post: operations["taskCompositionHistory"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/task/composition/page": {
     parameters: {
       query?: never;
@@ -7955,6 +8006,10 @@ export type components = {
         | "completed"
         | "failed";
     };
+    CompositionHistory: {
+      list: components["schemas"]["CompositionLog"][];
+      more: boolean;
+    };
     CompositionItem: {
       canResume: boolean;
       completed: string[];
@@ -7966,6 +8021,14 @@ export type components = {
       /** Format: date-time */
       updatedAt: string;
       version: number;
+    };
+    CompositionLog: {
+      action: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      failureCode: string | null;
+      id: string;
+      kind: string;
     };
     CompositionPage: {
       list: components["schemas"]["CompositionItem"][];
@@ -8905,6 +8968,10 @@ export type components = {
        */
       resource: string;
     };
+    HistoryQuery: {
+      before?: string;
+      id: string;
+    };
     IdBody: {
       id: string;
     };
@@ -9637,6 +9704,22 @@ export type components = {
       list: components["schemas"]["FormSubmission"][];
       total: number;
     };
+    ModuleApply: {
+      digest: string;
+      source: string;
+      /** @enum {string} */
+      state: "enabled" | "disabled" | "archived";
+    };
+    ModuleImpact: {
+      affected: string[];
+      applied: boolean;
+      blockedAdded: string[];
+      blockedRemoved: string[];
+      changed: boolean;
+      dictionaries: string[];
+      digest: string;
+      permissions: string[];
+    };
     ModuleSpec: {
       businessName: string;
       children?: components["schemas"]["SpecChild"][];
@@ -9651,6 +9734,11 @@ export type components = {
       tree?: components["schemas"]["SpecTree"];
       /** @enum {number} */
       version: 1;
+    };
+    ModuleTarget: {
+      source: string;
+      /** @enum {string} */
+      state: "enabled" | "disabled" | "archived";
     };
     NotifyMessageInfoBody: {
       /** @example 1 */
@@ -10648,6 +10736,7 @@ export type components = {
     };
     PluginSummary: {
       blocked: string[];
+      declaration?: string;
       dictionaries: string[];
       id: string;
       missing: string[];
@@ -10655,6 +10744,7 @@ export type components = {
       path: string;
       permissions: string[];
       requires: string[];
+      source?: string;
       /** @enum {string} */
       state:
         | "discovered"
@@ -17124,6 +17214,64 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  devCodegenImpact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ModuleTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ModuleImpact"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  devCodegenState: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ModuleApply"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ModuleImpact"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };
@@ -28298,6 +28446,35 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  taskCompositionHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HistoryQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CompositionHistory"];
+            /** @example ok */
+            message: string;
+          };
+        };
       };
     };
   };

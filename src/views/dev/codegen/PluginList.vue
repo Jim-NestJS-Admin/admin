@@ -5,6 +5,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import ModuleState from "./ModuleState.vue";
 import ModulesIcon from "~icons/ri/apps-2-line";
 import { requestMessage } from "./request";
 const PluginGraph = defineAsyncComponent(() => import("./PluginGraph.vue"));
@@ -102,7 +103,21 @@ const fields = ["requires", "optional", "dictionaries", "permissions"] as const;
             <span class="plugin-heading"
               ><span
                 ><strong>{{ item.title }}</strong
-                ><small>{{ item.id }}</small></span
+                ><small>{{ item.id }}</small>
+                <el-tag
+                  v-if="
+                    item.declaration &&
+                    item.declaration !==
+                      (item.state === 'degraded' ? 'enabled' : item.state)
+                  "
+                  type="warning"
+                  size="small"
+                  >{{
+                    t("plugins.waiting", {
+                      state: t("plugins.target." + item.declaration)
+                    })
+                  }}</el-tag
+                ></span
               >
               <el-tag
                 :type="
@@ -129,6 +144,12 @@ const fields = ["requires", "optional", "dictionaries", "permissions"] as const;
           <p v-else class="plugin-note">
             {{ t("plugins.help." + item.state) }}
           </p>
+          <ModuleState
+            v-if="item.source"
+            :key="item.id + item.declaration"
+            :item="item"
+            @saved="load"
+          />
           <dl>
             <dt>{{ t("plugins.path") }}</dt>
             <dd>{{ item.path || "—" }}</dd>
