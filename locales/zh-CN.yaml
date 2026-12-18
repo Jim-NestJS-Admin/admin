@@ -614,6 +614,16 @@ query:
     notNull: 不为空
 
 plugins:
+  list: 模块列表
+  graph: 依赖关系
+  focus: 选择要检查的模块
+  legend: 从左到右读取，左侧模块依赖右侧模块。实线为必选，虚线为可选。
+  impact: 停用影响
+  stop: 需先停用
+  limited: 可能部分受限
+  missing: 缺失
+  independent: 未发现关联模块
+  archived: 已归档
   title: 模块清单
   search: 搜索模块、权限或字典
   path: 菜单路径
@@ -632,8 +642,9 @@ plugins:
   blocked: "暂停的操作权限为 {names}"
   empty: 还没有发现业务模块
   noMatch: 没有匹配的模块
-  hint: 本页仅供核对。使用 jim install 预览变更，确认后重新构建并重启。菜单和角色授权需单独核对。
+  hint: 本页只读。内置模块用 jim profile，生成模块用 jim install 预览。应用后重建并重启，另行核对菜单和授权。
   help:
+    archived: 重新登记原规格并同步菜单后可恢复，请复核原授权。
     discovered: 已发现源码，尚未登记。请先核对安装计划。
     manual: 由项目代码直接注册，不受安装清单控制。
     enabled: 已加载。实际访问范围取决于套餐和角色授权。
