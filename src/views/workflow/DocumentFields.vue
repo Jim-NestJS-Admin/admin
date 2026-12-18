@@ -7,7 +7,7 @@ import DurationField from "../form/DurationField.vue";
 import DetailTable from "../form/DetailTable.vue";
 import { lineIssue, type Line } from "../form/detail";
 import BusinessReference from "../form/BusinessReference.vue";
-import ContentReference from "../cms/ContentReference.vue";
+import ContentReference from "@/components/ContentReference.vue";
 import { type Document, type Field, text } from "./model";
 const props = defineProps<{
   form: NonNullable<Document["form"]>;

@@ -9,7 +9,7 @@ import { api } from "@/api/client";
 import { generatedCrud } from "@/platform/generated-crud";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import PlanEditor from "./PlanEditor.vue";
 import RunList from "./run.vue";
 import { useTaskRefresh } from "./refresh";

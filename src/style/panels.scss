@@ -1,3 +1,23 @@
+:root {
+  --page-panel-radius: 10px;
+}
+
+.page-splitter {
+  > .el-splitter-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &.el-splitter__horizontal > .el-splitter-bar {
+    width: 8px !important;
+  }
+
+  &.el-splitter__vertical > .el-splitter-bar {
+    height: 8px !important;
+  }
+}
+
 /* 仅由页面主动使用，保留嵌套编辑器、预览和 CRUD 各自的布局。 */
 .page-panel,
 .el-card.page-panel {
@@ -7,7 +27,7 @@
   min-width: 0;
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--page-panel-radius);
 
   > .el-card__header {
     display: flex;
@@ -30,13 +50,26 @@
   }
 }
 
-.panel-table.el-table {
+.panel-table.el-table,
+.crud-table .el-table,
+.crud-table .el-table-v2,
+.page-panel .el-table {
   --el-table-header-bg-color: var(--el-fill-color-light);
   --el-table-header-text-color: var(--el-text-color-regular);
   --el-table-border-color: var(--el-border-color-lighter);
   --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
 
   border-radius: 6px 6px 0 0;
+}
+
+.panel-table.el-table th.el-table__cell,
+.page-panel .el-table th.el-table__cell,
+.crud-table .el-table th.el-table__cell,
+.crud-table .el-table-v2__header-cell,
+.crud-table .el-table-v2__header-wrapper,
+.crud-table .el-table-v2__header-row {
+  font-weight: 600;
+  background-color: var(--el-table-header-bg-color);
 }
 
 .setting-line {
@@ -73,5 +106,18 @@
   .el-descriptions__content {
     color: var(--el-text-color-primary);
     overflow-wrap: anywhere;
+  }
+}
+
+@media (width <= 760px) {
+  .setting-line {
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-wrap: anywhere;
+
+    > * {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 }

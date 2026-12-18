@@ -5,7 +5,7 @@ import { ElMessage } from "element-plus";
 import { permission } from "@/platform/system/resources";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 
 type App = components["schemas"]["SocialAppView"];
 type Form = components["schemas"]["SocialConfigBody"];

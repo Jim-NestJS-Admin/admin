@@ -6,7 +6,7 @@ import UploadIcon from "~icons/ri/upload-line";
 import { api, type OperationBody, type OperationResponse } from "@/api/client";
 import DefaultAvatar from "@/assets/user.jpg";
 import { useUserStoreHook } from "@/store/modules/user";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import AvatarCropper from "./AvatarCropper.vue";
 
 const { t } = useI18n();

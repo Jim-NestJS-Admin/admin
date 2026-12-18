@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, type OperationResponse } from "@/api/client";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import Truck from "~icons/ri/send-plane-line";
 const props = defineProps<{ id: string; compact?: boolean }>();
 const { run, busy, error } = useRequestScope();

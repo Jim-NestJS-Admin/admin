@@ -8,7 +8,7 @@ import {
   constantMenus,
   formatFlatteningRoutes
 } from "../utils";
-import { useMultiTagsStoreHook } from "./multiTags";
+import type { multiType } from "../types";
 
 export const usePermissionStore = defineStore("pure-permission", {
   state: () => ({
@@ -32,9 +32,9 @@ export const usePermissionStore = defineStore("pure-permission", {
       );
     },
     /** 监听缓存页面是否存在于标签页，不存在则删除 */
-    clearCache() {
+    clearCache(tags: multiType[]) {
       let cacheLength = this.cachePageList.length;
-      const nameList = getKeyList(useMultiTagsStoreHook().multiTags, "name");
+      const nameList = getKeyList(tags, "name");
       while (cacheLength > 0) {
         nameList.findIndex(v => v === this.cachePageList[cacheLength - 1]) ===
           -1 &&
@@ -45,19 +45,19 @@ export const usePermissionStore = defineStore("pure-permission", {
         cacheLength--;
       }
     },
-    cacheOperate({ mode, name }: cacheType) {
+    cacheOperate({ mode, name }: cacheType, tags: multiType[]) {
       const delIndex = this.cachePageList.findIndex(v => v === name);
       switch (mode) {
         case "refresh":
           this.cachePageList = this.cachePageList.filter(v => v !== name);
-          this.clearCache();
+          this.clearCache(tags);
           break;
         case "add":
           this.cachePageList.push(name);
           break;
         case "delete":
           delIndex !== -1 && this.cachePageList.splice(delIndex, 1);
-          this.clearCache();
+          this.clearCache(tags);
           break;
       }
     },

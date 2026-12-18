@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { permission } from "@/platform/system/resources";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { useTaskRefresh } from "./refresh";
 import { useUserStoreHook } from "@/store/modules/user";
 import Runs from "./run.vue";

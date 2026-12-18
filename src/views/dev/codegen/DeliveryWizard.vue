@@ -5,7 +5,7 @@ import { ElMessageBox } from "element-plus";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
-import { useRequestScope } from "@/views/workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n();
 const l = (key: string) => t("delivery." + key);
 const { busy, run, error } = useRequestScope();

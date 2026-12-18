@@ -7,8 +7,8 @@ await runInBrowser(async (p, go) => {
     for (const lang of ["zh", "en"]) {
       const [actions, detail, edit, remove, confirm, cancel] =
         lang === "en"
-          ? ["Actions", "Details", "Edit", "Delete", "Confirm", "Cancel"]
-          : ["操作", "详情", "编辑", "删除", "确定", "取消"];
+          ? ["More actions", "Details", "Edit", "Delete", "Confirm", "Cancel"]
+          : ["更多操作", "详情", "编辑", "删除", "确定", "取消"];
       const button = (name, scope = p) =>
         scope.getByRole("button", { name, exact: true });
       const menu = p.locator(".el-dropdown-menu:visible");
@@ -33,6 +33,7 @@ await runInBrowser(async (p, go) => {
       await p.setViewportSize({ width: 390, height: 844 });
       await go("crud-browser.html?changes&mode=" + mode + "&lang=" + lang);
       await first.waitFor({ timeout: 30000 });
+      await button(detail, table).first().waitFor();
       await rowActions.first().waitFor();
       assert.equal(
         (await p.locator(".el-table-v2").count()) > 0,
@@ -54,7 +55,7 @@ await runInBrowser(async (p, go) => {
         (await menu.locator(".el-dropdown-menu__item").allTextContents()).map(
           t => t.trim()
         ),
-        [detail, edit, remove]
+        [edit, remove]
       );
       const box = await table.boundingBox();
       await p.mouse.move(box.x + 100, box.y + 140);
@@ -96,6 +97,7 @@ await runInBrowser(async (p, go) => {
       await p.mouse.down();
       await p.mouse.move(bar.x + 182, bar.y + 60, { steps: 15 });
       await p.mouse.up();
+      await button(edit, table).first().waitFor({ state: "hidden" });
       await rowActions.first().waitFor();
       assert.ok((await table.boundingBox()).width < 640);
       await pop();

@@ -1,8 +1,8 @@
 export { store } from "@/store";
 export { routerArrays } from "@/layout/types";
-export { router, resetRouter, constantMenus } from "@/router";
+export { constantMenus } from "@/router/static";
 export { getConfig, responsiveStorageNameSpace } from "@/config";
-export { ascending, filterTree, formatFlatteningRoutes } from "@/router/utils";
+export { ascending, filterTree, formatFlatteningRoutes } from "@/router/static";
 export {
   isUrl,
   isEqual,

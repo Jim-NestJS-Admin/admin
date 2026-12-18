@@ -11,7 +11,7 @@ import type { components } from "@/api/schema";
 import { generatedCrud } from "@/platform/generated-crud";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t, te } = useI18n(),
   route = useRoute(),
   { busy, error, run, reset } = useRequestScope();

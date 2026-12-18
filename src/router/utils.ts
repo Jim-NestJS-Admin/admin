@@ -1,16 +1,21 @@
+import type { cacheType } from "@/store/types";
 import {
+  type Router,
   type RouterHistory,
   type RouteRecordRaw,
-  type RouteComponent,
   createWebHistory,
   createWebHashHistory
 } from "vue-router";
-import { router } from "./index";
-import { firstPage, restoreTabs, visibleTree } from "./menu";
+import { firstPage, restoreTabs } from "./menu";
 import { isProxy, toRaw } from "vue";
 import { useTimeoutFn } from "@vueuse/core";
-import { cloneDeep, isAllEmpty, intersection } from "@pureadmin/utils";
-import { buildHierarchyTree } from "@/utils/tree";
+import { cloneDeep, intersection } from "@pureadmin/utils";
+import {
+  ascending,
+  filterTree,
+  formatFlatteningRoutes,
+  formatTwoStageRoutes
+} from "./static";
 import { hasPerms } from "@/utils/auth";
 import { useUserStoreHook } from "@/store/modules/user";
 import { navigationViews } from "@/platform/navigation";
@@ -22,34 +27,6 @@ import { usePermissionStoreHook } from "@/store/modules/permission";
 
 // 动态路由
 import { getAsyncRoutes } from "@/platform/navigation";
-
-function handRank(routeInfo: any) {
-  const { name, path, parentId, meta } = routeInfo;
-  return isAllEmpty(parentId)
-    ? isAllEmpty(meta?.rank) ||
-      (meta?.rank === 0 && name !== "Home" && path !== "/")
-      ? true
-      : false
-    : false;
-}
-
-/** 按照路由中meta下的rank等级升序来排序路由 */
-function ascending(arr: any[]) {
-  arr.forEach((v, index) => {
-    // 当rank不存在时，根据顺序自动创建，首页路由永远在第一位
-    if (handRank(v)) v.meta.rank = index + 2;
-  });
-  return arr.sort(
-    (a: { meta: { rank: number } }, b: { meta: { rank: number } }) => {
-      return a?.meta.rank - b?.meta.rank;
-    }
-  );
-}
-
-/** 菜单与原始路由分开，隐藏页保留直达能力。 */
-function filterTree(data: RouteComponent[]) {
-  return visibleTree(cloneDeep(data) as RouteRecordRaw[]);
-}
 
 /** 判断两个数组彼此是否存在相同值 */
 function isOneOfArray(a: Array<string>, b: Array<string>) {
@@ -106,7 +83,7 @@ function findRouteByPath(path: string, routes: RouteRecordRaw[]) {
 }
 
 /** 处理动态路由（后端返回的路由） */
-function handleAsyncRoutes(routeList) {
+function handleAsyncRoutes(router: Router, routeList) {
   const permissions = usePermissionStoreHook();
   const tags = useMultiTagsStoreHook();
   const routes = addAsyncRoutes(routeList);
@@ -140,84 +117,45 @@ function handleAsyncRoutes(routeList) {
 }
 
 /** 初始化路由（`new Promise` 写法防止在异步请求中造成无限循环）*/
-async function initRouter() {
+async function initRouter(router: Router) {
   const { data } = await getAsyncRoutes();
-  handleAsyncRoutes(cloneDeep(data));
+  handleAsyncRoutes(router, cloneDeep(data));
   return router;
-}
-
-/**
- * 将多级嵌套路由处理成一维数组
- * @param routesList 传入路由
- * @returns 返回处理后的一维路由
- */
-function formatFlatteningRoutes(routesList: RouteRecordRaw[]) {
-  if (routesList.length === 0) return routesList;
-  const result: RouteRecordRaw[] = [];
-  function visit(nodes: RouteRecordRaw[]) {
-    for (const node of nodes) {
-      result.push(node);
-      if (node.children?.length) visit(node.children);
-    }
-  }
-  visit(buildHierarchyTree(routesList));
-  return result;
-}
-
-/**
- * 一维数组处理成多级嵌套数组（三级及以上的路由全部拍成二级，keep-alive 只支持到二级缓存）
- * https://github.com/pure-admin/vue-pure-admin/issues/67
- * @param routesList 处理后的一维路由菜单数组
- * @returns 返回将一维数组重新处理成规定路由的格式
- */
-function formatTwoStageRoutes(routesList: RouteRecordRaw[]) {
-  if (routesList.length === 0) return routesList;
-  const newRoutesList: RouteRecordRaw[] = [];
-  routesList.forEach((v: RouteRecordRaw) => {
-    if (v.path === "/") {
-      newRoutesList.push({
-        component: v.component,
-        name: v.name,
-        path: v.path,
-        redirect: v.redirect,
-        meta: v.meta,
-        children: []
-      });
-    } else {
-      newRoutesList[0]?.children.push({ ...v });
-    }
-  });
-  return newRoutesList;
 }
 
 /** 处理缓存路由（添加、删除、刷新） */
 function handleAliveRoute({ name }: ToRouteType, mode?: string) {
+  const updateCache = (action: cacheType) =>
+    usePermissionStoreHook().cacheOperate(
+      action,
+      useMultiTagsStoreHook().multiTags
+    );
   switch (mode) {
     case "add":
-      usePermissionStoreHook().cacheOperate({
+      updateCache({
         mode: "add",
         name
       });
       break;
     case "delete":
-      usePermissionStoreHook().cacheOperate({
+      updateCache({
         mode: "delete",
         name
       });
       break;
     case "refresh":
-      usePermissionStoreHook().cacheOperate({
+      updateCache({
         mode: "refresh",
         name
       });
       break;
     default:
-      usePermissionStoreHook().cacheOperate({
+      updateCache({
         mode: "delete",
         name
       });
       useTimeoutFn(() => {
-        usePermissionStoreHook().cacheOperate({
+        updateCache({
           mode: "add",
           name
         });

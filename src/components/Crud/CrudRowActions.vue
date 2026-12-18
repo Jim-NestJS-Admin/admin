@@ -30,7 +30,10 @@ function run(action: CrudRowAction) {
   <div
     v-if="groups.inline.length || groups.more.length"
     class="row-actions"
-    :class="{ single: groups.inline.length < 2 }"
+    :class="{
+      single: groups.inline.length < 2,
+      paired: !groups.more.length && groups.inline.length === 2
+    }"
     @click.stop
   >
     <el-button
@@ -87,6 +90,16 @@ function run(action: CrudRowAction) {
   align-items: center;
   width: 100%;
   min-width: 0;
+}
+
+.paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4px;
+}
+
+.row-actions :deep(button:focus-visible) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
 }
 
 .direct.el-button {

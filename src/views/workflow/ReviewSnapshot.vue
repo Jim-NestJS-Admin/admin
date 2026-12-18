@@ -3,10 +3,7 @@ import {
   reviewDisplay,
   reviewRows
 } from "@/components/Crud/document-values.mjs";
-import {
-  useDocumentLabels,
-  reviewLineDefinition
-} from "../../workflow/document-labels";
+import { useDocumentLabels, reviewLineDefinition } from "./document-labels";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import BusinessDocument from "@/components/Crud/BusinessDocument.vue";

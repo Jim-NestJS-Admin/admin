@@ -17,7 +17,7 @@ import type { CrudRecord, CrudChildDraft } from "@/components/Crud/types";
 import { generatedCrud } from "@/platform/generated-crud";
 import { useRequestScope } from "./model";
 import WorkflowDocument from "./WorkflowDocument.vue";
-import OrderSnapshot from "../order/test/OrderSnapshot.vue";
+import ReviewSnapshot from "./ReviewSnapshot.vue";
 const props = defineProps<{
   source: string;
   adapter?: { prefix: string; fields: string[] };
@@ -236,7 +236,7 @@ const tableActions: CrudRowActions = row => [
       :can-mutate="canMutate"
     >
       <template v-if="lines" #detail-content="{ record }">
-        <OrderSnapshot
+        <ReviewSnapshot
           :source="source"
           :record="record"
           :fields="adapter?.fields"
@@ -292,7 +292,7 @@ const tableActions: CrudRowActions = row => [
             <Progress /><span>{{ review.name }}</span>
             <el-tag size="small" type="info">v{{ review.revision }}</el-tag>
           </div>
-          <OrderSnapshot
+          <ReviewSnapshot
             :source="source"
             :fields="adapter?.fields"
             :supplier="supplier"

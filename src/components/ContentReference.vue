@@ -5,7 +5,9 @@ import { api } from "@/api/client";
 import { hasPerms } from "@/utils/auth";
 import { permission } from "@/platform/system/resources";
 import CrudRecordDetails from "@/components/Crud/CrudRecordDetails.vue";
-import { loadAll, showFailure, type Cms } from "./content";
+import { loadAll, showFailure } from "@/platform/contentReference";
+import type { components } from "@/api/schema";
+type Cms = components["schemas"];
 import { onSessionReset } from "@/platform/lifecycle";
 import Article from "~icons/ri/article-line";
 const props = defineProps<{

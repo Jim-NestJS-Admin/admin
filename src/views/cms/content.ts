@@ -1,24 +1,9 @@
 import type { components } from "@/api/schema";
 import { api } from "@/api/client";
-import { ElMessage } from "element-plus";
-import { requestText } from "../form/useFormWorkspace";
+export { loadAll, showFailure } from "@/platform/contentReference";
 export type Cms = components["schemas"];
 export function mutation() {
   return { headers: { "Idempotency-Key": crypto.randomUUID() } };
-}
-export function showFailure(e: unknown, t: (key: string) => string) {
-  const message = requestText(e);
-  ElMessage.error(message.startsWith("crud.") ? t(message) : message);
-}
-export async function loadAll<T>(
-  load: (page: number) => Promise<{ data: { list: T[]; total: number } }>
-) {
-  const rows: T[] = [];
-  for (let page = 1; ; page++) {
-    const { data } = await load(page);
-    rows.push(...data.list);
-    if (!data.list.length || rows.length >= data.total) return rows;
-  }
 }
 export async function prepareKey(tenant: string, site: string) {
   const hex = (bytes: Uint8Array) =>

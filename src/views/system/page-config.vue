@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
-import { useMediaQuery } from "@vueuse/core";
+import { useSplitLayout } from "@/components/Crud/useSplitLayout";
 import { useI18n } from "vue-i18n";
 import Sortable from "sortablejs";
 import {
@@ -42,8 +42,7 @@ const user = useUserStoreHook();
 const pageEl = ref<HTMLElement>();
 const fillHeight = useFillHeight(pageEl);
 const headStyle = useHeadStyle();
-const mobile = useMediaQuery("(max-width: 760px)");
-const modulePaneSize = computed(() => (mobile.value ? "32%" : "260px"));
+const { narrow: mobile, sideSize: modulePaneSize } = useSplitLayout(pageEl);
 const tableModes =
   ENUMS["components.schemas.CrudSchema.properties.defaultTableMode"];
 type ModuleNode =
@@ -1217,18 +1216,6 @@ async function previewHistory(id: string) {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-
-.page-config :deep(.el-splitter-panel) {
-  overflow: hidden;
-}
-
-.page-config :deep(.el-splitter__horizontal > .el-splitter-bar) {
-  width: 8px !important;
-}
-
-.page-config :deep(.el-splitter__vertical > .el-splitter-bar) {
-  height: 8px !important;
 }
 
 .module-nav,

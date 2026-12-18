@@ -7,7 +7,7 @@ import type { components } from "@/api/schema";
 import { useUserStoreHook } from "@/store/modules/user";
 import { onSessionReset } from "@/platform/lifecycle";
 import ResourceSelect from "../workflow/ResourceSelect.vue";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const props = defineProps<{ open: boolean; id?: string }>();
 const emit = defineEmits<{ close: []; saved: [] }>();
 const { t } = useI18n(),

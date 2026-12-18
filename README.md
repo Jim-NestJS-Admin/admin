@@ -172,3 +172,9 @@ pnpm dev
 ### 表格操作列
 
 通过 `extraRowActions` 扩展通用操作，或用 `rowActions` 自定义整列。宽屏最多两个常用操作，手机和窄栏最多一个，其他操作进入「更多」。见[操作列示例](https://jim-nestjs-admin.github.io/doc/crud.html#row-actions)。
+
+### 分栏和共享界面
+
+字典和页面配置通过 `useSplitLayout` 按容器宽度切换上下布局。CRUD 的树、全屏、搜索重置由 `useCrudLayout` 管理，普通表和虚拟表共用操作列策略。用中英文分别检查窄栏、只读状态、滚动关闭菜单与键盘焦点。生成器的 `useSpecValidation` 在改动、退出和切换会话时取消旧校验。
+
+公共请求使用 `@/platform/useRequestScope`。内容引用使用 `@/components/ContentReference.vue`，审批快照位于 `src/views/workflow/ReviewSnapshot.vue`。从后端运行 `pnpm jim review` 或 `pnpm jim impact admin/src/router/static.ts`，再实测登录、动态菜单和标签页恢复。[依赖审查](https://jim-nestjs-admin.github.io/doc/mcp-development.html#dependency-review)

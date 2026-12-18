@@ -1,5 +1,5 @@
 import { $t } from "@/plugins/i18n";
-import Login from "@/views/login/index.vue";
+const Login = () => import("@/views/login/index.vue");
 const Layout = () => import("@/layout/index.vue");
 
 const AccountSettings = () => import("@/views/system/AccountSettings.vue");

@@ -45,8 +45,8 @@ import DocumentPane from "./DocumentPane.vue";
 import DocumentFields from "./DocumentFields.vue";
 import SubmissionHistory from "./SubmissionHistory.vue";
 import ReviewTrail from "./ReviewTrail.vue";
-import OrderSnapshot from "../order/test/OrderSnapshot.vue";
-import ContentReference from "../cms/ContentReference.vue";
+import ReviewSnapshot from "./ReviewSnapshot.vue";
+import ContentReference from "@/components/ContentReference.vue";
 import WorkflowCanvas from "./WorkflowCanvas.vue";
 import { workflowMemberDirectory } from "./member-directory";
 const props = defineProps<{
@@ -927,7 +927,7 @@ onBeforeUnmount(() => {
               type="warning"
               :title="t(reviewKey + '.returned')"
             />
-            <OrderSnapshot
+            <ReviewSnapshot
               v-if="document.businessSnapshot"
               :supplier="supplierReview"
               :record="document.businessSnapshot"

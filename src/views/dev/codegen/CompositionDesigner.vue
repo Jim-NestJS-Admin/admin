@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
-import { useRequestScope } from "@/views/workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import Drag from "~icons/ep/rank";
 import Up from "~icons/ep/top";
 import Down from "~icons/ep/bottom";

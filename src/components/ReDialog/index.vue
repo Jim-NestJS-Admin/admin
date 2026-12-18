@@ -5,7 +5,7 @@ import {
   type DialogOptions,
   closeDialog,
   dialogStore
-} from "./index";
+} from "./state";
 import { ref, computed } from "vue";
 import { isFunction } from "@pureadmin/utils";
 import Fullscreen from "~icons/ri/fullscreen-fill";

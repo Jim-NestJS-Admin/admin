@@ -8,7 +8,7 @@ import { hasPerms } from "@/utils/auth";
 import { RequestFailure } from "@/utils/http";
 import { onSessionReset } from "@/platform/lifecycle";
 import type { components } from "@/api/schema";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import Refresh from "~icons/ri/refresh-line";
 const { t, locale } = useI18n();
 const user = useUserStoreHook();
