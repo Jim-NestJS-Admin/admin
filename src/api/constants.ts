@@ -369,6 +369,7 @@ export const OPERATION_PERMISSIONS = {
   memberOverview: ["member:account:info"],
   memberRevoke: ["member:account:revoke"],
   memberState: ["member:account:state"],
+  notifyMessageDeliveries: ["notify:message:info"],
   notifyMessageInfo: ["notify:message:info"],
   notifyMessagePage: ["notify:message:page"],
   notifyMessageRead: ["notify:message:info"],
@@ -612,9 +613,12 @@ export const OPERATION_PERMISSIONS = {
   workflowRecordPage: ["workflow:record:page"],
   workflowRecordSchema: ["workflow:record:page"],
   workflowTaskApprove: ["workflow:task:approve"],
+  workflowTaskClaim: ["workflow:task:approve"],
   workflowTaskDelegation: ["workflow:task:page"],
+  workflowTaskHandover: ["workflow:task:transfer"],
   workflowTaskInfo: ["workflow:task:info"],
   workflowTaskPage: ["workflow:task:page"],
+  workflowTaskQueue: ["workflow:task:page"],
   workflowTaskRecall: ["workflow:task:recall"],
   workflowTaskReject: ["workflow:task:reject"],
   workflowTaskRework: ["workflow:task:rework"],
@@ -1253,6 +1257,18 @@ export const ENUMS = {
     "notNull"
   ],
   "components.schemas.QueryGroupDto.properties.op": ["and", "or"],
+  "components.schemas.QueueQuery.properties.kind": [
+    "claim",
+    "exceptions",
+    "handover"
+  ],
+  "components.schemas.QueueTask.properties.state": [
+    "open",
+    "vacant",
+    "inactive",
+    "assigned",
+    "moved"
+  ],
   "components.schemas.ScheduleRule.properties.mode": [
     "once",
     "interval",
@@ -1893,6 +1909,10 @@ export const ENUMS = {
     "sequential",
     "all",
     "any"
+  ],
+  "components.schemas.WorkflowNode.properties.notification": [
+    "inbox",
+    "configured"
   ],
   "components.schemas.WorkflowNode.properties.rejectTo": ["applicant"],
   "components.schemas.WorkflowNode.properties.type": [

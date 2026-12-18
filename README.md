@@ -101,3 +101,9 @@ pnpm dev
 ### 已登记模块升级
 
 先用本地 MCP 的 plan_upgrade 和 preview_spec 对比变更，保留手改文件。重新登记后，明细标题和字段从 `documents.模块.业务.lines` 读取，生成文案只补缺项。中英文覆盖写入 locales 对应语言文件。分别检查列表、审批历史和窄屏详情。停用后才可通过 jim install 的 --uninstall 移除静态登记，旧菜单和权限另行核对。业务 MCP 的审批统计仅涵盖本人任务。[开发步骤](https://jim-nestjs-admin.github.io/doc/codegen.html)
+
+## 审批交接与消息
+
+- **审批工作台 → 待办认领与交接** 和 **我的消息 → 我的待办** 共用同一认领抽屉。普通候选人只能认领自己的候选任务。管理员另可按组织查看异常待办及交接在办任务。
+- 流程设计器可开启候选人认领、按修改字段重审，审批及抄送节点可选择通知渠道。消息内打开审批单后，点击发送图标查看投递记录。
+- [中文操作指南](https://jim-nestjs-admin.github.io/doc/workflow.html#continuity) · [English guide](https://jim-nestjs-admin.github.io/doc/en/workflow.html#continuity)。需要配套后端接口。更新契约后执行 `pnpm gen:api` 和 `pnpm typecheck`。

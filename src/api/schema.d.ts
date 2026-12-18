@@ -2290,6 +2290,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/notify/message/deliveries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 本人消息的投递渠道和重试状态 */
+    post: operations["notifyMessageDeliveries"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/notify/message/info": {
     parameters: {
       query?: never;
@@ -6526,6 +6543,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/workflow/task/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 独占认领待办 */
+    post: operations["workflowTaskClaim"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/workflow/task/delegation": {
     parameters: {
       query?: never;
@@ -6537,6 +6571,23 @@ export type paths = {
     put?: never;
     /** 我的当前组织休假委托 */
     post: operations["workflowTaskDelegation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/workflow/task/handover": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 管理员交接在途任务并记录原因 */
+    post: operations["workflowTaskHandover"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6571,6 +6622,23 @@ export type paths = {
     put?: never;
     /** 我的审批任务分页列表 */
     post: operations["workflowTaskPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/workflow/task/queue": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 当前候选人的认领池或管理员交接清单 */
+    post: operations["workflowTaskQueue"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7111,6 +7179,10 @@ export type components = {
     ChangeSystemPassword: {
       oldPassword: string;
       password: string;
+      version: number;
+    };
+    ClaimBody: {
+      id: string;
       version: number;
     };
     ClientInput: {
@@ -8056,6 +8128,15 @@ export type components = {
       startsAt?: number;
       version: number;
     };
+    DeliveryPage: {
+      rows: components["schemas"]["DeliveryState"][];
+    };
+    DeliveryState: {
+      attempts: number;
+      channel: string;
+      retryAt: string | null;
+      status: string;
+    };
     DetailColumnDto: {
       field: string;
       /** @enum {string} */
@@ -8698,6 +8779,12 @@ export type components = {
     };
     GrantablePermissionList: {
       list: components["schemas"]["GrantablePermissionItem"][];
+    };
+    HandoverBody: {
+      comment: string;
+      id: string;
+      targetId: string;
+      version: number;
     };
     HistoryBody: {
       page?: number;
@@ -10703,12 +10790,34 @@ export type components = {
       /** @enum {string} */
       op: "and" | "or";
     };
+    QueuePage: {
+      administrator: boolean;
+      after?: string;
+      rows: components["schemas"]["QueueTask"][];
+    };
+    QueueQuery: {
+      after?: string;
+      /** @enum {string} */
+      kind?: "claim" | "exceptions" | "handover";
+    };
+    QueueResult: {
+      taskId: string;
+    };
     QueueStats: {
       failed: number;
       queued: number;
       running: number;
       skipped: number;
       succeeded: number;
+    };
+    QueueTask: {
+      assignee?: string;
+      createdAt: string;
+      id: string;
+      name: string;
+      /** @enum {string} */
+      state: "open" | "vacant" | "inactive" | "assigned" | "moved";
+      version: number;
     };
     RealtimeConfig: {
       approvals: boolean;
@@ -13845,6 +13954,7 @@ export type components = {
       resumeRejected?: boolean;
       /** @enum {number} */
       schemaVersion: 1;
+      smartReview?: boolean;
       /** @description 末尾嵌入的已发布流程版本编号 */
       subprocessId?: string;
     };
@@ -13910,6 +14020,7 @@ export type components = {
       resumeRejected?: boolean;
       /** @description 跨并行退回时将重新办理的节点或并行组名称 */
       reworkTarget?: string;
+      smartReview?: boolean;
       taskForm?: components["schemas"]["WorkflowFormView"];
       taskForms?: components["schemas"]["TaskFormRecord"][];
     };
@@ -14129,6 +14240,7 @@ export type components = {
       allowDelegation?: boolean;
       allowTransfer?: boolean;
       branches?: components["schemas"]["WorkflowBranch"][];
+      claimPool?: boolean;
       /** @enum {string} */
       empty?: "pass" | "administrator" | "stop";
       fieldPermissions?: {
@@ -14140,6 +14252,8 @@ export type components = {
       /** @enum {string} */
       mode?: "sequential" | "all" | "any";
       name: string;
+      /** @enum {string} */
+      notification?: "inbox" | "configured";
       /** @enum {string} */
       rejectTo?: "applicant";
       /** @description 同意时必须填写的主单可编辑字段 */
@@ -19640,6 +19754,35 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  notifyMessageDeliveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotifyReadBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["DeliveryPage"];
             /** @example ok */
             message: string;
           };
@@ -29790,6 +29933,71 @@ export interface operations {
       };
     };
   };
+  workflowTaskClaim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ClaimBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["QueueResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
   workflowTaskDelegation: {
     parameters: {
       query?: never;
@@ -29815,6 +30023,71 @@ export interface operations {
       };
       /** @description 4003：没有权限 */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowTaskHandover: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HandoverBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["QueueResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -29900,6 +30173,71 @@ export interface operations {
       };
       /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  workflowTaskQueue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QueueQuery"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["QueuePage"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4004：数据不存在或无权访问 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4009：数据已被他人修改，请刷新后重试 */
+      409: {
         headers: {
           [name: string]: unknown;
         };

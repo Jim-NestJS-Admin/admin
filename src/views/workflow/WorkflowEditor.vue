@@ -142,6 +142,7 @@ async function switchTarget(value: unknown) {
     value === true &&
     (designer.value.subprocessId ||
       designer.value.resumeRejected ||
+      designer.value.smartReview ||
       designer.value.attendanceDateField ||
       nodes.some(needsFormSettings))
   ) {
@@ -161,6 +162,7 @@ async function switchTarget(value: unknown) {
   if (value === true) {
     delete designer.value.subprocessId;
     delete designer.value.resumeRejected;
+    delete designer.value.smartReview;
   }
   business.value = value === true;
   issues.value = [];
@@ -662,10 +664,30 @@ onBeforeRouteUpdate(confirmLeave);
             </el-select>
             <p class="hint">{{ t("workflow.attendancePeriodHint") }}</p>
           </el-form-item>
+          <el-form-item v-if="!business" :label="t('workflow.smartReview')">
+            <el-switch
+              :model-value="designer.smartReview ?? false"
+              :disabled="
+                readonly ||
+                busy ||
+                !!designer.subprocessId ||
+                !!designer.resumeRejected
+              "
+              @update:model-value="
+                designer.smartReview = Boolean($event) || undefined
+              "
+            />
+            <p class="hint">{{ t("workflow.smartHelp") }}</p>
+          </el-form-item>
           <el-form-item v-if="!business" :label="t('workflow.resumeRejected')">
             <el-switch
               :model-value="designer.resumeRejected ?? false"
-              :disabled="readonly || busy || !!designer.subprocessId"
+              :disabled="
+                readonly ||
+                busy ||
+                !!designer.subprocessId ||
+                !!designer.smartReview
+              "
               @update:model-value="
                 designer.resumeRejected = Boolean($event) || undefined
               "
@@ -684,7 +706,12 @@ onBeforeRouteUpdate(confirmLeave);
               :parent-code="record?.code"
               :definition-id="form.formDefinitionId"
               :model-value="designer.subprocessId ?? ''"
-              :disabled="readonly || busy || !!designer.resumeRejected"
+              :disabled="
+                readonly ||
+                busy ||
+                !!designer.resumeRejected ||
+                !!designer.smartReview
+              "
               @update:model-value="chooseChild"
             />
             <p class="hint">{{ t("workflow.subprocessHelp") }}</p>

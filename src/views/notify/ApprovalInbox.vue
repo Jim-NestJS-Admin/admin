@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TaskQueue from "../workflow/TaskQueue.vue";
 import DeadlineTag from "../workflow/DeadlineTag.vue";
 import {
   computed,
@@ -147,6 +148,7 @@ onBeforeUnmount(stop);
           <header>
             <h2>{{ t("workflow.tabs." + folder) }}</h2>
             <span v-if="!error && total">{{ total }}</span>
+            <TaskQueue v-if="folder === 'pending'" compact @changed="refresh" />
             <el-button
               text
               circle
