@@ -2474,16 +2474,25 @@ businessDoc:
   hint: 在对应业务列表发起审批
 
 composition:
+  mine: 我的任务
+  monitor: 运维视图
+  team: 授权数据范围内的任务 · 每 30 秒刷新
+  alerts: 异常
+  attention: 需要关注
+  request: 申请恢复
+  requested: 待本人恢复
+  ask: "将 {name} 标记为待原办理人恢复？此操作不会执行任何业务步骤。"
   history: 执行历史
-  latest: 当前组织中由我发起的操作，最新记录在前
+  latest: 按执行时间倒序展示
   noEvents: 该任务暂无执行记录
   more: 加载更早的记录
   events:
     committed: 步骤已提交
     failed: 步骤失败
     retry: 重新尝试
-    resume: 我发起了恢复
-    cancel: 我发起了取消
+    requested: 已申请恢复
+    resume: 原办理人发起恢复
+    cancel: 原办理人发起取消
     compensated: 已执行补偿
   title: "编排监控"
   scope: "当前组织中由我发起的任务"
@@ -2511,3 +2520,63 @@ composition:
   compensation: "补偿未完成"
   result: "恢复后状态为{phase}"
   unavailable: "未登记恢复器"
+
+delivery:
+  localOnly: "确认本机库后，可用以下命令替代 menus:local。它会复核摘要、编译、执行迁移并同步菜单。"
+  title: "模块安装"
+  scan: "重新预检"
+  register: "源码登记"
+  verify: "本机验证"
+  apply: "确认登记"
+  confirm: "将按本次预览更新前后端登记文件。确认已核对模块、受影响权限和本地改动？"
+  invalid: "声明或依赖存在冲突，请先在 server 执行 pnpm jim sync 查看原因。"
+  pending: "有待登记的源码变更，请核对以下影响范围。"
+  synced: "源码登记已同步，数据库和运行状态尚未验证。"
+  node: "Node.js 22 或更高版本"
+  admin_dependencies: "前端依赖"
+  server_dependencies: "后端依赖"
+  server_env: "后端 .env 文件校验"
+  module_sync: "模块登记文件"
+  api_contract: "前后端接口一致性"
+  module_manifest: "模块声明与依赖"
+  pass: "通过"
+  fail: "待处理"
+  changes: "模块变更"
+  affected: "受影响的模块"
+  blocked: "受限权限"
+  files: "待更新文件"
+  problems: "需复核的模块（未声明的旧模块请先核对接管方案）"
+  local: "确认本机开发库后，在对应目录执行下列命令。首条会执行待办迁移并补齐菜单。"
+  evidence: "重启服务，检查套餐和角色授权，重新登录验证菜单和数据权限。"
+planner:
+  import: "导入计划（覆盖草稿）"
+  recheck: "已导入计划。请按宿主策略重新指定必经步骤，再校验。"
+  badFile: "请选择小于 128 KB 的 plan.json 文件。"
+  title: "步骤编排"
+  hint: "拖动或用箭头调整顺序。仅校验并导出配置，执行动作和必经步骤由开发者在服务端登记。"
+  name: "编排名"
+  scope: "模块标识"
+  any: "留空允许跨模块"
+  mode: "事务模式"
+  atomic: "同库"
+  saga: "分步"
+  required: "必经步骤（按选中顺序）"
+  action: "动作标识"
+  up: "上移"
+  down: "下移"
+  remove: "删除步骤"
+  retries: "重试次数"
+  timeout: "超时（毫秒）"
+  undo: "补偿动作"
+  depends: "默认跟随上一步"
+  custom: "指定依赖"
+  after: "前置步骤"
+  root: "无前置，可并行"
+  always: "始终执行 · 设置条件"
+  field: "条件字段"
+  equals: "等于（JSON 值）"
+  invalid: '条件值需为合法 JSON，例如 true、3 或 "approved"。'
+  add: "新增步骤"
+  preview: "校验并预览"
+  waves: "执行批次（同批并行）"
+  rollback: "回滚顺序"

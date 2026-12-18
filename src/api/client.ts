@@ -805,6 +805,17 @@ export function createApiClient(
         config
       );
     },
+    devCodegenDelivery(
+      input: OperationInput<"devCodegenDelivery"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenDelivery">>(
+        "post",
+        interpolate("/admin/dev/codegen/delivery", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenDownload(
       input: OperationInput<"devCodegenDownload"> & {
         body: OperationBody<"devCodegenDownload">;
@@ -905,6 +916,19 @@ export function createApiClient(
         config
       );
     },
+    devCodegenPlan(
+      input: OperationInput<"devCodegenPlan"> & {
+        body: OperationBody<"devCodegenPlan">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenPlan">>(
+        "post",
+        interpolate("/admin/dev/codegen/plan", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenPlugins(
       input: OperationInput<"devCodegenPlugins"> = {},
       config: PureHttpRequestConfig = {}
@@ -938,6 +962,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"devCodegenPreviewSpec">>(
         "post",
         interpolate("/admin/dev/codegen/preview-spec", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    devCodegenRegister(
+      input: OperationInput<"devCodegenRegister"> & {
+        body: OperationBody<"devCodegenRegister">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenRegister">>(
+        "post",
+        interpolate("/admin/dev/codegen/register", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -4414,6 +4451,34 @@ export function createApiClient(
         config
       );
     },
+    taskCompositionOperations(
+      input: OperationInput<"taskCompositionOperations"> & {
+        body: OperationBody<"taskCompositionOperations">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskCompositionOperations">>(
+        "post",
+        interpolate("/admin/task/composition/operations", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskCompositionOperationsHistory(
+      input: OperationInput<"taskCompositionOperationsHistory"> & {
+        body: OperationBody<"taskCompositionOperationsHistory">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"taskCompositionOperationsHistory">
+      >(
+        "post",
+        interpolate("/admin/task/composition/operations-history", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     taskCompositionPage(
       input: OperationInput<"taskCompositionPage"> & {
         body: OperationBody<"taskCompositionPage">;
@@ -4423,6 +4488,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"taskCompositionPage">>(
         "post",
         interpolate("/admin/task/composition/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskCompositionRequest(
+      input: OperationInput<"taskCompositionRequest"> & {
+        body: OperationBody<"taskCompositionRequest">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskCompositionRequest">>(
+        "post",
+        interpolate("/admin/task/composition/request-recovery", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

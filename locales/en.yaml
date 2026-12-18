@@ -2474,16 +2474,25 @@ businessDoc:
   hint: Submit from the document list
 
 composition:
+  mine: My runs
+  monitor: Operations
+  team: Authorized data scope · refreshed every 30s
+  alerts: Alerts
+  attention: Needs attention
+  request: Request recovery
+  requested: Recovery requested
+  ask: "Flag {name} for its owner? No steps will run."
   history: History
-  latest: Your actions in this organization, newest first
+  latest: Newest events first
   noEvents: No recorded events for this run
   more: Load earlier events
   events:
     committed: Step committed
     failed: Step failed
     retry: Retrying
-    resume: You requested recovery
-    cancel: You requested cancellation
+    requested: Recovery requested
+    resume: Recovery started
+    cancel: Cancellation requested
     compensated: Compensation committed
   title: "Orchestration"
   scope: "My runs in this organization"
@@ -2511,3 +2520,63 @@ composition:
   compensation: "Compensation incomplete"
   result: "Status after resuming: {phase}"
   unavailable: "No recovery handler"
+
+delivery:
+  localOnly: "After checking the local database, use this instead of menus:local to recheck the digest, build, migrate and sync menus."
+  title: "Install modules"
+  scan: "Recheck"
+  register: "Registry"
+  verify: "Local verification"
+  apply: "Register changes"
+  confirm: "Update the registry files in both projects? Check modules, permissions and local edits first."
+  invalid: "Run pnpm jim sync in server to inspect invalid declarations or dependencies."
+  pending: "Review the affected modules and permissions before registration."
+  synced: "Registry in sync. Database and runtime are unverified."
+  node: "Node.js 22 or later"
+  admin_dependencies: "Admin dependencies"
+  server_dependencies: "Server dependencies"
+  server_env: "Server .env validation"
+  module_sync: "Module registry files"
+  api_contract: "API contract consistency"
+  module_manifest: "Manifests and dependencies"
+  pass: "Pass"
+  fail: "Check"
+  changes: "Module changes"
+  affected: "Affected modules"
+  blocked: "Blocked permissions"
+  files: "Files to update"
+  problems: "Review modules and confirm adoption of undeclared legacy modules"
+  local: "Confirm the local database and run these commands in order. The first applies pending migrations and syncs menus."
+  evidence: "Restart, check package and role grants, then sign in again to verify menus and data access."
+planner:
+  import: "Import plan (replace draft)"
+  recheck: "Plan loaded. Reapply required steps from the host policy and validate again."
+  badFile: "Choose a plan.json file under 128 KB."
+  title: "Step designer"
+  hint: "Drag or use the arrows to reorder. Preview and export only. Developers register actions and enforce required steps on the server."
+  name: "Plan name"
+  scope: "Module"
+  any: "Blank for multiple modules"
+  mode: "Transaction"
+  atomic: "Atomic"
+  saga: "Saga"
+  required: "Required actions in selection order"
+  action: "Action ID"
+  up: "Move up"
+  down: "Move down"
+  remove: "Remove step"
+  retries: "Retries"
+  timeout: "Timeout (ms)"
+  undo: "Compensation"
+  depends: "Sequential by default"
+  custom: "Set dependencies"
+  after: "Predecessors"
+  root: "None, can run in parallel"
+  always: "Always run · Add condition"
+  field: "Condition field"
+  equals: "Equals (JSON value)"
+  invalid: 'Enter a JSON value such as true, 3 or "approved".'
+  add: "Add step"
+  preview: "Validate and preview"
+  waves: "Execution batches (parallel within each)"
+  rollback: "Rollback order"

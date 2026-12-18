@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { createReusableTemplate, useElementSize } from "@vueuse/core";
+import { hasPerms } from "@/utils/auth";
+import {
+  useIntervalFn,
+  createReusableTemplate,
+  useElementSize
+} from "@vueuse/core";
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -31,10 +36,32 @@ const rows = ref<Item[]>([]),
   total = ref(0),
   page = ref(1),
   phase = ref<Phase>();
+const operations = ref(false),
+  alertsOnly = ref(false),
+  alerts = ref(0);
+useIntervalFn(() => {
+  if (
+    !document.hidden &&
+    panel.value?.isConnected &&
+    !selected.value &&
+    !error.value
+  )
+    void load();
+}, 30000);
+function switchScope() {
+  selected.value = undefined;
+  rows.value = [];
+  total.value = 0;
+  alerts.value = 0;
+  generation++;
+  void load(1);
+}
 let generation = 0;
 onBeforeUnmount(
   onSessionReset(() => {
     generation++;
+    operations.value = false;
+    alerts.value = 0;
     selected.value = undefined;
     rows.value = [];
     total.value = 0;
@@ -49,43 +76,60 @@ async function load(next = page.value) {
   if (busy.value) return;
   page.value = next;
   await run(async signal => {
-    const { data } = await api.taskCompositionPage(
-      { body: { page: next, phase: phase.value || undefined } },
+    const { data } = await (
+      operations.value ? api.taskCompositionOperations : api.taskCompositionPage
+    )(
+      {
+        body: {
+          alertsOnly: alertsOnly.value,
+          page: next,
+          phase: phase.value || undefined
+        }
+      },
       { signal }
     );
     if (!signal.aborted) {
       rows.value = data.list;
+      alerts.value = data.alerts;
       total.value = data.total;
     }
   });
 }
 onMounted(() => load());
-async function resume(row: Item) {
+async function resume(row: Item, request = false) {
+  const action = request ? "taskCompositionRequest" : "taskCompositionResume";
+  const title = label(request ? "request" : "resume");
   const before = generation;
   if (
     !(await ElMessageBox.confirm(
-      t("composition.confirm", { name: row.name }),
-      label("resume"),
-      { type: "warning", confirmButtonText: label("resume") }
+      t(request ? "composition.ask" : "composition.confirm", {
+        name: row.name
+      }),
+      title,
+      { type: "warning", confirmButtonText: title }
     ).catch(() => false)) ||
     before !== generation
   )
     return;
   const result = await run(async (signal, key) => {
     const body = { id: row.id, version: row.version };
-    const response = await api.taskCompositionResume(
+    const response = await api[action](
       { body },
       {
         signal,
         headers: {
-          "Idempotency-Key": key({ action: "taskCompositionResume", body })
+          "Idempotency-Key": key({ action, body })
         }
       }
     );
     return signal.aborted ? undefined : response.data;
   });
   if (result) {
-    ElMessage.info(t("composition.result", { phase: label(result.phase) }));
+    ElMessage.info(
+      request
+        ? label("requested")
+        : t("composition.result", { phase: label(result.phase) })
+    );
     await load();
   }
 }
@@ -104,7 +148,10 @@ async function resume(row: Item) {
                 : 'info'
         "
         >{{ label(row.phase) }}</el-tag
-      ></DefineStatus
+      ><small v-if="row.recoveryRequested">{{ label("requested") }}</small
+      ><small v-else-if="row.alert">{{
+        label("attention")
+      }}</small></DefineStatus
     ><DefineActions v-slot="{ row }"
       ><el-button
         v-if="row.canResume"
@@ -115,7 +162,16 @@ async function resume(row: Item) {
         @click="resume(row)"
         >{{ label("resume") }}</el-button
       >
-      <small v-else-if="row.phase === 'paused'">{{
+      <el-button
+        v-else-if="row.canRequest"
+        v-perm="permission('taskCompositionRequest')"
+        link
+        type="primary"
+        :disabled="busy"
+        @click="resume(row, true)"
+        >{{ label("request") }}</el-button
+      >
+      <small v-else-if="!operations && row.phase === 'paused'">{{
         label("unavailable")
       }}</small>
       <el-button link type="primary" @click="selected = row">{{
@@ -125,8 +181,27 @@ async function resume(row: Item) {
     <header>
       <div>
         <h2>{{ label("title") }}</h2>
-        <small>{{ label("scope") }}</small>
+        <small>{{ label(operations ? "team" : "scope") }}</small>
       </div>
+      <el-radio-group
+        v-if="hasPerms(permission('taskCompositionOperations'))"
+        v-model="operations"
+        :disabled="busy"
+        @change="switchScope"
+      >
+        <el-radio-button :value="false">{{ label("mine") }}</el-radio-button
+        ><el-radio-button :value="true">{{ label("monitor") }}</el-radio-button>
+      </el-radio-group>
+      <el-button
+        :type="alertsOnly ? 'primary' : alerts ? 'warning' : 'default'"
+        :aria-pressed="alertsOnly"
+        :disabled="busy"
+        @click="
+          alertsOnly = !alertsOnly;
+          load(1);
+        "
+        >{{ label("alerts") }} · {{ alerts }}</el-button
+      >
       <el-select
         v-model="phase"
         :aria-label="label('status')"
@@ -232,6 +307,7 @@ async function resume(row: Item) {
       v-if="selected"
       :key="selected.id"
       :row="selected"
+      :operations="operations"
       @close="selected = undefined"
     />
   </section>
