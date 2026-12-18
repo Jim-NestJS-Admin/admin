@@ -879,6 +879,32 @@ export function createApiClient(
         config
       );
     },
+    devCodegenImpact(
+      input: OperationInput<"devCodegenImpact"> & {
+        body: OperationBody<"devCodegenImpact">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenImpact">>(
+        "post",
+        interpolate("/admin/dev/codegen/module-impact", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    devCodegenState(
+      input: OperationInput<"devCodegenState"> & {
+        body: OperationBody<"devCodegenState">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenState">>(
+        "post",
+        interpolate("/admin/dev/codegen/module-state", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenPlugins(
       input: OperationInput<"devCodegenPlugins"> = {},
       config: PureHttpRequestConfig = {}
@@ -4372,6 +4398,19 @@ export function createApiClient(
           headers: input.headers,
           data: multipart(input.body)
         },
+        config
+      );
+    },
+    taskCompositionHistory(
+      input: OperationInput<"taskCompositionHistory"> & {
+        body: OperationBody<"taskCompositionHistory">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskCompositionHistory">>(
+        "post",
+        interpolate("/admin/task/composition/history", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
         config
       );
     },

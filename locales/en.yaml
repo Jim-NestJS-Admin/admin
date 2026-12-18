@@ -615,6 +615,20 @@ query:
     notNull: Is not null
 
 plugins:
+  desired: Target declaration
+  preview: Preview impact
+  affected: Affected modules
+  blockedAdded: Newly restricted
+  blockedRemoved: Restrictions lifted
+  saveState: Save declaration
+  confirmState: "Set {name} to {state}? Only the source declaration will change. Review the full sync plan before applying it."
+  saved: Declaration saved. Review the sync plan next.
+  pending: Run pnpm jim sync to preview all pending changes. Apply, build and restart separately. Archiving retains data.
+  unchanged: This target is already declared.
+  target:
+    enabled: Enable
+    disabled: Disable
+    archived: Archive
   list: Module list
   graph: Dependencies
   focus: Select a module
@@ -643,7 +657,8 @@ plugins:
   blocked: "Suspended permissions include {names}"
   empty: No business modules discovered
   noMatch: No matching modules
-  hint: Read-only. Preview built-ins with jim profile and generated modules with jim install. After applying, rebuild, restart and check menus and grants.
+  waiting: "Pending sync · {state}"
+  hint: Preview built-ins with jim profile. Save a target here for declared modules, then register with jim sync. Preview legacy modules without declarations with jim install.
   help:
     archived: Register the original specification, sync menus and review the previous grants.
     discovered: Review the installation plan before registering this module.
@@ -2459,6 +2474,17 @@ businessDoc:
   hint: Submit from the document list
 
 composition:
+  history: History
+  latest: Your actions in this organization, newest first
+  noEvents: No recorded events for this run
+  more: Load earlier events
+  events:
+    committed: Step committed
+    failed: Step failed
+    retry: Retrying
+    resume: You requested recovery
+    cancel: You requested cancellation
+    compensated: Compensation committed
   title: "Orchestration"
   scope: "My runs in this organization"
   name: "Workflow"

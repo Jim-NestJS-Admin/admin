@@ -131,3 +131,8 @@ pnpm dev
 - 先确认后端已执行 `1814906215548`、同步菜单并重启。查看需要 `task:composition:page`，恢复另需 `task:composition:resume`、业务模块注册的恢复器和原动作权限。界面仅回传记录编号和版本。
 - 空列表先核对执行者和当前组织。平台账号的当前组织可能为空，不能直接用用户资料里的默认组织代替。新建项目可用开发 MCP 的 `preview_module_sync` 查看声明差异，在 server 用 `pnpm jim sync --check` 检查登记，再在 admin 执行 `pnpm gen:api`。
 - [并行调拨与恢复步骤](https://jim-nestjs-admin.github.io/doc/codegen.html#parallel-transfer) · [English](https://jim-nestjs-admin.github.io/doc/en/codegen.html#parallel-transfer)
+
+### 模块状态与执行历史
+
+1. 在启用开发工具且配置本地两端源码目录的环境，打开「开发工具 → 代码生成 → 模块清单」。展开有声明的模块，选择目标状态，点击「预览影响」。保存需要 `dev:codegen:write` 和二次确认，只写入目标声明。先运行 `pnpm jim sync` 核对整批影响，确认登记、迁移、同步菜单、构建和重启后再复查。
+2. 后端迁移至 `1814906215549` 后，打开「任务中心 → 编排监控 → 执行历史」。按时间倒序查看本人在当前组织的失败、重试、提交、恢复和补偿。每次加载最多 20 条，旧任务可能没有历史。

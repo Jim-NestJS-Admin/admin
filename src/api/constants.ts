@@ -298,6 +298,7 @@ export const OPERATION_PERMISSIONS = {
   devCodegenDelete: ["dev:codegen:delete"],
   devCodegenDownload: ["dev:codegen:save"],
   devCodegenFieldTypes: ["dev:codegen:save"],
+  devCodegenImpact: ["dev:codegen:list"],
   devCodegenImport: ["dev:codegen:save"],
   devCodegenImportSpec: ["dev:codegen:save"],
   devCodegenInfo: ["dev:codegen:list"],
@@ -308,6 +309,7 @@ export const OPERATION_PERMISSIONS = {
   devCodegenSave: ["dev:codegen:save"],
   devCodegenSaveSpec: ["dev:codegen:save"],
   devCodegenSchemaSpec: ["dev:codegen:save"],
+  devCodegenState: ["dev:codegen:write"],
   devCodegenSync: ["dev:codegen:save"],
   devCodegenTables: ["dev:codegen:save"],
   devCodegenValidateSpec: ["dev:codegen:save"],
@@ -574,6 +576,7 @@ export const OPERATION_PERMISSIONS = {
   systemUserUpdate: ["system:user:update"],
   systemUserUpdateProfile: [],
   systemUserUploadAvatar: [],
+  taskCompositionHistory: ["task:composition:page"],
   taskCompositionPage: ["task:composition:page"],
   taskCompositionResume: ["task:composition:resume"],
   taskPlanDetail: ["task:plan:page"],
@@ -1149,12 +1152,22 @@ export const ENUMS = {
   "components.schemas.MemberClientRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
   "components.schemas.MenuItemDto.properties.type": ["directory", "page"],
+  "components.schemas.ModuleApply.properties.state": [
+    "enabled",
+    "disabled",
+    "archived"
+  ],
   "components.schemas.ModuleSpec.properties.template": [
     "single",
     "tree",
     "masterDetail"
   ],
   "components.schemas.ModuleSpec.properties.version": [1],
+  "components.schemas.ModuleTarget.properties.state": [
+    "enabled",
+    "disabled",
+    "archived"
+  ],
   "components.schemas.NotifyMessagePageSort.properties.field": [
     "id",
     "createdAt",
