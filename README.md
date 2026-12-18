@@ -178,3 +178,5 @@ pnpm dev
 字典和页面配置通过 `useSplitLayout` 按容器宽度切换上下布局。CRUD 的树、全屏、搜索重置由 `useCrudLayout` 管理，普通表和虚拟表共用操作列策略。用中英文分别检查窄栏、只读状态、滚动关闭菜单与键盘焦点。生成器的 `useSpecValidation` 在改动、退出和切换会话时取消旧校验。
 
 公共请求使用 `@/platform/useRequestScope`。内容引用使用 `@/components/ContentReference.vue`，审批快照位于 `src/views/workflow/ReviewSnapshot.vue`。从后端运行 `pnpm jim review` 或 `pnpm jim impact admin/src/router/static.ts`，再实测登录、动态菜单和标签页恢复。[依赖审查](https://jim-nestjs-admin.github.io/doc/mcp-development.html#dependency-review)
+
+全新目录运行 `pnpm gen:api:check` 时，来源路径和 OpenAPI 摘要都匹配才复用清单中的版本。生成有改动的契约仍须先确认后端提交号。

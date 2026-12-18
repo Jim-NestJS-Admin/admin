@@ -1,5 +1,7 @@
 # admin 项目协作规则
 
+仅对 `jim init` 导出的独立项目（上级目录存在 `jim-project.json` 且未附带 `docs/`），先读 `../START.md`、本仓 `README.md` 和本文件，以下指向原项目内部 `../docs/` 的规则与交接路径由新项目自行维护。原项目仍按下文执行。
+
 本目录是 jim-nestjs-admin 的独立前端仓库。先读 `../docs/AGENTS.md`、`../docs/ARCHITECTURE.md`、`../docs/TASKS.md`，本文件只补充前端规则。
 
 - 基于 Pure Admin 国际化精简版，保留 LICENSE 和来源说明。沿用 Vue3、Element Plus、Pinia、vue-i18n 与现有布局，不引入另一套 UI 框架。
