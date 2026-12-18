@@ -321,7 +321,7 @@ async function signIn() {
       password: password.value,
       captchaId: captchaId.value,
       captchaCode: proof.value,
-      ...(hint.value?.secondFactor
+      ...(hint.value?.secondFactor || secondCode.value.trim()
         ? { oneTimePassword: secondCode.value.trim() }
         : {})
     });
@@ -491,11 +491,15 @@ async function signIn() {
               size="large"
             />
             <el-input
-              v-if="hint?.secondFactor"
+              v-if="hint?.secondFactor || hint?.authenticatorAvailable"
               id="second-factor"
               v-model="secondCode"
               autocomplete="one-time-code"
-              :placeholder="t('admin.secondCode')"
+              :placeholder="
+                t(
+                  hint?.secondFactor ? 'admin.secondCode' : 'admin.optionalCode'
+                )
+              "
               :aria-label="t('admin.secondCode')"
               maxlength="16"
               :prefix-icon="Lock"

@@ -179,6 +179,8 @@ export function createBackendGateway(
       const data = result.data;
       if (
         (data?.mode !== "domain" && data?.mode !== "code") ||
+        (data.authenticatorAvailable !== undefined &&
+          typeof data.authenticatorAvailable !== "boolean") ||
         (data.secondFactor !== undefined &&
           typeof data.secondFactor !== "boolean") ||
         !Array.isArray(data.rememberDays)
@@ -187,7 +189,10 @@ export function createBackendGateway(
       const rememberDays = ENUMS[
         "components.schemas.LoginDto.properties.rememberDays"
       ].filter(day => data.rememberDays.includes(day));
-      const factor = data.secondFactor ? { secondFactor: true } : {};
+      const factor = {
+        ...(data.secondFactor ? { secondFactor: true } : {}),
+        ...(data.authenticatorAvailable ? { authenticatorAvailable: true } : {})
+      };
       if (data.mode === "code")
         return { mode: "code", rememberDays, ...factor };
       if (
