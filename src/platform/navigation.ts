@@ -37,6 +37,7 @@ export const navigationViews = new Map<string, () => Promise<unknown>>([
   ["ai/config", () => import("@/views/ai/config.vue")],
   ["notify/message", () => import("@/views/notify/message.vue")],
   ["task/plan", () => import("@/views/task/plan.vue")],
+  ["task/composition", () => import("@/views/task/composition.vue")],
   ["task/run", () => import("@/views/task/run.vue")],
   ["task/queue", () => import("@/views/task/queue.vue")],
   ["platform/monitor", () => import("@/views/platform/monitor.vue")],

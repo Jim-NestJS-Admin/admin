@@ -4375,6 +4375,32 @@ export function createApiClient(
         config
       );
     },
+    taskCompositionPage(
+      input: OperationInput<"taskCompositionPage"> & {
+        body: OperationBody<"taskCompositionPage">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskCompositionPage">>(
+        "post",
+        interpolate("/admin/task/composition/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    taskCompositionResume(
+      input: OperationInput<"taskCompositionResume"> & {
+        body: OperationBody<"taskCompositionResume">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"taskCompositionResume">>(
+        "post",
+        interpolate("/admin/task/composition/resume", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     taskPlanDetail(
       input: OperationInput<"taskPlanDetail"> & {
         body: OperationBody<"taskPlanDetail">;
