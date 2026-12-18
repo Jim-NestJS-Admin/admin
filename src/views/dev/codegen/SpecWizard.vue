@@ -1149,8 +1149,13 @@ const statusType = computed(() =>
                 <el-switch v-model="draft.options.exportEnabled" />
               </div>
               <ImportOptions
-                v-if="draft.template === 'single'"
+                v-if="
+                  draft.template === 'single' ||
+                  (draft.template === 'masterDetail' &&
+                    draft.children.length === 1)
+                "
                 v-model="draft.options.importFields"
+                v-model:details="draft.options.importDetails"
                 :draft="draft"
               />
               <ReviewOptions

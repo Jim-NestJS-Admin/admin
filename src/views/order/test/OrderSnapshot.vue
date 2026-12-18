@@ -36,12 +36,16 @@ const columns = computed(() => {
       kind: c.type === "money" ? ("money" as const) : undefined,
       sum: c.field === l.quantity
     })),
-    {
-      field: "lineAmount",
-      label: t("businessDoc.lineAmount"),
-      kind: "money" as const,
-      sum: true
-    }
+    ...(l.quantity
+      ? [
+          {
+            field: "lineAmount",
+            label: t("businessDoc.lineAmount"),
+            kind: "money" as const,
+            sum: true
+          }
+        ]
+      : [])
   ];
 });
 const details = computed(() => {
@@ -97,7 +101,7 @@ const snapshot = computed(() => {
     :number-field="supplier || generic ? undefined : 'orderNo'"
     :fields="details"
     :amount="
-      lines
+      lines?.quantity
         ? {
             field: 'reviewTotal',
             label: t('businessDoc.fields.reviewTotal'),

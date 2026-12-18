@@ -10,9 +10,23 @@ import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 const props = defineProps<{
   resource: string;
   label: string;
+  details?: components["schemas"]["CrudSchemaFormItem"][];
   form: components["schemas"]["CrudSchemaFormItem"][];
 }>();
-const columns = computed(() => new Map(props.form.map(f => [f.field, f])));
+const columns = computed(
+  () =>
+    new Map(
+      [
+        ...props.form,
+        ...(props.details ?? []).map(f => ({ ...f, field: "lines." + f.field }))
+      ].map(f => [f.field, f])
+    )
+);
+function header(name: string) {
+  return name === "_group"
+    ? t("importSheet.group")
+    : columns.value.get(name)?.label || name;
+}
 function display(name: string, value: string) {
   if (
     columns.value.get(name)?.component === "switch" &&
@@ -117,7 +131,7 @@ function select(file: { raw?: File }) {
   if (!raw || busy.value) return;
   reset();
   filename.value = raw.name;
-  if (!/\.xlsx$/i.test(raw.name) || raw.size > 640 * 1024) {
+  if (!/\.xlsx$/i.test(raw.name) || raw.size > 2 * 1024 * 1024) {
     error.value = t("importSheet.limits");
     return;
   }
@@ -193,7 +207,12 @@ function confirm() {
       />
       <template v-if="!job">
         <div class="sheet-head">
-          <span>{{ t("importSheet.instructions") }}</span>
+          <span
+            >{{ t("importSheet.instructions") }}
+            <strong v-if="details">{{
+              t("importSheet.groupHint")
+            }}</strong></span
+          >
           <el-button
             :disabled="busy"
             :icon="useRenderIcon(DownloadIcon)"
@@ -235,7 +254,7 @@ function confirm() {
               ><el-table-column
                 v-for="(name, i) in preview.headers"
                 :key="name"
-                :label="columns.get(name)?.label || name"
+                :label="header(name)"
                 min-width="140"
                 show-overflow-tooltip
                 ><template #default="{ row }">{{
@@ -303,7 +322,7 @@ function confirm() {
         <div class="sheet-history">
           <p v-for="issue in issues" :key="issue.line">
             {{ t("importSheet.row", { line: issue.line }) }} ·
-            {{ columns.get(issue.field)?.label || issue.field }}
+            {{ header(issue.field) }}
             {{ t("importSheet." + issue.reason) }}
           </p>
         </div>

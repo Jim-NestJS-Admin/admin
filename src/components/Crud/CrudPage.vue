@@ -905,6 +905,7 @@ defineExpose({
                     :key="schema.resource"
                     :resource="schema.resource"
                     :form="schema.form"
+                    :details="schema.children[0]?.form"
                     :label="schema.label"
                     @changed="view.load()"
                   />

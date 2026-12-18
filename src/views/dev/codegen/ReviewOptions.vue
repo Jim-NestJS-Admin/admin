@@ -37,7 +37,7 @@ function syncMappings(fields: string[]) {
   const mapping = lines.value;
   if (!mapping) return;
   for (const key of mappings) {
-    if (!fields.includes(mapping[key])) mapping[key] = "";
+    if (!fields.includes(mapping[key] ?? "")) mapping[key] = "";
   }
 }
 function addEnabled() {
@@ -126,10 +126,11 @@ function addEnabled() {
               v-for="key in mappings"
               :key="key"
               :label="t('codegen.review.' + key)"
-              required
+              :required="!!(lines.quantity || lines.unitPrice)"
             >
               <el-select
                 v-model="lines[key]"
+                clearable
                 :placeholder="t('codegen.review.map')"
                 :no-data-text="t('codegen.review.map')"
               >

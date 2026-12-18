@@ -63,6 +63,7 @@ export function reviewRows(record, config, historical) {
     !rows.every(r => r && typeof r === "object" && !Array.isArray(r))
   )
     return [];
+  if (!config.quantity || !config.unitPrice) return rows;
   return rows.map(row => ({
     ...row,
     lineAmount: lineAmount(
