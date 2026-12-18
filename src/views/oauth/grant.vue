@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { api } from "@/api/client";
 import { generatedCrud } from "@/platform/generated-crud";
 import CrudPage from "@/components/Crud/CrudPage.vue";
@@ -110,6 +110,29 @@ async function openDetail(id: string) {
   detailOpen.value = true;
 }
 
+async function signOutApps() {
+  const result = await run(async signal => {
+    const confirmed = await ElMessageBox.confirm(
+      t("oauth.signOutAppsHint"),
+      t("oauth.signOutApps"),
+      { type: "warning", confirmButtonText: t("oauth.signOutApps") }
+    ).catch(() => false);
+    if (!confirmed || signal.aborted) return;
+    const { data } = await api.oauthSignOutApps(
+      {},
+      {
+        signal,
+        headers: { "Idempotency-Key": crypto.randomUUID() }
+      }
+    );
+    return data;
+  });
+  if (result) {
+    ElMessage.success(t("oauth.signOutAppsDone", { count: result.revoked }));
+    await list.value?.refresh();
+  }
+}
+
 async function revoke(id: string) {
   const confirmed = await ElMessageBox.confirm(
     t("oauth.revokeConfirm"),
@@ -139,6 +162,11 @@ async function revoke(id: string) {
       :page-key="personal ? 'oauth:my-grants' : 'oauth:grant'"
       :row-actions-width="personal ? 124 : undefined"
     >
+      <template v-if="personal" #toolbar>
+        <el-button :disabled="busy" @click="signOutApps">
+          {{ t("oauth.signOutApps") }}
+        </el-button>
+      </template>
       <template v-if="personal" #cell-scopes="{ row }">
         <span v-if="(row.scopes as string[]).length">
           {{

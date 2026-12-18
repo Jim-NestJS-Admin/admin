@@ -107,3 +107,9 @@ pnpm dev
 - **审批工作台 → 待办认领与交接** 和 **我的消息 → 我的待办** 共用同一认领抽屉。普通候选人只能认领自己的候选任务。管理员另可按组织查看异常待办及交接在办任务。
 - 流程设计器可开启候选人认领、按修改字段重审，审批及抄送节点可选择通知渠道。消息内打开审批单后，点击发送图标查看投递记录。
 - [中文操作指南](https://jim-nestjs-admin.github.io/doc/workflow.html#continuity) · [English guide](https://jim-nestjs-admin.github.io/doc/en/workflow.html#continuity)。需要配套后端接口。更新契约后执行 `pnpm gen:api` 和 `pnpm typecheck`。
+
+### 我的授权与调岗交接
+
+- 在「个人中心 → 我的授权」使用「退出所有 SSO 应用」。确认后刷新列表并显示失效授权数，保留后台登录和 MCP 授权。应用应在下次身份检查失败时退出，未接入检查的应用无法由后台清除其本地 Cookie。
+- 调岗后由原组织管理员在审批工作台查异常待办，选择仍有本组织审批权限的成员并填写原因。核对交接记录，再由新办理人在收件箱办理。外部送达单独核实。
+- 开发 MCP 的 `preview_install` 可预览可选依赖与旧页面接管。检查 `src/platform/navigation.ts` 和 `src/platform/installed.ts` 不重复登记。用 `plan_pipeline` 校验跨模块读取顺序，权限与恢复检查由宿主执行。

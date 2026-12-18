@@ -2112,6 +2112,9 @@ oauth:
   createdService: "Service account {id} created. Assign its roles next."
   myGrants: My authorizations
   myGrantsDescription: Review the apps you authorized, their permissions, and their status.
+  signOutApps: Sign out of all SSO apps
+  signOutAppsHint: SSO apps in this tenant will sign you out on every device at their next identity check. Your admin sessions and MCP grants stay active. Continue?
+  signOutAppsDone: "SSO grants revoked: {count}"
   revokeConfirm: Revoke this authorization? Its access and refresh tokens will stop working.
   refresh: Refresh
   audience: Audience

@@ -2715,6 +2715,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/oauth/grant/sign-out-apps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 退出本人全部设备的单点登录应用，保留后台和业务授权 */
+    post: operations["oauthSignOutApps"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/oauth/interaction": {
     parameters: {
       query?: never;
@@ -9991,6 +10008,9 @@ export type components = {
     OAuthServiceAccountBody: {
       name: string;
       orgId: string;
+    };
+    OAuthSignOutResult: {
+      revoked: number;
     };
     OAuthStatusResult: {
       cimdEnabled: boolean;
@@ -20567,6 +20587,31 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CrudSchema"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  oauthSignOutApps: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["OAuthSignOutResult"];
             /** @example ok */
             message: string;
           };

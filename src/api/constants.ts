@@ -396,6 +396,7 @@ export const OPERATION_PERMISSIONS = {
   oauthMyGrants: [],
   oauthScopes: ["oauth:client:page"],
   oauthServiceAccountCreate: ["oauth:service-account:add"],
+  oauthSignOutApps: [],
   oauthStatus: ["oauth:client:page"],
   orderTestAdd: ["order:test:add"],
   orderTestDelete: ["order:test:delete"],
