@@ -1117,6 +1117,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/dev/codegen/plugins": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 只读核对业务模块和依赖 */
+    post: operations["devCodegenPlugins"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/dev/codegen/preview": {
     parameters: {
       query?: never;
@@ -10561,6 +10578,26 @@ export type components = {
       /** @description 备注 */
       remark?: Record<string, never> | null;
     };
+    PluginSummary: {
+      blocked: string[];
+      dictionaries: string[];
+      id: string;
+      missing: string[];
+      optional: string[];
+      path: string;
+      permissions: string[];
+      requires: string[];
+      /** @enum {string} */
+      state:
+        | "discovered"
+        | "enabled"
+        | "disabled"
+        | "degraded"
+        | "manual"
+        | "incomplete"
+        | "stale";
+      title: string;
+    };
     PreferenceKeyDto: {
       /**
        * @description 小写字母开头，最多 100 字
@@ -16998,6 +17035,48 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["SpecRecord"][];
+            message: string;
+          };
+        };
+      };
+      /** @description 4001：没有登录、访问令牌无效或会话已失效 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  devCodegenPlugins: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginSummary"][];
             message: string;
           };
         };

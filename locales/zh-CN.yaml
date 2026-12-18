@@ -613,6 +613,33 @@ query:
     isNull: 为空
     notNull: 不为空
 
+plugins:
+  title: 模块清单
+  search: 搜索模块、权限或字典
+  path: 菜单路径
+  requires: 必选依赖
+  optional: 可选依赖
+  dictionaries: 模块字典
+  permissions: 声明权限
+  disabled: 已停用
+  enabled: 已启用
+  discovered: 待登记
+  manual: 独立注册
+  stale: 待同步
+  incomplete: 文件不完整
+  degraded: 部分可用
+  unavailable: "缺少可选依赖 {names}，主模块可继续使用。"
+  blocked: "暂停的操作权限为 {names}"
+  empty: 还没有发现业务模块
+  noMatch: 没有匹配的模块
+  hint: 本页仅供核对。使用 jim install 预览变更，确认后重新构建并重启。菜单和角色授权需单独核对。
+  help:
+    discovered: 已发现源码，尚未登记。请先核对安装计划。
+    manual: 由项目代码直接注册，不受安装清单控制。
+    enabled: 已加载。实际访问范围取决于套餐和角色授权。
+    disabled: 模块已停用，原有业务数据保留。
+    stale: 声明、登记或运行状态不一致，请重新预览、构建并重启。
+    incomplete: 请检查模块入口及菜单声明是否齐全。
 codegen:
   enabled: 启用
   reviewSwitchFirst: 请先在选项中关闭审批，再切换模板

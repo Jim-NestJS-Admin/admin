@@ -879,6 +879,17 @@ export function createApiClient(
         config
       );
     },
+    devCodegenPlugins(
+      input: OperationInput<"devCodegenPlugins"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenPlugins">>(
+        "post",
+        interpolate("/admin/dev/codegen/plugins", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenPreview(
       input: OperationInput<"devCodegenPreview"> & {
         body: OperationBody<"devCodegenPreview">;

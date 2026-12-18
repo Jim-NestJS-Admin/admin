@@ -19,6 +19,7 @@ import SearchIcon from "~icons/ri/search-line";
 import EditIcon from "~icons/ri/edit-line";
 import DeleteIcon from "~icons/ri/delete-bin-line";
 import RefreshIcon from "@/assets/table-bar/refresh.svg?component";
+import PluginList from "./PluginList.vue";
 import { requestMessage } from "./request";
 import type { components } from "@/api/schema";
 
@@ -137,6 +138,7 @@ onBeforeUnmount(() => {
           @click="emit('open', null)"
           >{{ t("codegen.newModule") }}</el-button
         >
+        <PluginList />
         <span class="spec-hint">{{ t("codegen.developmentOnly") }}</span>
         <div class="spec-flex" />
         <div class="spec-search">
