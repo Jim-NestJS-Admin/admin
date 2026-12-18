@@ -1,10 +1,18 @@
 import { installedViews, installedLabels } from "./installed";
 import { i18n } from "@/plugins/i18n";
-import { documentMenuTitle, matchesDefaultTitle } from "./document-labels.mjs";
+import {
+  missingDocumentLabels,
+  documentMenuTitle,
+  matchesDefaultTitle
+} from "./document-labels.mjs";
 import { adaptNavigation } from "./policy.mjs";
 import { useUserStoreHook } from "@/store/modules/user";
 for (const lang of ["zh", "en"] as const) {
-  i18n.global.mergeLocaleMessage(lang, { documents: installedLabels[lang] });
+  i18n.global.mergeLocaleMessage(lang, {
+    documents: missingDocumentLabels(installedLabels[lang], (key: string) =>
+      i18n.global.te(key, lang)
+    )
+  });
 }
 // 只注册实际实现的业务页，T14/T13 添加页面时显式扩展，禁止任意组件路径。
 export const navigationViews = new Map<string, () => Promise<unknown>>([
