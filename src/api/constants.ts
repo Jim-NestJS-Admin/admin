@@ -1236,6 +1236,7 @@ export const ENUMS = {
     "disabled",
     "degraded",
     "manual",
+    "archived",
     "incomplete",
     "stale"
   ],

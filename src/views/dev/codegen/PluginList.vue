@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, defineAsyncComponent } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -7,6 +7,8 @@ import { onSessionReset } from "@/platform/lifecycle";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import ModulesIcon from "~icons/ri/apps-2-line";
 import { requestMessage } from "./request";
+const PluginGraph = defineAsyncComponent(() => import("./PluginGraph.vue"));
+const view = ref("list");
 type Plugin = components["schemas"]["PluginSummary"];
 const { t } = useI18n();
 const visible = ref(false),
@@ -26,6 +28,7 @@ let request: AbortController | undefined;
 function clear() {
   request?.abort();
   keyword.value = "";
+  view.value = "list";
   error.value = "";
   modules.value = [];
   visible.value = false;
@@ -66,6 +69,12 @@ const fields = ["requires", "optional", "dictionaries", "permissions"] as const;
     @close="clear"
   >
     <section class="plugin-panel">
+      <el-radio-group v-model="view" :aria-label="t('plugins.title')">
+        <el-radio-button value="list">{{ t("plugins.list") }}</el-radio-button>
+        <el-radio-button value="graph">{{
+          t("plugins.graph")
+        }}</el-radio-button>
+      </el-radio-group>
       <div class="plugin-tools">
         <el-input
           v-model="keyword"
@@ -81,6 +90,11 @@ const fields = ["requires", "optional", "dictionaries", "permissions"] as const;
       <el-empty
         v-else-if="!loading && !shown.length"
         :description="t(keyword ? 'plugins.noMatch' : 'plugins.empty')"
+      />
+      <PluginGraph
+        v-else-if="view === 'graph'"
+        :modules="modules"
+        :shown="shown"
       />
       <el-collapse v-else>
         <el-collapse-item v-for="item in shown" :key="item.id" :name="item.id">

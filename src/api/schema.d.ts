@@ -10594,6 +10594,7 @@ export type components = {
         | "disabled"
         | "degraded"
         | "manual"
+        | "archived"
         | "incomplete"
         | "stale";
       title: string;
