@@ -2072,6 +2072,17 @@ export function createApiClient(
         config
       );
     },
+    oauthLogoutDeliveries(
+      input: OperationInput<"oauthLogoutDeliveries"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"oauthLogoutDeliveries">>(
+        "get",
+        interpolate("/admin/oauth/grant/logout-deliveries", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     oauthMyGrants(
       input: OperationInput<"oauthMyGrants"> = {},
       config: PureHttpRequestConfig = {}
@@ -2750,6 +2761,21 @@ export function createApiClient(
       >(
         "post",
         interpolate("/admin/session/authenticator/disable", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    sessionAuthenticatorRecoveryCodes(
+      input: OperationInput<"sessionAuthenticatorRecoveryCodes"> & {
+        body: OperationBody<"sessionAuthenticatorRecoveryCodes">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"sessionAuthenticatorRecoveryCodes">
+      >(
+        "post",
+        interpolate("/admin/session/authenticator/recovery-codes", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

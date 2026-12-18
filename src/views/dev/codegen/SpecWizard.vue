@@ -41,6 +41,7 @@ import ReviewOptions from "./ReviewOptions.vue";
 
 import PagePreview from "./PagePreview.vue";
 import CodePreview from "./CodePreview.vue";
+import { useSpecDelivery } from "./useSpecDelivery";
 import { requestMessage, specErrorsOf } from "./request";
 import {
   STEPS,
@@ -65,8 +66,6 @@ import type { components } from "@/api/schema";
 
 type SpecRecord = components["schemas"]["SpecRecord"];
 type SpecTable = components["schemas"]["SpecTable"];
-type Preview = components["schemas"]["SpecPreviewResult"];
-type WriteResult = components["schemas"]["SpecWriteResult"];
 
 const props = defineProps<{ record: SpecRecord | null }>();
 const emit = defineEmits<{ back: [] }>();
@@ -550,91 +549,28 @@ function openPreview() {
 }
 
 /* ---------- ⑥ 预览生成与写入 ---------- */
-const preview = ref<Preview>(),
-  previewFor = ref(""),
-  previewError = ref("");
-const previewStale = computed(
-  () => !!preview.value && previewFor.value !== specText.value
-);
-async function runPreview() {
-  busy.value = "preview";
-  previewError.value = "";
-  const text = specText.value;
-  try {
-    const response = await track(signal =>
-      api.devCodegenPreviewSpec(
-        { body: { spec: JSON.parse(text) } },
-        { signal }
-      )
-    );
-    preview.value = response.data;
-    previewFor.value = text;
-    overwrite.value = overwrite.value.filter(key =>
-      response.data.files.some(
-        file => file.key === key && file.action === "skip-modified"
-      )
-    );
-    writeResult.value = undefined;
-  } catch (reason) {
-    const list = specErrorsOf(reason);
-    if (list.length) {
-      errors.value = list;
-      reveal(STEPS.length - 1);
-      previewError.value = t("codegen.fixFirst");
-    } else previewError.value = requestMessage(reason, t);
-  } finally {
-    busy.value = "";
-  }
-}
-/** 手改过的文件默认跳过；在代码预览或确认框里逐个勾选才覆盖 */
-const overwrite = ref<string[]>([]);
-const writable = computed(
-  () =>
-    preview.value?.files.filter(
-      file =>
-        file.action === "create" ||
-        file.action === "overwrite" ||
-        (file.action === "skip-modified" && overwrite.value.includes(file.key))
-    ) ?? []
-);
-const modifiedFiles = computed(
-  () =>
-    preview.value?.files.filter(file => file.action === "skip-modified") ?? []
-);
-const confirmOpen = ref(false);
-const writeResult = ref<WriteResult>();
-async function write() {
-  if (!preview.value || previewStale.value) return;
-  confirmOpen.value = false;
-  busy.value = "write";
-  error.value = "";
-  try {
-    const response = await track(signal =>
-      api.devCodegenWriteSpec(
-        {
-          body: {
-            spec: JSON.parse(previewFor.value),
-            fingerprint: preview.value!.fingerprint,
-            ...(overwrite.value.length
-              ? { overwrite: [...overwrite.value] }
-              : {})
-          }
-        },
-        { signal, headers: { "Idempotency-Key": crypto.randomUUID() } }
-      )
-    );
-    writeResult.value = response.data;
-    // 写入会同时保存规格，记录的版本和状态都变了
-    baseline.value = previewFor.value;
-    await refreshRecord();
-    if (response.data.failed.length) ElMessage.error(t("codegen.writePartial"));
-    else ElMessage.success(t("codegen.written"));
-  } catch (reason) {
-    error.value = requestMessage(reason, t);
-  } finally {
-    busy.value = "";
-  }
-}
+const {
+  preview,
+  previewError,
+  previewStale,
+  runPreview,
+  overwrite,
+  writable,
+  modifiedFiles,
+  confirmOpen,
+  writeResult,
+  write,
+  writeSummary
+} = useSpecDelivery({
+  specText,
+  busy,
+  error,
+  errors,
+  baseline,
+  track,
+  reveal,
+  refreshRecord
+});
 const statusType = computed(() =>
   status.value === "generated"
     ? "success"
@@ -1413,6 +1349,7 @@ const statusType = computed(() =>
       :close-on-click-modal="false"
     >
       <p class="confirm-text">{{ t("codegen.confirmWrite") }}</p>
+      <el-alert :title="writeSummary" type="info" :closable="false" />
       <el-scrollbar max-height="320px" class="confirm-files">
         <p v-for="file in writable" :key="`${file.project}/${file.path}`">
           <el-tag

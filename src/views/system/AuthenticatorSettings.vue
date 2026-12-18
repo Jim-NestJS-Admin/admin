@@ -15,12 +15,18 @@ const available = ref(false),
   busy = ref(false),
   failed = ref(false),
   loadError = ref(false);
+const supportsRecovery = ref(false);
+const replace = ref(false),
+  issuing = ref(false),
+  codes = ref<string[]>([]);
 const password = ref(""),
   code = ref(""),
   uri = ref("");
 let request = new AbortController();
 function reset() {
   request.abort();
+  issuing.value = false;
+  codes.value = [];
   open.value = busy.value = failed.value = false;
   password.value = uri.value = code.value = "";
 }
@@ -38,6 +44,8 @@ async function load() {
     if (!signal.aborted) {
       available.value = data.available;
       bound.value = data.bound;
+      replace.value = data.canReplace;
+      supportsRecovery.value = data.supportsRecovery;
     }
   } catch {
     if (!signal.aborted) loadError.value = true;
@@ -51,7 +59,18 @@ async function submit() {
   busy.value = true;
   failed.value = false;
   try {
-    if (!bound.value && !uri.value) {
+    if (issuing.value) {
+      const res = await api.sessionAuthenticatorRecoveryCodes(
+        { body: { password: password.value, oneTimePassword: code.value } },
+        { signal }
+      );
+      if (!signal.aborted) {
+        password.value = code.value = "";
+        codes.value = res.data.recoveryCodes;
+      }
+      return;
+    }
+    if ((!bound.value || replace.value) && !uri.value) {
       const res = await api.sessionAuthenticatorBegin(
         { body: { password: password.value } },
         { signal }
@@ -59,9 +78,10 @@ async function submit() {
       if (!signal.aborted) uri.value = res.data.uri;
       return;
     }
-    const action = bound.value
-      ? api.sessionAuthenticatorDisable
-      : api.sessionAuthenticatorConfirm;
+    const action =
+      bound.value && !replace.value
+        ? api.sessionAuthenticatorDisable
+        : api.sessionAuthenticatorConfirm;
     await action(
       { body: { password: password.value, oneTimePassword: code.value } },
       { signal }
@@ -97,27 +117,72 @@ async function submit() {
           t(
             !available
               ? "admin.serviceUnavailable"
-              : bound
-                ? "admin.authOn"
-                : "admin.authOff"
+              : replace
+                ? "admin.replaceNotice"
+                : bound
+                  ? "admin.authOn"
+                  : "admin.authOff"
           )
         }}
       </p>
     </div>
-    <el-button :disabled="!available" @click="open = true">{{
-      t(bound ? "admin.authRemove" : "admin.authBind")
-    }}</el-button>
+    <div class="flex gap-2 flex-wrap">
+      <el-button
+        v-if="bound && !replace && supportsRecovery"
+        :disabled="!available"
+        @click="
+          issuing = true;
+          open = true;
+        "
+        >{{ t("admin.issueCodes") }}</el-button
+      >
+      <el-button
+        :type="replace ? 'primary' : 'default'"
+        :disabled="!available"
+        @click="open = true"
+        >{{
+          t(
+            replace
+              ? "admin.replaceDevice"
+              : bound
+                ? "admin.authRemove"
+                : "admin.authBind"
+          )
+        }}</el-button
+      >
+    </div>
     <el-dialog
       v-model="open"
       width="min(420px, 94vw)"
-      :title="t('admin.authenticator')"
+      :title="
+        t(
+          issuing
+            ? 'admin.issueCodes'
+            : replace
+              ? 'admin.replaceDevice'
+              : 'admin.authenticator'
+        )
+      "
       destroy-on-close
       :close-on-click-modal="false"
       :show-close="!busy"
       :close-on-press-escape="!busy"
       @close="reset"
     >
-      <el-form label-position="top" @submit.prevent="submit">
+      <div v-if="codes.length">
+        <el-alert
+          type="warning"
+          :title="t('admin.storeOffline')"
+          :closable="false"
+        />
+        <pre class="my-4 overflow-auto text-center leading-7 select-all">{{
+          codes.join("\n")
+        }}</pre>
+        <el-button class="w-full" type="primary" @click="open = false">{{
+          t("admin.storedOffline")
+        }}</el-button>
+      </div>
+      <el-form v-else label-position="top" @submit.prevent="submit">
         <el-form-item :label="t('admin.authPassword')">
           <el-input
             v-model="password"
@@ -132,7 +197,10 @@ async function submit() {
             <QrcodeVue :value="uri" :size="208" :margin="4" />
           </div>
         </template>
-        <el-form-item v-if="uri || bound" :label="t('admin.secondCode')">
+        <el-form-item
+          v-if="uri || (bound && !replace)"
+          :label="t('admin.secondCode')"
+        >
           <el-input
             v-model="code"
             inputmode="numeric"
@@ -147,7 +215,9 @@ async function submit() {
           :title="t('admin.authError')"
           :closable="false"
         />
-        <p class="my-3 text-sm">{{ t("admin.authLogout") }}</p>
+        <p class="my-3 text-sm">
+          {{ t(issuing ? "admin.issueNotice" : "admin.authLogout") }}
+        </p>
         <div class="flex justify-end">
           <el-button :disabled="busy" @click="open = false">{{
             t("crud.cancel")
@@ -156,14 +226,19 @@ async function submit() {
             native-type="submit"
             type="primary"
             :loading="busy"
-            :disabled="!password || ((!!uri || bound) && !/^\d{6}$/.test(code))"
+            :disabled="
+              !password ||
+              ((!!uri || (bound && !replace)) && !/^\d{6}$/.test(code))
+            "
             >{{
               t(
-                bound
-                  ? "admin.authRemove"
-                  : uri
-                    ? "admin.authBind"
-                    : "admin.authContinue"
+                issuing
+                  ? "admin.issueCodes"
+                  : bound && !replace
+                    ? "admin.authRemove"
+                    : uri
+                      ? "admin.authBind"
+                      : "admin.authContinue"
               )
             }}</el-button
           >

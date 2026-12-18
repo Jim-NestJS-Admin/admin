@@ -2732,6 +2732,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/oauth/grant/logout-deliveries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 本人最近50条单点退出投递记录 */
+    get: operations["oauthLogoutDeliveries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/oauth/grant/mine": {
     parameters: {
       query?: never;
@@ -3644,6 +3661,23 @@ export type paths = {
     put?: never;
     /** 解除认证器绑定 */
     post: operations["sessionAuthenticatorDisable"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/session/authenticator/recovery-codes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 验证密码和动态码，替换整批一次性恢复码 */
+    post: operations["sessionAuthenticatorRecoveryCodes"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7471,6 +7505,8 @@ export type components = {
     AuthenticatorStatus: {
       available: boolean;
       bound: boolean;
+      canReplace: boolean;
+      supportsRecovery: boolean;
     };
     CaptchaResultDto: {
       /** @description 验证码编号，登录时原样带上 */
@@ -8489,6 +8525,13 @@ export type components = {
       name: string;
       status: string;
     };
+    DeliveryItem: {
+      attempts: number;
+      clientId: string;
+      createdAt: string;
+      nextAttemptAt: string;
+      state: string;
+    };
     DeliveryPage: {
       rows: components["schemas"]["DeliveryState"][];
     };
@@ -9413,7 +9456,7 @@ export type components = {
       captchaCode?: string;
       /** @description 验证码编号（出题接口返回的 captchaId） */
       captchaId?: string;
-      /** @description 二次验证服务签发的动态码，仅启用时需要 */
+      /** @description 动态码或本人一次性恢复码 */
       oneTimePassword?: string;
       /** Format: password */
       password: string;
@@ -9427,6 +9470,9 @@ export type components = {
        * @example admin
        */
       username: string;
+    };
+    LogoutDeliveriesResult: {
+      list: components["schemas"]["DeliveryItem"][];
     };
     MaskRuleDto: {
       /** @enum {string} */
@@ -11268,6 +11314,9 @@ export type components = {
       connections: number;
       running: boolean;
       subscribed: boolean;
+    };
+    RecoveryBatch: {
+      recoveryCodes: string[];
     };
     ReferenceColumn: {
       key: string;
@@ -21051,6 +21100,31 @@ export interface operations {
       };
     };
   };
+  oauthLogoutDeliveries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["LogoutDeliveriesResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   oauthMyGrants: {
     parameters: {
       query?: never;
@@ -23034,6 +23108,35 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["AuthenticatorStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  sessionAuthenticatorRecoveryCodes: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuthenticatorProof"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["RecoveryBatch"];
             /** @example ok */
             message: string;
           };

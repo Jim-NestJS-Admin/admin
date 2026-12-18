@@ -317,7 +317,13 @@ admin:
   verificationUnavailable: 暂时无法加载验证，请稍后再试
   loginSettingsFailed: 登录设置加载失败，请重试
   factorLoginRequired: 请使用账号、密码和动态安全码登录
-  optionalCode: 已绑定认证器的账号请填写动态码
+  optionalCode: 已绑定时填动态码或恢复码
+  replaceDevice: 换绑新手机
+  replaceNotice: 已用恢复码登录，请在登录后 10 分钟内换绑新手机。
+  issueCodes: 生成恢复码
+  issueNotice: 生成后原有恢复码全部失效。每个恢复码仅可配合密码使用一次。请填写新的动态码。
+  storeOffline: 仅显示这一次，请将恢复码保存在离线安全位置。
+  storedOffline: 我已妥善保存
   authenticator: 动态码验证
   authOff: 登录时额外验证手机认证器生成的 6 位动态码。
   authOn: 已绑定。更换手机前请先在此解绑。
@@ -880,6 +886,7 @@ codegen:
   skippedLines: "… 省略 {count} 行相同内容 …"
   write: 写入文件
   writeCount: 确认写入 {count} 个文件
+  plannedWrites: "新增 {create} 个文件，覆盖 {replace} 个，跳过 {skip} 个"
   confirmWrite: 将写入以下文件。只写文件，不会执行迁移、安装依赖或提交代码。
   written: 已写入
   writePartial: 部分文件没有写入
@@ -2177,6 +2184,18 @@ oauth:
   createdService: "服务账号已创建，编号：{id}。请分配角色。"
   myGrants: 我的授权
   myGrantsDescription: 查看已授权的应用、权限范围和状态，按需撤销访问。
+  deliveries: 退出投递记录
+  deliveryHint: 仅显示本人最近 50 条 SSO 退出通知。通知失败不会恢复已撤销的授权。
+  attempts: 尝试次数
+  sentAt: 发起时间
+  retryAt: 下次重试
+  delivery:
+    queued: 排队中
+    sending: 投递中
+    delivered: 已送达
+    retry: 等待重试
+    failed: 投递失败
+    superseded: 已重新登录
   signOutApps: 退出所有 SSO 应用
   signOutAppsHint: 当前租户下，你在所有设备上的单点登录应用将在下次校验身份时退出。本后台和 MCP 授权保持有效。确认退出？
   signOutAppsDone: 已撤销 {count} 项单点登录授权
