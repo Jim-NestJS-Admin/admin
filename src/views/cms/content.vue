@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import {
   computed,
   ref,
@@ -340,6 +341,54 @@ async function submit(body: Cms["CmsAction"]) {
     saving.value = false;
   }
 }
+const tableActions: CrudRowActions = record => {
+  const row = entry(record),
+    translation = row.translation;
+  const editable =
+    !!model.value?.enabled && hasPerms(permission("cmsContentSave"));
+  return [
+    {
+      key: "edit",
+      label: t(
+        !translation
+          ? "studio.translate"
+          : !editable || ["review", "scheduled"].includes(translation.status)
+            ? "studio.view"
+            : "studio.edit"
+      ),
+      visible: !!translation || editable,
+      permission: permission("cmsContentDetail"),
+      onClick: () => editor.value?.open(row)
+    },
+    {
+      key: "publish",
+      label: t("studio.publish"),
+      visible: !!(
+        translation &&
+        model.value?.enabled &&
+        ["draft", "returned", "offline"].includes(translation.status)
+      ),
+      permission: permission("cmsContentAction"),
+      onClick: () => act(row, "publish")
+    },
+    {
+      key: "offline",
+      label: t(
+        translation?.status === "scheduled"
+          ? "studio.cancel"
+          : "studio.takeDown"
+      ),
+      visible: !!(
+        translation &&
+        translation.status !== "review" &&
+        (translation.online || translation.status === "scheduled")
+      ),
+      permission: permission("cmsContentAction"),
+      danger: true,
+      onClick: () => act(row, "offline")
+    }
+  ];
+};
 </script>
 <template>
   <section
@@ -504,10 +553,10 @@ async function submit(body: Cms["CmsAction"]) {
             v-if="!inline"
             ref="table"
             :key="[siteId, typeId, lang].join(':')"
+            :row-actions="tableActions"
             :port="port"
             :page-key="'cms:content:' + typeId"
             :fill="false"
-            :row-actions-width="142"
             class="entries"
           >
             <template #query-before>
@@ -629,66 +678,6 @@ async function submit(body: Cms["CmsAction"]) {
                 ><el-tag v-else type="warning">{{
                   t("studio.missing")
                 }}</el-tag></template
-              ></template
-            >
-            <template #row-actions="{ row: record }"
-              ><template v-for="row in [entry(record)]" :key="row.id"
-                ><el-button
-                  v-if="
-                    row.translation ||
-                    (model.enabled && hasPerms(permission('cmsContentSave')))
-                  "
-                  v-perm="permission('cmsContentDetail')"
-                  link
-                  type="primary"
-                  @click="editor?.open(row as EntryRow)"
-                  >{{
-                    t(
-                      !row.translation
-                        ? "studio.translate"
-                        : !model.enabled ||
-                            !hasPerms(permission("cmsContentSave")) ||
-                            ["review", "scheduled"].includes(
-                              row.translation.status
-                            )
-                          ? "studio.view"
-                          : "studio.edit"
-                    )
-                  }}</el-button
-                >
-                <template v-if="row.translation">
-                  <el-button
-                    v-if="
-                      model.enabled &&
-                      ['draft', 'returned', 'offline'].includes(
-                        row.translation.status
-                      )
-                    "
-                    v-perm="permission('cmsContentAction')"
-                    link
-                    type="primary"
-                    @click="act(row as EntryRow, 'publish')"
-                    >{{ t("studio.publish") }}</el-button
-                  >
-                  <el-button
-                    v-if="
-                      row.translation.status !== 'review' &&
-                      (row.translation.online ||
-                        row.translation.status === 'scheduled')
-                    "
-                    v-perm="permission('cmsContentAction')"
-                    link
-                    type="danger"
-                    @click="act(row as EntryRow, 'offline')"
-                    >{{
-                      t(
-                        row.translation.status === "scheduled"
-                          ? "studio.cancel"
-                          : "studio.takeDown"
-                      )
-                    }}</el-button
-                  >
-                </template></template
               ></template
             >
           </CrudPage>

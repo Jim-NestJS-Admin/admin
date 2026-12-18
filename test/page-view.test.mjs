@@ -155,7 +155,7 @@ test("T99 窄表格合并多个默认操作，保留只读按钮与业务列宽"
     menu: false
   });
   assert.deepEqual(rowActionLayout(false, 3, undefined, false), {
-    width: 212,
+    width: 160,
     menu: false
   });
 });

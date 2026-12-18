@@ -1,6 +1,8 @@
 export { default as CrudPage } from "./CrudPage.vue";
 export type {
   CrudPort,
+  CrudRowAction,
+  CrudRowActions,
   CrudSchema,
   CrudCell,
   CrudQuery,

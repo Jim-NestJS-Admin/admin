@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { ref, computed, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -135,15 +136,23 @@ async function save() {
     await page.value?.refresh();
   }
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "settings",
+    label: t("members.configure"),
+    permission: permission("memberConfigure"),
+    onClick: () => edit(row)
+  }
+];
 </script>
 <template>
   <CrudPage
     ref="page"
     :key="locale"
+    :row-actions="tableActions"
     :port="port"
     :permissions="generated.permissions"
     page-key="member:client"
-    :row-actions-width="100"
   >
     <template #toolbar
       ><el-button
@@ -159,15 +168,6 @@ async function save() {
       ><el-tag size="small" :type="value ? 'success' : 'info'">{{
         t(value ? "members.active" : "members.inactive")
       }}</el-tag></template
-    >
-    <template #row-actions="{ row }"
-      ><el-button
-        v-perm="permission('memberConfigure')"
-        type="primary"
-        link
-        @click="edit(row)"
-        >{{ t("members.configure") }}</el-button
-      ></template
     >
   </CrudPage>
   <el-drawer

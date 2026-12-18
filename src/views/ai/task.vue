@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { components } from "@/api/schema";
@@ -141,6 +142,15 @@ onBeforeUnmount(() => {
   clear();
 });
 onMounted(loadUsage);
+const tableActions: CrudRowActions = row => [
+  {
+    key: "result",
+    label: t("aiCapability.viewResult"),
+    permission: permission("aiTaskResult"),
+    disabled: busy.value,
+    onClick: () => view(row)
+  }
+];
 </script>
 <template>
   <div>
@@ -164,7 +174,12 @@ onMounted(loadUsage);
       type="error"
       :closable="false"
     />
-    <CrudPage ref="list" :port="generated.port" page-key="ai:task">
+    <CrudPage
+      ref="list"
+      :row-actions="tableActions"
+      :port="generated.port"
+      page-key="ai:task"
+    >
       <template #toolbar
         ><el-button
           v-perm="permission('aiTaskSubmit')"
@@ -174,16 +189,6 @@ onMounted(loadUsage);
         ><el-button :disabled="busy" @click="loadUsage">{{
           t("aiCapability.refreshUsage")
         }}</el-button></template
-      >
-      <template #row-actions="{ row }"
-        ><el-button
-          v-perm="permission('aiTaskResult')"
-          link
-          type="primary"
-          :disabled="busy"
-          @click="view(row)"
-          >{{ t("aiCapability.viewResult") }}</el-button
-        ></template
       >
     </CrudPage>
     <el-dialog

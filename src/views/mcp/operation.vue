@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import Refresh from "~icons/ri/refresh-line";
 import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
@@ -102,6 +103,14 @@ onMounted(async () => {
   const id = route.query.operation;
   if (typeof id === "string" && /^[1-9]\d{0,19}$/.test(id)) await open(id);
 });
+const tableActions: CrudRowActions = row => [
+  {
+    key: "review",
+    label: t("mcp.review"),
+    disabled: busy.value,
+    onClick: () => open(String(row.id))
+  }
+];
 </script>
 <template>
   <div>
@@ -109,19 +118,10 @@ onMounted(async () => {
     <CrudPage
       v-if="!personal"
       ref="list"
+      :row-actions="tableActions"
       :port="generated.port"
       page-key="mcp:operation-list"
-    >
-      <template #row-actions="{ row }">
-        <el-button
-          link
-          type="primary"
-          :disabled="busy"
-          @click="open(String(row.id))"
-          >{{ t("mcp.review") }}</el-button
-        >
-      </template>
-    </CrudPage>
+    />
     <!-- 通知确认深链保持 LoginOnly，不要求确认人具有 MCP 工具准入权限。 -->
     <el-card v-else class="page-panel" shadow="never">
       <template #header

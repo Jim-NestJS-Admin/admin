@@ -37,8 +37,6 @@ import DeleteIcon from "~icons/ri/delete-bin-line";
 import DownloadIcon from "~icons/ri/download-2-line";
 import RecycleIcon from "~icons/ri/recycle-line";
 import BackIcon from "~icons/ri/arrow-go-back-line";
-import ViewIcon from "~icons/ri/eye-line";
-import EditIcon from "~icons/ri/edit-line";
 import FilterIcon from "~icons/ri/filter-3-line";
 import RefreshIcon from "@/assets/table-bar/refresh.svg?component";
 import DensityIcon from "@/assets/table-bar/collapse.svg?component";
@@ -56,7 +54,8 @@ import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
 import CrudRecordDetails from "./CrudRecordDetails.vue";
 import CrudRankEditor from "./CrudRankEditor.vue";
-import CrudRowMenu from "./CrudRowMenu.vue";
+import { hasRowAction } from "./row-actions.mjs";
+import CrudRowActions from "./CrudRowActions.vue";
 import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
@@ -78,6 +77,8 @@ import { useCrud } from "./useCrud";
 import { canRemoveRows, walkTreeRows } from "./tree.mjs";
 import type {
   CrudPort,
+  CrudRowAction,
+  CrudRowActions as ActionFactory,
   CrudCell,
   CrudColumn,
   CrudExtraColumn,
@@ -115,7 +116,9 @@ const props = withDefaults(
     ) => boolean;
     /** 新增接口独立 DTO 上的额外字段，由 form-extra 插槽采集。 */
     addExtraFields?: readonly string[];
-    /** 自定义行操作插槽的列宽；默认操作仍按按钮数量计算。 */
+    rowActions?: ActionFactory;
+    extraRowActions?: ActionFactory;
+    /** 仅保留旧插槽的自定义宽度。 */
     rowActionsWidth?: number;
     /** 允许在列表里直接调整排序值，默认关闭。 */
     rankField?: string;
@@ -464,16 +467,56 @@ const showSelection = computed(() =>
     ? allowedAction("restore") || allowedAction("purge")
     : canRemove.value
 );
+function actionsFor(row: CrudRecord): CrudRowAction[] {
+  const list: CrudRowAction[] = [];
+  if (props.rowActions) list.push(...props.rowActions(row));
+  else {
+    if (allowedAction("info"))
+      list.push({
+        key: "info",
+        label: t("crud.info"),
+        placement: "primary",
+        onClick: () => view.edit(row, true)
+      });
+    if (props.canMutate?.(row) !== false) {
+      if (allowedAction("update"))
+        list.push({
+          key: "edit",
+          label: t("crud.edit"),
+          onClick: () => view.edit(row)
+        });
+      if (canRemove.value)
+        list.push({
+          key: "remove",
+          label: t("crud.remove"),
+          danger: true,
+          onClick: () => confirmRemove([String(row.id)])
+        });
+    }
+  }
+  return props.extraRowActions ? list.concat(props.extraRowActions(row)) : list;
+}
 const customActions = !!(slots["row-actions"] || slots["row-actions-extra"]);
-const actionCount = computed(
-  () =>
-    [allowedAction("info"), allowedAction("update"), canRemove.value].filter(
-      Boolean
-    ).length
+const configuredActions = computed(
+  () => !!(props.rowActions || props.extraRowActions)
 );
-const showActions = computed(
-  () => !recycledView.value && (customActions || actionCount.value > 0)
+const actionCount = computed(() =>
+  configuredActions.value
+    ? 2
+    : [allowedAction("info"), allowedAction("update"), canRemove.value].filter(
+        Boolean
+      ).length
 );
+const showActions = computed(() => {
+  if (recycledView.value) return false;
+  if (customActions) return true;
+  if (!configuredActions.value) return actionCount.value > 0;
+  for (const row of walkTreeRows(rows.value)) {
+    if (actionsFor(row).some(action => hasRowAction(action, hasPerms)))
+      return true;
+  }
+  return false;
+});
 const {
   sortable,
   virtualColumns,
@@ -630,104 +673,20 @@ defineExpose({
       <span v-else class="crud-muted">{{ display(row, column) }}</span>
     </DefineListCell>
     <DefineRowActions v-slot="{ row }">
-      <CrudRowMenu
-        v-if="
-          !loading &&
-          actionLayout.menu &&
-          (allowedAction('info') || canMutate?.(row) !== false)
-        "
-        :key="String(row.id)"
-        :scroll-host="tableEl"
-        :disabled="saving"
-      >
-        <el-button
-          link
-          type="primary"
-          :disabled="saving"
-          :size="choices.density"
-          @click.stop
-          >{{ t("crud.actions")
-          }}<component :is="ArrowDownIcon" class="crud-caret"
-        /></el-button>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item
-              v-if="allowedAction('info')"
-              :icon="useRenderIcon(ViewIcon)"
-              :disabled="saving"
-              @click="view.edit(row, true)"
-              >{{ t("crud.info") }}</el-dropdown-item
-            >
-            <el-dropdown-item
-              v-if="allowedAction('update') && canMutate?.(row) !== false"
-              :icon="useRenderIcon(EditIcon)"
-              :disabled="saving"
-              @click="view.edit(row)"
-              >{{ t("crud.edit") }}</el-dropdown-item
-            >
-            <el-dropdown-item
-              v-if="canRemove && canMutate?.(row) !== false"
-              :icon="useRenderIcon(DeleteIcon)"
-              :disabled="saving"
-              @click="confirmRemove([String(row.id)])"
-              ><span class="crud-danger-action">{{
-                t("crud.remove")
-              }}</span></el-dropdown-item
-            >
-          </el-dropdown-menu>
-        </template>
-      </CrudRowMenu>
       <slot
-        v-else-if="!actionLayout.menu"
         name="row-actions"
         :row="row"
         :disabled="saving"
         :size="choices.density"
       >
-        <el-button
-          v-if="permissions?.info && schema.api.includes('info')"
-          v-perm="permissions.info"
-          link
-          class="reset-margin"
+        <CrudRowActions
+          :key="String(row.id)"
+          :actions="actionsFor(row)"
+          :disabled="saving || loading"
+          :scroll-host="tableEl"
+          :compact="actionLayout.menu"
           :size="choices.density"
-          type="primary"
-          :icon="useRenderIcon(ViewIcon)"
-          :disabled="saving"
-          @click="view.edit(row, true)"
-          >{{ t("crud.info") }}</el-button
-        >
-        <el-button
-          v-if="
-            port.update &&
-            schema.api.includes('update') &&
-            canMutate?.(row) !== false
-          "
-          v-perm="permissions?.update ?? []"
-          link
-          class="reset-margin"
-          :size="choices.density"
-          type="primary"
-          :icon="useRenderIcon(EditIcon)"
-          :disabled="saving"
-          @click="view.edit(row)"
-          >{{ t("crud.edit") }}</el-button
-        >
-        <el-button
-          v-if="
-            port.remove &&
-            schema.api.includes('delete') &&
-            canMutate?.(row) !== false
-          "
-          v-perm="permissions?.remove ?? []"
-          link
-          class="reset-margin"
-          :size="choices.density"
-          type="danger"
-          :icon="useRenderIcon(DeleteIcon)"
-          :disabled="saving"
-          @click="confirmRemove([String(row.id)])"
-          >{{ t("crud.remove") }}</el-button
-        >
+        />
       </slot>
       <slot
         name="row-actions-extra"
@@ -1221,7 +1180,7 @@ defineExpose({
                     :label="t('crud.actions')"
                     :fixed="pinActions ? 'right' : false"
                     :width="actionWidth"
-                    align="center"
+                    align="left"
                   >
                     <template #default="{ row }">
                       <RenderRowActions :row="row" />
@@ -1783,10 +1742,6 @@ defineExpose({
   width: 14px;
   height: 14px;
   margin-left: 4px;
-}
-
-.crud-danger-action {
-  color: var(--el-color-danger);
 }
 
 .crud-main.is-compact .crud-keyword-form {

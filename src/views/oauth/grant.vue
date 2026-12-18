@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -38,7 +39,7 @@ onBeforeUnmount(
     detail.value = undefined;
   })
 );
-defineProps<{ personal?: boolean }>();
+const props = defineProps<{ personal?: boolean }>();
 const user = useUserStoreHook();
 const presentScope = useOAuthScopePresentation();
 
@@ -165,6 +166,23 @@ async function revoke(id: string) {
   });
   if (saved) await list.value?.refresh();
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "detail",
+    label: t("crud.info"),
+    visible: !!props.personal,
+    disabled: busy.value,
+    onClick: () => openDetail(String(row.id))
+  },
+  {
+    key: "revoke",
+    label: t("oauth.revoke"),
+    visible: !props.personal || !!row.active,
+    danger: true,
+    disabled: busy.value || !row.active,
+    onClick: () => revoke(String(row.id))
+  }
+];
 </script>
 
 <template>
@@ -229,9 +247,9 @@ async function revoke(id: string) {
     <CrudPage
       :key="personal ? 'personal' : 'admin'"
       ref="list"
+      :row-actions="tableActions"
       :port="personal ? personalPort : generated.port"
       :page-key="personal ? 'oauth:my-grants' : 'oauth:grant'"
-      :row-actions-width="personal ? 124 : undefined"
     >
       <template v-if="personal" #toolbar>
         <el-button :disabled="busy" @click="inspectDelivery">{{
@@ -257,26 +275,6 @@ async function revoke(id: string) {
         >
           {{ t(row.active ? "oauth.active" : "oauth.revoked") }}
         </el-tag>
-      </template>
-      <template #row-actions="{ row }">
-        <el-button
-          v-if="personal"
-          link
-          type="primary"
-          :disabled="busy"
-          @click="openDetail(String(row.id))"
-        >
-          {{ t("crud.info") }}
-        </el-button>
-        <el-button
-          v-if="!personal || row.active"
-          link
-          type="danger"
-          :disabled="busy || !row.active"
-          @click="revoke(String(row.id))"
-        >
-          {{ t("oauth.revoke") }}
-        </el-button>
       </template>
     </CrudPage>
     <el-drawer

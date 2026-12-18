@@ -354,6 +354,12 @@ admin:
   accountPlaceholder: 请输入账号
   passwordPlaceholder: 请输入密码
 crud:
+  moreActions: 更多操作
+  rowSubmit: 送审
+  rowResubmit: 重提
+  rowProgress: 进度
+  rowRevision: 修订
+  rowPublish: 发布
   editRank: "修改排序"
   rankHint: "请输入 0 到 1000000 之间的整数"
   basicInfo: 基本信息

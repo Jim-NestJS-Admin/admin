@@ -42,6 +42,17 @@ export interface CrudRowIssue {
 }
 /** 组件内部的视图数据和适配口；业务 DTO 由生成客户端提供，不在这里重复声明。 */
 export type CrudRecord = Record<string, unknown>;
+export interface CrudRowAction {
+  key: string;
+  label: string;
+  permission?: string | string[];
+  visible?: boolean;
+  disabled?: boolean;
+  danger?: boolean;
+  placement?: "primary" | "more";
+  onClick: () => unknown;
+}
+export type CrudRowActions = (row: CrudRecord) => CrudRowAction[];
 export interface CrudQuery {
   pageNumber: number;
   pageSize: number;

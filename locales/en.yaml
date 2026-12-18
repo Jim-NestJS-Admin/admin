@@ -354,6 +354,12 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  moreActions: More actions
+  rowSubmit: Submit
+  rowResubmit: Resubmit
+  rowProgress: Progress
+  rowRevision: Revise
+  rowPublish: Publish
   editRank: "Edit sort order"
   rankHint: "Enter a whole number from 0 to 1,000,000"
   basicInfo: Basic information

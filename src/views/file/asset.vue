@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { defineAsyncComponent, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage, type UploadRequestOptions } from "element-plus";
 import UploadIcon from "~icons/ri/upload-2-line";
-import ViewIcon from "~icons/ri/eye-line";
-import DownloadIcon from "~icons/ri/download-2-line";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -126,10 +125,29 @@ async function open(row: CrudRecord, preview: boolean, cached?: Blob) {
     if (!controller.signal.aborted) pending.value = "";
   }
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "preview",
+    label: t("fileCenter.preview"),
+    permission: permission("fileAssetDownload"),
+    placement: "primary",
+    visible: !!previewType(defaultCell(row, "mime").display),
+    disabled: pending.value === row.id,
+    onClick: () => open(row, true)
+  },
+  {
+    key: "download",
+    label: t("fileCenter.download"),
+    permission: permission("fileAssetDownload"),
+    disabled: pending.value === row.id,
+    onClick: () => open(row, false)
+  }
+];
 </script>
 <template>
   <CrudPage
     ref="page"
+    :extra-row-actions="tableActions"
     :port="port"
     :permissions="generated.permissions"
     page-key="file:asset"
@@ -137,7 +155,6 @@ async function open(row: CrudRecord, preview: boolean, cached?: Blob) {
     detail-width="min(800px, 96vw)"
     hide-detail-footer
     :cell="cell"
-    :row-actions-width="236"
   >
     <template #toolbar>
       <el-upload
@@ -163,27 +180,6 @@ async function open(row: CrudRecord, preview: boolean, cached?: Blob) {
         @preview="open(record, true, $event)"
         @download="open(record, false, $event)"
       />
-    </template>
-    <template #row-actions-extra="{ row }">
-      <el-button
-        v-if="previewType(defaultCell(row, 'mime').display)"
-        v-perm="permission('fileAssetDownload')"
-        link
-        type="primary"
-        :disabled="pending === row.id"
-        :icon="ViewIcon"
-        @click="open(row, true)"
-        >{{ t("fileCenter.preview") }}</el-button
-      >
-      <el-button
-        v-perm="permission('fileAssetDownload')"
-        link
-        type="primary"
-        :disabled="pending === row.id"
-        :icon="DownloadIcon"
-        @click="open(row, false)"
-        >{{ t("fileCenter.download") }}</el-button
-      >
     </template>
   </CrudPage>
   <el-image-viewer

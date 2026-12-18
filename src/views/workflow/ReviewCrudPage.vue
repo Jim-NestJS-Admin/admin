@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { computed, ref, onBeforeUnmount, onActivated } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
-import Send from "~icons/ri/send-plane-line";
 import Progress from "~icons/ri/node-tree";
 import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import { api } from "@/api/client";
@@ -197,17 +197,42 @@ function status(value: unknown) {
     ? t("workflow.instanceStatus." + String(value))
     : "—";
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "submit",
+    label: t(
+      row.approvalStatus === "returned" ? "crud.rowResubmit" : "crud.rowSubmit"
+    ),
+    placement: "primary",
+    visible:
+      canSubmit.value &&
+      !!(supplier || props.adapter ? row.enabled : row.state === "1") &&
+      canMutate(row),
+    disabled: busy.value,
+    onClick: () => prepare(row)
+  },
+  {
+    key: "progress",
+    label: t("crud.rowProgress"),
+    placement: "primary",
+    visible: !!row.approvalId,
+    permission: permission("workflowInstanceDocument"),
+    onClick: () => {
+      instance.value = String(row.approvalId);
+    }
+  }
+];
 </script>
 <template>
   <div class="generated-page">
     <CrudPage
       ref="page"
       :key="locale"
+      :extra-row-actions="tableActions"
       :port="port"
       :permissions="permissions"
       :page-key="source"
       :detail-includes-children="!!lines"
-      :row-actions-width="330"
       :can-mutate="canMutate"
     >
       <template v-if="lines" #detail-content="{ record }">
@@ -242,33 +267,6 @@ function status(value: unknown) {
       <template #detail-approvalStatus="{ record }">{{
         status(record.approvalStatus)
       }}</template>
-      <template #row-actions-extra="{ row, disabled, size }">
-        <el-button
-          v-if="
-            canSubmit &&
-            (supplier || adapter ? row.enabled : row.state === '1') &&
-            canMutate(row)
-          "
-          link
-          :size="size"
-          type="primary"
-          :icon="Send"
-          :disabled="disabled || busy"
-          @click="prepare(row)"
-          >{{ t(prefix + ".submit") }}</el-button
-        >
-        <el-button
-          v-if="row.approvalId"
-          v-perm="permission('workflowInstanceDocument')"
-          link
-          :size="size"
-          type="primary"
-          :icon="Progress"
-          :disabled="disabled"
-          @click="instance = String(row.approvalId)"
-          >{{ t(prefix + ".progress") }}</el-button
-        >
-      </template>
     </CrudPage>
     <el-dialog
       v-model="open"

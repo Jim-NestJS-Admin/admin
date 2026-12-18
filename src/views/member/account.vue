@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage, ElMessageBox } from "element-plus";
@@ -69,39 +70,38 @@ async function change(row: CrudRecord, sessionId?: string) {
     else await page.value?.refresh();
   } else if (error.value && !open.value) ElMessage.error(error.value);
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "detail",
+    label: t("crud.info"),
+    permission: permission("memberOverview"),
+    onClick: () => show(row)
+  },
+  {
+    key: "change",
+    label: t(row.enabled ? "members.disable" : "members.enable"),
+    visible: typeof row.enabled === "boolean",
+    permission: permission("memberState"),
+    danger: !!row.enabled,
+    disabled: busy.value,
+    onClick: () => change(row)
+  }
+];
 </script>
 <template>
   <CrudPage
     ref="page"
     :key="locale"
+    :row-actions="tableActions"
     :port="port"
     :permissions="generated.permissions"
     page-key="member:account"
-    :row-actions-width="158"
   >
     <template #cell-enabled="{ value }"
       ><el-tag size="small" :type="value ? 'success' : 'info'">{{
         t(value ? "members.active" : "members.inactive")
       }}</el-tag></template
     >
-    <template #row-actions="{ row }">
-      <el-button
-        v-perm="permission('memberOverview')"
-        type="primary"
-        link
-        @click="show(row)"
-        >{{ t("members.details") }}</el-button
-      >
-      <el-button
-        v-if="typeof row.enabled === 'boolean'"
-        v-perm="permission('memberState')"
-        :type="row.enabled ? 'danger' : 'primary'"
-        :disabled="busy"
-        link
-        @click="change(row)"
-        >{{ t(row.enabled ? "members.disable" : "members.enable") }}</el-button
-      >
-    </template>
   </CrudPage>
   <el-drawer
     v-model="open"

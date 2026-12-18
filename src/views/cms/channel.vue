@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -18,7 +19,7 @@ import {
 } from "./channels";
 import ChannelParent from "./ChannelParent.vue";
 defineOptions({ name: "CmsChannel" });
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const router = useRouter();
 const sitePath = "/cms/site";
 const canManageSites = router
@@ -129,6 +130,14 @@ function changeType(values: CrudRecord, value: unknown) {
   if (value !== "external" && Object.hasOwn(values, "linkUrl"))
     values.linkUrl = null;
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "child",
+    label: t("cms.channel.addChild"),
+    permission: generated.permissions.create ?? [],
+    onClick: () => page.value?.create({ parentId: row.id })
+  }
+];
 </script>
 
 <template>
@@ -136,13 +145,13 @@ function changeType(values: CrudRecord, value: unknown) {
     v-if="site"
     :key="site.id"
     ref="page"
+    :extra-row-actions="tableActions"
     page-key="cms:channel"
     :permissions="generated.permissions"
     :port="scope.port"
     :cell="scope.cell"
     :show-form-field="showFormField"
     :record-label="t('cms.channel.record')"
-    :row-actions-width="locale.startsWith('en') ? 330 : 276"
     :add-defaults="{ siteId: site.id, parentId: null, type: 'list', sort: 0 }"
     collapse-tree
   >
@@ -162,16 +171,7 @@ function changeType(values: CrudRecord, value: unknown) {
         />
       </el-select>
     </template>
-    <template #row-actions-extra="{ row, disabled }">
-      <el-button
-        v-perm="generated.permissions.create"
-        link
-        type="primary"
-        :disabled="disabled"
-        @click="page?.create({ parentId: row.id })"
-        >{{ t("cms.channel.addChild") }}</el-button
-      >
-    </template>
+
     <template #form-siteId>{{ site.label }}</template>
     <template #form-parentId="{ values, record, disabled }">
       <ChannelParent

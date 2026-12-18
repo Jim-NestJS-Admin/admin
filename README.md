@@ -168,3 +168,7 @@ pnpm dev
 在主子表向导中选择一个明细表，再分别选择主表和明细导入字段。下载模板，每行一项检查，同一单据重复填写相同的 `_group` 文本和主表值，允许换列。预览显示原始明细，任务进度按单据计。巡检只选择明细快照字段，核价单才同时指定数量和单价。
 
 订单、供应商和生成的业务审批共用 `BusinessDocument.vue`。送审、提交预览及历史详情按容器宽度排列短字段，多行或长文本独占一行。修改后用 325、478 和 780 像素容器检查金额、单列、明细和字段脱敏。可在并排的 server 运行 `pnpm jim impact admin/src/components/Crud/BusinessDocument.vue`，再用 `pnpm jim verify` 检查两端。
+
+### 表格操作列
+
+通过 `extraRowActions` 扩展通用操作，或用 `rowActions` 自定义整列。宽屏最多两个常用操作，手机和窄栏最多一个，其他操作进入「更多」。见[操作列示例](https://jim-nestjs-admin.github.io/doc/crud.html#row-actions)。

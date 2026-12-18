@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { useRouter } from "vue-router";
 import { useDocumentLabels } from "./document-labels";
 import { useI18n } from "vue-i18n";
@@ -29,6 +30,30 @@ async function publish(row: CrudRecord) {
     await list.value?.refresh();
   }
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "design",
+    label: t("workflow.viewDesign"),
+    permission: permission("workflowDefinitionInfo"),
+    onClick: () =>
+      router.push({ name: "WorkflowView", params: { id: String(row.id) } })
+  },
+  {
+    key: "revise",
+    label: t("crud.rowRevision"),
+    permission: permission("workflowDefinitionRevise"),
+    onClick: () =>
+      router.push({ name: "WorkflowRevise", params: { id: String(row.id) } })
+  },
+  {
+    key: "publish",
+    label: t("crud.rowPublish"),
+    visible: row.status === "draft",
+    permission: permission("workflowDefinitionPublish"),
+    disabled: busy.value,
+    onClick: () => publish(row)
+  }
+];
 </script>
 <template>
   <div class="workflow-page">
@@ -41,9 +66,9 @@ async function publish(row: CrudRecord) {
     />
     <CrudPage
       ref="list"
+      :row-actions="tableActions"
       :port="port"
       page-key="workflow:definition"
-      :row-actions-width="310"
       ><template #toolbar
         ><el-button
           v-perm="permission('workflowDefinitionAdd')"
@@ -75,40 +100,6 @@ async function publish(row: CrudRecord) {
         }}</span></template
       ><template #cell-revision="{ value }"
         ><el-tag size="small" effect="plain">v{{ value }}</el-tag></template
-      ><template #row-actions="{ row, disabled }"
-        ><el-button
-          v-perm="permission('workflowDefinitionInfo')"
-          link
-          type="primary"
-          :disabled="disabled"
-          @click="
-            router.push({
-              name: 'WorkflowView',
-              params: { id: String(row.id) }
-            })
-          "
-          >{{ t("workflow.viewDesign") }}</el-button
-        ><el-button
-          v-perm="permission('workflowDefinitionRevise')"
-          link
-          type="primary"
-          :disabled="disabled"
-          @click="
-            router.push({
-              name: 'WorkflowRevise',
-              params: { id: String(row.id) }
-            })
-          "
-          >{{ t("workflow.revise") }}</el-button
-        ><el-button
-          v-if="row.status === 'draft'"
-          v-perm="permission('workflowDefinitionPublish')"
-          link
-          type="primary"
-          :disabled="disabled || busy"
-          @click="publish(row)"
-          >{{ t("workflow.publish") }}</el-button
-        ></template
       ></CrudPage
     >
   </div>

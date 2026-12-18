@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { api } from "@/api/client";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -11,14 +12,10 @@ import { useI18n } from "vue-i18n";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudPort, CrudRecord } from "@/components/Crud/types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import ArchiveIcon from "~icons/ri/archive-line";
 import AddIcon from "~icons/ri/add-circle-line";
-import ViewIcon from "~icons/ri/eye-line";
-import EditIcon from "~icons/ri/edit-line";
 import { generatedCrud } from "@/platform/generated-crud";
 import { permission } from "@/platform/system/resources";
-import { Perms } from "@/components/RePerms";
 import FormEditor from "./FormEditor.vue";
 import FormPreview from "./FormPreview.vue";
 import { useFormWorkspace } from "./useFormWorkspace";
@@ -187,6 +184,73 @@ async function back() {
   await list.value?.refresh();
 }
 onBeforeUnmount(workspace.dispose);
+const tableActions: CrudRowActions = row => [
+  {
+    key: "view",
+    label: t("forms.view"),
+    permission: permission("formDefinitionInfo"),
+    disabled: busy.value,
+    onClick: () => open(row, "view")
+  },
+  {
+    key: "revise",
+    label: t("crud.rowRevision"),
+    permission: permission("formDefinitionRevise"),
+    disabled: busy.value,
+    onClick: () => open(row, "revise")
+  },
+  {
+    key: "fill",
+    label: t("autoCodes.fill"),
+    permission: permission("formSubmissionAdd"),
+    disabled: busy.value || archiveBusy.value,
+    onClick: () => openAction(row, "fill")
+  },
+  {
+    key: "records",
+    label: t("autoCodes.submissions"),
+    permission: permission("formSubmissionPage"),
+    disabled: busy.value || archiveBusy.value,
+    onClick: () => openAction(row, "records")
+  },
+  {
+    key: "history",
+    label: t("forms.versionHistory"),
+    disabled: busy.value || archiveBusy.value,
+    onClick: () => openHistory(row)
+  },
+  {
+    key: "retire",
+    label: t("forms.retire"),
+    danger: true,
+    permission: permission("formDefinitionSetArchived"),
+    disabled: busy.value || archiveBusy.value,
+    onClick: () => setArchived(row, true, true)
+  }
+];
+const historyActions: CrudRowActions = row => [
+  {
+    key: "view",
+    label: t(historyArchived.value ? "forms.viewArchived" : "forms.view"),
+    permission: permission("formDefinitionInfo"),
+    disabled: busy.value,
+    onClick: () => {
+      history.value = undefined;
+      return open(row, "view");
+    }
+  },
+  {
+    key: "archive",
+    label: t(
+      historyArchived.value ? "forms.restoreVersion" : "forms.archiveVersion"
+    ),
+    permission: permission("formDefinitionSetArchived"),
+    visible: historyArchived.value || row.revision !== history.value?.revision,
+    disabled: archiveBusy.value,
+    danger: !historyArchived.value,
+    onClick: () => setArchived(row, !historyArchived.value)
+  }
+];
 </script>
 <template>
   <div>
@@ -214,9 +278,9 @@ onBeforeUnmount(workspace.dispose);
       />
       <CrudPage
         ref="list"
+        :row-actions="tableActions"
         :port="port"
         page-key="form:definition"
-        :row-actions-width="300"
       >
         <template #toolbar>
           <el-button
@@ -237,59 +301,6 @@ onBeforeUnmount(workspace.dispose);
         </template>
         <template #cell-revision="{ value }">
           <el-tag size="small" effect="plain">v{{ value }}</el-tag>
-        </template>
-        <template #row-actions="{ row, disabled }">
-          <el-button
-            v-perm="permission('formDefinitionInfo')"
-            link
-            type="primary"
-            :icon="useRenderIcon(ViewIcon)"
-            :disabled="disabled || busy"
-            @click="open(row, 'view')"
-            >{{ t("forms.view") }}</el-button
-          ><el-button
-            v-perm="permission('formDefinitionRevise')"
-            link
-            type="primary"
-            :icon="useRenderIcon(EditIcon)"
-            :disabled="disabled || busy"
-            @click="open(row, 'revise')"
-            >{{ t("forms.newRevision") }}</el-button
-          >
-          <el-dropdown
-            class="form-more"
-            trigger="click"
-            :disabled="disabled || busy || archiveBusy"
-          >
-            <el-button
-              link
-              type="primary"
-              :disabled="disabled || busy || archiveBusy"
-              >{{ t("codeRules.more") }}<ArrowDownIcon class="more-arrow"
-            /></el-button>
-            <template #dropdown
-              ><el-dropdown-menu>
-                <Perms :value="permission('formSubmissionAdd')">
-                  <el-dropdown-item @click="openAction(row, 'fill')">{{
-                    t("autoCodes.fill")
-                  }}</el-dropdown-item>
-                </Perms>
-                <Perms :value="permission('formSubmissionPage')">
-                  <el-dropdown-item @click="openAction(row, 'records')">{{
-                    t("autoCodes.submissions")
-                  }}</el-dropdown-item>
-                </Perms>
-                <el-dropdown-item divided @click="openHistory(row)">{{
-                  t("forms.versionHistory")
-                }}</el-dropdown-item>
-                <Perms :value="permission('formDefinitionSetArchived')">
-                  <el-dropdown-item @click="setArchived(row, true, true)">{{
-                    t("forms.retire")
-                  }}</el-dropdown-item>
-                </Perms>
-              </el-dropdown-menu></template
-            >
-          </el-dropdown>
         </template>
       </CrudPage>
     </div>
@@ -318,6 +329,7 @@ onBeforeUnmount(workspace.dispose);
       <CrudPage
         v-if="history"
         ref="historyList"
+        :row-actions="historyActions"
         class="form-history-list"
         :port="historyPort"
         page-key="form:definition"
@@ -341,36 +353,6 @@ onBeforeUnmount(workspace.dispose);
         </template>
         <template #cell-revision="{ value }">
           <el-tag size="small" effect="plain">v{{ value }}</el-tag>
-        </template>
-        <template #row-actions="{ row, disabled }">
-          <el-button
-            v-perm="permission('formDefinitionInfo')"
-            link
-            type="primary"
-            :disabled="disabled || busy"
-            @click="
-              history = undefined;
-              open(row, 'view');
-            "
-            >{{
-              t(historyArchived ? "forms.viewArchived" : "forms.view")
-            }}</el-button
-          >
-          <el-button
-            v-if="historyArchived || row.revision !== history.revision"
-            v-perm="permission('formDefinitionSetArchived')"
-            link
-            type="primary"
-            :disabled="disabled || archiveBusy"
-            @click="setArchived(row, !historyArchived)"
-            >{{
-              t(
-                historyArchived
-                  ? "forms.restoreVersion"
-                  : "forms.archiveVersion"
-              )
-            }}</el-button
-          >
         </template>
       </CrudPage>
     </el-drawer>
@@ -430,17 +412,6 @@ onBeforeUnmount(workspace.dispose);
 
 .form-history-filter {
   width: 120px;
-}
-
-.form-more {
-  margin-left: 12px;
-  vertical-align: middle;
-}
-
-.more-arrow {
-  width: 14px;
-  height: 14px;
-  margin-left: 4px;
 }
 
 .list-error {
