@@ -1,9 +1,9 @@
 {
   "generator": "openapi-typescript",
-  "revision": "472925e5ae81f340512799e8bf55f44446b8789d",
+  "revision": "a62c618087ef54e8f05a5fe35c1ae895c3bca65c",
   "source": "../server/openapi/admin.json",
-  "schemaSha256": "9f62c36206e92880828e07c4d671c0ab9a9f119e2a234b9c82ba8318e7e0487f",
-  "operationCount": 397,
+  "schemaSha256": "bef290281f19707ff8558c4eaa7fdaecf8a20db53961e43d06b1316bd12cc2c5",
+  "operationCount": 398,
   "permissionsProvided": true,
   "files": ["schema.d.ts", "client.ts", "constants.ts", "manifest.json"]
 }

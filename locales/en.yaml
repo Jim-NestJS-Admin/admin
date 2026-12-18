@@ -613,6 +613,33 @@ query:
     isNull: Is null
     notNull: Is not null
 
+plugins:
+  title: Business modules
+  search: Search modules, permissions or dictionaries
+  path: Menu path
+  requires: Required
+  optional: Optional
+  dictionaries: Dictionaries
+  permissions: Permissions
+  disabled: Disabled
+  enabled: Enabled
+  discovered: Unregistered
+  manual: Registered separately
+  stale: Out of sync
+  incomplete: Incomplete
+  degraded: Limited
+  unavailable: "Optional modules unavailable ({names}). Core features still work."
+  blocked: "Suspended permissions include {names}"
+  empty: No business modules discovered
+  noMatch: No matching modules
+  hint: This list is read-only. Preview changes with jim install, then rebuild and restart after review. Check menus and grants separately.
+  help:
+    discovered: Review the installation plan before registering this module.
+    manual: Registered directly by the project, outside the installation registry.
+    enabled: Loaded. Access depends on the tenant plan and role grants.
+    disabled: Disabled. Existing business records are retained.
+    stale: The declaration, registry or running service differs. Preview again, rebuild and restart.
+    incomplete: Check the module entry point and menu declaration.
 codegen:
   enabled: Enabled
   reviewSwitchFirst: Turn off approval in Options before switching templates

@@ -300,6 +300,7 @@ export const OPERATION_PERMISSIONS = {
   devCodegenImportSpec: ["dev:codegen:save"],
   devCodegenInfo: ["dev:codegen:list"],
   devCodegenList: ["dev:codegen:list"],
+  devCodegenPlugins: ["dev:codegen:list"],
   devCodegenPreview: ["dev:codegen:save"],
   devCodegenPreviewSpec: ["dev:codegen:save"],
   devCodegenSave: ["dev:codegen:save"],
@@ -1229,6 +1230,15 @@ export const ENUMS = {
   "components.schemas.PlatformTenantPageSort.properties.order": ["asc", "desc"],
   "components.schemas.PlatformTenantRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.PluginSummary.properties.state": [
+    "discovered",
+    "enabled",
+    "disabled",
+    "degraded",
+    "manual",
+    "incomplete",
+    "stale"
+  ],
   "components.schemas.PurchasingSupplierPageSort.properties.field": [
     "id",
     "createdAt",
