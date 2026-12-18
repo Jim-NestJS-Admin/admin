@@ -37,6 +37,7 @@ import RefreshIcon from "~icons/ri/refresh-line";
 import ErrorIcon from "~icons/ri/error-warning-line";
 import OkIcon from "~icons/ri/checkbox-circle-line";
 import FieldEditor from "./FieldEditor.vue";
+import ImportOptions from "./ImportOptions.vue";
 import ReviewOptions from "./ReviewOptions.vue";
 
 import PagePreview from "./PagePreview.vue";
@@ -1147,6 +1148,11 @@ const statusType = computed(() =>
                 </span>
                 <el-switch v-model="draft.options.exportEnabled" />
               </div>
+              <ImportOptions
+                v-if="draft.template === 'single'"
+                v-model="draft.options.importFields"
+                :draft="draft"
+              />
               <ReviewOptions
                 v-if="draft.template !== 'tree'"
                 :draft="draft"
