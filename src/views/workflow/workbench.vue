@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TaskQueue from "./TaskQueue.vue";
 import DelegationSettings from "./DelegationSettings.vue";
 import DeadlineTag from "../workflow/DeadlineTag.vue";
 import type { TabsInstance } from "element-plus";
@@ -151,6 +152,10 @@ onBeforeUnmount(stop);
           name="drafts"
         />
       </el-tabs>
+      <TaskQueue
+        v-if="user.permissions.includes(permission('workflowTaskPage'))"
+        @changed="list?.refresh()"
+      />
       <DelegationSettings
         v-if="
           user.permissions.includes(permission('workflowTaskSaveDelegation')) &&

@@ -141,7 +141,10 @@ watch(
   }
 );
 function set(change: Partial<Node>) {
-  emit("update:modelValue", { ...copy(props.modelValue), ...change });
+  const next = { ...copy(props.modelValue), ...change };
+  if (next.claimPool && !["users", "roles"].includes(next.actor?.type ?? ""))
+    delete next.claimPool;
+  emit("update:modelValue", next);
 }
 function branch(index: number, change: Partial<Branch>) {
   const branches = copy(props.modelValue.branches ?? []);
@@ -201,6 +204,18 @@ function fieldState(key: string, state: string) {
               show-word-limit
               @update:model-value="set({ name: $event })"
           /></el-form-item>
+          <el-form-item :label="t('workflow.delivery')">
+            <el-select
+              :model-value="modelValue.notification ?? 'configured'"
+              @update:model-value="set({ notification: $event })"
+            >
+              <el-option
+                v-for="key in ['configured', 'inbox']"
+                :key="key"
+                :value="key"
+                :label="t('workflow.channel.' + key)"
+              /> </el-select
+          ></el-form-item>
           <el-form-item :label="t('workflow.actorSource')" required
             ><el-select
               :model-value="modelValue.actor?.type"
@@ -330,8 +345,35 @@ function fieldState(key: string, state: string) {
               "
           /></el-form-item>
           <template v-if="modelValue.type === 'approve' && !routed">
+            <el-form-item
+              v-if="['users', 'roles'].includes(modelValue.actor?.type ?? '')"
+              :label="t('workflow.pool')"
+            >
+              <el-switch
+                :model-value="!!modelValue.claimPool"
+                @update:model-value="
+                  set(
+                    $event
+                      ? {
+                          claimPool: true,
+                          mode: 'any',
+                          empty: 'stop',
+                          minApprovals: undefined,
+                          timeout: undefined,
+                          allowTransfer: false,
+                          allowDelegation: false,
+                          allowCollaboration: false,
+                          skipRepeated: false
+                        }
+                      : { claimPool: undefined }
+                  )
+                "
+              />
+              <p class="hint">{{ t("workflow.poolHint") }}</p></el-form-item
+            >
             <el-form-item :label="t('workflow.approvalMode')"
               ><el-select
+                :disabled="modelValue.claimPool"
                 :model-value="modelValue.mode"
                 @update:model-value="
                   set({ mode: $event, minApprovals: undefined })
@@ -559,7 +601,7 @@ function fieldState(key: string, state: string) {
           <template v-if="!business">
             <el-form-item :label="t('workflow.allowDelegation')">
               <el-switch
-                :disabled="routed"
+                :disabled="routed || modelValue.claimPool"
                 :model-value="!!modelValue.allowDelegation"
                 @update:model-value="
                   set({ allowDelegation: Boolean($event) || undefined })
@@ -571,7 +613,7 @@ function fieldState(key: string, state: string) {
             </p>
             <el-form-item :label="t('workflow.allowCollaboration')">
               <el-switch
-                :disabled="routed"
+                :disabled="routed || modelValue.claimPool"
                 :model-value="!!modelValue.allowCollaboration"
                 @update:model-value="
                   set({ allowCollaboration: Boolean($event) || undefined })
@@ -623,7 +665,7 @@ function fieldState(key: string, state: string) {
           </el-form-item>
           <el-form-item :label="t('workflow.allowTransfer')"
             ><el-switch
-              :disabled="routed"
+              :disabled="routed || modelValue.claimPool"
               :model-value="modelValue.allowTransfer !== false"
               @update:model-value="set({ allowTransfer: Boolean($event) })"
           /></el-form-item>
@@ -638,6 +680,7 @@ function fieldState(key: string, state: string) {
             ><el-select
               :disabled="
                 routed ||
+                modelValue.claimPool ||
                 !!modelValue.minApprovals ||
                 !!modelValue.hooks?.length
               "
@@ -653,13 +696,14 @@ function fieldState(key: string, state: string) {
           <p class="hint">{{ t("workflow.emptyPolicyHint") }}</p>
           <el-form-item :label="t('workflow.skipRepeated')"
             ><el-switch
-              :disabled="routed || manual"
+              :disabled="routed || manual || modelValue.claimPool"
               :model-value="modelValue.skipRepeated"
               @update:model-value="set({ skipRepeated: Boolean($event) })"
           /></el-form-item>
           <p class="hint">{{ t("workflow.skipRepeatedHint") }}</p>
           <el-form-item :label="t('workflow.timeout')"
             ><el-switch
+              :disabled="modelValue.claimPool"
               :model-value="Boolean(modelValue.timeout)"
               @update:model-value="
                 set({
@@ -709,7 +753,7 @@ function fieldState(key: string, state: string) {
               ><el-option
                 value="remind"
                 :label="t('workflow.remind')" /><el-option
-                :disabled="routed"
+                :disabled="routed || modelValue.claimPool"
                 value="supervisor"
                 :label="t('workflow.transferSupervisor')" /></el-select
           ></el-form-item>

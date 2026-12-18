@@ -1752,6 +1752,19 @@ export function createApiClient(
         config
       );
     },
+    notifyMessageDeliveries(
+      input: OperationInput<"notifyMessageDeliveries"> & {
+        body: OperationBody<"notifyMessageDeliveries">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"notifyMessageDeliveries">>(
+        "post",
+        interpolate("/admin/notify/message/deliveries", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     notifyMessageInfo(
       input: OperationInput<"notifyMessageInfo"> & {
         body: OperationBody<"notifyMessageInfo">;
@@ -4889,6 +4902,19 @@ export function createApiClient(
         config
       );
     },
+    workflowTaskClaim(
+      input: OperationInput<"workflowTaskClaim"> & {
+        body: OperationBody<"workflowTaskClaim">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskClaim">>(
+        "post",
+        interpolate("/admin/workflow/task/claim", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     workflowTaskDelegation(
       input: OperationInput<"workflowTaskDelegation"> = {},
       config: PureHttpRequestConfig = {}
@@ -4896,6 +4922,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowTaskDelegation">>(
         "post",
         interpolate("/admin/workflow/task/delegation", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskHandover(
+      input: OperationInput<"workflowTaskHandover"> & {
+        body: OperationBody<"workflowTaskHandover">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskHandover">>(
+        "post",
+        interpolate("/admin/workflow/task/handover", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -4922,6 +4961,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"workflowTaskPage">>(
         "post",
         interpolate("/admin/workflow/task/page", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    workflowTaskQueue(
+      input: OperationInput<"workflowTaskQueue"> & {
+        body: OperationBody<"workflowTaskQueue">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"workflowTaskQueue">>(
+        "post",
+        interpolate("/admin/workflow/task/queue", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

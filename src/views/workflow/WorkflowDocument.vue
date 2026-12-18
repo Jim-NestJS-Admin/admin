@@ -293,6 +293,7 @@ const confirmationHint = computed(() => {
   if (prompt.value === "rework") return "workflow.reworkConfirm";
   if (prompt.value === "withdraw") return "workflow.withdrawConfirm";
   if (prompt.value !== "resubmit") return;
+  if (document.value?.smartReview) return "workflow.smartConfirm";
   if (!document.value?.resumeRejected) return "workflow.restartConfirm";
   return hasChanges.value ? "workflow.resumeRestart" : "workflow.resumeConfirm";
 });
@@ -734,6 +735,7 @@ onBeforeUnmount(() => {
           <el-tag v-if="!reviewDocument" type="info" effect="plain">
             {{ t("workflow.round") }} {{ document.instance.round }}
           </el-tag>
+          <slot name="header-action" />
         </template>
       </div>
     </template>

@@ -61,6 +61,7 @@ function workflowOption(
   else if (
     designer.attendanceDateField ||
     designer.resumeRejected ||
+    designer.smartReview ||
     designer.nodes.some(n => n.branches || n.skipRepeated || n.reviewForms)
   )
     reason = "workflow.incompatibleWorkflow";

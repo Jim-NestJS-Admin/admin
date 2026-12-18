@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeliveryLog from "./DeliveryLog.vue";
 import {
   defineAsyncComponent,
   computed,
@@ -425,7 +426,12 @@ onBeforeUnmount(stop);
           :task-id="approval.taskId"
           @close="back"
           @changed="refresh"
-        />
+          ><template #header-action
+            ><DeliveryLog
+              v-if="canRead && selected"
+              :id="selected.id"
+              compact /></template
+        ></WorkflowDocument>
         <div v-else class="reader">
           <header v-if="showDetail" class="mail-toolbar">
             <button type="button" :aria-label="t('crud.close')" @click="back">
@@ -459,6 +465,7 @@ onBeforeUnmount(stop);
               @click="mark(selected.id)"
               >{{ t("notifications.markRead") }}</el-button
             >
+            <DeliveryLog v-if="canRead" :id="selected.id" :key="selected.id" />
           </article>
           <div v-else class="placeholder">
             <Mail aria-hidden="true" /><span v-if="rows.length && !error">{{
