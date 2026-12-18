@@ -142,3 +142,9 @@ pnpm dev
 开发环境启用代码生成器后，打开「开发工具 → 代码生成 → 模块安装」。核对依赖、变更文件和受影响权限，再确认登记。页面只更新源码，数据库操作须在 server 核实本机库后执行。同步契约后在 admin 执行 `pnpm gen:api` 和 `pnpm gen:crud-schema`，重启并重新登录。
 
 「步骤编排」支持导入 plan.json、拖动或用箭头排序、设置条件与重试、预览并行批次和补偿顺序。导出前按业务宿主重选必经步骤，页面不会执行计划。「任务中心 → 编排监控」可筛选异常。运维申请恢复后，原办理人在原组织的「我的任务」中查看历史并确认恢复。
+
+## 认证器与交付检查
+
+后端迁移并配置 AUTH_TOTP_KEY 后，进入「个人中心 → 账号安全 → 绑定认证器」。输入当前密码，用手机扫码并填入六位动态码。qrcode.vue 在浏览器本地绘制二维码，五分钟内完成绑定。绑定或解除都会使旧后台会话失效。重新登录时等下一组新码，未绑定的账号可留空。第三方登录不能绕过动态码。统一退出入口在「我的授权」，后端可选配置同源 SSO 退出通知。
+
+先在同级 server 构建并运行 `pnpm jim readiness` 或调用开发 MCP 的 `inspect_readiness`。新项目 `jim init` 的 `--setup --apply` 会生成本地代理配置。接口变更后在 admin 执行 `pnpm gen:api`、`pnpm gen:api:check`、`pnpm typecheck`、`pnpm test`、`pnpm build` 和 `pnpm smoke:production`。最后从 server 运行 `pnpm jim release-check .env.production` 核对候选配置、产物和契约。

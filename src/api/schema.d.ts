@@ -3599,6 +3599,74 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/session/authenticator/begin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 生成五分钟有效的绑定二维码 */
+    post: operations["sessionAuthenticatorBegin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/session/authenticator/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 验证并绑定认证器 */
+    post: operations["sessionAuthenticatorConfirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/session/authenticator/disable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 解除认证器绑定 */
+    post: operations["sessionAuthenticatorDisable"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/session/authenticator/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查询本人动态码绑定状态 */
+    get: operations["sessionAuthenticatorStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/session/menu": {
     parameters: {
       query?: never;
@@ -7386,6 +7454,23 @@ export type components = {
       };
       /** @description 待办的乐观锁版本号 */
       version: number;
+    };
+    AuthenticatorPassword: {
+      /** Format: password */
+      password: string;
+    };
+    AuthenticatorProof: {
+      /** Format: password */
+      oneTimePassword: string;
+      /** Format: password */
+      password: string;
+    };
+    AuthenticatorSetup: {
+      uri: string;
+    };
+    AuthenticatorStatus: {
+      available: boolean;
+      bound: boolean;
     };
     CaptchaResultDto: {
       /** @description 验证码编号，登录时原样带上 */
@@ -13948,6 +14033,7 @@ export type components = {
       version: number;
     };
     TenantHintResult: {
+      authenticatorAvailable?: boolean;
       /**
        * @description domain：域名已绑定租户，登录页不用填租户编码；code：要填租户编码（不填等同默认租户）
        * @enum {string}
@@ -22861,6 +22947,118 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["SocketTicket"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  sessionAuthenticatorBegin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuthenticatorPassword"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["AuthenticatorSetup"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  sessionAuthenticatorConfirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuthenticatorProof"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["AuthenticatorStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  sessionAuthenticatorDisable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuthenticatorProof"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["AuthenticatorStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  sessionAuthenticatorStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["AuthenticatorStatus"];
             /** @example ok */
             message: string;
           };

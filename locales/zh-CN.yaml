@@ -317,6 +317,17 @@ admin:
   verificationUnavailable: 暂时无法加载验证，请稍后再试
   loginSettingsFailed: 登录设置加载失败，请重试
   factorLoginRequired: 请使用账号、密码和动态安全码登录
+  optionalCode: 已绑定认证器的账号请填写动态码
+  authenticator: 动态码验证
+  authOff: 登录时额外验证手机认证器生成的 6 位动态码。
+  authOn: 已绑定。更换手机前请先在此解绑。
+  authScan: 打开手机认证器，扫描下方二维码，再输入动态码。二维码 5 分钟内有效，请勿分享。
+  authRemove: 解除绑定
+  authBind: 绑定认证器
+  authPassword: 当前密码
+  authContinue: 生成二维码
+  authError: 操作未完成，请检查密码和动态码，或稍后重新尝试。
+  authLogout: 修改成功后所有后台设备都需要重新登录。
   secondCode: 请输入动态安全码
   verificationRequired: 请填写验证码
   captcha: 验证码

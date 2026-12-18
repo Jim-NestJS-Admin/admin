@@ -317,6 +317,17 @@ admin:
   verificationUnavailable: Verification is unavailable. Please try again later.
   loginSettingsFailed: Unable to load sign-in settings. Please retry.
   factorLoginRequired: Sign in with your account, password and one-time security code.
+  optionalCode: One-time code for enrolled accounts
+  authenticator: Authenticator app
+  authOff: Add a six-digit code from your phone at sign-in.
+  authOn: Connected. Disconnect before changing phones.
+  authScan: Scan with your authenticator and enter the code below. The QR code expires in five minutes. Keep it private.
+  authRemove: Disconnect
+  authBind: Connect authenticator
+  authPassword: Current password
+  authContinue: Generate QR code
+  authError: Check the password and code or try again later.
+  authLogout: This change signs you out on all admin devices.
   secondCode: Enter your one-time security code
   verificationRequired: Enter the verification code
   captcha: Verification code

@@ -27,7 +27,11 @@ export type LoginDays = NonNullable<
 export type TenantHint = (
   | { mode: "domain"; tenant: { code: string; name: string } }
   | { mode: "code" }
-) & { rememberDays?: LoginDays[]; secondFactor?: boolean };
+) & {
+  rememberDays?: LoginDays[];
+  secondFactor?: boolean;
+  authenticatorAvailable?: boolean;
+};
 
 export interface SessionSnapshot {
   accessToken: string;

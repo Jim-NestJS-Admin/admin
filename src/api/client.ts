@@ -2711,6 +2711,60 @@ export function createApiClient(
         config
       );
     },
+    sessionAuthenticatorBegin(
+      input: OperationInput<"sessionAuthenticatorBegin"> & {
+        body: OperationBody<"sessionAuthenticatorBegin">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"sessionAuthenticatorBegin">>(
+        "post",
+        interpolate("/admin/session/authenticator/begin", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    sessionAuthenticatorConfirm(
+      input: OperationInput<"sessionAuthenticatorConfirm"> & {
+        body: OperationBody<"sessionAuthenticatorConfirm">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"sessionAuthenticatorConfirm">
+      >(
+        "post",
+        interpolate("/admin/session/authenticator/confirm", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    sessionAuthenticatorDisable(
+      input: OperationInput<"sessionAuthenticatorDisable"> & {
+        body: OperationBody<"sessionAuthenticatorDisable">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"sessionAuthenticatorDisable">
+      >(
+        "post",
+        interpolate("/admin/session/authenticator/disable", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    sessionAuthenticatorStatus(
+      input: OperationInput<"sessionAuthenticatorStatus"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"sessionAuthenticatorStatus">>(
+        "get",
+        interpolate("/admin/session/authenticator/status", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     sessionMenu(
       input: OperationInput<"sessionMenu"> = {},
       config: PureHttpRequestConfig = {}
