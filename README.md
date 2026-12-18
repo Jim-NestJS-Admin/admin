@@ -123,3 +123,11 @@ pnpm dev
 在开发环境进入「开发工具 → 代码生成 → 模块清单 → 依赖关系」。从左向右读，实线为必选，虚线为可选。选中内容管理可看到会员需要先停用。采购将库存声明为可选依赖后，选择库存可查到可能受限的采购模块。切回列表查看具体权限。
 
 此页面只读。内置模块用后端 `pnpm jim profile` 查看保留项，生成模块用 `pnpm jim install spec.json` 预览。归档与恢复需要重新构建、迁移和同步菜单。重新登录检查按钮和角色授权。跨模块写入计划仅由可信后端执行。
+
+### 任务中心 → 编排监控
+
+[监控页](src/views/task/composition.vue) 按当前账号、租户和组织展示执行记录。选择「已暂停」查看未完成步骤和失败原因。窄屏自动切换为卡片。恢复前先处理故障，再核对编号和状态并二次确认。已提交步骤不会重新执行，补偿中的任务继续补偿。
+
+- 先确认后端已执行 `1814906215548`、同步菜单并重启。查看需要 `task:composition:page`，恢复另需 `task:composition:resume`、业务模块注册的恢复器和原动作权限。界面仅回传记录编号和版本。
+- 空列表先核对执行者和当前组织。平台账号的当前组织可能为空，不能直接用用户资料里的默认组织代替。新建项目可用开发 MCP 的 `preview_module_sync` 查看声明差异，在 server 用 `pnpm jim sync --check` 检查登记，再在 admin 执行 `pnpm gen:api`。
+- [并行调拨与恢复步骤](https://jim-nestjs-admin.github.io/doc/codegen.html#parallel-transfer) · [English](https://jim-nestjs-admin.github.io/doc/en/codegen.html#parallel-transfer)

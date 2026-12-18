@@ -5846,6 +5846,40 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/task/composition/page": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 本人在当前组织的编排进度 */
+    post: operations["taskCompositionPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/composition/resume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 从已提交的检查点恢复本人编排 */
+    post: operations["taskCompositionResume"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/task/plan/detail": {
     parameters: {
       query?: never;
@@ -7909,6 +7943,40 @@ export type components = {
     };
     CodeUsageResult: {
       list: components["schemas"]["CodeUsageItem"][];
+    };
+    CompositionFilter: {
+      page: number;
+      /** @enum {string} */
+      phase?:
+        | "running"
+        | "paused"
+        | "compensating"
+        | "compensated"
+        | "completed"
+        | "failed";
+    };
+    CompositionItem: {
+      canResume: boolean;
+      completed: string[];
+      failedAction: string | null;
+      failureCode: string | null;
+      id: string;
+      name: string;
+      phase: string;
+      /** Format: date-time */
+      updatedAt: string;
+      version: number;
+    };
+    CompositionPage: {
+      list: components["schemas"]["CompositionItem"][];
+      total: number;
+    };
+    CompositionRef: {
+      id: string;
+      version: number;
+    };
+    CompositionStatus: {
+      phase: string;
     };
     CreateFormBody: {
       data: components["schemas"]["FormDefinitionInput"];
@@ -28230,6 +28298,64 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  taskCompositionPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompositionFilter"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CompositionPage"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  taskCompositionResume: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompositionRef"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["CompositionStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
       };
     };
   };

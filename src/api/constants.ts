@@ -200,6 +200,8 @@ export const PERMISSIONS = [
   "system:user:page",
   "system:user:reset-password",
   "system:user:update",
+  "task:composition:page",
+  "task:composition:resume",
   "task:plan:page",
   "task:plan:run",
   "task:plan:save",
@@ -572,6 +574,8 @@ export const OPERATION_PERMISSIONS = {
   systemUserUpdate: ["system:user:update"],
   systemUserUpdateProfile: [],
   systemUserUploadAvatar: [],
+  taskCompositionPage: ["task:composition:page"],
+  taskCompositionResume: ["task:composition:resume"],
   taskPlanDetail: ["task:plan:page"],
   taskPlanOptions: ["task:plan:page"],
   taskPlanPage: ["task:plan:page"],
@@ -792,6 +796,14 @@ export const ENUMS = {
     "lower_slug",
     "digits",
     "unrestricted"
+  ],
+  "components.schemas.CompositionFilter.properties.phase": [
+    "running",
+    "paused",
+    "compensating",
+    "compensated",
+    "completed",
+    "failed"
   ],
   "components.schemas.CrudSchema.properties.api.items": [
     "page",
