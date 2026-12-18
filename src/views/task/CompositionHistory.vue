@@ -4,7 +4,10 @@ import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { useRequestScope } from "../workflow/model";
-const props = defineProps<{ row: components["schemas"]["CompositionItem"] }>();
+const props = defineProps<{
+  operations: boolean;
+  row: components["schemas"]["CompositionItem"];
+}>();
 defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const label = (name: string) => t("composition." + name);
@@ -15,7 +18,11 @@ async function load() {
   const result = await run(
     async signal =>
       (
-        await api.taskCompositionHistory(
+        await (
+          props.operations
+            ? api.taskCompositionOperationsHistory
+            : api.taskCompositionHistory
+        )(
           { body: { id: props.row.id, before: events.value.at(-1)?.id } },
           { signal }
         )
