@@ -6135,6 +6135,125 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/task/import/download": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 下载错误报告 */
+    post: operations["crudImportDownload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查询本人导入任务 */
+    post: operations["crudImportHistory"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 预览导入 */
+    post: operations["crudImportPreview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 继续失败任务 */
+    post: operations["crudImportRetry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 查看进度 */
+    post: operations["crudImportStatus"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 确认导入 */
+    post: operations["crudImportSubmit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/task/import/template": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 下载新增模板 */
+    post: operations["crudImportTemplate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/task/plan/detail": {
     parameters: {
       query?: never;
@@ -8347,6 +8466,7 @@ export type components = {
         [key: string]: components["schemas"]["FieldPermStateDto"];
       };
       form: components["schemas"]["CrudSchemaFormItem"][];
+      importable?: boolean;
       label: string;
       maxSize: number;
       /** @description 不含用户列设置的显示配置（代码默认 → 模块配置，按字段权限裁剪后）；结构同 view，前端列设置以它为基准只保存用户改过的部分 */
@@ -9228,8 +9348,52 @@ export type components = {
     IdBody: {
       id: string;
     };
+    ImportDownload: {
+      workbookBase64: string;
+    };
+    ImportFile: {
+      resource: string;
+      workbookBase64: string;
+    };
+    ImportHistory: {
+      list: components["schemas"]["ImportReceipt"][];
+    };
+    ImportPreview: {
+      digest: string;
+      headers: string[];
+      invalid: number;
+      issues: components["schemas"]["ImportProblem"][];
+      report?: string;
+      sample: string[][];
+      total: number;
+    };
+    ImportProblem: {
+      field: string;
+      line: number;
+      reason: string;
+    };
+    ImportReceipt: {
+      failed: number;
+      id: string;
+      issues: components["schemas"]["ImportProblem"][];
+      processed: number;
+      state: string;
+      total: number;
+    };
+    ImportReference: {
+      id: string;
+      resource: string;
+    };
+    ImportResource: {
+      resource: string;
+    };
     ImportSpecBody: {
       tables: string[];
+    };
+    ImportSubmit: {
+      digest: string;
+      resource: string;
+      workbookBase64: string;
     };
     InspectFormBody: {
       designer: components["schemas"]["FormDesignerDto"];
@@ -11629,6 +11793,7 @@ export type components = {
       /** @enum {string} */
       deleteMode?: "soft" | "hard";
       exportEnabled?: boolean;
+      importFields?: string[];
       reviewFields?: string[];
       reviewLines?: components["schemas"]["SpecReviewLines"];
       scopeEnabled?: boolean;
@@ -29138,6 +29303,209 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["CompositionStatus"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportDownload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportReference"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportDownload"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportResource"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportHistory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportPreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportFile"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportPreview"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportRetry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportReference"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportReference"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportSubmit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportSubmit"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  crudImportTemplate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ImportResource"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["ImportDownload"];
             /** @example ok */
             message: string;
           };

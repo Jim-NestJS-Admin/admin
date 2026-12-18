@@ -4598,6 +4598,97 @@ export function createApiClient(
         config
       );
     },
+    crudImportDownload(
+      input: OperationInput<"crudImportDownload"> & {
+        body: OperationBody<"crudImportDownload">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportDownload">>(
+        "post",
+        interpolate("/admin/task/import/download", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportHistory(
+      input: OperationInput<"crudImportHistory"> & {
+        body: OperationBody<"crudImportHistory">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportHistory">>(
+        "post",
+        interpolate("/admin/task/import/history", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportPreview(
+      input: OperationInput<"crudImportPreview"> & {
+        body: OperationBody<"crudImportPreview">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportPreview">>(
+        "post",
+        interpolate("/admin/task/import/preview", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportRetry(
+      input: OperationInput<"crudImportRetry"> & {
+        body: OperationBody<"crudImportRetry">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportRetry">>(
+        "post",
+        interpolate("/admin/task/import/retry", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportStatus(
+      input: OperationInput<"crudImportStatus"> & {
+        body: OperationBody<"crudImportStatus">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportStatus">>(
+        "post",
+        interpolate("/admin/task/import/status", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportSubmit(
+      input: OperationInput<"crudImportSubmit"> & {
+        body: OperationBody<"crudImportSubmit">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportSubmit">>(
+        "post",
+        interpolate("/admin/task/import/submit", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    crudImportTemplate(
+      input: OperationInput<"crudImportTemplate"> & {
+        body: OperationBody<"crudImportTemplate">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"crudImportTemplate">>(
+        "post",
+        interpolate("/admin/task/import/template", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     taskPlanDetail(
       input: OperationInput<"taskPlanDetail"> & {
         body: OperationBody<"taskPlanDetail">;

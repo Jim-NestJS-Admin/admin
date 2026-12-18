@@ -75,6 +75,7 @@ export interface SpecDraft {
     deleteMode: "soft" | "hard";
     scopeEnabled: boolean;
     exportEnabled: boolean;
+    importFields?: string[];
   };
   fields: FieldDraft[];
   children: ChildDraft[];
@@ -359,6 +360,9 @@ export function readSpec(spec: ModuleSpec): SpecDraft {
       }),
       deleteMode: spec.options?.deleteMode ?? "soft",
       scopeEnabled: spec.options?.scopeEnabled ?? false,
+      ...(spec.options?.importFields && {
+        importFields: spec.options.importFields.slice()
+      }),
       exportEnabled: spec.options?.exportEnabled ?? true
     },
     fields: (spec.fields ?? []).map(readField),
