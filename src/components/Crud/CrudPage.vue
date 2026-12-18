@@ -62,10 +62,7 @@ import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
   canEditRank,
-  canPinColumns,
-  canPinActionMenu,
   autoWidth,
-  rowActionLayout,
   cellText,
   columnChoices,
   defaultCell,
@@ -73,6 +70,9 @@ import {
   formPresentation,
   tableModeOf
 } from "./model.mjs";
+import { useCrudQuery, type CrudQuickFilter } from "./useCrudQuery";
+import { useCrudDetails, imageUrl } from "./useCrudDetails";
+import { useCrudTable } from "./useCrudTable";
 import { useCrud } from "./useCrud";
 import { canRemoveRows, walkTreeRows } from "./tree.mjs";
 import type {
@@ -129,16 +129,11 @@ const props = withDefaults(
     extraColumns?: readonly CrudExtraColumn[];
     batchRemoveLimit?: number;
     scopeLabel?: string;
-    quickFilter?: {
-      field: string;
-      label: string;
-      on: string;
-      off: string;
-    };
+    quickFilter?: CrudQuickFilter;
   }>(),
   { fill: true }
 );
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const slots = useSlots();
 const [DefineListCell, RenderListCell] = createReusableTemplate<{
   row: CrudRecord;
@@ -242,52 +237,16 @@ const selectedIds = computed(() => new Set(selected.value));
 function rowClass({ row }: { row: CrudRecord }) {
   return selectedIds.value.has(String(row.id)) ? "crud-selected" : "";
 }
-const quickFilter = computed(() => {
-  const filter = props.quickFilter;
-  if (!filter || recycledView.value) return undefined;
-  const permission = schema.value?.fieldPerms?.[filter.field]?.state;
-  if (
-    schema.value?.actions.page?.filterable.includes(filter.field) &&
-    permission !== "hidden" &&
-    permission !== "masked"
-  )
-    return filter;
-  return undefined;
-});
-const quickFilterValue = computed(() => {
-  const field = quickFilter.value?.field;
-  const value = field && query.equality[field];
-  return typeof value === "boolean" ? value : undefined;
-});
-function setQuickFilter(value: unknown) {
-  const field = quickFilter.value?.field;
-  if (field)
-    void view.filter(field, typeof value === "boolean" ? value : undefined);
-}
-const appliedFilters = computed(
-  () =>
-    [
-      !!query.search,
-      !recycledView.value && !!query.advanced,
-      quickFilterValue.value !== undefined
-    ].filter(Boolean).length
-);
-function resetSearch() {
-  keywordDraft.value = "";
-  query.search = "";
-  if (!recycledView.value) {
-    query.advanced = undefined;
-    advancedReset.value++;
-  }
-  // 仅清理查询栏的条件，保留左侧树和业务插槽的范围。
-  if (quickFilter.value) delete query.equality[quickFilter.value.field];
-  void view.search();
-}
-function submitKeyword(value: string) {
-  query.search = value.trim();
-  keywordDraft.value = query.search;
-  void view.search();
-}
+const {
+  quickFilter,
+  quickFilterValue,
+  setQuickFilter,
+  appliedFilters,
+  resetSearch,
+  submitKeyword,
+  clearAdvanced,
+  keywordHint
+} = useCrudQuery(view, props, keywordDraft, advancedReset);
 function batchActionLabel(action: string) {
   const label = t(action);
   return selected.value.length
@@ -296,11 +255,6 @@ function batchActionLabel(action: string) {
         count: selected.value.length
       })
     : label;
-}
-function clearAdvanced() {
-  query.advanced = undefined;
-  advancedReset.value++;
-  void view.search();
 }
 const rowTree = computed(() =>
   recycledView.value ? undefined : schema.value?.tree
@@ -492,58 +446,7 @@ const formColumns = computed<PlusColumn[]>(() => {
  * 详情：表单里的字段 + 列表里有、表单里没有的字段（如创建时间），
  * 类型取列表列的类型（没有列时按表单组件推断），和列表显示一致。
  */
-const infoItems = computed(() => {
-  const record = editor.record,
-    current = schema.value;
-  if (!editor.readOnly || !record || !current) return [];
-  const typeOf = (field: string, component?: string) =>
-    current.columns.find(column => column.field === field)?.type ??
-    (component === "switch"
-      ? "boolean"
-      : component === "date" || component === "datetime"
-        ? component
-        : undefined);
-  const items: {
-    field: string;
-    label: string;
-    dict?: string;
-    type?: string;
-    wide: boolean;
-  }[] = [];
-  const seen = new Set<string>();
-  for (const item of current.form) {
-    if (readCell(record, item.field).state === "hidden") continue;
-    seen.add(item.field);
-    items.push({
-      field: item.field,
-      label: item.label,
-      dict: item.dict,
-      type: typeOf(item.field, item.component),
-      wide: item.component === "textarea"
-    });
-  }
-  for (const column of current.columns)
-    if (
-      !seen.has(column.field) &&
-      readCell(record, column.field).state !== "hidden"
-    )
-      items.push({
-        field: column.field,
-        label: column.label,
-        dict: column.dict,
-        type: column.type,
-        wide: false
-      });
-  return items;
-});
-/** 头像等图片地址在详情里直接显示图片 */
-function imageUrl(value: unknown) {
-  return typeof value === "string" &&
-    /^(https?:\/\/|\/|data:image\/)/.test(value) &&
-    /(^data:image\/|\.(png|jpe?g|gif|webp|svg)(\?.*)?$)/i.test(value)
-    ? value
-    : "";
-}
+const infoItems = useCrudDetails(view, readCell);
 function readCell(row: CrudRecord, field: string) {
   return (props.cell ?? defaultCell)(row, field);
 }
@@ -583,18 +486,6 @@ function display(row: CrudRecord, column) {
     column.type
   );
 }
-/** 关键字搜索的提示：列出能搜的字段名 */
-const keywordHint = computed(() => {
-  const words = schema.value?.actions.page?.keyWords ?? [];
-  const labels = words.map(
-    field =>
-      schema.value?.columns.find(column => column.field === field)?.label ??
-      field
-  );
-  return labels.length
-    ? t("crud.keywordHint", { fields: labels.join(" / ") })
-    : t("crud.search");
-});
 function columnAlign(column) {
   return ["boolean", "datetime", "date", "number"].includes(column.type)
     ? "center"
@@ -627,68 +518,21 @@ const actionCount = computed(
 const showActions = computed(
   () => !recycledView.value && (customActions || actionCount.value > 0)
 );
-function sortable(column: CrudColumn) {
-  return (
-    !recycledView.value &&
-    column.sortable &&
-    schema.value?.actions.page?.sortable.includes(column.field)
-  );
-}
-const virtualColumns = computed(() => [
-  ...visibleColumns.value.map(column => ({
-    ...column,
-    width: column.width ?? autoWidth(column),
-    sortable: !!sortable(column)
-  })),
-  ...(props.extraColumns ?? []).map(column => ({
-    ...column,
-    type: "text" as const,
-    width: column.width ?? 160,
-    fixed: false as const,
-    sortable: false,
-    extra: true
-  })),
-  ...(recycledView.value
-    ? [
-        {
-          field: "deletedAt",
-          label: t("crud.deletedAt"),
-          type: "datetime" as const,
-          width: 170,
-          fixed: false as const,
-          sortable: false
-        }
-      ]
-    : [])
-]);
-const actionLayout = computed(() =>
-  rowActionLayout(
-    compact.value,
-    actionCount.value,
-    customActions ? (props.rowActionsWidth ?? 300) : undefined,
-    locale.value.startsWith("en")
-  )
-);
-const actionWidth = computed(() =>
-  showActions.value ? actionLayout.value.width : 0
-);
-const pinColumns = computed(() =>
-  canPinColumns(
-    tableWidth.value,
-    showSelection.value,
-    actionWidth.value,
-    visibleColumns.value.reduce(
-      (sum, column) =>
-        sum + (column.fixed ? (column.width ?? autoWidth(column)) : 0),
-      0
-    )
-  )
-);
-const pinActions = computed(
-  () =>
-    pinColumns.value ||
-    canPinActionMenu(tableWidth.value, showSelection.value, actionLayout.value)
-);
+const {
+  sortable,
+  virtualColumns,
+  actionLayout,
+  actionWidth,
+  pinColumns,
+  pinActions
+} = useCrudTable(view, props, {
+  compact,
+  tableWidth,
+  customActions,
+  actionCount,
+  showActions,
+  showSelection
+});
 function validRemoval(ids: string[]) {
   return (
     !loading.value &&

@@ -17,8 +17,23 @@ const generated = generatedCrud("oauthGrant");
 const list = ref<InstanceType<typeof CrudPage>>();
 const detail = ref<Awaited<ReturnType<typeof ownRows>>[number]>();
 const detailOpen = ref(false);
+const deliveryOpen = ref(false);
+const deliveries = ref<
+  Awaited<ReturnType<typeof api.oauthLogoutDeliveries>>["data"]["list"]
+>([]);
+async function inspectDelivery() {
+  const rows = await run(
+    async signal => (await api.oauthLogoutDeliveries({}, { signal })).data.list
+  );
+  if (rows) {
+    deliveries.value = rows;
+    deliveryOpen.value = true;
+  }
+}
 onBeforeUnmount(
   onSessionReset(() => {
+    deliveryOpen.value = false;
+    deliveries.value = [];
     detailOpen.value = false;
     detail.value = undefined;
   })
@@ -155,6 +170,62 @@ async function revoke(id: string) {
 <template>
   <div>
     <el-alert v-if="error" :title="t(error)" type="error" :closable="false" />
+    <el-dialog
+      v-if="personal"
+      v-model="deliveryOpen"
+      :title="t('oauth.deliveries')"
+      width="min(94vw,780px)"
+      destroy-on-close
+    >
+      <p class="mb-3">{{ t("oauth.deliveryHint") }}</p>
+      <el-table :data="deliveries" max-height="440" stripe>
+        <el-table-column
+          prop="clientId"
+          :label="t('oauth.clientId')"
+          min-width="145"
+          show-overflow-tooltip
+        />
+        <el-table-column :label="t('oauth.state')" min-width="120">
+          <template #default="{ row }"
+            ><el-tag
+              :type="
+                row.state === 'delivered'
+                  ? 'success'
+                  : row.state === 'failed'
+                    ? 'danger'
+                    : row.state === 'retry'
+                      ? 'warning'
+                      : 'info'
+              "
+              >{{ t("oauth.delivery." + row.state) }}</el-tag
+            ></template
+          >
+        </el-table-column>
+        <el-table-column
+          prop="attempts"
+          :label="t('oauth.attempts')"
+          width="95"
+          align="center"
+        />
+        <el-table-column :label="t('oauth.sentAt')" min-width="165"
+          ><template #default="{ row }">{{
+            new Date(row.createdAt).toLocaleString()
+          }}</template></el-table-column
+        >
+        <el-table-column :label="t('oauth.retryAt')" min-width="165"
+          ><template #default="{ row }">{{
+            row.nextAttemptAt
+              ? new Date(row.nextAttemptAt).toLocaleString()
+              : "—"
+          }}</template></el-table-column
+        >
+      </el-table>
+      <template #footer
+        ><el-button :loading="busy" @click="inspectDelivery">{{
+          t("crud.refresh")
+        }}</el-button></template
+      >
+    </el-dialog>
     <CrudPage
       :key="personal ? 'personal' : 'admin'"
       ref="list"
@@ -163,6 +234,9 @@ async function revoke(id: string) {
       :row-actions-width="personal ? 124 : undefined"
     >
       <template v-if="personal" #toolbar>
+        <el-button :disabled="busy" @click="inspectDelivery">{{
+          t("oauth.deliveries")
+        }}</el-button>
         <el-button :disabled="busy" @click="signOutApps">
           {{ t("oauth.signOutApps") }}
         </el-button>

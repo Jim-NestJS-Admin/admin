@@ -332,7 +332,10 @@ async function signIn() {
       remember.value ? account.value : ""
     );
     await router.replace(
-      safeReturnPath(router.currentRoute.value.query.next) ?? "/welcome"
+      !hint.value?.secondFactor &&
+        /^[a-f0-9]{32}$/i.test(secondCode.value.trim())
+        ? { name: "MyAccountSecurity" }
+        : (safeReturnPath(router.currentRoute.value.query.next) ?? "/welcome")
     );
   } catch (reason) {
     const view = failureView(
@@ -500,8 +503,14 @@ async function signIn() {
                   hint?.secondFactor ? 'admin.secondCode' : 'admin.optionalCode'
                 )
               "
-              :aria-label="t('admin.secondCode')"
-              maxlength="16"
+              :aria-label="
+                t(
+                  hint?.secondFactor ? 'admin.secondCode' : 'admin.optionalCode'
+                )
+              "
+              :maxlength="hint?.secondFactor ? 16 : 32"
+              type="password"
+              show-password
               :prefix-icon="Lock"
               size="large"
               :disabled="busy"

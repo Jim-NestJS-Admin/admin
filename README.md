@@ -148,3 +148,11 @@ pnpm dev
 后端迁移并配置 AUTH_TOTP_KEY 后，进入「个人中心 → 账号安全 → 绑定认证器」。输入当前密码，用手机扫码并填入六位动态码。qrcode.vue 在浏览器本地绘制二维码，五分钟内完成绑定。绑定或解除都会使旧后台会话失效。重新登录时等下一组新码，未绑定的账号可留空。第三方登录不能绕过动态码。统一退出入口在「我的授权」，后端可选配置同源 SSO 退出通知。
 
 先在同级 server 构建并运行 `pnpm jim readiness` 或调用开发 MCP 的 `inspect_readiness`。新项目 `jim init` 的 `--setup --apply` 会生成本地代理配置。接口变更后在 admin 执行 `pnpm gen:api`、`pnpm gen:api:check`、`pnpm typecheck`、`pnpm test`、`pnpm build` 和 `pnpm smoke:production`。最后从 server 运行 `pnpm jim release-check .env.production` 核对候选配置、产物和契约。
+
+## 丢失认证器和退出状态
+
+后端应用迁移 `1814906215552` 后，在「个人中心 → 账号安全」用当前密码和新的动态码生成 8 个恢复码，离线保存。登录时可在动态码框输入一个恢复码。旧会话失效，本次登录不持久化，10 分钟内可换绑新手机。换绑后重新生成并保存新码。没有有效恢复方式请联系管理员。
+
+在「我的授权 → 退出投递记录」查看最近 50 条 SSO 通知和重试时间。已撤销数量和通知送达数量分开看。
+
+开发时复用 `useCrudQuery`、`useCrudTable` 和 `useCrudDetails`，分别核对组织条件、普通与虚拟表的固定列、详情字段权限。代码生成向导的预览与写入由 `useSpecDelivery` 管理，先检查新增、覆盖和跳过数量，指纹变化后重新确认覆盖。

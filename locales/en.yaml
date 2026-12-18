@@ -317,7 +317,13 @@ admin:
   verificationUnavailable: Verification is unavailable. Please try again later.
   loginSettingsFailed: Unable to load sign-in settings. Please retry.
   factorLoginRequired: Sign in with your account, password and one-time security code.
-  optionalCode: One-time code for enrolled accounts
+  optionalCode: Authenticator or recovery code (if set)
+  replaceDevice: Replace authenticator
+  replaceNotice: Recovery sign-in. Connect a new phone within ten minutes.
+  issueCodes: Generate recovery codes
+  issueNotice: This replaces all earlier codes. Each code works once with your password. Use a fresh authenticator code.
+  storeOffline: Save these codes offline now. They will not be shown again.
+  storedOffline: I saved the codes
   authenticator: Authenticator app
   authOff: Add a six-digit code from your phone at sign-in.
   authOn: Connected. Disconnect before changing phones.
@@ -880,6 +886,7 @@ codegen:
   skippedLines: "… {count} unchanged lines …"
   write: Write files
   writeCount: Write {count} files
+  plannedWrites: "Create {create} files, overwrite {replace}, skip {skip}"
   confirmWrite: The following files will be written. Nothing is migrated, installed or committed.
   written: Written
   writePartial: Some files were not written
@@ -2177,6 +2184,18 @@ oauth:
   createdService: "Service account {id} created. Assign its roles next."
   myGrants: My authorizations
   myGrantsDescription: Review the apps you authorized, their permissions, and their status.
+  deliveries: SSO delivery history
+  deliveryHint: The last 50 logout notifications for your account. A failed delivery does not restore access.
+  attempts: Attempts
+  sentAt: Requested
+  retryAt: Next retry
+  delivery:
+    queued: Queued
+    sending: Sending
+    delivered: Delivered
+    retry: Retrying
+    failed: Failed
+    superseded: Signed in again
   signOutApps: Sign out of all SSO apps
   signOutAppsHint: SSO apps in this tenant will sign you out on every device at their next identity check. Your admin sessions and MCP grants stay active. Continue?
   signOutAppsDone: "SSO grants revoked: {count}"
