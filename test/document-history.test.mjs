@@ -3,10 +3,24 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { reviewDisplay } from "../src/components/Crud/document-values.mjs";
 import {
+  missingDocumentLabels,
   documentMenuTitle,
   matchesDefaultTitle,
   documentFieldLabel
 } from "../src/platform/document-labels.mjs";
+test("生成明细只补缺失语言，不覆盖已有标题和术语", () => {
+  assert.deepEqual(
+    missingDocumentLabels(
+      {
+        equipment: {
+          loan: { title: "Loan", lines: { units: "Units", model: "Model" } }
+        }
+      },
+      key => key.endsWith("title") || key.endsWith("units")
+    ),
+    { equipment: { loan: { lines: { model: "Model" } } } }
+  );
+});
 test("送审身份只用可见的显示值，不回退编号", () => {
   const row = {
     orgId: "3",
