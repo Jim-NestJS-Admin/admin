@@ -2112,6 +2112,9 @@ oauth:
   createdService: "服务账号已创建，编号：{id}。请分配角色。"
   myGrants: 我的授权
   myGrantsDescription: 查看已授权的应用、权限范围和状态，按需撤销访问。
+  signOutApps: 退出所有 SSO 应用
+  signOutAppsHint: 当前租户下，你在所有设备上的单点登录应用将在下次校验身份时退出。本后台和 MCP 授权保持有效。确认退出？
+  signOutAppsDone: 已撤销 {count} 项单点登录授权
   revokeConfirm: 撤销后，此授权的访问和刷新令牌将失效。确定撤销？
   refresh: 刷新
   audience: 使用对象

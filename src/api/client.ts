@@ -2059,6 +2059,17 @@ export function createApiClient(
         config
       );
     },
+    oauthSignOutApps(
+      input: OperationInput<"oauthSignOutApps"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"oauthSignOutApps">>(
+        "post",
+        interpolate("/admin/oauth/grant/sign-out-apps", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     oauthInteractionDetails(
       input: OperationInput<"oauthInteractionDetails"> & {
         query: OperationParameter<"oauthInteractionDetails", "query">;
