@@ -29,3 +29,10 @@ test("历史快照不可读时绝不混入今日明细", () => {
     []
   );
 });
+
+test("非金额明细只呈现巡检字段，不补小计", () => {
+  const items = [{ item: "开关", result: "正常" }];
+  const record = { children: { items }, _reviewLines: JSON.stringify(items) };
+  for (const history of [false, true])
+    assert.deepEqual(reviewRows(record, { resource: "items" }, history), items);
+});

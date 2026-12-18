@@ -405,5 +405,8 @@ export function rowActionLayout(compact, count, customWidth, english) {
   if (customWidth !== undefined) return { width: customWidth, menu: false };
   if (!count) return { width: 0, menu: false };
   if (compact && count > 1) return { width: english ? 112 : 92, menu: true };
-  return { width: Math.max(90, count * (english ? 78 : 66) + 14), menu: false };
+  return {
+    width: count === 1 ? (english ? 92 : 90) : english ? 224 : 160,
+    menu: false
+  };
 }

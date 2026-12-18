@@ -160,7 +160,8 @@ const tableColumns = computed(() => {
       title: t("crud.actions"),
       width: props.actionWidth,
       fixed: props.pinActions ? TableV2FixedDir.RIGHT : undefined,
-      align: TableV2Alignment.CENTER
+      align: TableV2Alignment.LEFT,
+      headerClass: "crud-virtual-header-left"
     });
   return columns;
 });

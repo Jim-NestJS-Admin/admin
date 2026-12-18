@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { ref, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -67,15 +68,45 @@ async function change(
     await refresh();
   }
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "edit",
+    label: t("scheduler.modify"),
+    permission: permission("taskPlanSave"),
+    onClick: () => editor.value?.open(identity(row))
+  },
+  {
+    key: "run",
+    label: t("scheduler.run"),
+    permission: permission("taskPlanRun"),
+    disabled: busy.value,
+    onClick: () => change("taskPlanRun", row)
+  },
+  {
+    key: "toggle",
+    label: t(row.enabled ? "scheduler.pause" : "scheduler.resume"),
+    permission: permission("taskPlanToggle"),
+    disabled: busy.value,
+    onClick: () => change("taskPlanToggle", row)
+  },
+  {
+    key: "logs",
+    label: t("scheduler.logs"),
+    permission: permission("taskRunPage"),
+    onClick: () => {
+      log.value = String(row.id);
+    }
+  }
+];
 </script>
 <template>
   <div>
     <el-alert v-if="error" type="error" :closable="false" :title="error" />
     <CrudPage
       ref="list"
+      :row-actions="tableActions"
       page-key="task:plan"
       :port="port"
-      :row-actions-width="290"
     >
       <template #cell-nextAt="{ row, value }">{{
         inZone(value, row.zone)
@@ -89,40 +120,6 @@ async function change(
           >{{ t("scheduler.add") }}</el-button
         ></template
       >
-      <template #row-actions="{ row }">
-        <el-button
-          v-perm="permission('taskPlanSave')"
-          type="primary"
-          link
-          @click="editor?.open(identity(row))"
-          >{{ t("scheduler.modify") }}</el-button
-        >
-        <el-button
-          v-perm="permission('taskPlanRun')"
-          type="primary"
-          link
-          :disabled="busy"
-          @click="change('taskPlanRun', row)"
-          >{{ t("scheduler.run") }}</el-button
-        >
-        <el-button
-          v-perm="permission('taskPlanToggle')"
-          type="primary"
-          link
-          :disabled="busy"
-          @click="change('taskPlanToggle', row)"
-          >{{
-            t(row.enabled ? "scheduler.pause" : "scheduler.resume")
-          }}</el-button
-        >
-        <el-button
-          v-perm="permission('taskRunPage')"
-          link
-          type="primary"
-          @click="log = String(row.id)"
-          >{{ t("scheduler.logs") }}</el-button
-        >
-      </template>
     </CrudPage>
     <PlanEditor ref="editor" @saved="refresh" />
     <el-drawer

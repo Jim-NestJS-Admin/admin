@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { ref, reactive, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessageBox, ElMessage } from "element-plus";
@@ -104,13 +105,34 @@ const stop = onSessionReset(() => {
   Object.assign(form, defaults());
 });
 onBeforeUnmount(stop);
+const tableActions: CrudRowActions = row => [
+  {
+    key: "edit",
+    label: t("crud.edit"),
+    permission: permission("integrationAppSave"),
+    disabled: busy.value,
+    onClick: () => edit(row)
+  },
+  {
+    key: "sync",
+    label: t("notifications.sync"),
+    permission: permission("integrationAppSync"),
+    disabled: busy.value || !row.enabled,
+    onClick: () => sync(row)
+  }
+];
 </script>
 <template>
   <div>
     <PlanEditor ref="plan" />
     <SocialLoginSettings v-model="socialSettings" />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <CrudPage ref="list" :port="generated.port" page-key="integration:app">
+    <CrudPage
+      ref="list"
+      :row-actions="tableActions"
+      :port="generated.port"
+      page-key="integration:app"
+    >
       <template #toolbar
         ><el-button
           v-perm="permission('integrationAppSave')"
@@ -136,21 +158,6 @@ onBeforeUnmount(stop);
           v-perm="permission('integrationSyncLogPage')"
           @click="logs = true"
           >{{ t("notifications.logs") }}</el-button
-        ></template
-      >
-      <template #row-actions="{ row }"
-        ><el-button
-          v-perm="permission('integrationAppSave')"
-          link
-          :disabled="busy"
-          @click="edit(row)"
-          >{{ t("notifications.configure") }}</el-button
-        ><el-button
-          v-perm="permission('integrationAppSync')"
-          link
-          :disabled="busy || !row.enabled"
-          @click="sync(row)"
-          >{{ t("notifications.sync") }}</el-button
         ></template
       >
     </CrudPage>

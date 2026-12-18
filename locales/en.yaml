@@ -354,6 +354,12 @@ admin:
   accountPlaceholder: Enter your account
   passwordPlaceholder: Enter your password
 crud:
+  moreActions: More actions
+  rowSubmit: Submit
+  rowResubmit: Resubmit
+  rowProgress: Progress
+  rowRevision: Revise
+  rowPublish: Publish
   editRank: "Edit sort order"
   rankHint: "Enter a whole number from 0 to 1,000,000"
   basicInfo: Basic information
@@ -693,7 +699,7 @@ codegen:
     needsEnabled: Add a required boolean property named enabled to the main table
     addEnabled: Add enabled field
     header: Header fields (1–20)
-    detail: Line fields (3–20, including quantity and unit price)
+    detail: Line fields (1–20, select quantity and price together only for totals, minimum 3 fields)
     choose: Select the fields visible to reviewers
     quantity: Quantity (integer)
     unitPrice: Unit price (money, two decimals)
@@ -2612,16 +2618,21 @@ planner:
   rollback: "Rollback order"
 
 importSheet:
+  details: Line import fields
+  group: Group ID
+  groupHint: "Repeat the same _group and header values on every line of a document. Use a different group for each document."
+  limit: Incorrect number of lines
+  mismatch: Document fields differ within this group
   columns: Import columns (include all required fields)
   off: Excel import disabled
   open: "Import"
   title: "Import · {label}"
-  instructions: "Add new records only. Keep the template headers in order."
+  instructions: "Add new records only. Reorder columns freely using field keys or unique template labels."
   template: "Template"
   choose: "Drop an Excel file here or click to select"
   replace: "Click to replace"
-  limits: "One .xlsx sheet, up to 5,000 rows and 640 KB. No formulas."
-  summary: "{total} rows, {invalid} to correct"
+  limits: "One .xlsx sheet, up to 10,000 rows and 2 MiB. No formulas."
+  summary: "{total} records, {invalid} errors"
   preview: "Preview (first 5 rows)"
   recent: "Recent imports"
   queued: "Queued"

@@ -354,6 +354,12 @@ admin:
   accountPlaceholder: 请输入账号
   passwordPlaceholder: 请输入密码
 crud:
+  moreActions: 更多操作
+  rowSubmit: 送审
+  rowResubmit: 重提
+  rowProgress: 进度
+  rowRevision: 修订
+  rowPublish: 发布
   editRank: "修改排序"
   rankHint: "请输入 0 到 1000000 之间的整数"
   basicInfo: 基本信息
@@ -693,7 +699,7 @@ codegen:
     needsEnabled: 主表需要必填的布尔字段 enabled
     addEnabled: 补充启用字段
     header: 主单送审字段（1–20 项）
-    detail: 明细送审字段（3–20 项，含数量和单价）
+    detail: 明细送审字段（1–20 项，如需核价至少选 3 项并同时指定数量和单价）
     choose: 选择要给审批人查看的字段
     quantity: 数量（整数）
     unitPrice: 单价（两位小数金额）
@@ -2612,23 +2618,28 @@ planner:
   rollback: "回滚顺序"
 
 importSheet:
+  details: 明细导入字段
+  group: 分组编号
+  groupHint: "每行一条明细。同一单据重复填写相同的 _group 和主表信息，不同单据使用不同分组编号。"
+  limit: 明细条数超出允许范围
+  mismatch: 同组主表信息不一致
   columns: 可导入字段（须包含所有必填项）
   off: 不开启 Excel 导入
   open: "导入"
   title: "导入{label}"
-  instructions: "按模板填写，只新增记录。请保留列名和顺序。"
+  instructions: "按模板填写，只新增记录。列可换序，表头使用字段名或唯一中文名称。"
   template: "下载模板"
   choose: "拖入 Excel 或点击选择文件"
   replace: "点击更换文件"
-  limits: "单表 .xlsx，最多 5,000 行、640 KB，不含公式"
-  summary: "共 {total} 行，{invalid} 行需要修正"
+  limits: "单表 .xlsx，最多 10,000 行、2 MiB，不含公式"
+  summary: "共 {total} 条记录，{invalid} 处需要修正"
   preview: "数据预览（前 5 行）"
   recent: "最近的导入任务"
   queued: "等待执行"
   running: "导入中"
   failed: "任务中断，请检查权限后重试"
   done: "已完成"
-  result: "已新增 {success} 行，失败 {failed} 行"
+  result: "已新增 {success} 条记录，失败 {failed} 条"
   background: "可以关闭窗口，稍后在导入记录中查看进度。"
   refresh: "刷新进度"
   issues: "错误明细（前 10 行）"

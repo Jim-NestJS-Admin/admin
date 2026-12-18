@@ -76,6 +76,7 @@ export interface SpecDraft {
     scopeEnabled: boolean;
     exportEnabled: boolean;
     importFields?: string[];
+    importDetails?: string[];
   };
   fields: FieldDraft[];
   children: ChildDraft[];
@@ -360,6 +361,9 @@ export function readSpec(spec: ModuleSpec): SpecDraft {
       }),
       deleteMode: spec.options?.deleteMode ?? "soft",
       scopeEnabled: spec.options?.scopeEnabled ?? false,
+      ...(spec.options?.importDetails && {
+        importDetails: spec.options.importDetails.slice()
+      }),
       ...(spec.options?.importFields && {
         importFields: spec.options.importFields.slice()
       }),
@@ -408,6 +412,22 @@ export function writeSpec(draft: SpecDraft): ModuleSpec {
       foreignKey: child.foreignKey.trim(),
       fields: child.fields.map(writeField)
     }));
+  if (spec.options) {
+    const lines = spec.options.reviewLines;
+    if (lines && !lines.quantity && !lines.unitPrice)
+      spec.options.reviewLines = { fields: lines.fields };
+    if (
+      draft.template !== "masterDetail" ||
+      draft.children.length !== 1 ||
+      !spec.options.importFields?.length
+    )
+      delete spec.options.importDetails;
+    if (
+      draft.template === "tree" ||
+      (draft.template === "masterDetail" && draft.children.length !== 1)
+    )
+      delete spec.options.importFields;
+  }
   return spec;
 }
 

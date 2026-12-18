@@ -11793,6 +11793,7 @@ export type components = {
       /** @enum {string} */
       deleteMode?: "soft" | "hard";
       exportEnabled?: boolean;
+      importDetails?: string[];
       importFields?: string[];
       reviewFields?: string[];
       reviewLines?: components["schemas"]["SpecReviewLines"];
@@ -11820,8 +11821,8 @@ export type components = {
     };
     SpecReviewLines: {
       fields: string[];
-      quantity: string;
-      unitPrice: string;
+      quantity?: string;
+      unitPrice?: string;
     };
     SpecSaveResult: {
       id: string;

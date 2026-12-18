@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { api, type OperationResponse } from "@/api/client";
 import { useUserStoreHook } from "@/store/modules/user";
@@ -8,11 +9,9 @@ import { validateRuleDraft } from "./code-rule/validate-rule";
 import { scopedSequencePort, copyRuleDraft } from "./code-rule/rule-page";
 import { ruleError } from "./code-rule/messages";
 import { useI18n } from "vue-i18n";
-import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { generatedCrud } from "@/platform/generated-crud";
 import { permission } from "@/platform/system/resources";
-import { Perms } from "@/components/RePerms";
 import SegmentEditor from "./code-rule/SegmentEditor.vue";
 import RuleDetail from "./code-rule/RuleDetail.vue";
 import RuleTools from "./code-rule/RuleTools.vue";
@@ -150,14 +149,38 @@ const defaults = {
     { type: "sequence", width: 6 }
   ]
 };
+const tableActions: CrudRowActions = row => [
+  {
+    key: "copy",
+    label: t("codeRules.copy"),
+    placement: "more",
+    permission: rules.permissions.create ?? [],
+    disabled: copying.value,
+    onClick: () => copy(row)
+  },
+  {
+    key: "bindings",
+    label: t("codeRules.bindings"),
+    permission: permission("codeRuleBindingSet"),
+    disabled: copying.value,
+    onClick: () => openPanel("bindings", row)
+  },
+  {
+    key: "sequences",
+    label: t("codeRules.sequenceRecords"),
+    permission: permission("systemCodeSequencePage"),
+    disabled: copying.value,
+    onClick: () => openPanel("sequences", row)
+  }
+];
 </script>
 <template>
   <div class="code-rule-page">
     <el-alert v-if="error" :title="t(error)" type="error" :closable="false" />
     <CrudPage
       ref="page"
+      :extra-row-actions="tableActions"
       hide-detail-footer
-      :row-actions-width="310"
       :port="rulePort"
       page-key="system:code-rule"
       :permissions="rules.permissions"
@@ -199,36 +222,7 @@ const defaults = {
           >{{ t("codeRules.usageConfig") }}</el-button
         >
       </template>
-      <template #row-actions-extra="{ row, disabled }">
-        <el-dropdown
-          class="rule-more"
-          trigger="click"
-          :disabled="disabled || copying"
-        >
-          <el-button link type="primary" :disabled="disabled || copying">
-            {{ t("codeRules.more") }}<ArrowDownIcon class="more-arrow" />
-          </el-button>
-          <template #dropdown
-            ><el-dropdown-menu>
-              <Perms :value="rules.permissions.create">
-                <el-dropdown-item @click="copy(row)">{{
-                  t("codeRules.copy")
-                }}</el-dropdown-item>
-              </Perms>
-              <Perms :value="permission('codeRuleBindingSet')">
-                <el-dropdown-item @click="openPanel('bindings', row)">{{
-                  t("codeRules.bindings")
-                }}</el-dropdown-item>
-              </Perms>
-              <Perms :value="permission('systemCodeSequencePage')">
-                <el-dropdown-item @click="openPanel('sequences', row)">{{
-                  t("codeRules.sequenceRecords")
-                }}</el-dropdown-item>
-              </Perms>
-            </el-dropdown-menu></template
-          >
-        </el-dropdown>
-      </template>
+
       <template #form-code="{ values, disabled }">
         <div class="code-field">
           <el-input
@@ -376,17 +370,6 @@ const defaults = {
 .sequence-list {
   flex: 1;
   min-height: 0;
-}
-
-.rule-more {
-  margin-left: 12px;
-  vertical-align: middle;
-}
-
-.more-arrow {
-  width: 12px;
-  height: 12px;
-  margin-left: 4px;
 }
 
 .code-field {

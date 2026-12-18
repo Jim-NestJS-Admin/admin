@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { computed, ref, onBeforeUnmount, onActivated } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
-import Send from "~icons/ri/send-plane-line";
 import Progress from "~icons/ri/node-tree";
 import { documentFieldLabel } from "@/platform/document-labels.mjs";
 import { api } from "@/api/client";
@@ -68,7 +68,8 @@ const lines = reviewLineDefinition(props.source);
 if (lines) port.relatedComplete = resource => resource === lines.resource;
 const label = useDocumentLabels();
 function estimate(draft?: CrudChildDraft) {
-  if (!lines || !draft?.loaded || !draft.complete) return "—";
+  if (!lines?.quantity || !lines.unitPrice || !draft?.loaded || !draft.complete)
+    return "—";
   const { quantity, unitPrice } = lines;
   return exactSum(
     draft.rows.map(row => ({
@@ -196,17 +197,42 @@ function status(value: unknown) {
     ? t("workflow.instanceStatus." + String(value))
     : "—";
 }
+const tableActions: CrudRowActions = row => [
+  {
+    key: "submit",
+    label: t(
+      row.approvalStatus === "returned" ? "crud.rowResubmit" : "crud.rowSubmit"
+    ),
+    placement: "primary",
+    visible:
+      canSubmit.value &&
+      !!(supplier || props.adapter ? row.enabled : row.state === "1") &&
+      canMutate(row),
+    disabled: busy.value,
+    onClick: () => prepare(row)
+  },
+  {
+    key: "progress",
+    label: t("crud.rowProgress"),
+    placement: "primary",
+    visible: !!row.approvalId,
+    permission: permission("workflowInstanceDocument"),
+    onClick: () => {
+      instance.value = String(row.approvalId);
+    }
+  }
+];
 </script>
 <template>
   <div class="generated-page">
     <CrudPage
       ref="page"
       :key="locale"
+      :extra-row-actions="tableActions"
       :port="port"
       :permissions="permissions"
       :page-key="source"
       :detail-includes-children="!!lines"
-      :row-actions-width="330"
       :can-mutate="canMutate"
     >
       <template v-if="lines" #detail-content="{ record }">
@@ -216,7 +242,7 @@ function status(value: unknown) {
           :fields="adapter?.fields"
         />
       </template>
-      <template v-if="lines" #child-summary="{ draft }">
+      <template v-if="lines?.quantity" #child-summary="{ draft }">
         <div class="line-summary">
           {{ t("businessDoc.estimate", { count: draft?.rows.length ?? 0 }) }}
           <strong>{{ estimate(draft) }}</strong>
@@ -241,38 +267,12 @@ function status(value: unknown) {
       <template #detail-approvalStatus="{ record }">{{
         status(record.approvalStatus)
       }}</template>
-      <template #row-actions-extra="{ row, disabled, size }">
-        <el-button
-          v-if="
-            canSubmit &&
-            (supplier || adapter ? row.enabled : row.state === '1') &&
-            canMutate(row)
-          "
-          link
-          :size="size"
-          type="primary"
-          :icon="Send"
-          :disabled="disabled || busy"
-          @click="prepare(row)"
-          >{{ t(prefix + ".submit") }}</el-button
-        >
-        <el-button
-          v-if="row.approvalId"
-          v-perm="permission('workflowInstanceDocument')"
-          link
-          :size="size"
-          type="primary"
-          :icon="Progress"
-          :disabled="disabled"
-          @click="instance = String(row.approvalId)"
-          >{{ t(prefix + ".progress") }}</el-button
-        >
-      </template>
     </CrudPage>
     <el-dialog
       v-model="open"
       :title="t(prefix + '.title')"
-      width="min(510px, 94vw)"
+      :width="lines ? 'min(680px, 94vw)' : 'min(510px, 94vw)'"
+      top="8vh"
       :close-on-click-modal="false"
       :close-on-press-escape="!busy"
       :show-close="!busy"
@@ -289,7 +289,7 @@ function status(value: unknown) {
         />
         <template v-else>
           <div class="review-flow">
-            <Progress />{{ review.name }}
+            <Progress /><span>{{ review.name }}</span>
             <el-tag size="small" type="info">v{{ review.revision }}</el-tag>
           </div>
           <OrderSnapshot
@@ -301,6 +301,7 @@ function status(value: unknown) {
           <el-alert
             type="info"
             :closable="false"
+            class="review-lock"
             :title="t(prefix + '.lock')"
             show-icon
           />
@@ -332,13 +333,20 @@ function status(value: unknown) {
   display: flex;
   gap: 8px;
   align-items: center;
+  padding-bottom: 12px;
   margin-bottom: 16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.review-lock {
+  margin-top: 16px;
 }
 
 .review-flow svg {
+  flex-shrink: 0;
   color: var(--el-color-primary);
 }
 

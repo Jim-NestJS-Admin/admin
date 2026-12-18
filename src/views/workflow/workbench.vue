@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import TaskQueue from "./TaskQueue.vue";
 import DelegationSettings from "./DelegationSettings.vue";
 import DeadlineTag from "../workflow/DeadlineTag.vue";
@@ -124,6 +125,16 @@ const stop = onSessionReset(() => {
   catalogOpen.value = false;
 });
 onBeforeUnmount(stop);
+const tableActions: CrudRowActions = row => [
+  {
+    key: "handle",
+    label: t(
+      tab.value === "pending" ? "workflow.handle" : "workflow.applicationDetail"
+    ),
+    permission: permission("workflowInstanceDocument"),
+    onClick: () => open(row)
+  }
+];
 </script>
 <template>
   <div ref="page" class="workflow-workbench" :style="{ height: `${height}px` }">
@@ -174,10 +185,10 @@ onBeforeUnmount(stop);
       v-else
       :key="tab"
       ref="list"
+      :row-actions="tableActions"
       class="workbench-body"
       :port="port"
       :page-key="tab === 'mine' ? 'workflow:instance' : 'workflow:task'"
-      :row-actions-width="150"
     >
       <template v-if="canApply" #toolbar>
         <el-button type="primary" :icon="Add" @click="catalogOpen = true">{{
@@ -193,21 +204,6 @@ onBeforeUnmount(stop);
       /></template>
       <template #cell-revision="{ value }"
         ><el-tag size="small">v{{ value }}</el-tag></template
-      ><template #row-actions="{ row, disabled }"
-        ><el-button
-          v-perm="permission('workflowInstanceDocument')"
-          link
-          type="primary"
-          :disabled="disabled"
-          @click="open(row)"
-          >{{
-            t(
-              tab === "pending"
-                ? "workflow.handle"
-                : "workflow.applicationDetail"
-            )
-          }}</el-button
-        ></template
       ></CrudPage
     >
     <ApplicationCatalog v-if="catalogOpen" @close="closeCatalog" />

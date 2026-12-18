@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CrudRowActions } from "@/components/Crud/types";
 import { computed, ref, reactive, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
@@ -142,6 +143,16 @@ const stop = onSessionReset(() => {
 });
 onBeforeUnmount(stop);
 onMounted(initialize);
+const tableActions: CrudRowActions = row => [
+  {
+    key: "edit",
+    label: t("oauth.edit"),
+    permission: permission("oauthClientSave"),
+    visible: businessTenant.value,
+    disabled: busy.value,
+    onClick: () => edit(row)
+  }
+];
 </script>
 <template>
   <div>
@@ -160,7 +171,11 @@ onMounted(initialize);
       class="mb-3"
     />
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
-    <CrudPage ref="list" :port="generated.port" page-key="oauth:client"
+    <CrudPage
+      ref="list"
+      :row-actions="tableActions"
+      :port="generated.port"
+      page-key="oauth:client"
       ><template #toolbar
         ><el-button
           v-if="businessTenant"
@@ -178,15 +193,6 @@ onMounted(initialize);
           v-perm="permission('oauthClientSave')"
           @click="edit(undefined, true)"
           >{{ t("social.sso") }}</el-button
-        ></template
-      ><template #row-actions="{ row }"
-        ><el-button
-          v-if="businessTenant"
-          v-perm="permission('oauthClientSave')"
-          link
-          :disabled="busy"
-          @click="edit(row)"
-          >{{ t("oauth.edit") }}</el-button
         ></template
       ></CrudPage
     >

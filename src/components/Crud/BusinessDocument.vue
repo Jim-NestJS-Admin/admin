@@ -64,17 +64,22 @@ const totals = computed(() =>
         ><strong>{{ show(record, amount) }}</strong>
       </div>
     </header>
-    <el-descriptions
-      v-if="details.length"
-      :column="width < 520 ? 1 : width < 760 ? 2 : 3"
-      direction="vertical"
-    >
-      <el-descriptions-item v-for="f in details" :key="f.field" :label="f.label"
-        ><slot :name="'field-' + f.field" :text="show(record, f)">{{
-          show(record, f)
-        }}</slot></el-descriptions-item
+    <dl v-if="details.length" class="facts">
+      <div
+        v-for="f in details"
+        :key="f.field"
+        :class="{
+          wide: show(record, f).length > 32 || show(record, f).includes('\n')
+        }"
       >
-    </el-descriptions>
+        <dt>{{ f.label }}</dt>
+        <dd>
+          <slot :name="'field-' + f.field" :text="show(record, f)">{{
+            show(record, f)
+          }}</slot>
+        </dd>
+      </div>
+    </dl>
     <slot name="references" />
     <section v-if="lineTitle">
       <h4>
@@ -140,15 +145,7 @@ header {
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px;
-  margin-bottom: 18px;
-  background: linear-gradient(
-    108deg,
-    var(--el-color-primary-light-9),
-    var(--el-bg-color)
-  );
-  border: 1px solid var(--el-color-primary-light-8);
-  border-radius: 10px;
+  margin: 0 0 12px;
 }
 
 h3,
@@ -158,14 +155,14 @@ h4 {
 }
 
 h3 {
-  font-size: 19px;
+  font-size: 16px;
 }
 
 h4 {
   display: flex;
   gap: 9px;
   align-items: center;
-  margin: 14px 0 10px;
+  margin: 18px 0 10px;
   font-size: 15px;
 }
 
@@ -246,14 +243,32 @@ h4 small {
   font-weight: 600;
 }
 
-:deep(.el-descriptions__label) {
-  font-weight: 400;
-  color: var(--el-text-color-secondary);
-}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 14px 24px;
+  padding: 14px 16px;
+  margin: 0;
+  line-height: 1.5;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
 
-:deep(.el-descriptions__cell) {
-  padding-right: 12px !important;
-  overflow-wrap: anywhere;
+  .wide {
+    grid-column: 1/-1;
+  }
+
+  dt {
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: pre-wrap;
+  }
 }
 
 .fallback {

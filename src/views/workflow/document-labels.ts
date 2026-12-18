@@ -5,8 +5,8 @@ const definitions = Object.values(
     title: string;
     lines?: {
       resource: string;
-      quantity: string;
-      unitPrice: string;
+      quantity?: string;
+      unitPrice?: string;
       title: string;
       columns: { field: string; label: string; type: string }[];
     };
