@@ -1,7 +1,34 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { upgradeTarget } from "./upgradeTarget";
 import { useI18n } from "vue-i18n";
-const props = defineProps<{ moduleId: string }>();
+const props = defineProps<{
+  moduleId: string;
+  specText: string;
+  fingerprint?: string;
+}>();
+const target = ref("");
+const preview = ref("");
+watch(
+  () => [props.specText, props.fingerprint] as const,
+  async ([spec, fingerprint], _, cleanup) => {
+    preview.value = "";
+    target.value = "";
+    let active = true;
+    cleanup(() => {
+      active = false;
+    });
+    const [hash, stamp] = await Promise.all([
+      upgradeTarget(spec),
+      fingerprint ? upgradeTarget(JSON.stringify(fingerprint)) : ""
+    ]).catch(() => ["", ""]);
+    if (active) {
+      target.value = hash;
+      preview.value = stamp;
+    }
+  },
+  { immediate: true }
+);
 const { t } = useI18n();
 const input = ref("");
 const allowed = new Set([
@@ -20,7 +47,8 @@ const issues = computed<string[]>(() => {
   try {
     const { diagnostics: d, valid } = JSON.parse(input.value);
     if (
-      d?.scope !== "offline" ||
+      d?.version !== 2 ||
+      d.scope !== "offline" ||
       d.module !== props.moduleId ||
       typeof valid !== "boolean" ||
       !Array.isArray(d.issues) ||
@@ -30,7 +58,22 @@ const issues = computed<string[]>(() => {
       valid === d.issues.includes("blocked")
     )
       return ["invalid"];
-    return d.issues.length ? [...new Set<string>(d.issues)] : ["clear"];
+    if (
+      !target.value ||
+      d.target !== target.value ||
+      (d.preview && d.preview !== preview.value)
+    )
+      return ["stale"];
+    const result = new Set<string>(d.issues);
+    if (
+      !preview.value ||
+      d.preview !== preview.value ||
+      d.evidence?.audit !== true ||
+      d.evidence?.history !== true ||
+      d.evidence?.columns !== true
+    )
+      result.add("incomplete");
+    return result.size ? [...result] : ["clear"];
   } catch {
     return ["invalid"];
   }
