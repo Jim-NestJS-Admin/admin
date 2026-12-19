@@ -44,6 +44,19 @@ await runInBrowser(async (p, go) => {
         390
       );
       assert.equal(await p.locator(".crud-tree:visible").count(), 0);
+      const trigger = rowActions.first();
+      await trigger.focus();
+      await p.keyboard.press("Enter");
+      await menu.waitFor();
+      await p.keyboard.press("ArrowDown");
+      await p.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+      assert(
+        await trigger.evaluate(
+          el =>
+            el === document.activeElement || el.contains(document.activeElement)
+        )
+      );
       const bounds = await rowActions.first().boundingBox();
       assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
       const footer = await p.locator(".el-pagination").boundingBox();

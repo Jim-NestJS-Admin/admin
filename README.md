@@ -208,3 +208,5 @@ pnpm dev
 向导预览步骤可粘贴同一模块的 `jim upgrade` JSON 或 `plan_upgrade` 的结构化报告。仅在当前页面解释离线诊断，切换规格后重新核对。报告不能代替实际数据库、套餐与角色检查。按后端 README 提供 `--history` 和 `--audit`。
 
 配置本机 Playwright 与 Chrome 后执行 `node test/upgrade.browser.mjs` 验证中文桌面、英文窄屏、模块不匹配及过期导入和预览响应。再运行 `node test/crud-layout.browser.mjs` 和 `node test/crud-rank.browser.mjs` 比较普通与虚拟列表、隐藏字段和操作反馈。
+
+在 HTTPS 或 localhost 上使用 v2 报告。向导比对目标规格与当前预览的摘要，材料缺失时提示补齐。请勿粘贴原始预览或凭据。切换模板后检查子表字段，未保存时可取消返回。普通表和虚拟表使用 Enter 展开更多操作，Escape 关闭后焦点回到触发按钮。可在同级 server 下运行 `pnpm test:local browser` 依次检查所有本机页面。

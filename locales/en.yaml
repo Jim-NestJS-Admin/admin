@@ -875,7 +875,9 @@ codegen:
   upgrade:
     heading: "Review upgrade report"
     hint: "Paste JSON from jim upgrade or plan_upgrade. This offline report does not verify the live schema or access."
-    invalid: "Check the report format and target module."
+    invalid: "Check the report format and target module. Generate a v2 report."
+    stale: "The target spec or preview changed. Repeat the preview and generate a new report."
+    incomplete: "Supply the current preview, audit, migration history and column evidence. Verify the live environment."
     grants_unknown: "Grant evidence is missing. Check with --grants."
     grants_missing: "Review missing package grants in the audit."
     registration: "Check missing files and migration registration."
@@ -1669,6 +1671,9 @@ workflow:
   deliveryState:
     read: "Read"
     sent: "Delivered to inbox or accepted by channel"
+    reserved: "Reserved"
+    keyed: "Sending"
+    review: "Outcome unknown. Check the channel receipt. Retries paused."
     claimed: "Sending"
     pending: "Queued"
     cancelled: "Cancelled"

@@ -875,7 +875,9 @@ codegen:
   upgrade:
     heading: "核对升级报告"
     hint: "粘贴 jim upgrade 或 plan_upgrade 的 JSON。仅核对当前模块的离线报告，不能证明数据库和授权已就绪。"
-    invalid: "请检查报告格式和目标模块。"
+    invalid: "请检查报告格式和目标模块，重新生成 v2 报告。"
+    stale: "目标规格或预览已变化，请重新预览并生成报告。"
+    incomplete: "请补齐当前预览、审计、迁移历史和列证据，再核对实际环境。"
     grants_unknown: "未提供套餐授权清单。请用 --grants 复核。"
     grants_missing: "缺少套餐授权，请核对审计清单。"
     registration: "迁移登记不完整，请检查文件和模块登记。"
@@ -1669,6 +1671,9 @@ workflow:
   deliveryState:
     read: "已读"
     sent: "已送达站内信或渠道已接收"
+    reserved: "已领取"
+    keyed: "投递中"
+    review: "结果未知，请先核对渠道回执，已暂停重试"
     claimed: "投递中"
     pending: "等待投递"
     cancelled: "已取消"

@@ -320,8 +320,12 @@ module.exports = async function inspect({
       }
     }
   } finally {
-    await browser?.close();
-    if (server.connected) server.disconnect();
-    if (server.exitCode === null) await once(server, "exit");
+    try {
+      await browser?.close();
+    } finally {
+      if (server.connected) server.disconnect();
+      if (server.exitCode === null && server.signalCode === null)
+        await once(server, "exit");
+    }
   }
 };

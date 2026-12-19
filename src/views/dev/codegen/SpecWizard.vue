@@ -19,7 +19,7 @@ import BackIcon from "~icons/ri/arrow-left-line";
 import EyeIcon from "~icons/ri/eye-line";
 import SaveIcon from "~icons/ri/save-3-line";
 import AddIcon from "~icons/ri/add-line";
-import DeleteIcon from "~icons/ri/delete-bin-line";
+import ChildRelations from "./ChildRelations.vue";
 import TableIcon from "~icons/ri/table-line";
 import TreeIcon from "~icons/ri/node-tree";
 import MasterIcon from "~icons/ri/layout-row-line";
@@ -801,71 +801,18 @@ const statusType = computed(() =>
                   </el-form-item>
                 </el-form>
               </template>
-              <template v-else>
-                <h4 class="section-title">{{ t("codegen.childSection") }}</h4>
-                <p class="section-tip">{{ t("codegen.childTip") }}</p>
-                <div v-if="errorAt('children')" class="form-error">
-                  {{ errorAt("children") }}
-                </div>
-                <div class="child-list">
-                  <div
-                    v-for="(child, index) in draft.children"
-                    :key="child.key"
-                    class="child-row"
-                  >
-                    <span class="child-index">{{ index + 1 }}</span>
-                    <el-form label-position="top" class="child-form">
-                      <el-form-item
-                        :label="t('codegen.childTable')"
-                        :error="errorAt(`children[${index}].tableName`)"
-                      >
-                        <el-input v-model="child.tableName" maxlength="48" />
-                      </el-form-item>
-                      <el-form-item
-                        :label="t('codegen.titleLabel')"
-                        :error="errorAt(`children[${index}].title`)"
-                      >
-                        <el-input v-model="child.title" maxlength="30" />
-                      </el-form-item>
-                      <el-form-item
-                        :label="t('codegen.foreignKey')"
-                        :error="errorAt(`children[${index}].foreignKey`)"
-                      >
-                        <el-input v-model="child.foreignKey" maxlength="48">
-                          <template #append>{{
-                            child.foreignKey ? snake(child.foreignKey) : "—"
-                          }}</template>
-                        </el-input>
-                      </el-form-item>
-                      <el-form-item :label="t('codegen.fieldCount')">
-                        <el-button
-                          link
-                          type="primary"
-                          @click="((fieldTab = index), (step = 2))"
-                          >{{
-                            t("codegen.childFields", {
-                              count: child.fields.length
-                            })
-                          }}</el-button
-                        >
-                      </el-form-item>
-                    </el-form>
-                    <el-button
-                      link
-                      type="danger"
-                      :icon="useRenderIcon(DeleteIcon)"
-                      :aria-label="t('crud.remove')"
-                      @click="draft.children.splice(index, 1)"
-                    />
-                  </div>
-                </div>
-                <el-button
-                  :icon="useRenderIcon(AddIcon)"
-                  :disabled="draft.children.length >= 5"
-                  @click="addChildTable"
-                  >{{ t("codegen.addChild") }}</el-button
-                >
-              </template>
+              <ChildRelations
+                v-else
+                v-model="draft.children"
+                :error-at="errorAt"
+                @add="addChildTable"
+                @fields="
+                  index => {
+                    fieldTab = index;
+                    step = 2;
+                  }
+                "
+              />
             </div>
           </el-scrollbar>
         </div>
@@ -944,6 +891,8 @@ const statusType = computed(() =>
         <div v-else class="step step-generate">
           <UpgradeDiagnostics
             :key="specText"
+            :spec-text="specText"
+            :fingerprint="previewStale ? undefined : preview?.fingerprint"
             :module-id="`${draft.moduleName}/${draft.businessName}`"
           />
           <el-alert
@@ -1185,8 +1134,7 @@ const statusType = computed(() =>
   .source-cards,
   .template-cards,
   .option-cards,
-  .form-pair,
-  .child-form {
+  .form-pair {
     grid-template-columns: 1fr;
   }
 }
@@ -1586,48 +1534,6 @@ const statusType = computed(() =>
 .fields-frame {
   flex: 1;
   min-height: 0;
-}
-
-/* ④ 子表 */
-.child-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.child-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 12px 0;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
-}
-
-.child-index {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin-top: 30px;
-  font-size: var(--el-font-size-small);
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  border-radius: 50%;
-}
-
-.child-row > .el-button {
-  margin-top: 34px;
-}
-
-.child-form {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1.2fr 1fr 1.4fr 0.6fr;
-  gap: 0 12px;
 }
 
 /* ⑤ 选项 */

@@ -5,13 +5,15 @@ import "element-plus/dist/index.css";
 import { i18n } from "@/plugins/i18n";
 import { store } from "@/store";
 import { api } from "@/api/client";
+import SpecWizard from "@/views/dev/codegen/SpecWizard.vue";
+import { resources } from "@/platform/system/resources";
 import Report from "@/views/dev/codegen/UpgradeDiagnostics.vue";
 import {
   useSpecRequests,
   useTableImport
 } from "@/views/dev/codegen/useSpecRequests";
 import { useSpecDelivery } from "@/views/dev/codegen/useSpecDelivery";
-import { emptyDraft } from "@/views/dev/codegen/spec";
+import { emptyDraft, writeSpec } from "@/views/dev/codegen/spec";
 const english = location.search.includes("en");
 createApp({
   setup() {
@@ -29,7 +31,10 @@ createApp({
       new Promise(resolve => {
         finish = resolve;
       });
+    resources["dict-type"].port.list = async () => ({ rows: [], total: 0 });
     Object.assign(api, {
+      devCodegenValidateSpec: async () => ({ data: { errors: [] } }),
+      devCodegenFieldTypes: async () => ({ data: [] }),
       devCodegenImportSpec: delay,
       devCodegenPreviewSpec: delay
     });
@@ -54,7 +59,25 @@ createApp({
       reveal: () => {},
       refreshRecord: async () => {}
     });
+    const fingerprint = ref("current");
+    const opened = ref(true);
+    const record = {
+      id: "1",
+      version: 1,
+      status: "draft",
+      spec: writeSpec({
+        ...emptyDraft(),
+        moduleName: "equipment",
+        businessName: "inspection",
+        title: "Equipment",
+        tableName: "equipment_inspection",
+        permissionPrefix: "equipment:inspection"
+      })
+    };
     Object.assign(window, {
+      refresh: () => {
+        fingerprint.value = "changed";
+      },
       async race() {
         const a = runImport();
         picked.value = ["b"];
@@ -68,8 +91,22 @@ createApp({
         return [draft.title, !!delivery.preview.value, error.value, busy.value];
       }
     });
-    return () =>
-      h(Report, { moduleId: "equipment/inspection", key: specText.value });
+    return () => [
+      h(Report, {
+        moduleId: "equipment/inspection",
+        key: specText.value,
+        specText: '{"a":1}',
+        fingerprint: fingerprint.value
+      }),
+      opened.value
+        ? h(SpecWizard, {
+            record,
+            onBack: () => {
+              opened.value = false;
+            }
+          })
+        : null
+    ];
   }
 })
   .use(store)

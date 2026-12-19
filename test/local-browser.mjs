@@ -65,7 +65,10 @@ export async function runInBrowser(check) {
     await check(p, go);
     assert.deepEqual(errors, []);
   } finally {
-    await browser?.close();
-    await server.close();
+    try {
+      await browser?.close();
+    } finally {
+      await server.close();
+    }
   }
 }
