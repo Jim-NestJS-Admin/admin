@@ -13,7 +13,10 @@ import {
   type TableInstance,
   type TreeInstance
 } from "element-plus";
-import { api, type OperationBody, type OperationResponse } from "@/api/client";
+import { api, type OperationResponse } from "@/api/client";
+import { onBeforeRouteLeave } from "vue-router";
+import { useConfigHistory } from "./useConfigHistory";
+import { useConfigWriter, type ConfigAction } from "./useConfigWriter";
 import { ENUMS } from "@/api/constants";
 import { generatedCrud } from "@/platform/generated-crud";
 import { navigationViews } from "@/platform/navigation";
@@ -96,13 +99,17 @@ const options = reactive({
   filterable: [] as string[],
   sorting: [] as { field: string; order: string }[]
 });
-const histories = ref<
-    { key: string; version: number; date: string; user: string }[]
-  >([]),
-  historyOpen = ref(false),
-  historyPage = ref(1),
-  historyTotal = ref(0),
-  historyPreview = ref("");
+const {
+  histories,
+  historyOpen,
+  historyPage,
+  historyTotal,
+  historyPreview,
+  resetHistory,
+  loadHistory,
+  previewHistory
+} = useConfigHistory(selected, fail);
+const { write, clearIntent } = useConfigWriter();
 const baseline = ref("");
 let confirmingSwitch = false,
   serial = 0;
@@ -110,7 +117,6 @@ const columnTable = ref<TableInstance>();
 const formTable = ref<TableInstance>();
 let sortable: Sortable | undefined;
 const requests = new Set<AbortController>();
-let intent: { fingerprint: string; key: string } | undefined;
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -284,7 +290,7 @@ function fill(value: unknown) {
 }
 function resetSession() {
   formPreviewOpen.value = false;
-  intent = undefined;
+  clearIntent();
   serial++;
   requests.forEach(request => request.abort());
   requests.clear();
@@ -300,9 +306,7 @@ function resetSession() {
   tab.value = "list";
   columns.value = [];
   items.value = [];
-  histories.value = [];
-  historyOpen.value = false;
-  historyPreview.value = "";
+  resetHistory();
   baseline.value = "";
 }
 const stop = onSessionReset(resetSession);
@@ -360,6 +364,26 @@ watch(
   ([search]) => moduleTree.value?.filter(search.trim().toLocaleLowerCase()),
   { flush: "post" }
 );
+onBeforeRouteLeave(async () => {
+  if (user.transitioning || !user.isAuthenticated) return true;
+  if (busy.value || fieldEditor.value?.busy || confirmingSwitch) return false;
+  if (!hasUnsavedChanges.value) return true;
+  const epoch = user.epoch;
+  try {
+    await ElMessageBox.confirm(
+      t("pageConfig.unsavedLeave"),
+      t("pageConfig.title"),
+      {
+        type: "warning",
+        confirmButtonText: t("pageConfig.discardAndLeave"),
+        cancelButtonText: t("crud.cancel")
+      }
+    );
+    return user.epoch === epoch;
+  } catch {
+    return false;
+  }
+});
 async function switchModule(node: ModuleNode) {
   // 树组件在事件前更新高亮，先还原，等确认后才切换当前项。
   moduleTree.value?.setCurrentKey(selectedModule.value?.id ?? null, false);
@@ -397,13 +421,9 @@ async function switchModule(node: ModuleNode) {
   selectedModule.value = { id, title, resource };
   schema.value = undefined;
   baseline.value = "";
-  intent = undefined;
+  clearIntent();
   tab.value = "list";
-  historyOpen.value = false;
-  historyPage.value = 1;
-  histories.value = [];
-  historyTotal.value = 0;
-  historyPreview.value = "";
+  resetHistory();
   await load();
 }
 async function load() {
@@ -486,13 +506,11 @@ watch(
 watch([busy, loading], ([saving, reading]) =>
   sortable?.option("disabled", saving || reading)
 );
-async function mutation(
-  action: "save" | "reset" | "restore",
-  historyId?: string
-) {
-  if (busy.value || !schema.value) return;
-  const resource = selected.value;
-  const epoch = user.epoch;
+async function mutation(action: ConfigAction, historyId?: string) {
+  if (busy.value || loading.value || !schema.value) return;
+  const resource = selected.value,
+    epoch = user.epoch,
+    turn = serial;
   if (action !== "save") {
     try {
       await ElMessageBox.confirm(
@@ -503,113 +521,44 @@ async function mutation(
       return;
     }
   }
-  if (resource !== selected.value || epoch !== user.epoch) return;
+  if (
+    resource !== selected.value ||
+    epoch !== user.epoch ||
+    turn !== serial ||
+    busy.value
+  )
+    return;
   const request = new AbortController();
   requests.add(request);
   busy.value = true;
   error.value = "";
-  const fingerprint = JSON.stringify([
-    action,
-    selected.value,
-    version.value,
-    historyId,
-    config()
-  ]);
-  if (intent?.fingerprint !== fingerprint)
-    intent = { fingerprint, key: crypto.randomUUID() };
-  const context = {
-    signal: request.signal,
-    headers: { "Idempotency-Key": intent.key }
-  };
   try {
-    if (action === "save")
-      await api.systemPageConfigSave(
-        {
-          body: {
-            resource: selected.value,
-            version: version.value,
-            config: config()
-          } as unknown as OperationBody<"systemPageConfigSave">
-        },
-        context
-      );
-    else if (action === "reset")
-      await api.systemPageConfigReset(
-        { body: { resource: selected.value, version: version.value } },
-        context
-      );
-    else
-      await api.systemPageConfigRestore(
-        {
-          body: { resource: selected.value, version: version.value, historyId }
-        },
-        context
-      );
-    if (!request.signal.aborted) {
-      intent = undefined;
-      notifyPageConfigChanged(selected.value);
-      ElMessage.success(t("system.saved"));
-      busy.value = false;
-      await load();
-      if (historyOpen.value) await loadHistory();
-    }
-  } catch (reason) {
-    if (!request.signal.aborted) fail(reason);
-  } finally {
-    requests.delete(request);
-    if (!request.signal.aborted) busy.value = false;
-  }
-}
-async function loadHistory() {
-  const turn = serial;
-  const request = new AbortController();
-  requests.add(request);
-  try {
-    const result = record(
-      (
-        await api.systemPageConfigHistory(
-          {
-            body: {
-              resource: selected.value,
-              page: historyPage.value,
-              size: 20
-            }
-          },
-          { signal: request.signal }
-        )
-      ).data
+    await write(
+      action,
+      resource,
+      version.value,
+      config(),
+      historyId,
+      request.signal
     );
-    if (request.signal.aborted || turn !== serial) return;
-    histories.value = Array.isArray(result.list)
-      ? result.list.map(record).map(item => ({
-          key: String(item.id),
-          version: Number(item.configVersion),
-          user: String(item.createdBy ?? "—"),
-          date: String(item.createdAt ?? "")
-        }))
-      : [];
-    historyTotal.value = Number(result.total) || 0;
+    if (request.signal.aborted || epoch !== user.epoch || turn !== serial)
+      return;
+    notifyPageConfigChanged(resource);
+    ElMessage.success(t("system.saved"));
+    busy.value = false;
+    await load();
+    if (
+      !request.signal.aborted &&
+      epoch === user.epoch &&
+      resource === selected.value &&
+      historyOpen.value
+    )
+      await loadHistory();
   } catch (reason) {
-    if (!request.signal.aborted) fail(reason);
+    if (!request.signal.aborted && epoch === user.epoch) fail(reason);
   } finally {
     requests.delete(request);
-  }
-}
-async function previewHistory(id: string) {
-  const turn = serial;
-  const request = new AbortController();
-  requests.add(request);
-  try {
-    const result = await api.systemPageConfigHistoryInfo(
-      { body: { resource: selected.value, historyId: id } },
-      { signal: request.signal }
-    );
-    if (!request.signal.aborted && turn === serial)
-      historyPreview.value = JSON.stringify(result.data, null, 2);
-  } catch (reason) {
-    if (!request.signal.aborted) fail(reason);
-  } finally {
-    requests.delete(request);
+    if (!request.signal.aborted && turn === serial) busy.value = false;
   }
 }
 </script>

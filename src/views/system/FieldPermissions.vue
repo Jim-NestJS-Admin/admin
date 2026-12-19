@@ -59,7 +59,7 @@ defineExpose({
 const resources = computed(() => [
   ...new Map(rows.value.map(row => [row.resource, row.resourceLabel])).entries()
 ]);
-const activeResource = computed(() => props.resourceFilter || resource.value);
+const activeResource = computed(() => resource.value || props.resourceFilter);
 const visible = computed(() =>
   rows.value.filter(
     row =>
@@ -93,6 +93,8 @@ function reset() {
   requests.forEach(request => request.abort());
   requests.clear();
   rows.value = [];
+  resource.value = "";
+  search.value = "";
   roles.value = [];
   baseline.clear();
   roleId.value = "";
@@ -147,8 +149,19 @@ async function load() {
         : await api.systemFieldOverview({}, { signal: request.signal });
     if (request.signal.aborted || turn !== serial) return;
     rows.value = result.data.fields.filter(
-      row => !props.resourceFilter || row.resource === props.resourceFilter
+      row =>
+        !props.resourceFilter ||
+        row.resource === props.resourceFilter ||
+        row.resource.startsWith(props.resourceFilter + ".")
     );
+    if (
+      props.resourceFilter &&
+      !resources.value.some(([key]) => key === resource.value)
+    )
+      resource.value =
+        resources.value.find(([key]) => key === props.resourceFilter)?.[0] ??
+        resources.value[0]?.[0] ??
+        "";
     baseline = new Map(rows.value.map(row => [key(row), stateValue(row)]));
   } catch (reason) {
     if (!request.signal.aborted && turn === serial) showError(reason);
@@ -202,7 +215,7 @@ async function copy() {
     if (!request.signal.aborted) showError(reason);
   } finally {
     requests.delete(request);
-    busy.value = false;
+    if (!request.signal.aborted) busy.value = false;
   }
 }
 async function save() {
@@ -246,7 +259,7 @@ async function save() {
     if (!request.signal.aborted) showError(reason);
   } finally {
     requests.delete(request);
-    busy.value = false;
+    if (!request.signal.aborted) busy.value = false;
   }
 }
 onMounted(async () => {
@@ -292,9 +305,9 @@ onMounted(async () => {
           />
         </el-select>
         <el-select
-          v-if="!resourceFilter"
+          v-if="!resourceFilter || resources.length > 1"
           v-model="resource"
-          clearable
+          :clearable="!resourceFilter"
           filterable
           :aria-label="t('fieldPerm.module')"
           :placeholder="t('fieldPerm.module')"

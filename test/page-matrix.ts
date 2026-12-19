@@ -1,6 +1,6 @@
 // 只供隔离浏览器。使用真实页面、授权指令和生成的客户端方法名，数据固定，不连接后端。
 import { createApp, nextTick, h, shallowRef, ref, type Component } from "vue";
-import { createRouter, createMemoryHistory } from "vue-router";
+import { createRouter, createMemoryHistory, RouterView } from "vue-router";
 import { useI18n } from "vue-i18n";
 import ElementPlus from "element-plus";
 import zh from "element-plus/es/locale/lang/zh-cn";
@@ -122,15 +122,72 @@ for (const name of Object.keys(api)) {
       }
     });
 }
+if (params.has("configRace")) {
+  let version = 1,
+    config = {};
+  let release: () => void;
+  const pending = new Promise<void>(resolve => {
+    release = resolve;
+  });
+  Object.assign(window, {
+    releaseHistory: () => release(),
+    resetConfig: () => useUserStoreHook().clearSession(false)
+  });
+  Object.assign(api, {
+    systemPageConfigCatalog: async () => ({
+      data: {
+        menus: ["user", "role"].map((key, i) => ({
+          id: String(i + 1),
+          resource: "system:" + key,
+          title: "配置" + key,
+          selectable: true
+        }))
+      }
+    }),
+    systemPageConfigInfo: async () => {
+      calls.push("load");
+      return { data: { version, config } };
+    },
+    systemPageConfigSave: async ({ body }) => {
+      calls.push("save:" + body.version);
+      config = body.config;
+      version++;
+      return { data: {} };
+    },
+    systemPageConfigRestore: async ({ body }) => {
+      calls.push("restore:" + body.historyId);
+      config = {};
+      version++;
+      return { data: {} };
+    },
+    systemPageConfigHistory: async () => ({
+      data: {
+        list: ["1", "2"].map(id => ({ id, configVersion: Number(id) })),
+        total: 2
+      }
+    }),
+    systemPageConfigHistoryInfo: async ({ body }) => {
+      if (body.historyId === "1") await pending;
+      calls.push("preview:" + body.historyId);
+      return { data: { entry: "snapshot-" + body.historyId } };
+    }
+  });
+}
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
+    {
+      path: "/system/page-config",
+      component: () => import("@/views/system/page-config.vue")
+    },
     { path: "/cms/site", component: { render: () => null } },
     { path: "/", component: { render: () => null } }
   ]
 });
-router.afterEach(to => {
-  document.documentElement.dataset.view = to.path;
+if (params.has("configRace"))
+  Object.assign(window, { leaveConfig: () => router.push("/") });
+router.afterEach((to, from, failure) => {
+  if (!failure) document.documentElement.dataset.view = to.path;
 });
 const app = createApp({
   setup() {
@@ -164,6 +221,12 @@ const app = createApp({
           !(name === "platform/monitor" && params.has("read"))
       };
       user.superAdmin = name === "mcp/config" && !params.has("read");
+      if (params.has("configRace")) {
+        await router.push("/" + name);
+        active.value = RouterView;
+        current.value = name;
+        return;
+      }
       const load = pages.get(name);
       if (load)
         active.value = ((await load()) as { default: Component }).default;

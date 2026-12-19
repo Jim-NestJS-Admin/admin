@@ -151,11 +151,12 @@ onActivated(() => {
 async function prepare(row: CrudRecord) {
   if (busy.value) return;
   open.value = true;
-  review.value = await run(async signal => {
+  const prepared = await run(async signal => {
     const [plan, info] = await Promise.all([
       reviewPlan({}, { signal }),
       infoForReview({ body: { id: String(row.id) } }, { signal })
     ]);
+    if (signal.aborted) return;
     const record = info.data;
     if (record.version !== row.version) {
       page.value?.refresh();
@@ -169,6 +170,7 @@ async function prepare(row: CrudRecord) {
       throw Error(prefix + ".denied");
     return { ...plan.data, id: record.id, version: record.version, record };
   });
+  if (prepared) review.value = prepared;
 }
 async function submit() {
   const item = review.value;

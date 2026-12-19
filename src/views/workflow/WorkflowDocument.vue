@@ -401,10 +401,13 @@ async function load() {
     values.value = copy(r.data.form?.values ?? {});
     original.value = copy(r.data.form?.values ?? {});
     patch.value = {};
-    if (props.taskId)
-      task.value = (
-        await api.workflowTaskInfo({ body: { id: props.taskId } }, { signal })
-      ).data;
+    if (props.taskId) {
+      const info = await api.workflowTaskInfo(
+        { body: { id: props.taskId } },
+        { signal }
+      );
+      if (!signal.aborted) task.value = info.data;
+    }
   });
 }
 void load();
@@ -553,6 +556,7 @@ async function submit(action: Action, targetUserId?: string) {
     commentInput.value?.focus();
     return;
   }
+  const current = document.value;
   activeAction.value = action;
   try {
     if (
@@ -572,7 +576,7 @@ async function submit(action: Action, targetUserId?: string) {
       return;
     }
     if (
-      !document.value ||
+      document.value !== current ||
       !permittedActions.value.includes(action) ||
       actionDisabled(action)
     )
@@ -583,7 +587,7 @@ async function submit(action: Action, targetUserId?: string) {
     )
       return;
     if (
-      document.value &&
+      document.value === current &&
       permittedActions.value.includes(action) &&
       !actionDisabled(action)
     )
@@ -685,6 +689,8 @@ function reset() {
   previewRequest?.abort();
   uploadRequests.forEach(c => c.abort());
   document.value = undefined;
+  task.value = undefined;
+  original.value = {};
   values.value = {};
   taskValues.value = {};
   patch.value = {};

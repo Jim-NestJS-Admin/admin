@@ -8388,6 +8388,19 @@ export type components = {
     CompositionStatus: {
       phase: string;
     };
+    ConfigHistoryEntry: {
+      configVersion: number;
+      /** Format: date-time */
+      createdAt: string;
+      createdBy: string | null;
+      id: string;
+    };
+    ConfigHistoryPage: {
+      list: components["schemas"]["ConfigHistoryEntry"][];
+      page: number;
+      size: number;
+      total: number;
+    };
     CreateFormBody: {
       data: components["schemas"]["FormDefinitionInput"];
     };
@@ -26572,7 +26585,7 @@ export interface operations {
           "application/json": {
             /** @enum {integer} */
             code: 1000;
-            data: Record<string, never> | null;
+            data: components["schemas"]["ConfigHistoryPage"];
             /** @example ok */
             message: string;
           };
