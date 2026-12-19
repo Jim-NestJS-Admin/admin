@@ -41,6 +41,7 @@ import ChildEditor from "./ChildEditor.vue";
 import AdvancedQuery from "./AdvancedQuery.vue";
 import ColumnSettings from "./ColumnSettings.vue";
 import CrudRecordDetails from "./CrudRecordDetails.vue";
+import { useCrudRank } from "./useCrudRank";
 import CrudRankEditor from "./CrudRankEditor.vue";
 import { useCrudActions } from "./useCrudActions";
 import CrudRowActions from "./CrudRowActions.vue";
@@ -48,7 +49,6 @@ import CrudVirtualTable from "./CrudVirtualTable.vue";
 import ClearIcon from "~icons/ri/close-circle-line";
 import ArrowDownIcon from "~icons/ri/arrow-down-s-line";
 import {
-  canEditRank,
   autoWidth,
   cellText,
   columnChoices,
@@ -379,20 +379,6 @@ function writable(item: CrudSchema["form"][number]): boolean {
     (!editor.record || readCell(editor.record, item.field).state === "visible")
   );
 }
-function editableRank(row: CrudRecord, field: string) {
-  return (
-    props.rankField === field &&
-    !!schema.value &&
-    !recycledView.value &&
-    !slots[`cell-${field}`] &&
-    allowedAction("update") &&
-    props.canMutate?.(row) !== false &&
-    canEditRank(schema.value, row, field, readCell)
-  );
-}
-function changeRank(row: CrudRecord, field: string, value: number) {
-  if (editableRank(row, field)) void view.saveRank(row, field, value);
-}
 function display(row: CrudRecord, column) {
   const cell = readCell(row, column.field);
   if (
@@ -423,6 +409,13 @@ const {
   confirmRemove,
   confirmRecycle
 } = useCrudActions(view, props, customActions);
+const { editableRank, changeRank } = useCrudRank(
+  view,
+  props,
+  slots,
+  readCell,
+  () => allowedAction("update")
+);
 const {
   sortable,
   virtualColumns,
