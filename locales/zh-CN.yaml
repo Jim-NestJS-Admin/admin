@@ -872,6 +872,20 @@ codegen:
   leaveStay: 留在这里
   repreview: 重新预览
   previewStale: 预览之后规格又改过，请重新预览后再写入。
+  upgrade:
+    heading: "核对升级报告"
+    hint: "粘贴 jim upgrade 或 plan_upgrade 的 JSON。仅核对当前模块的离线报告，不能证明数据库和授权已就绪。"
+    invalid: "请检查报告格式和目标模块。"
+    grants_unknown: "未提供套餐授权清单。请用 --grants 复核。"
+    grants_missing: "缺少套餐授权，请核对审计清单。"
+    registration: "迁移登记不完整，请检查文件和模块登记。"
+    history_unknown: "未提供迁移历史，请核对登记文件和执行记录。"
+    diverged: "迁移历史顺序不符，请停止执行并核实记录。"
+    schema_unknown: "未核对新增列，请提供实际列信息。"
+    schema: "结构与记录不符或证据不全，请停止重放并核对备份。"
+    pending: "尚有待执行迁移，请先核对顺序和备份。"
+    blocked: "升级受阻，请检查报告中的 conflicts。"
+    clear: "所提供的检查未报告问题，仍需复验运行环境。"
   previewNote: 已存在且和生成内容不同的文件可以看差异；手改过的文件默认跳过不覆盖。
   sqlFile: 建表 SQL
   sqlTip: 只用于查看；生成的是迁移文件，确认后自己执行迁移命令建表。

@@ -872,6 +872,20 @@ codegen:
   leaveStay: Stay
   repreview: Preview again
   previewStale: The specification changed after the preview. Preview again before writing.
+  upgrade:
+    heading: "Review upgrade report"
+    hint: "Paste JSON from jim upgrade or plan_upgrade. This offline report does not verify the live schema or access."
+    invalid: "Check the report format and target module."
+    grants_unknown: "Grant evidence is missing. Check with --grants."
+    grants_missing: "Review missing package grants in the audit."
+    registration: "Check missing files and migration registration."
+    history_unknown: "Supply registered files and migration history."
+    diverged: "Stop and reconcile migration order and history."
+    schema_unknown: "Supply observed columns for this upgrade."
+    schema: "Stop replay. Check schema evidence and backups."
+    pending: "Migrations pending. Verify order and backups first."
+    blocked: "Upgrade blocked. Review conflicts in the report."
+    clear: "No issues reported in the supplied checks. Verify the running application."
   previewNote: Existing files that differ can be compared; files edited by hand are skipped by default.
   sqlFile: Create-table SQL
   sqlTip: For reading only. A migration file is generated; run the migration yourself after confirming.

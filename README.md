@@ -202,3 +202,9 @@ pnpm dev
 ### 完整后台验收
 
 在已生成并登记巡检模块的一次性项目中，按后端 README 设置独立 MySQL 测试库、Redis、Playwright 和本机 Chrome。重新导出 OpenAPI 并生成客户端。在 server 同时设置 `JIM_INSPECTION_BROWSER=1`、`JIM_INSPECTION_UI=1`、`JNA_BROWSER_CHANNEL=chrome`，运行 `pnpm test:inspection`。仅开第一个开关时仍使用组件测试入口。完整模式从正式登录表单进入，验证码由专用 Redis 提供。核对双账号、中文桌面和英文窄屏、菜单、待办、驳回、重提、审批、历史深链接、切换组织和撤权后返回。结束后清除开关并关闭临时服务。
+
+### 代码向导与列表回归
+
+向导预览步骤可粘贴同一模块的 `jim upgrade` JSON 或 `plan_upgrade` 的结构化报告。仅在当前页面解释离线诊断，切换规格后重新核对。报告不能代替实际数据库、套餐与角色检查。按后端 README 提供 `--history` 和 `--audit`。
+
+配置本机 Playwright 与 Chrome 后执行 `node test/upgrade.browser.mjs` 验证中文桌面、英文窄屏、模块不匹配及过期导入和预览响应。再运行 `node test/crud-layout.browser.mjs` 和 `node test/crud-rank.browser.mjs` 比较普通与虚拟列表、隐藏字段和操作反馈。
