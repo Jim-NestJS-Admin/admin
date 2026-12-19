@@ -47,7 +47,7 @@ const issues = computed<string[]>(() => {
   try {
     const { diagnostics: d, valid } = JSON.parse(input.value);
     if (
-      d?.version !== 2 ||
+      d?.version !== 3 ||
       d.scope !== "offline" ||
       d.module !== props.moduleId ||
       typeof valid !== "boolean" ||
@@ -65,12 +65,14 @@ const issues = computed<string[]>(() => {
     )
       return ["stale"];
     const result = new Set<string>(d.issues);
+    const states = [d.evidence?.columns, d.evidence?.indexes];
+    if (states.includes("conflict")) result.add("schema");
     if (
       !preview.value ||
       d.preview !== preview.value ||
       d.evidence?.audit !== true ||
       d.evidence?.history !== true ||
-      d.evidence?.columns !== true
+      states.some(x => !["verified", "not_applicable", "conflict"].includes(x))
     )
       result.add("incomplete");
     return result.size ? [...result] : ["clear"];

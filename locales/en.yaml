@@ -875,15 +875,15 @@ codegen:
   upgrade:
     heading: "Review upgrade report"
     hint: "Paste JSON from jim upgrade or plan_upgrade. This offline report does not verify the live schema or access."
-    invalid: "Check the report format and target module. Generate a v2 report."
+    invalid: "Check the report format and target module. Generate a v3 report."
     stale: "The target spec or preview changed. Repeat the preview and generate a new report."
-    incomplete: "Supply the current preview, audit, migration history and column evidence. Verify the live environment."
+    incomplete: "Supply the current preview, audit, migration history and required column or index evidence. Verify the live environment."
     grants_unknown: "Grant evidence is missing. Check with --grants."
     grants_missing: "Review missing package grants in the audit."
     registration: "Check missing files and migration registration."
     history_unknown: "Supply registered files and migration history."
     diverged: "Stop and reconcile migration order and history."
-    schema_unknown: "Supply observed columns for this upgrade."
+    schema_unknown: "Supply column or index observations for this change."
     schema: "Stop replay. Check schema evidence and backups."
     pending: "Migrations pending. Verify order and backups first."
     blocked: "Upgrade blocked. Review conflicts in the report."
@@ -1668,7 +1668,19 @@ workflow:
   deliveryLog: "Delivery history"
   attempts: "Attempts {count}"
   retryAt: "Next attempt"
+  deliveryReview:
+    received: Receipt verified
+    missing: Not received, request retry
+    stop: Stop delivery
+    confirm: Confirm action
+    cancel: Back
+    empty: No approval notifications available for you
+    retry: Verify non-delivery first. A retry could send a duplicate.
+    latest: Your latest approval notification
   deliveryState:
+    confirmed: Receipt confirmed manually
+    unsent: Not sent. Check settings and account binding.
+    rejected: Channel rejected delivery. Check recipient.
     read: "Read"
     sent: "Delivered to inbox or accepted by channel"
     reserved: "Reserved"

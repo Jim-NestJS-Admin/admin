@@ -76,6 +76,7 @@ export const PERMISSIONS = [
   "member:client:page",
   "notify:message:info",
   "notify:message:page",
+  "notify:message:review",
   "oauth:client:delete",
   "oauth:client:info",
   "oauth:client:page",
@@ -391,6 +392,7 @@ export const OPERATION_PERMISSIONS = {
   notifyMessagePage: ["notify:message:page"],
   notifyMessageRead: ["notify:message:info"],
   notifyMessageReadAll: ["notify:message:info"],
+  notifyMessageReviewDelivery: ["notify:message:review"],
   notifyMessageSchema: ["notify:message:page"],
   notifyMessageUnread: ["notify:message:page"],
   oauthClientDelete: ["oauth:client:delete"],
@@ -676,6 +678,7 @@ export const SCOPES = [
   "member:read",
   "member:risk",
   "notify:read",
+  "notify:risk",
   "oauth:read",
   "oauth:risk",
   "order:read",
@@ -901,6 +904,11 @@ export const ENUMS = {
     "date"
   ],
   "components.schemas.CrudSchemaSort.properties.order": ["asc", "desc"],
+  "components.schemas.DeliveryReviewBody.properties.resolution": [
+    "received",
+    "missing",
+    "stop"
+  ],
   "components.schemas.DetailColumnDto.properties.kind": [
     "text",
     "number",

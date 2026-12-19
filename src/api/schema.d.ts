@@ -2477,6 +2477,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/notify/message/review-delivery": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 核对本人消息的外部投递结果 */
+    post: operations["notifyMessageReviewDelivery"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/notify/message/schema": {
     parameters: {
       query?: never;
@@ -8682,11 +8699,24 @@ export type components = {
       runtimeVerified: boolean;
       valid: boolean;
     };
+    DeliveryReviewBody: {
+      deliveryId: string;
+      /** @description 本人消息编号 */
+      id: string;
+      /**
+       * @description 已收到、确认未收到并请求重试、停止投递
+       * @enum {string}
+       */
+      resolution: "received" | "missing" | "stop";
+      version: number;
+    };
     DeliveryState: {
       attempts: number;
       channel: string;
+      deliveryId: string | null;
       retryAt: string | null;
       status: string;
+      version: number;
     };
     DetailColumnDto: {
       field: string;
@@ -20773,6 +20803,35 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["NotifyReadAllResult"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  notifyMessageReviewDelivery: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeliveryReviewBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["NotifyReadResult"];
             /** @example ok */
             message: string;
           };

@@ -22,6 +22,7 @@ import { onSessionReset } from "@/platform/lifecycle";
 import type { CrudPort, CrudRecord } from "@/components/Crud/types";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { useFillHeight } from "@/components/Crud/useFillHeight";
+import DeliveryLog from "@/components/DeliveryLog.vue";
 import WorkflowDocument from "./WorkflowDocument.vue";
 import ApplicationCatalog from "./ApplicationCatalog.vue";
 import ApplicationDrafts from "./ApplicationDrafts.vue";
@@ -215,7 +216,11 @@ const tableActions: CrudRowActions = row => [
       :task-id="detail.taskId"
       @close="closeDocument"
       @changed="list?.refresh()"
-    />
+    >
+      <template #header-action
+        ><DeliveryLog compact :instance-id="detail.instanceId"
+      /></template>
+    </WorkflowDocument>
   </div>
 </template>
 <style scoped>

@@ -875,15 +875,15 @@ codegen:
   upgrade:
     heading: "核对升级报告"
     hint: "粘贴 jim upgrade 或 plan_upgrade 的 JSON。仅核对当前模块的离线报告，不能证明数据库和授权已就绪。"
-    invalid: "请检查报告格式和目标模块，重新生成 v2 报告。"
+    invalid: "请检查报告格式和目标模块，重新生成 v3 报告。"
     stale: "目标规格或预览已变化，请重新预览并生成报告。"
-    incomplete: "请补齐当前预览、审计、迁移历史和列证据，再核对实际环境。"
+    incomplete: "请补齐当前预览、审计、迁移历史和本次需要的列或索引证据，再核对实际环境。"
     grants_unknown: "未提供套餐授权清单。请用 --grants 复核。"
     grants_missing: "缺少套餐授权，请核对审计清单。"
     registration: "迁移登记不完整，请检查文件和模块登记。"
     history_unknown: "未提供迁移历史，请核对登记文件和执行记录。"
     diverged: "迁移历史顺序不符，请停止执行并核实记录。"
-    schema_unknown: "未核对新增列，请提供实际列信息。"
+    schema_unknown: "请补充本次变更涉及的列或索引信息。"
     schema: "结构与记录不符或证据不全，请停止重放并核对备份。"
     pending: "尚有待执行迁移，请先核对顺序和备份。"
     blocked: "升级受阻，请检查报告中的 conflicts。"
@@ -1668,7 +1668,19 @@ workflow:
   deliveryLog: "投递记录"
   attempts: "尝试 {count} 次"
   retryAt: "下次重试"
+  deliveryReview:
+    received: 已核实收到
+    missing: 未收到，申请重试
+    stop: 停止投递
+    confirm: 确认操作
+    cancel: 返回
+    empty: 暂无本人可查的审批通知
+    retry: 请先核实渠道未送达。重试可能产生重复通知。
+    latest: 最近一条本人审批通知
   deliveryState:
+    confirmed: 已人工确认收到
+    unsent: 未发出，请核对配置与绑定
+    rejected: 渠道拒绝，请核对收件人
     read: "已读"
     sent: "已送达站内信或渠道已接收"
     reserved: "已领取"
