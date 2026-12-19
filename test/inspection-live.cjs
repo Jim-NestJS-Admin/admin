@@ -40,6 +40,15 @@ module.exports = async function inspect({
           : { width: 1440, height: 900 };
       const id = await create(lang);
       const errors = [];
+      const full = process.env.JIM_INSPECTION_UI === "1";
+      async function navigate(p, label) {
+        const item = p
+          .locator(".el-menu-item:visible")
+          .filter({ hasText: label })
+          .first();
+        if (en) await p.locator(".hamburger-container:visible").first().click();
+        await item.click();
+      }
       async function login(account) {
         const context = await browser.newContext({
           viewport,
@@ -57,6 +66,31 @@ module.exports = async function inspect({
           console.error("浏览器错误", e.name);
         });
         p.setDefaultTimeout(9000);
+        if (full) {
+          await p.goto(origin + "/", {
+            waitUntil: "domcontentloaded",
+            timeout: 60000
+          });
+          await p.locator("#account").waitFor({ timeout: 45000 });
+          if (en) {
+            await p.locator(".login-language").click();
+            await p.getByText("English", { exact: true }).first().click();
+          }
+          await p.locator("#tenant-code").fill(tenant);
+          const captcha = p.waitForResponse(
+            r => r.url().includes("/admin/auth/captcha") && r.status() === 200
+          );
+          await p.locator("#account").fill(account);
+          await p.locator("#password").fill(password);
+          const challenge = (await (await captcha).json()).data;
+          await p
+            .locator(".captcha-input input")
+            .fill(await answer(challenge.captchaId));
+          await p.locator('button[type="submit"]').click();
+          await p.locator("#account").waitFor({ state: "hidden" });
+          await navigate(p, /设备巡检单|Inspection/);
+          return p;
+        }
         await p.goto(origin + "/test/inspection-live.html", {
           waitUntil: "domcontentloaded",
           timeout: 60000
@@ -85,7 +119,10 @@ module.exports = async function inspect({
             new URL(r.url()).pathname === "/admin/" + end &&
             r.request().method() === "POST"
         );
-      const reload = p => p.evaluate(() => window.inspection.reload());
+      const reload = p =>
+        full
+          ? p.reload({ waitUntil: "domcontentloaded" })
+          : p.evaluate(() => window.inspection.reload());
       const row = p =>
         p
           .locator(".el-table__body tr:visible")
@@ -137,7 +174,15 @@ module.exports = async function inspect({
         );
       const decide = async (instance, approve) => {
         const t = await task(instance);
-        await open(b, instance, t.id);
+        if (full) {
+          if (approve) await reload(b);
+          else await navigate(b, /审批工作台|Approval|Workflow/);
+          const handle = b
+            .locator(".workflow-workbench")
+            .getByText(en ? "Handle" : "办理", { exact: true })
+            .first();
+          await handle.click();
+        } else await open(b, instance, t.id);
         await b
           .locator(".workflow-document-drawer")
           .getByText(approve ? "复检" : "初检", { exact: true })
@@ -205,22 +250,37 @@ module.exports = async function inspect({
         assert.notEqual(first, second);
         await decide(second, true);
         assert.equal((await info(id)).approvalStatus, "approved");
-        await open(a, first);
+        if (full) {
+          const prefix = a.url().split("/equipment/inspection")[0];
+          await a.goto(prefix + "/workflow/instance?instanceId=" + first);
+        } else await open(a, first);
         await a
           .locator(".workflow-document-drawer")
           .getByText("初检", { exact: true })
           .first()
           .waitFor();
+        if (full) await navigate(b, /设备巡检单|Inspection/);
         if (en)
           await checkScope(id, first, async org => {
             await reload(b);
             await row(b).waitFor();
             assert.doesNotMatch(await row(b).innerText(), /复检/);
-            await b.evaluate(id => window.inspection.switchOrg(id), org);
+            if (full) {
+              await b.locator(".el-dropdown-link:visible").last().click();
+              await b
+                .locator(".nav-account-menu")
+                .getByText(/切换组织|Switch organization/)
+                .click();
+              await b
+                .locator(".org-list")
+                .getByRole("button", { name: /分厂/ })
+                .click();
+              await b.waitForURL(/\/welcome/);
+            } else await b.evaluate(id => window.inspection.switchOrg(id), org);
             await row(b).waitFor({ state: "hidden" });
             const [res] = await Promise.all([
               reply(b, "equipment/inspection/page"),
-              reload(b)
+              full ? navigate(b, /设备巡检单|Inspection/) : reload(b)
             ]);
             assert.deepEqual((await res.json()).data.list, []);
             assert.equal(await row(b).count(), 0);
@@ -230,15 +290,23 @@ module.exports = async function inspect({
         const [denied] = await Promise.all([
           b.waitForResponse(
             r =>
-              r.url().includes("/admin/equipment/inspection/") &&
+              r
+                .url()
+                .includes(full ? "/admin/" : "/admin/equipment/inspection/") &&
               r.status() === 401
           ),
           reload(b)
         ]);
         assert.equal(denied.status(), 401);
-        await b.waitForFunction(() => !window.inspection.authenticated());
+        if (full) {
+          await b.locator("#account").waitFor();
+          await b.goBack({ waitUntil: "domcontentloaded" });
+          await b.locator("#account").waitFor();
+          assert.equal(await row(b).count(), 0);
+        } else
+          await b.waitForFunction(() => !window.inspection.authenticated());
         assert.deepEqual(errors, []);
-        console.log("PASS T224", lang, viewport.width);
+        console.log(full ? "PASS T231" : "PASS T224", lang, viewport.width);
       } catch (error) {
         console.log(
           "失败时可见操作",

@@ -198,3 +198,7 @@ pnpm dev
 页面配置的历史列表和预览各自取消过期请求。角色配置里可按「主资源.明细名」选择子表，外键及系统字段不可配置。用 `node test/config-history.browser.mjs` 检查加载、取消离开、保存、乱序预览、还原和身份重置。巡检模块升级后检查 `documents.equipment.inspection.location` 的「巡检地点」和「Location」，保留自定义译文。
 
 仅在已生成并登记巡检模块的一次性导出项目中，按 server README 配置独立测试库和 Redis。浏览器验收先导出 OpenAPI 并重新生成 admin 客户端。在无 Git 副本使用 `node scripts/gen-api.mjs --source-revision REVISION`，记录实际来源版本和生成的契约摘要。为 admin 提供 Playwright 和本机 Chrome，在 server 进程设置 `JNA_BROWSER_CHANNEL=chrome`、`JIM_INSPECTION_BROWSER=1`，再在 server 运行 `pnpm test:inspection`。测试入口用真实网关、测试验证码和两个独立会话，覆盖中文桌面、英文窄屏、自审拦截、驳回、编辑重提、批准、旧快照、切组织与撤销会话。结束后移除开关。
+
+### 完整后台验收
+
+在已生成并登记巡检模块的一次性项目中，按后端 README 设置独立 MySQL 测试库、Redis、Playwright 和本机 Chrome。重新导出 OpenAPI 并生成客户端。在 server 同时设置 `JIM_INSPECTION_BROWSER=1`、`JIM_INSPECTION_UI=1`、`JNA_BROWSER_CHANNEL=chrome`，运行 `pnpm test:inspection`。仅开第一个开关时仍使用组件测试入口。完整模式从正式登录表单进入，验证码由专用 Redis 提供。核对双账号、中文桌面和英文窄屏、菜单、待办、驳回、重提、审批、历史深链接、切换组织和撤权后返回。结束后清除开关并关闭临时服务。
