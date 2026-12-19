@@ -180,3 +180,9 @@ pnpm dev
 公共请求使用 `@/platform/useRequestScope`。内容引用使用 `@/components/ContentReference.vue`，审批快照位于 `src/views/workflow/ReviewSnapshot.vue`。从后端运行 `pnpm jim review` 或 `pnpm jim impact admin/src/router/static.ts`，再实测登录、动态菜单和标签页恢复。[依赖审查](https://jim-nestjs-admin.github.io/doc/mcp-development.html#dependency-review)
 
 全新目录运行 `pnpm gen:api:check` 时，来源路径和 OpenAPI 摘要都匹配才复用清单中的版本。生成有改动的契约仍须先确认后端提交号。
+
+### 导航页面回归
+
+在安装 Playwright 和 Chromium 的验收环境运行 `node test/page-matrix.browser.mjs`。使用系统 Chrome 时设置 `JNA_BROWSER_CHANNEL=chrome`。本机测试入口读取内置导航，使用合成记录、内存路由和真实权限指令，阻断非测试请求。覆盖宽窄屏、中英文、操作与只读角色。用户额外安装的业务模块需要单独准备夹具。
+
+`useCrudActions` 负责普通表和虚拟表的行操作及二次确认。确认期间刷新列表或撤权应阻止提交。用 `node test/crud-layout.browser.mjs` 验证滚动换行、分栏和权限变化。规格向导用 `useSpecSources` 加载表、字典和字段目录，表名搜索忽略大小写。
