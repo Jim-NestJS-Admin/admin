@@ -6,7 +6,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { defaultRule } from "@/components/SchedulePicker/rule";
 import SchedulePicker from "@/components/SchedulePicker/index.vue";
 type Input = components["schemas"]["PlanInput"];

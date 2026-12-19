@@ -1,20 +1,11 @@
 import { getConfig } from "@/config";
 import { transformI18n } from "@/plugins/i18n";
 import NProgress from "@/utils/progress";
-import {
-  createRouter,
-  type RouteRecordRaw,
-  type RouteComponent
-} from "vue-router";
+import { createRouter } from "vue-router";
 import { cloneDeep } from "@pureadmin/utils";
-import { buildHierarchyTree } from "@/utils/tree";
-import {
-  ascending,
-  formatTwoStageRoutes,
-  formatFlatteningRoutes,
-  getHistoryMode,
-  initRouter
-} from "./utils";
+import { constantRoutes } from "./static";
+export { constantMenus, constantRoutes } from "./static";
+import { getHistoryMode, initRouter } from "./utils";
 import remainingRouter from "./modules/remaining";
 import { useUserStoreHook } from "@/store/modules/user";
 import { usePermissionStoreHook } from "@/store/modules/permission";
@@ -26,18 +17,7 @@ import {
   socialCallbackFlow,
   takeSocialCallback
 } from "@/platform/social-login";
-const modules = import.meta.glob(
-  ["./modules/**/*.ts", "!./modules/**/remaining.ts"],
-  { eager: true }
-);
-const routes = Object.values(modules).flatMap((module: any) => module.default);
-export const constantRoutes: RouteRecordRaw[] = formatTwoStageRoutes(
-  formatFlatteningRoutes(buildHierarchyTree(ascending(routes)))
-);
 const initial = cloneDeep(constantRoutes);
-export const constantMenus: RouteComponent[] = ascending(routes).concat(
-  ...remainingRouter
-);
 export const remainingPaths = remainingRouter.map(route => route.path);
 export const router = createRouter({
   history: getHistoryMode(import.meta.env.VITE_ROUTER_HISTORY || "hash"),
@@ -115,7 +95,7 @@ router.beforeEach(async to => {
   try {
     await user.ensureFreshSession();
     if (!loaded) {
-      await initRouter();
+      await initRouter(router);
       loaded = true;
       return to.fullPath;
     }

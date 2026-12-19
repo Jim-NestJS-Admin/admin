@@ -21,7 +21,7 @@ import DetailTable from "./DetailTable.vue";
 import { lineIssue, type Line } from "./detail";
 import { formUploads } from "./uploads";
 import BusinessReference from "../form/BusinessReference.vue";
-import ContentReference from "../cms/ContentReference.vue";
+import ContentReference from "@/components/ContentReference.vue";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";

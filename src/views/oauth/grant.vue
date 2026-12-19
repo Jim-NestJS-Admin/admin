@@ -7,7 +7,7 @@ import { api } from "@/api/client";
 import { generatedCrud } from "@/platform/generated-crud";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudPort } from "@/components/Crud/types";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { useOAuthScopePresentation } from "./scope-presentation";
 import { useUserStoreHook } from "@/store/modules/user";
 import { onSessionReset } from "@/platform/lifecycle";

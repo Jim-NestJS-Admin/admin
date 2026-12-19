@@ -8,7 +8,7 @@ import { permission } from "@/platform/system/resources";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudRecord } from "@/components/Crud/types";
 import { generatedCrud } from "@/platform/generated-crud";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { useMemberPort } from "./index";
 defineOptions({ name: "MemberAccount" });
 const { t, locale } = useI18n();

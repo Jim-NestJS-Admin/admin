@@ -74,15 +74,18 @@ await runInBrowser(async (p, go) => {
     await panel.locator(".el-drawer__close-btn").click();
     await panel.waitFor({ state: "hidden" });
     await p.getByText("Review", { exact: true }).click();
-    const picks = panel.locator(".el-select:visible");
-    for (const [i, label] of [
-      /发起人自选|Selected by applicant/,
-      /主单选部门|Form department/,
-      /Owner/,
-      /Operations/
-    ].entries()) {
-      await picks.nth(i).click();
-      await p.getByRole("option", { name: label }).click();
+    for (const [field, option] of [
+      [/办理人来源|Participant source/, /发起人自选|Selected by applicant/],
+      [/可选范围|Candidate pool/, /主单选部门|Form department/],
+      [/主单选人字段|Main form field/, /Owner/],
+      [/可选部门|Allowed departments/, /Operations/]
+    ]) {
+      await panel
+        .locator(".el-form-item:visible")
+        .filter({ has: p.locator(".el-form-item__label", { hasText: field }) })
+        .locator(".el-select")
+        .click();
+      await p.getByRole("option", { name: option }).click();
     }
     await p.keyboard.press("Escape");
     await panel.locator(".el-drawer__close-btn").click();

@@ -7,7 +7,13 @@ await runInBrowser(async (page, go) => {
     const submit = page
       .getByRole("button", { name: english ? "Submit" : "送审", exact: true })
       .first();
-    await submit.click({ timeout: 30000 });
+    if (english) {
+      await page
+        .getByRole("button", { name: "More actions", exact: true })
+        .first()
+        .click({ timeout: 30000 });
+      await page.getByRole("menuitem", { name: "Submit", exact: true }).click();
+    } else await submit.click({ timeout: 30000 });
     const dialog = page.getByRole("dialog");
     await dialog
       .getByText(english ? "Northwind Studio" : "远景设计工作室")
@@ -49,7 +55,12 @@ await runInBrowser(async (page, go) => {
       })
       .click();
     await dialog.waitFor({ state: "hidden" });
-    await submit.waitFor({ state: "hidden" });
+    if (english)
+      await page
+        .getByRole("button", { name: "More actions", exact: true })
+        .first()
+        .waitFor({ state: "hidden" });
+    else await submit.waitFor({ state: "hidden" });
   }
   await page.setViewportSize({ width: 1180, height: 860 });
   await go("supplier.html?missing");

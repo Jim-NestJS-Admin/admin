@@ -16,6 +16,7 @@ import {
 } from "element-plus";
 import SystemPage from "./SystemPage.vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { useSplitLayout } from "@/components/Crud/useSplitLayout";
 import { useFillHeight } from "@/components/Crud/useFillHeight";
 import { useHeadStyle } from "@/components/Crud/useHeadStyle";
 import type { CrudRecord } from "@/components/Crud/types";
@@ -50,7 +51,7 @@ const can = (code: Parameters<typeof permission>[0]) =>
 const pageEl = ref<HTMLElement>();
 const fillHeight = useFillHeight(pageEl);
 const headStyle = useHeadStyle();
-const dictionaryPaneSize = "260px";
+const { narrow, sideSize: dictionaryPaneSize } = useSplitLayout(pageEl);
 
 /** 系统字典所有租户共用，只有平台超级管理员能看到和维护（阶段 2）；其他人固定在业务字典 */
 const systemManager = computed(
@@ -294,13 +295,14 @@ onMounted(load);
   >
     <el-splitter
       class="page-splitter"
+      :layout="narrow ? 'vertical' : 'horizontal'"
       :style="{ '--page-splitter-side-size': dictionaryPaneSize }"
       lazy
     >
       <el-splitter-panel
         :size="dictionaryPaneSize"
-        min="200px"
-        max="420px"
+        :min="narrow ? '132px' : '200px'"
+        :max="narrow ? '250px' : '420px'"
         collapsible
       >
         <aside class="dict-card dict-side">
@@ -505,18 +507,11 @@ onMounted(load);
   overflow: hidden;
 }
 
-.dict-page :deep(.el-splitter-panel) {
-  overflow: hidden;
-}
-
-.dict-page :deep(.el-splitter-bar) {
-  width: 8px !important;
-}
-
 .dict-card {
   height: 100%;
   background: var(--el-bg-color);
-  border-radius: 4px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--page-panel-radius);
 }
 
 .dict-side {

@@ -10,7 +10,7 @@ import {
   type SocialPlatform
 } from "@/platform/social-login";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 
 const { t } = useI18n();
 const { busy, error, run, reset } = useRequestScope();

@@ -13,7 +13,7 @@ import { hasPerms } from "@/utils/auth";
 import { onSessionReset } from "@/platform/lifecycle";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudRecord } from "@/components/Crud/types";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { useMemberPort } from "./index";
 defineOptions({ name: "MemberClient" });
 const { t, locale } = useI18n();

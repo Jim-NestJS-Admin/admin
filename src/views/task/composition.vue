@@ -14,7 +14,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 type Item = components["schemas"]["CompositionItem"];
 type Phase = components["schemas"]["CompositionFilter"]["phase"];
 const selected = ref<Item>();

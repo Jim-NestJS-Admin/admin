@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { api, type OperationResponse } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { regions, storageBody, type StorageForm } from "./model";
 defineOptions({ name: "FileStorage" });
 const { t } = useI18n();

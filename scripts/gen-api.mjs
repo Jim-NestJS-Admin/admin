@@ -49,23 +49,6 @@ if (/^https?:\/\//.test(input)) {
   const path = resolve(root, input);
   text = readFileSync(path, "utf8");
   source = relative(root, path).replaceAll("\\", "/");
-  if (!revision) {
-    const git = spawnSync(
-      "git",
-      [
-        "-c",
-        `safe.directory=${dirname(path).replaceAll("\\", "/")}`,
-        "-C",
-        dirname(path),
-        "rev-parse",
-        "HEAD"
-      ],
-      { encoding: "utf8" }
-    );
-    if (git.status !== 0)
-      throw Error("无法确认契约来源，请指定 --source-revision");
-    revision = git.stdout.trim();
-  }
 }
 source = recordedSource ?? source;
 if (Buffer.byteLength(text) > 5 * 1024 * 1024)
@@ -85,6 +68,25 @@ if (
     recorded.schemaSha256 === schemaDigest(document)
   )
     revision = recorded.revision;
+}
+// 只读核对可使用来源和摘要均一致的清单。写入新契约仍须取得明确版本。
+if (!revision) {
+  const path = resolve(root, input);
+  const git = spawnSync(
+    "git",
+    [
+      "-c",
+      `safe.directory=${dirname(path).replaceAll("\\", "/")}`,
+      "-C",
+      dirname(path),
+      "rev-parse",
+      "HEAD"
+    ],
+    { encoding: "utf8" }
+  );
+  if (git.status !== 0)
+    throw Error("无法确认契约来源，请指定 --source-revision");
+  revision = git.stdout.trim();
 }
 const files = await generateApi(document, {
   source,

@@ -7,7 +7,7 @@ import type { components } from "@/api/schema";
 import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n();
 type Save = components["schemas"]["AiConfigSaveBody"];
 type State = components["schemas"]["AiConfigResult"];

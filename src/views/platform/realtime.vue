@@ -6,7 +6,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { permission } from "@/platform/system/resources";
 import RealtimeStatus from "./RealtimeStatus.vue";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n();
 const data = ref<components["schemas"]["RealtimeConfig"]>();
 const { run, error, busy } = useRequestScope();

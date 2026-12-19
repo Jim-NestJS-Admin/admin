@@ -22,7 +22,7 @@ import Mail from "~icons/ri/mail-open-line";
 import Close from "~icons/ri/close-line";
 import { useFillHeight } from "@/components/Crud/useFillHeight";
 import { onSessionReset } from "@/platform/lifecycle";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import {
   approvalTarget,
   inboxTabs,

@@ -3,7 +3,7 @@ import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const props = defineProps<{
   operations: boolean;
   row: components["schemas"]["CompositionItem"];

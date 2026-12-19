@@ -2,8 +2,6 @@
 import {
   defineAsyncComponent,
   computed,
-  nextTick,
-  onBeforeUnmount,
   onMounted,
   ref,
   useSlots,
@@ -12,23 +10,16 @@ import {
 import { useI18n } from "vue-i18n";
 import { PlusForm, type PlusColumn } from "plus-pro-components";
 import "plus-pro-components/es/components/form/style/css.mjs";
-import {
-  createReusableTemplate,
-  useElementSize,
-  useMediaQuery,
-  useNow
-} from "@vueuse/core";
+import { createReusableTemplate, useNow } from "@vueuse/core";
 import { hasPerms } from "@/utils/auth";
-import { onSessionReset } from "@/platform/lifecycle";
+import { useCrudLayout } from "./useCrudLayout";
 import {
   ElMessage,
   ElMessageBox,
   ElDrawer,
   ElDialog,
   ElSplitter,
-  ElSplitterPanel,
-  useLockscreen,
-  useZIndex
+  ElSplitterPanel
 } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import SearchIcon from "~icons/ri/search-line";
@@ -42,8 +33,6 @@ import RefreshIcon from "@/assets/table-bar/refresh.svg?component";
 import DensityIcon from "@/assets/table-bar/collapse.svg?component";
 import FullscreenIcon from "~icons/ri/fullscreen-fill";
 import ExitFullscreenIcon from "~icons/ri/fullscreen-exit-fill";
-import { useFillHeight } from "./useFillHeight";
-import { useHeadStyle } from "./useHeadStyle";
 import type { Rule } from "../SchedulePicker/rule";
 const SchedulePicker = defineAsyncComponent(
   () => import("../SchedulePicker/index.vue")
@@ -147,50 +136,26 @@ const [DefineRowActions, RenderRowActions] = createReusableTemplate<{
   row: CrudRecord;
 }>({ inheritAttrs: false });
 const fill = computed(() => props.fill);
-const pageEl = ref<HTMLElement>();
-const fillHeight = useFillHeight(pageEl);
-const headStyle = useHeadStyle();
-const treePaneSize = "220px";
-const mobile = useMediaQuery("(max-width: 760px)");
-/** 平板及更窄时左侧树收进「分类筛选」抽屉，让表格占满宽度 */
-const tablet = useMediaQuery("(max-width: 1024px)");
-const { width: pageWidth } = useElementSize(pageEl);
-const treeInDrawer = computed(
-  () => tablet.value || (pageWidth.value > 0 && pageWidth.value < 760)
-);
-/** 列表区本身变窄（窗口窄、左侧面板拉宽）时按紧凑排版：搜索整行、分页精简 */
-const tableEl = ref<HTMLElement>();
-const { width: tableWidth } = useElementSize(tableEl);
-const compact = computed(
-  () => mobile.value || (tableWidth.value > 0 && tableWidth.value < 640)
-);
-const treeOpen = ref(false);
-watch(treeInDrawer, inDrawer => {
-  if (!inDrawer) treeOpen.value = false;
-});
 const activeChild = ref("");
-const keywordDraft = ref("");
-const advancedReset = ref(0);
-const resultFullscreen = ref(false);
-const fullscreenButton = ref<HTMLButtonElement>();
-const fullscreenZIndex = ref<number>();
-const { nextZIndex } = useZIndex();
-const densityOptions = ["large", "default", "small"] as const;
-useLockscreen(resultFullscreen);
-async function setResultFullscreen(value: boolean) {
-  if (value === resultFullscreen.value) return;
-  if (value) fullscreenZIndex.value = nextZIndex();
-  resultFullscreen.value = value;
-  await nextTick();
-  fullscreenButton.value?.focus({ preventScroll: true });
-}
-const stopReset = onSessionReset(() => {
-  treeOpen.value = false;
-  resultFullscreen.value = false;
-  keywordDraft.value = "";
-  advancedReset.value++;
-});
-onBeforeUnmount(stopReset);
+const {
+  pageEl,
+  fillHeight,
+  headStyle,
+  treePaneSize,
+  mobile,
+  treeInDrawer,
+  tableEl,
+  tableWidth,
+  compact,
+  treeOpen,
+  keywordDraft,
+  advancedReset,
+  resultFullscreen,
+  fullscreenButton,
+  fullscreenZIndex,
+  densityOptions,
+  setResultFullscreen
+} = useCrudLayout();
 const view = useCrud(
   props.port,
   props.pageKey,
@@ -500,23 +465,28 @@ const customActions = !!(slots["row-actions"] || slots["row-actions-extra"]);
 const configuredActions = computed(
   () => !!(props.rowActions || props.extraRowActions)
 );
-const actionCount = computed(() =>
-  configuredActions.value
-    ? 2
-    : [allowedAction("info"), allowedAction("update"), canRemove.value].filter(
-        Boolean
-      ).length
-);
-const showActions = computed(() => {
-  if (recycledView.value) return false;
-  if (customActions) return true;
-  if (!configuredActions.value) return actionCount.value > 0;
+const actionCount = computed(() => {
+  if (recycledView.value) return 0;
+  if (!configuredActions.value)
+    return [
+      allowedAction("info"),
+      allowedAction("update"),
+      canRemove.value
+    ].filter(Boolean).length;
+  // 普通表和虚拟表共用可见动作数，单个只读动作不预留两个按钮。
+  let count = 0;
   for (const row of walkTreeRows(rows.value)) {
-    if (actionsFor(row).some(action => hasRowAction(action, hasPerms)))
-      return true;
+    count = Math.max(
+      count,
+      actionsFor(row).filter(action => hasRowAction(action, hasPerms)).length
+    );
+    if (count >= 2) return 2;
   }
-  return false;
+  return count;
 });
+const showActions = computed(
+  () => !recycledView.value && (customActions || actionCount.value > 0)
+);
 const {
   sortable,
   virtualColumns,
@@ -1573,19 +1543,10 @@ defineExpose({
   height: 100%;
 }
 
-/* 面板内容不整体横向滚动：表格自己有横向滚动条 */
-.crud-splitter :deep(.el-splitter-panel) {
-  overflow: hidden;
-}
-
-.crud-splitter :deep(.el-splitter-bar) {
-  width: 8px !important;
-}
-
 .crud-card {
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
+  border-radius: var(--page-panel-radius);
 }
 
 .crud-tree {
@@ -1835,25 +1796,9 @@ defineExpose({
   overflow: hidden;
   border-radius: 6px 6px 0 0;
 
-  /* 共用表头、行反馈及固定列底色，不干预虚拟列表的定位和高度。 */
   :deep(.el-table),
   :deep(.el-table-v2) {
-    --el-table-header-bg-color: var(--el-fill-color-light);
-    --el-table-header-text-color: var(--el-text-color-regular);
-    --el-table-border-color: var(--el-border-color-lighter);
-    --el-table-row-hover-bg-color: var(--el-fill-color-lighter);
     --crud-row-selected: var(--nav-tab-bg, var(--el-color-primary-light-9));
-  }
-
-  :deep(.el-table-v2__header-wrapper),
-  :deep(.el-table-v2__header-row) {
-    background-color: var(--el-table-header-bg-color);
-  }
-
-  :deep(.el-table th.el-table__cell),
-  :deep(.el-table-v2__header-row .el-table-v2__header-cell) {
-    font-weight: 600;
-    background-color: var(--el-table-header-bg-color);
   }
 
   :deep(.el-table__row.crud-selected > td.el-table__cell),

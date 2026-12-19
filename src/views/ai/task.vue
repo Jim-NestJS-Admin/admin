@@ -9,7 +9,7 @@ import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import type { CrudRecord } from "@/components/Crud/types";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n(),
   { busy, error, run, reset } = useRequestScope();
 type Submit = components["schemas"]["AiSubmitBody"];

@@ -16,7 +16,7 @@ import { useUserStoreHook } from "@/store/modules/user";
 const user = useUserStoreHook();
 const plan = ref<InstanceType<typeof PlanEditor>>();
 import SocialLoginSettings from "./SocialLoginSettings.vue";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n();
 type Save = components["schemas"]["IntegrationSaveBody"];
 const { busy, error, run } = useRequestScope();

@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { api } from "@/api/client";
 import { useRequestScope, type Document } from "./model";
 import ReviewTrail from "./ReviewTrail.vue";
-import OrderSnapshot from "../order/test/OrderSnapshot.vue";
+import ReviewSnapshot from "./ReviewSnapshot.vue";
 
 const props = defineProps<{ id: string }>();
 defineEmits<{ inspect: [tab: "progress" | "records"] }>();
@@ -25,7 +25,7 @@ void load();
 <template>
   <el-skeleton v-if="busy" :rows="3" animated />
   <template v-else-if="doc?.businessSnapshot">
-    <OrderSnapshot
+    <ReviewSnapshot
       :source="doc.instance.businessType"
       :supplier="doc.instance.businessType === 'purchasing/supplier'"
       :record="doc.businessSnapshot"

@@ -16,7 +16,7 @@ import { useUserStoreHook } from "@/store/modules/user";
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
 import ResourceSelect from "../workflow/ResourceSelect.vue";
-import { useRequestScope } from "../workflow/model";
+import { useRequestScope } from "@/platform/useRequestScope";
 import { buildCatalog } from "./catalog";
 import PolicySelect from "./PolicySelect.vue";
 
