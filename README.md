@@ -186,3 +186,9 @@ pnpm dev
 在安装 Playwright 和 Chromium 的验收环境运行 `node test/page-matrix.browser.mjs`。使用系统 Chrome 时设置 `JNA_BROWSER_CHANNEL=chrome`。本机测试入口读取内置导航，使用合成记录、内存路由和真实权限指令，阻断非测试请求。覆盖宽窄屏、中英文、操作与只读角色。用户额外安装的业务模块需要单独准备夹具。
 
 `useCrudActions` 负责普通表和虚拟表的行操作及二次确认。确认期间刷新列表或撤权应阻止提交。用 `node test/crud-layout.browser.mjs` 验证滚动换行、分栏和权限变化。规格向导用 `useSpecSources` 加载表、字典和字段目录，表名搜索忽略大小写。
+
+### 专用面板与审批验收
+
+在有 Playwright 和 Chrome 的环境运行 `node test/panel-actions.browser.mjs`，配合 `node test/page-matrix.browser.mjs`。前者检查 15 个专用面板的刷新、切换、搜索、空状态和权限，后者检查全部内置页面的布局。使用模拟数据，登录后的真实接口另测。
+
+`useCrudRank` 在修改排序前重新检查当前权限和行状态。`useSpecDraft` 处理保存、版本刷新和离开确认。首次登录使用后端本机初始化凭据，没有固定密码。生成巡检模块后，按[测试指南](https://jim-nestjs-admin.github.io/doc/testing.html#inspection)复验双账号审批。
