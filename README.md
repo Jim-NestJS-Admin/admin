@@ -40,7 +40,7 @@ corepack pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 http://127.0.0.1:8851 ，用后端初始化的账号 `admin` / `123456` 登录（仅本机开发库，登录后请修改密码）。
+打开 http://127.0.0.1:8851 ，租户编码填 `default`，使用后端首次初始化时设置的 `BOOTSTRAP_USERNAME` 和 `BOOTSTRAP_PASSWORD` 登录。再次运行初始化不会重置已有密码。
 
 > 后端 `.env` 的 `AUTH_ADMIN_ORIGINS` 需要包含前端地址 `http://127.0.0.1:8851`。生产环境请用同源反向代理部署，不要依赖开发代理。
 
@@ -76,7 +76,7 @@ pnpm dev
 
 ## 在向导中配置业务审批
 
-进入 **开发工具 → 代码生成 → 选项**，为单表或一主一子模块打开「业务单据审批」。向导会启用组织数据范围和软删除。缺少 `enabled` 时点「补充启用字段」。选择公开、必填的主单字段，再为明细选中物资名称、数量和单价，把数量映射到整数，单价映射到两位小数金额。取消选中会清空对应映射。服务端校验通过后再预览。
+进入 **开发工具 → 代码生成 → 选项**，为单表或一主一子模块打开「业务单据审批」。向导会启用组织数据范围和软删除。缺少 `enabled` 时点「补充启用字段」。选择公开、必填的主单字段，再为明细选择公开的快照字段。设备巡检只需项目和结果。需要计价时，成对选择数量和单价，把数量映射到整数，单价映射到两位小数金额。取消选中会清空对应映射。服务端校验通过后再预览。
 
 历史配置重新打开会保留 `reviewFields` 和 `reviewLines`。需要切换模板时先关闭审批。生成代码不会自动执行迁移、授予菜单或发布流程。可在相邻后端目录运行 `pnpm jim read approval` 查看离线指南。
 
@@ -180,3 +180,9 @@ pnpm dev
 公共请求使用 `@/platform/useRequestScope`。内容引用使用 `@/components/ContentReference.vue`，审批快照位于 `src/views/workflow/ReviewSnapshot.vue`。从后端运行 `pnpm jim review` 或 `pnpm jim impact admin/src/router/static.ts`，再实测登录、动态菜单和标签页恢复。[依赖审查](https://jim-nestjs-admin.github.io/doc/mcp-development.html#dependency-review)
 
 全新目录运行 `pnpm gen:api:check` 时，来源路径和 OpenAPI 摘要都匹配才复用清单中的版本。生成有改动的契约仍须先确认后端提交号。
+
+### 导航页面回归
+
+在安装 Playwright 和 Chromium 的验收环境运行 `node test/page-matrix.browser.mjs`。使用系统 Chrome 时设置 `JNA_BROWSER_CHANNEL=chrome`。本机测试入口读取内置导航，使用合成记录、内存路由和真实权限指令，阻断非测试请求。覆盖宽窄屏、中英文、操作与只读角色。用户额外安装的业务模块需要单独准备夹具。
+
+`useCrudActions` 负责普通表和虚拟表的行操作及二次确认。确认期间刷新列表或撤权应阻止提交。用 `node test/crud-layout.browser.mjs` 验证滚动换行、分栏和权限变化。规格向导用 `useSpecSources` 加载表、字典和字段目录，表名搜索忽略大小写。

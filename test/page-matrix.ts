@@ -1,0 +1,185 @@
+// 只供隔离浏览器。使用真实页面、授权指令和生成的客户端方法名，数据固定，不连接后端。
+import { createApp, h, shallowRef, ref, type Component } from "vue";
+import { createRouter, createMemoryHistory } from "vue-router";
+import { useI18n } from "vue-i18n";
+import ElementPlus from "element-plus";
+import zh from "element-plus/es/locale/lang/zh-cn";
+import en from "element-plus/es/locale/lang/en";
+import "@/style/reset.scss";
+import "@/style/index.scss";
+import "@/style/tailwind.css";
+import "element-plus/dist/index.css";
+import { store } from "@/store";
+import { i18n } from "@/plugins/i18n";
+import { api } from "@/api/client";
+import { OPERATION_PERMISSIONS } from "@/api/constants";
+import { perm } from "@/directives/perm";
+import { useUserStoreHook } from "@/store/modules/user";
+import description from "./fixtures/t03-user-schema.json";
+
+import { useRealtime } from "@/layout/useRealtime";
+import { navigationViews } from "@/platform/navigation";
+import { installedViews } from "@/platform/installed";
+// 用户后装的业务模块需要自己的夹具，不自动加载。
+const pages = new Map(navigationViews);
+for (const [name] of installedViews) pages.delete(name);
+const params = new URLSearchParams(location.search);
+const english = params.has("en");
+const schema = {
+  ...description,
+  label: english ? "Directory and permissions" : "目录与权限",
+  defaultTableMode: params.has("virtual") ? "virtual" : "normal",
+  columns: description.columns.filter(c =>
+    ["username", "nickname", "status"].includes(c.field)
+  )
+};
+const row = {
+  id: "42",
+  version: 1,
+  username: "matrix_user",
+  name: "Test",
+  code: "en",
+  nickname: "Test",
+  enabled: true,
+  status: "enabled",
+  approvalStatus: "draft",
+  active: true,
+  scopes: [],
+  permissions: [],
+  createdAt: "2026-01-01T00:00:00Z"
+};
+const fixtures: Record<string, unknown> = {
+  sessionPreferenceGet: { value: null },
+  platformPackageMenus: [],
+  oauthScopes: { list: [] },
+  oauthStatus: { enabled: true },
+  cmsSiteTimeZones: { list: [] },
+  realtimeTicket: { ticket: null },
+  workflowDocumentLabels: [],
+  workflowSources: [],
+  devCodegenFieldTypes: [],
+  devCodegenTables: [
+    { table: "Warehouse_Log", comment: "巡检" },
+    { table: "stock_item", comment: "库存" }
+  ],
+  devCodegenList: [],
+  devCodegenPlugins: [],
+  systemFieldOverview: { fields: [] },
+  systemPageConfigCatalog: { menus: [] },
+  codeRuleTimeZones: { list: [] },
+  codeRuleUsageList: { list: [] },
+  fileStorageInfo: { provider: "local", revision: 1 },
+  platformMonitorInfo: {
+    sampledAt: "2026-12-17T00:00:00Z",
+    uptimeSeconds: 3600,
+    rssBytes: 20000000,
+    heapUsedBytes: 120,
+    heapTotalBytes: 400,
+    database: true,
+    redis: true,
+    elapsedMs: 4
+  },
+  platformRealtimeInfo: {
+    enabled: false,
+    heartbeat: 20,
+    reconnect: true,
+    version: 1
+  },
+  platformRealtimeStatus: { running: false, subscribed: false },
+  mcpConfiguration: {
+    enabled: false,
+    blocked: [],
+    confirmPermissions: [],
+    resources: [],
+    writePermissions: [],
+    defaultConfirmPermissions: []
+  },
+  aiUsage: { month: "2026-01", usedTokens: 0, reservedTokens: 0, limit: null },
+  aiUncertainTasks: { list: [] },
+  aiConfigRead: { enabled: false, model: "", maxOutputTokens: 256, version: 1 },
+  taskRunStats: { queued: 0, running: 0, succeeded: 1, failed: 0, skipped: 0 },
+  taskCompositionPage: { list: [], total: 0, alerts: 0 },
+  cmsChannelTree: { list: [] },
+  cmsContentPage: { list: [], total: 0 },
+  notifyMessagePage: { list: [], total: 0 },
+  notifyMessageUnread: { count: 0 }
+};
+for (const name of Object.keys(api)) {
+  const data = Object.hasOwn(fixtures, name)
+    ? fixtures[name]
+    : name.endsWith("Schema")
+      ? schema
+      : name.endsWith("Page")
+        ? { list: [row], total: 1 }
+        : undefined;
+  if (data !== undefined)
+    Object.assign(api, {
+      [name]: async () => ({ data: structuredClone(data) })
+    });
+}
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: "/", component: { render: () => null } }]
+});
+const app = createApp({
+  setup() {
+    useI18n().locale.value = english ? "en" : "zh";
+    const user = useUserStoreHook();
+    user.tenant = { id: "1", code: "fixture", name: "Fixture", platform: true };
+    const active = shallowRef<Component>();
+    const current = ref("");
+    const permissions = Object.values(OPERATION_PERMISSIONS)
+      .flat()
+      .filter(p => !params.has("read") || /:(page|info)$/.test(p));
+    user.applySession({
+      accessToken: "synthetic-browser-only",
+      expiresAt: Date.now() + 3600000,
+      user: { id: "test", username: "fixture" },
+      organizationId: "test",
+      permissions,
+      menus: []
+    });
+    useRealtime();
+    const show = async (name: string) => {
+      current.value = "";
+      active.value = undefined;
+      const load = pages.get(name);
+      if (load)
+        active.value = ((await load()) as { default: Component }).default;
+      current.value = name;
+    };
+    return () =>
+      h("main", { style: "height:100vh;padding:8px;box-sizing:border-box" }, [
+        h(
+          "select",
+          {
+            "aria-label": "页面",
+            style: "max-width:100%;height:28px",
+            onChange: (e: Event) =>
+              show((e.target as HTMLSelectElement).value as string)
+          },
+          [
+            h("option", { disabled: true, selected: true }, "选择页面"),
+            ...Array.from(pages.keys()).map(name =>
+              h("option", { value: name }, name)
+            )
+          ]
+        ),
+        h(
+          "section",
+          {
+            "data-page": current.value,
+            style: "height:calc(100% - 28px);min-width:0"
+          },
+          active.value ? [h(active.value, { key: current.value })] : []
+        )
+      ]);
+  }
+});
+app
+  .use(store)
+  .use(i18n)
+  .use(router)
+  .use(ElementPlus, { locale: english ? en : zh })
+  .directive("perm", perm)
+  .mount("#app");
