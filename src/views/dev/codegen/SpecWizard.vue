@@ -4,14 +4,13 @@
  * 页面只编辑「模块规格」（数据结构）；校验、预览、写入都交给后端同一套接口，和本地 AI 工具共用。
  * 底部固定上一步 / 下一步 / 保存草稿；有未保存的修改时离开会提示。
  */
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSpecDraft } from "./useSpecDraft";
 
 import { ElMessage } from "element-plus";
-import { api } from "@/api/client";
 import { permission } from "@/platform/system/resources";
-import { onSessionReset } from "@/platform/lifecycle";
+import { useSpecRequests, useTableImport } from "./useSpecRequests";
 import { useSpecSources } from "./useSpecSources";
 import { useFillHeight } from "@/components/Crud/useFillHeight";
 import { useHeadStyle } from "@/components/Crud/useHeadStyle";
@@ -37,7 +36,7 @@ import PagePreview from "./PagePreview.vue";
 import CodePreview from "./CodePreview.vue";
 import { useSpecValidation } from "./useSpecValidation";
 import { useSpecDelivery } from "./useSpecDelivery";
-import { requestMessage } from "./request";
+import UpgradeDiagnostics from "./UpgradeDiagnostics.vue";
 import {
   STEPS,
   applyTableName,
@@ -84,29 +83,9 @@ const step = ref(hasSpec ? 1 : 0),
 const busy = ref(""),
   error = ref("");
 
-/* ---------- 请求 ---------- */
-const requests = new Set<AbortController>();
-async function track<T>(work: (signal: AbortSignal) => Promise<T>) {
-  const request = new AbortController();
-  requests.add(request);
-  try {
-    return await work(request.signal);
-  } finally {
-    requests.delete(request);
-  }
-}
-function abortAll() {
-  requests.forEach(request => request.abort());
-  requests.clear();
-}
-const stop = onSessionReset(() => {
-  abortAll();
+const track = useSpecRequests(() => {
   baseline.value = specText.value;
   emit("back");
-});
-onBeforeUnmount(() => {
-  stop();
-  abortAll();
 });
 
 const {
@@ -119,27 +98,19 @@ const {
   loadTables,
   togglePick
 } = useSpecSources(hasSpec, track, busy, error);
-async function importTables() {
-  if (!picked.value.length) return;
-  busy.value = "import";
-  error.value = "";
-  try {
-    const response = await track(signal =>
-      api.devCodegenImportSpec(
-        { body: { tables: [...picked.value] } },
-        { signal }
-      )
-    );
-    Object.assign(draft, readSpec(response.data.spec));
-    errors.value = response.data.errors ?? [];
+const importTables = useTableImport(
+  track,
+  picked,
+  draft,
+  specText,
+  busy,
+  error,
+  list => {
+    errors.value = list;
     step.value = 1;
     reached.value = Math.max(reached.value, 1);
-  } catch (reason) {
-    error.value = requestMessage(reason, t);
-  } finally {
-    busy.value = "";
   }
-}
+);
 
 /* ---------- ② 表信息 ---------- */
 const templates: { value: Template; icon: unknown }[] = [
@@ -971,6 +942,10 @@ const statusType = computed(() =>
 
         <!-- ⑥ 预览生成 -->
         <div v-else class="step step-generate">
+          <UpgradeDiagnostics
+            :key="specText"
+            :module-id="`${draft.moduleName}/${draft.businessName}`"
+          />
           <el-alert
             v-if="previewError"
             :title="previewError"

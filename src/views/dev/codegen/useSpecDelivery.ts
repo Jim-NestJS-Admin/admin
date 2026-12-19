@@ -45,6 +45,7 @@ export function useSpecDelivery({
           { signal }
         )
       );
+      if (text !== specText.value) return;
       if (preview.value?.fingerprint !== response.data.fingerprint)
         overwrite.value = [];
       preview.value = response.data;
@@ -56,6 +57,11 @@ export function useSpecDelivery({
       );
       writeResult.value = undefined;
     } catch (reason) {
+      if (
+        text !== specText.value ||
+        (reason instanceof DOMException && reason.name === "AbortError")
+      )
+        return;
       const list = specErrorsOf(reason);
       if (list.length) {
         errors.value = list;

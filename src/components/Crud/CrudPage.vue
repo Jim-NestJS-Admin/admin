@@ -58,6 +58,7 @@ import {
   tableModeOf
 } from "./model.mjs";
 import { useCrudQuery, type CrudQuickFilter } from "./useCrudQuery";
+import { useCrudPresentation } from "./useCrudPresentation";
 import { useCrudDetails, imageUrl } from "./useCrudDetails";
 import { useCrudTable } from "./useCrudTable";
 import { useCrudExport } from "./useCrudExport";
@@ -199,10 +200,8 @@ watch(
   value => (keywordDraft.value = value)
 );
 watch(recycledView, () => (keywordDraft.value = query.search));
-const selectedIds = computed(() => new Set(selected.value));
-function rowClass({ row }: { row: CrudRecord }) {
-  return selectedIds.value.has(String(row.id)) ? "crud-selected" : "";
-}
+const { rowClass, batchActionLabel, readCell, writable, display, columnAlign } =
+  useCrudPresentation(view, props);
 const {
   quickFilter,
   quickFilterValue,
@@ -213,15 +212,6 @@ const {
   clearAdvanced,
   keywordHint
 } = useCrudQuery(view, props, keywordDraft, advancedReset);
-function batchActionLabel(action: string) {
-  const label = t(action);
-  return selected.value.length
-    ? t("crud.batchActionCount", {
-        action: label,
-        count: selected.value.length
-      })
-    : label;
-}
 const rowTree = computed(() =>
   recycledView.value ? undefined : schema.value?.tree
 );
@@ -368,36 +358,6 @@ const formColumns = computed<PlusColumn[]>(() => {
  * 类型取列表列的类型（没有列时按表单组件推断），和列表显示一致。
  */
 const infoItems = useCrudDetails(view, readCell);
-function readCell(row: CrudRecord, field: string) {
-  return (props.cell ?? defaultCell)(row, field);
-}
-function writable(item: CrudSchema["form"][number]): boolean {
-  return (
-    !editor.readOnly &&
-    !!schema.value?.actions[editor.mode]?.writable.includes(item.field) &&
-    (item.edit === "both" || (item.edit === "add" && editor.mode === "add")) &&
-    (!editor.record || readCell(editor.record, item.field).state === "visible")
-  );
-}
-function display(row: CrudRecord, column) {
-  const cell = readCell(row, column.field);
-  if (
-    column.type === "boolean" &&
-    cell.state === "visible" &&
-    typeof cell.display === "boolean"
-  )
-    return t(cell.display ? "crud.booleanYes" : "crud.booleanNo");
-  return cellText(
-    readCell(row, column.field),
-    schema.value?.dictionaries[column.dict],
-    column.type
-  );
-}
-function columnAlign(column) {
-  return ["boolean", "datetime", "date", "number"].includes(column.type)
-    ? "center"
-    : "left";
-}
 const customActions = !!(slots["row-actions"] || slots["row-actions-extra"]);
 const {
   allowedAction,
