@@ -1,5 +1,5 @@
 // 只供隔离浏览器。使用真实页面、授权指令和生成的客户端方法名，数据固定，不连接后端。
-import { createApp, h, shallowRef, ref, type Component } from "vue";
+import { createApp, nextTick, h, shallowRef, ref, type Component } from "vue";
 import { createRouter, createMemoryHistory } from "vue-router";
 import { useI18n } from "vue-i18n";
 import ElementPlus from "element-plus";
@@ -104,6 +104,8 @@ const fixtures: Record<string, unknown> = {
   notifyMessagePage: { list: [], total: 0 },
   notifyMessageUnread: { count: 0 }
 };
+const calls: string[] = [];
+Object.assign(window, { fixtureCalls: calls });
 for (const name of Object.keys(api)) {
   const data = Object.hasOwn(fixtures, name)
     ? fixtures[name]
@@ -114,18 +116,27 @@ for (const name of Object.keys(api)) {
         : undefined;
   if (data !== undefined)
     Object.assign(api, {
-      [name]: async () => ({ data: structuredClone(data) })
+      [name]: async () => {
+        calls.push(name);
+        return { data: structuredClone(data) };
+      }
     });
 }
 const router = createRouter({
   history: createMemoryHistory(),
-  routes: [{ path: "/", component: { render: () => null } }]
+  routes: [
+    { path: "/cms/site", component: { render: () => null } },
+    { path: "/", component: { render: () => null } }
+  ]
+});
+router.afterEach(to => {
+  document.documentElement.dataset.view = to.path;
 });
 const app = createApp({
   setup() {
     useI18n().locale.value = english ? "en" : "zh";
     const user = useUserStoreHook();
-    user.tenant = { id: "1", code: "fixture", name: "Fixture", platform: true };
+
     const active = shallowRef<Component>();
     const current = ref("");
     const permissions = Object.values(OPERATION_PERMISSIONS)
@@ -143,6 +154,16 @@ const app = createApp({
     const show = async (name: string) => {
       current.value = "";
       active.value = undefined;
+      await nextTick();
+      user.tenant = {
+        id: "1",
+        code: "fixture",
+        name: "Fixture",
+        platform:
+          name.startsWith("platform/") &&
+          !(name === "platform/monitor" && params.has("read"))
+      };
+      user.superAdmin = name === "mcp/config" && !params.has("read");
       const load = pages.get(name);
       if (load)
         active.value = ((await load()) as { default: Component }).default;
