@@ -209,4 +209,14 @@ pnpm dev
 
 配置本机 Playwright 与 Chrome 后执行 `node test/upgrade.browser.mjs` 验证中文桌面、英文窄屏、模块不匹配及过期导入和预览响应。再运行 `node test/crud-layout.browser.mjs` 和 `node test/crud-rank.browser.mjs` 比较普通与虚拟列表、隐藏字段和操作反馈。
 
-在 HTTPS 或 localhost 上使用 v2 报告。向导比对目标规格与当前预览的摘要，材料缺失时提示补齐。请勿粘贴原始预览或凭据。切换模板后检查子表字段，未保存时可取消返回。普通表和虚拟表使用 Enter 展开更多操作，Escape 关闭后焦点回到触发按钮。可在同级 server 下运行 `pnpm test:local browser` 依次检查所有本机页面。
+在 HTTPS 或 localhost 上使用 v3 报告。向导比对目标规格与当前预览的摘要，材料缺失时提示补齐。请勿粘贴原始预览或凭据。切换模板后检查子表字段，未保存时可取消返回。普通表和虚拟表使用 Enter 展开更多操作，Escape 关闭后焦点回到触发按钮。可在同级 server 下运行 `pnpm test:local browser` 依次检查所有本机页面。
+
+从消息详情或审批工作台检查本人投递记录。工作台只显示本人的最近一条相关通知。确认收到或申请补发前先核对渠道回执。核对入口需要详情和 `notify:message:review` 权限。切换组织后清空旧记录，多标签页只同步刷新提示。用 `node test/delivery.browser.mjs` 检查双语、键盘、撤权和重连。
+
+### 真实菜单验收
+
+在同级 server 与 admin 使用专用空库、临时 Redis 和合成账号。先以 `DB_HOST=127.0.0.1`、`DB_NAME=jim_admin_local`、`DB_SYNCHRONIZE=false` 执行后端 `pnpm bootstrap:local`。只在隔离环境启动后端，允许来源 `http://127.0.0.1:18859`。前端设置 `VITE_ADMIN_PROXY_TARGET` 指向该后端的本机地址，用 `pnpm exec vite --host 127.0.0.1 --port 18859 --strictPort` 启动。确认端口归属和两个代理路径 `/admin`、`/admin/realtime/ws` 均指向同一进程。
+
+在 admin 使用同一套本机数据库和 Redis 环境变量（显式设置 `REDIS_HOST=127.0.0.1`、`REDIS_PORT`、专用 `REDIS_KEY_PREFIX`，按需传入 `REDIS_PASSWORD`）、临时 `BOOTSTRAP_USERNAME` 和 `BOOTSTRAP_PASSWORD`。验收环境提供 Playwright，系统 Chrome 可设 `JNA_BROWSER_CHANNEL=chrome`。仅向测试进程传入 `JIM_LIVE_MENU=1` 后执行 `node test/live-menu.mjs`。脚本从专用 Redis 读取本次登录挑战并通过界面提交，预期初始 default、platform、demo 分别有 44、49、6 个页面。种子变化时先核对菜单差异。
+
+分别检查中文桌面与英文窄屏下的路由、接口错误、页面内容、整页溢出、组织标题和列名、平台 AI 用量请求边界。隐藏路由也计入访问次数。同一路径按账号和语言重复统计。新增、编辑、删除、导入导出、审批与撤权需另做操作验收。完成后关闭测试服务并清理临时凭据。

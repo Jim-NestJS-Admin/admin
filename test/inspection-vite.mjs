@@ -11,7 +11,10 @@ const server = await createServer({
     open: false,
     hmr: false,
     watch: null,
-    proxy: { "/admin": { target: "http://127.0.0.1:" + port } }
+    proxy: {
+      "/admin/realtime/ws": { target: "http://127.0.0.1:" + port, ws: true },
+      "/admin": { target: "http://127.0.0.1:" + port }
+    }
   }
 });
 process.once("disconnect", async () => {

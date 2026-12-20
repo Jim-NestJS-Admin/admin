@@ -95,6 +95,7 @@ export function useRealtime() {
           approvals = data.approvals;
           delay = 3000;
           counts.refresh();
+          window.dispatchEvent(new Event("delivery-refresh"));
         } else if (event.data === "heartbeat") {
           state.lastHeartbeat = Date.now();
         } else if (

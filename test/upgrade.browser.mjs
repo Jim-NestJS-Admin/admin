@@ -13,7 +13,7 @@ await runInBrowser(async (p, go) => {
     const report = {
       valid: false,
       diagnostics: {
-        version: 2,
+        version: 3,
         scope: "offline",
         target: createHash("sha256")
           .update(JSON.stringify({ a: 1 }, null, 2) + "\n")
@@ -21,7 +21,12 @@ await runInBrowser(async (p, go) => {
         preview: createHash("sha256")
           .update(JSON.stringify("current") + "\n")
           .digest("hex"),
-        evidence: { history: true, audit: true, columns: true },
+        evidence: {
+          history: true,
+          audit: true,
+          columns: "conflict",
+          indexes: "verified"
+        },
         module: "equipment/inspection",
         issues: [
           "grants_unknown",
@@ -57,8 +62,18 @@ await runInBrowser(async (p, go) => {
     const stale = lang === "zh" ? /已变化/ : /preview changed/;
     await check({ target: "old" }, stale);
     await check(
-      { version: 1 },
+      { version: 2 },
       lang === "zh" ? /报告格式/ : /Check the report/
+    );
+    for (const indexes of ["verified", "not_applicable"]) {
+      await check(
+        { evidence: { ...d.evidence, columns: "not_applicable", indexes } },
+        lang === "zh" ? /未报告问题/ : /No issues/
+      );
+    }
+    await check(
+      { evidence: { ...d.evidence, columns: "verified", indexes: "missing" } },
+      lang === "zh" ? /补齐/ : /Supply the current/
     );
     await check(
       { evidence: {} },

@@ -46,7 +46,8 @@ export function useCrud(
   addDefaults: () => CrudRecord = () => ({}),
   /** 新增接口的额外 DTO 字段，只允许页面显式声明，不能覆盖实体字段权限。 */
   addExtraFields: () => readonly string[] = () => [],
-  confirmRecordUnavailable?: (message: string) => Promise<unknown>
+  confirmRecordUnavailable?: (message: string) => Promise<unknown>,
+  localize: (schema: CrudSchema) => CrudSchema = schema => schema
 ) {
   const schema = shallowRef<CrudSchema>();
   const rows = shallowRef<CrudRecord[]>([]),
@@ -310,7 +311,7 @@ export function useCrud(
       request = start();
     loading.value = true;
     try {
-      const raw = await port.describe(request.signal);
+      const raw = localize(await port.describe(request.signal));
       const description: CrudSchema = constrainFieldSchema(applyPageView(raw));
       const moduleSchema: CrudSchema = raw.moduleView
         ? constrainFieldSchema(applyPageView({ ...raw, view: raw.moduleView }))

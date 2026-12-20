@@ -1889,6 +1889,21 @@ export function createApiClient(
         config
       );
     },
+    notifyMessageReviewDelivery(
+      input: OperationInput<"notifyMessageReviewDelivery"> & {
+        body: OperationBody<"notifyMessageReviewDelivery">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<
+        OperationResponse<"notifyMessageReviewDelivery">
+      >(
+        "post",
+        interpolate("/admin/notify/message/review-delivery", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     notifyMessageSchema(
       input: OperationInput<"notifyMessageSchema"> = {},
       config: PureHttpRequestConfig = {}

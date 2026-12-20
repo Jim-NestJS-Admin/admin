@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DeliveryLog from "./DeliveryLog.vue";
+import DeliveryLog from "@/components/DeliveryLog.vue";
 import {
   defineAsyncComponent,
   computed,
