@@ -39,11 +39,13 @@ export function useRealtime() {
   const user = useUserStoreHook(),
     counts = useWorkflowCounts();
   let request: AbortController | undefined, socket: WebSocket | undefined;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let messages = false,
     approvals = false,
     retryAt = 0,
     delay = 3000;
   function stop() {
+    clearTimeout(retryTimer);
     request?.abort();
     request = undefined;
     const previous = socket;
@@ -118,7 +120,14 @@ export function useRealtime() {
         socket = undefined;
         clear("disconnected");
         messages = approvals = false;
-        retryAt = data.reconnect ? Date.now() + delay : Infinity;
+        // 滚动重启时分散重连请求。新节点需重新签发一次性票据。
+        const wait = delay + Math.floor(Math.random() * 1000);
+        retryAt = data.reconnect ? Date.now() + wait : Infinity;
+        clearTimeout(retryTimer);
+        if (data.reconnect)
+          retryTimer = setTimeout(() => {
+            if (!document.hidden) void connect();
+          }, wait);
         delay = Math.min(60000, delay * 2);
       };
     } catch {

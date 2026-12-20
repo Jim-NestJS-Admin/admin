@@ -74,11 +74,16 @@ async function inspect(browser, tenant, id, count, english) {
     let menus,
       failures = 0;
     const paths = [];
+    const nodes = new Set();
     page.on("pageerror", () => failures++);
     page.on("response", async response => {
       const path = new URL(response.url()).pathname;
       if (!path.startsWith("/admin/")) return;
       paths.push(path);
+      if (response.ok() && env.JIM_LIVE_NODES === "2") {
+        const node = response.headers()["x-jim-test-node"];
+        if (node === "a" || node === "b") nodes.add(node);
+      }
       if (
         response.status() >= 400 &&
         !(
@@ -158,9 +163,12 @@ async function inspect(browser, tenant, id, count, english) {
       }
       assert.ok(!failures, "HTTP or page error");
     }
+    if (env.JIM_LIVE_NODES === "2")
+      assert.equal(nodes.size, 2, "missing API peer");
     console.log(
       JSON.stringify({
         tenant,
+        ...(nodes.size ? { nodes: nodes.size } : {}),
         width: viewport.width,
         passed: menus.length,
         hidden: menus.filter(m => m.hidden).length
