@@ -23,3 +23,8 @@ tests/**/coverage/
 *.njsproj
 *.sln
 tsconfig.tsbuildinfo
+**/*.key
+**/*.pem
+**/*.pfx
+**/.env*
+!.env.example

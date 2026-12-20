@@ -1,5 +1,21 @@
 # jim-nestjs-admin
 
+[开发手册](https://jim-nestjs-admin.github.io/doc/frontend/frontend.html) · [组件](https://jim-nestjs-admin.github.io/doc/components/library.html) · [Docker](https://jim-nestjs-admin.github.io/doc/deployment/docker.html) · [1Panel](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)
+
+## 单机部署与验收 / Single-host deployment
+
+1Panel 使用[路径编排](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)时，先核对项目名、内外两层证书和 WebSocket 转发。升级后复测旧会话、私有下载和生产菜单。跨机入口另见[多实例指南](https://jim-nestjs-admin.github.io/doc/deployment/scale.html)。
+
+For [1Panel](https://jim-nestjs-admin.github.io/doc/en/deployment/panel.html), verify the project name, both TLS layers and WebSocket forwarding. Recheck an existing session, private downloads and production menus after upgrading.
+
+管理端与 server 并排检出。在 server 运行 `node deploy/stack/configure.mjs https://admin.example.org:8443 release-1`，按部署手册准备 TLS，然后在 `server/deploy/stack` 执行 `docker compose build api web` 和 `docker compose up --no-build -d --wait`。前端镜像只包含静态产物，配套 Compose 挂载 Nginx 网关。已有项目保留 Node 和 Vite 的开发方式。
+
+Build the matching admin and server revisions side by side. The stack mounts the HTTPS gateway with same-origin API, WebSocket and streaming routes. Do not bake secrets or local proxy URLs into the frontend. Keep both image tags for [rollback](https://jim-nestjs-admin.github.io/doc/en/deployment/rollback.html).
+
+`test/live-menu.mjs` 默认验证开发租户。隔离 HTTPS 模式需显式设置 `JIM_LIVE_TLS=1`、`JIM_LIVE_MENU=1`、`JIM_LIVE_PORT`、回环 DB 与 Redis、`DB_NAME=jim_admin`、以 stack 开头的专用 Redis 前缀和两份独立的临时初始化密码。仅限一次性测试环境。完整示例组合下每种语言检查默认租户 42 个菜单、平台 47 个菜单，订单测试入口必须不可见。
+
+镜像安装依赖前必须复制 `patches/`，并保留与锁文件匹配的补丁。Keep the tracked pnpm patches in the Docker build context. The production menu check excludes the test order page.
+
 基于 **Vue 3 + Element Plus** 的后台管理前端，配套 [jim-nestjs-admin-server](https://github.com/Jim-NestJS-Admin/server)（NestJS）使用。界面底座来自 [Pure Admin](https://github.com/pure-admin/pure-admin-thin)（国际化精简版），在此之上实现了通用 CRUD 页面、字段权限、在线页面配置和代码生成器。
 
 [首次运行](https://jim-nestjs-admin.github.io/doc/start.html) · [功能地图](https://jim-nestjs-admin.github.io/doc/modules.html) · [开发 Skills](https://github.com/Jim-NestJS-Admin/skills)

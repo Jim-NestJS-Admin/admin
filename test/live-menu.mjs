@@ -5,13 +5,18 @@ import { setTimeout as pause } from "node:timers/promises";
 
 const uiPort = Number(process.env.JIM_LIVE_PORT ?? 18859);
 assert(Number.isInteger(uiPort) && uiPort >= 1024 && uiPort <= 65535);
-const origin = "http://127.0.0.1:" + uiPort;
+const tls = process.env.JIM_LIVE_TLS === "1";
+const origin = (tls ? "https://localhost:" : "http://127.0.0.1:") + uiPort;
 const env = process.env;
 const port = Number(env.REDIS_PORT);
 if (
   env.JIM_LIVE_MENU !== "1" ||
   env.DB_HOST !== "127.0.0.1" ||
-  env.DB_NAME !== "jim_admin_local" ||
+  (tls
+    ? env.DB_NAME !== "jim_admin" ||
+      !env.PLATFORM_PASSWORD ||
+      !env.REDIS_KEY_PREFIX?.startsWith("stack")
+    : env.DB_NAME !== "jim_admin_local") ||
   env.REDIS_HOST !== "127.0.0.1" ||
   !Number.isInteger(port) ||
   port < 1024 ||
@@ -49,7 +54,13 @@ async function login(page, tenant, id, english) {
     r => new URL(r.url()).pathname === "/admin/auth/captcha" && r.ok()
   );
   await page.locator("#account").fill(env.BOOTSTRAP_USERNAME || "admin");
-  await page.locator("#password").fill(env.BOOTSTRAP_PASSWORD);
+  await page
+    .locator("#password")
+    .fill(
+      tls && tenant === "platform"
+        ? env.PLATFORM_PASSWORD
+        : env.BOOTSTRAP_PASSWORD
+    );
   const { data } = await (await captcha).json();
   // 只读取本次新签发的挑战，登录、租户识别和下发菜单均走实际接口。
   const challenge = await redis.get(
@@ -66,7 +77,11 @@ async function inspect(browser, tenant, id, count, english) {
   const viewport = english
     ? { width: 390, height: 844 }
     : { width: 1440, height: 960 };
-  const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
+  const ctx = await browser.newContext({
+    viewport,
+    serviceWorkers: "block",
+    ignoreHTTPSErrors: tls
+  });
   let step = "login";
   try {
     await ctx.route("**/*", r =>
@@ -104,8 +119,9 @@ async function inspect(browser, tenant, id, count, english) {
     assert.ok(
       menus &&
         menus.length === count &&
+        (!tls || !menus.some(m => m.path === "/order/test")) &&
         new Set(menus.map(m => m.path)).size === count,
-      "menu count"
+      "menu count " + menus?.length
     );
     for (const { path } of menus) {
       step = path;
@@ -194,9 +210,9 @@ try {
   });
   for (const english of [true, false]) {
     for (const [tenant, id, count] of [
-      ["default", 1, 44],
-      ["platform", 0, 49],
-      ["demo", 2, 6]
+      ["default", 1, tls ? 42 : 44],
+      ["platform", 0, tls ? 47 : 49],
+      ...(tls ? [] : [["demo", 2, 6]])
     ]) {
       await inspect(browser, tenant, id, count, english);
     }
