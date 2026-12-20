@@ -239,10 +239,15 @@ function confirm() {
         <template v-if="preview">
           <el-alert
             :title="
-              t('importSheet.summary', {
-                total: preview.total,
-                invalid: preview.invalid
-              })
+              t(
+                preview.invalid
+                  ? 'importSheet.invalidSummary'
+                  : 'importSheet.summary',
+                {
+                  total: preview.total,
+                  invalid: preview.invalid
+                }
+              )
             "
             :type="preview.invalid ? 'warning' : 'success'"
             show-icon
