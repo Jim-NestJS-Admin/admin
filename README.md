@@ -232,3 +232,9 @@ pnpm dev
 单机继续使用原入口。多节点场景让同源代理转发 HTTP 和 WebSocket，后台分别启动两个 `APP_ROLE=api` 进程和独立 `worker`。WebSocket 断开后，启用重连的客户端按退避时间加随机延迟重新申请一次性票据。切换账号、组织或离开布局时取消旧定时器。
 
 沿用真实菜单验收配置。给本地测试代理的两个上游响应分别添加 `X-Jim-Test-Node: a`、`X-Jim-Test-Node: b`，向测试进程额外传入 `JIM_LIVE_NODES=2` 后运行 `node test/live-menu.mjs`。每个租户在每种宽度都要访问两个节点。再摘除承载连接的节点，核对原页面收到新的 ready、角标重新同步、原会话可用，注销后两边都拒绝旧令牌。勿在生产暴露测试标记。
+
+### 自动启动隔离代理
+
+使用完整模板，在临时库首次引导前启用开发代码生成并提供两个生成根目录。按后端 README 的集群验收要求设置专用回环地址、数据库、Redis、共享目录、合成凭据及 `JIM_CLUSTER_TEST=1`。前端安装依赖，验收环境提供 Playwright 和 Chrome。在 server 构建完成后设置 `JIM_LIVE_MENU=1` 和可选的 `JIM_LIVE_PORT`（默认 18859），执行 `node test/runtime-cluster.mjs browser`。
+
+该命令启动两个 API、两个 Worker 和本机 Vite 代理，交替转发后台 HTTP 请求，WebSocket 使用同源地址。逐租户检查英文窄屏、中文桌面以及两个节点的成功响应。脚本退出时关闭浏览器和子进程。首次引导后新增的菜单不会自动加入已有套餐，遇到菜单数差异先核对模板、模块和套餐。请勿将此代理用于生产。
