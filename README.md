@@ -4,9 +4,9 @@
 
 ## 单机部署与验收 / Single-host deployment
 
-1Panel 使用[路径编排](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)时，先核对项目名、内外两层证书和 WebSocket 转发。升级后复测旧会话、私有下载和生产菜单。跨机入口另见[多实例指南](https://jim-nestjs-admin.github.io/doc/deployment/scale.html)。
+1Panel 使用[路径编排](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)时，先核对项目名、内外两层证书和 WebSocket 转发。升级后复测旧会话、私有下载和生产菜单。跨机入口另见[多实例指南](https://jim-nestjs-admin.github.io/doc/deployment/scale.html)。 运行后用 `node deploy/stack/panel.mjs --status`（在 server 目录）核对迁移、挂载、标签与四个常驻服务。双上游示例见 `server/deploy/ha/`。实时取票遇网络故障或 502、503、504 时退避重试，拒绝、限流及会话切换不走快速重试。
 
-For [1Panel](https://jim-nestjs-admin.github.io/doc/en/deployment/panel.html), verify the project name, both TLS layers and WebSocket forwarding. Recheck an existing session, private downloads and production menus after upgrading.
+For [1Panel](https://jim-nestjs-admin.github.io/doc/en/deployment/panel.html), verify the project name, both TLS layers and WebSocket forwarding. Recheck an existing session, private downloads and production menus after upgrading. Run `node deploy/stack/panel.mjs --status` in server. Use `server/deploy/ha/` for two upstreams. Ticket requests use backoff on network or gateway failures. Permission denials, throttling and session changes do not trigger fast retries.
 
 管理端与 server 并排检出。在 server 运行 `node deploy/stack/configure.mjs https://admin.example.org:8443 release-1`，按部署手册准备 TLS，然后在 `server/deploy/stack` 执行 `docker compose build api web` 和 `docker compose up --no-build -d --wait`。前端镜像只包含静态产物，配套 Compose 挂载 Nginx 网关。已有项目保留 Node 和 Vite 的开发方式。
 
