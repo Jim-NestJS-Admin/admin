@@ -8,6 +8,7 @@ import {
   watch
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { localizeSchema } from "./schema-labels.mjs";
 import { PlusForm, type PlusColumn } from "plus-pro-components";
 import "plus-pro-components/es/components/form/style/css.mjs";
 import { createReusableTemplate, useNow } from "@vueuse/core";
@@ -124,7 +125,7 @@ const props = withDefaults(
   }>(),
   { fill: true }
 );
-const { t } = useI18n();
+const { t, te, locale } = useI18n();
 const slots = useSlots();
 const [DefineListCell, RenderListCell] = createReusableTemplate<{
   row: CrudRecord;
@@ -172,7 +173,8 @@ const view = useCrud(
       showClose: false,
       closeOnClickModal: false,
       closeOnPressEscape: false
-    })
+    }),
+  raw => localizeSchema(raw, locale.value, te, t)
 );
 const {
   schema,

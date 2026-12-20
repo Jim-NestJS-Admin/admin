@@ -51,6 +51,12 @@ function close() {
   visible.value = false;
   clear();
 }
+function dismiss(event: KeyboardEvent) {
+  if (!visible.value) return;
+  event.stopPropagation();
+  close();
+  trigger.value?.querySelector("button")?.focus();
+}
 watch(
   () => [
     props.id,
@@ -169,7 +175,7 @@ async function submit() {
           :title="t('workflow.deliveryLog')"
           :aria-label="t('workflow.deliveryLog')"
           @click="toggle"
-          @keydown.esc="close"
+          @keydown.esc="dismiss"
           ><template v-if="!compact">{{
             t("workflow.deliveryLog")
           }}</template></el-button
@@ -180,10 +186,7 @@ async function submit() {
         class="delivery-panel"
         tabindex="-1"
         aria-live="polite"
-        @keydown.esc.stop="
-          close();
-          trigger?.querySelector('button')?.focus();
-        "
+        @keydown.esc="dismiss"
       >
         <el-alert v-if="error" type="error" :closable="false" :title="error" />
         <small v-if="!busy && !error && instanceId">{{

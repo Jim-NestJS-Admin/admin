@@ -17,6 +17,11 @@ await runInBrowser(async (p, go) => {
     await page.locator(".delivery button").first().click();
     await page.waitForSelector(".delivery .cancel:focus");
   };
+  // 只读时焦点停留在触发按钮，首次 Escape 不应同时关闭审批抽屉。
+  await other.keyboard.press("Escape");
+  await other.locator(".delivery-panel").waitFor({state:"hidden"});
+  await other.locator(".el-drawer:visible").waitFor();
+  await open(other);
   await choose(other);
   await other.keyboard.press("Escape");
   await other.locator("#app button:focus").waitFor();

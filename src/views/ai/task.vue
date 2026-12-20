@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CrudRowActions } from "@/components/Crud/types";
-import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { useUserStoreHook } from "@/store/modules/user";
 import { useI18n } from "vue-i18n";
 import type { components } from "@/api/schema";
 import { api } from "@/api/client";
@@ -42,7 +43,13 @@ function clear() {
   batchIds.value = [];
   batch.value = false;
 }
+const user = useUserStoreHook();
+const platform = computed(() => user.tenant?.platform === true);
+const canReadUsage = computed(
+  () => !platform.value && user.permissions.includes(permission("aiUsage"))
+);
 async function loadUsage() {
+  if (!canReadUsage.value) return;
   await run(async signal => {
     const response = await api.aiUsage({}, { signal });
     if (!signal.aborted) usage.value = response.data;
@@ -155,7 +162,14 @@ const tableActions: CrudRowActions = row => [
 <template>
   <div>
     <el-alert
-      v-if="usage"
+      v-if="platform"
+      type="info"
+      :closable="false"
+      class="mb-3"
+      :title="t('aiCapability.businessTenant')"
+    />
+    <el-alert
+      v-else-if="usage && canReadUsage"
       :title="
         t('aiCapability.usage', {
           month: usage.month,
@@ -182,13 +196,18 @@ const tableActions: CrudRowActions = row => [
     >
       <template #toolbar
         ><el-button
+          v-if="!platform"
           v-perm="permission('aiTaskSubmit')"
           type="primary"
           @click="create"
           >{{ t("aiCapability.newTask") }}</el-button
-        ><el-button :disabled="busy" @click="loadUsage">{{
-          t("aiCapability.refreshUsage")
-        }}</el-button></template
+        ><el-button
+          v-if="canReadUsage"
+          v-perm="permission('aiUsage')"
+          :disabled="busy"
+          @click="loadUsage"
+          >{{ t("aiCapability.refreshUsage") }}</el-button
+        ></template
       >
     </CrudPage>
     <el-dialog

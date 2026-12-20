@@ -1,6 +1,6 @@
-import { createApp, h } from "vue";
+import { createApp, h,ref } from "vue";
 import { useI18n } from "vue-i18n";
-import ElementPlus from "element-plus";
+import ElementPlus,{ElDrawer} from "element-plus";
 import "element-plus/dist/index.css";
 import { i18n } from "@/plugins/i18n";
 import { store } from "@/store";
@@ -54,11 +54,11 @@ createApp({
         return { data: { id: "9" } };
       }
     });
-    return () =>
-      h(
-        DeliveryLog,
-        english ? { instanceId: "5", compact: true } : { id: "9" }
-      );
+    const show=ref(true);
+    return () => {
+      const log=h(DeliveryLog,english?{instanceId:"5",compact:true}:{id:"9"});
+      return english?h(ElDrawer,{modelValue:show.value,"onUpdate:modelValue":value=>{show.value=value},size:"100%",showClose:false},{default:()=>log}):log;
+    };
   }
 })
   .use(store)
