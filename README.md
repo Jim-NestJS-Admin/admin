@@ -8,7 +8,9 @@
 
 Build the matching admin and server revisions side by side. The stack mounts the HTTPS gateway with same-origin API, WebSocket and streaming routes. Do not bake secrets or local proxy URLs into the frontend. Keep both image tags for [rollback](https://jim-nestjs-admin.github.io/doc/en/deployment/rollback.html).
 
-`test/live-menu.mjs` 默认验证开发租户。隔离 HTTPS 模式需显式设置 `JIM_LIVE_TLS=1`、`JIM_LIVE_MENU=1`、`JIM_LIVE_PORT`、回环 DB 与 Redis、`DB_NAME=jim_admin`、以 stack 开头的专用 Redis 前缀和两份独立的临时初始化密码。仅限一次性测试环境。完整示例组合下每种语言检查默认租户 43 个菜单、平台 48 个菜单。
+`test/live-menu.mjs` 默认验证开发租户。隔离 HTTPS 模式需显式设置 `JIM_LIVE_TLS=1`、`JIM_LIVE_MENU=1`、`JIM_LIVE_PORT`、回环 DB 与 Redis、`DB_NAME=jim_admin`、以 stack 开头的专用 Redis 前缀和两份独立的临时初始化密码。仅限一次性测试环境。完整示例组合下每种语言检查默认租户 42 个菜单、平台 47 个菜单，订单测试入口必须不可见。
+
+镜像安装依赖前必须复制 `patches/`，并保留与锁文件匹配的补丁。Keep the tracked pnpm patches in the Docker build context. The production menu check excludes the test order page.
 
 基于 **Vue 3 + Element Plus** 的后台管理前端，配套 [jim-nestjs-admin-server](https://github.com/Jim-NestJS-Admin/server)（NestJS）使用。界面底座来自 [Pure Admin](https://github.com/pure-admin/pure-admin-thin)（国际化精简版），在此之上实现了通用 CRUD 页面、字段权限、在线页面配置和代码生成器。
 

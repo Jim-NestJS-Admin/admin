@@ -119,6 +119,7 @@ async function inspect(browser, tenant, id, count, english) {
     assert.ok(
       menus &&
         menus.length === count &&
+        (!tls || !menus.some(m => m.path === "/order/test")) &&
         new Set(menus.map(m => m.path)).size === count,
       "menu count " + menus?.length
     );
@@ -209,8 +210,8 @@ try {
   });
   for (const english of [true, false]) {
     for (const [tenant, id, count] of [
-      ["default", 1, tls ? 43 : 44],
-      ["platform", 0, tls ? 48 : 49],
+      ["default", 1, tls ? 42 : 44],
+      ["platform", 0, tls ? 47 : 49],
       ...(tls ? [] : [["demo", 2, 6]])
     ]) {
       await inspect(browser, tenant, id, count, english);
