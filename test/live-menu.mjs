@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { setTimeout as pause } from "node:timers/promises";
 
-const origin = "http://127.0.0.1:18859";
+const uiPort = Number(process.env.JIM_LIVE_PORT ?? 18859);
+assert(Number.isInteger(uiPort) && uiPort >= 1024 && uiPort <= 65535);
+const origin = "http://127.0.0.1:" + uiPort;
 const env = process.env;
 const port = Number(env.REDIS_PORT);
 if (
