@@ -1,5 +1,11 @@
 # jim-nestjs-admin
 
+## 第一个业务页面 / First business page
+
+[设备台账教程](https://jim-nestjs-admin.github.io/doc/quick/manual.html)给出完整页面和授权步骤。生成页的 `addDefaults` 只用于新增。编辑关闭状态、切换语言、保留自定义字段名和旧租户套餐授权都要单独验证。
+
+[Build the device register](https://jim-nestjs-admin.github.io/doc/en/quick/manual.html) and verify add-only switch defaults, disabled values on edit, localized and custom labels, and existing tenant plans.
+
 [开发手册](https://jim-nestjs-admin.github.io/doc/frontend/frontend.html) · [组件](https://jim-nestjs-admin.github.io/doc/components/library.html) · [Docker](https://jim-nestjs-admin.github.io/doc/deployment/docker.html) · [1Panel](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)
 
 ## 单机部署与验收 / Single-host deployment

@@ -125,7 +125,8 @@ const props = withDefaults(
   }>(),
   { fill: true }
 );
-const { t, te, locale } = useI18n();
+const composer = useI18n();
+const { t, te, locale } = composer;
 const slots = useSlots();
 const [DefineListCell, RenderListCell] = createReusableTemplate<{
   row: CrudRecord;
@@ -174,7 +175,7 @@ const view = useCrud(
       closeOnClickModal: false,
       closeOnPressEscape: false
     }),
-  raw => localizeSchema(raw, locale.value, te, t)
+  raw => localizeSchema(raw, locale.value, te, t, composer)
 );
 const {
   schema,

@@ -20,7 +20,11 @@ import WorkflowDocument from "./WorkflowDocument.vue";
 import ReviewSnapshot from "./ReviewSnapshot.vue";
 const props = defineProps<{
   source: string;
-  adapter?: { prefix: string; fields: string[] };
+  adapter?: {
+    prefix: string;
+    fields: string[];
+    addDefaults?: Record<string, boolean>;
+  };
 }>();
 const supplier = props.source === "purchasing/supplier";
 const prefix = props.adapter
@@ -234,6 +238,7 @@ const tableActions: CrudRowActions = row => [
       :port="port"
       :permissions="permissions"
       :page-key="source"
+      :add-defaults="adapter?.addDefaults"
       :detail-includes-children="!!lines"
       :can-mutate="canMutate"
     >

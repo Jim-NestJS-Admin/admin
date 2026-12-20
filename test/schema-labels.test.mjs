@@ -9,6 +9,42 @@ const messages = lang =>
     readFileSync(new URL(`../locales/${lang}.yaml`, import.meta.url), "utf8")
   );
 const en = messages("en");
+test("登记的业务页面按字段翻译，保留改名且不解析扩展路径", () => {
+  const labels = {
+    zh: { title: "设备台账", deviceNo: "设备编号" },
+    en: { title: "Device", deviceNo: "Device No" }
+  };
+  const lookup = (key, lang) =>
+    key.startsWith("documents.asset.device.") &&
+    labels[lang][key.slice("documents.asset.device.".length)];
+  const composer = {
+    te: (key, lang) => Boolean(lookup(key, lang)),
+    t: (key, _, opts) => lookup(key, opts.locale)
+  };
+  const field = { field: "deviceNo", label: "设备编号", required: true };
+  const schema = {
+    permPrefix: "asset:device",
+    label: "设备台账",
+    columns: [field],
+    form: [field],
+    query: [
+      { ...field, label: "新名称" },
+      { field: "other.path", label: "设备编号" }
+    ]
+  };
+  const localized = localizeSchema(
+    schema,
+    "en",
+    composer.te,
+    key => lookup(key, "en"),
+    composer
+  );
+  assert.equal(localized.label, "Device");
+  assert.equal(localized.columns[0].label, "Device No");
+  assert.deepEqual(localized.form[0], { ...field, label: "Device No" });
+  assert.deepEqual(localized.query, schema.query);
+  assert.equal(field.label, "设备编号");
+});
 function t(key) {
   const [group, name] = key.split(".");
   return en[group][name];
