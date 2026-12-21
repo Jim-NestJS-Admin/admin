@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CrudRowActions } from "@/components/Crud/types";
+import type { CrudRowActions, CrudSchema } from "@/components/Crud/types";
 import { computed, ref, onBeforeUnmount, onActivated } from "vue";
 import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
@@ -83,9 +83,7 @@ function estimate(draft?: CrudChildDraft) {
     locale.value
   );
 }
-const describe = port.describe;
-port.describe = async signal => {
-  const schema = await describe(signal);
+const translateSchema = (schema: CrudSchema): CrudSchema => {
   if (locale.value !== "en") return schema;
   const titleKey = labels + (supplier ? ".list" : ".title");
   const localized = <T extends { field: string; label: string }>(item: T) => {
@@ -236,6 +234,7 @@ const tableActions: CrudRowActions = row => [
       :key="locale"
       :extra-row-actions="tableActions"
       :port="port"
+      :translate-schema="translateSchema"
       :permissions="permissions"
       :page-key="source"
       :add-defaults="adapter?.addDefaults"

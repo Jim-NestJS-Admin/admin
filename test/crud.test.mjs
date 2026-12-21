@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer } from "vite";
-import { createSSRApp, defineComponent, h } from "vue";
+import { createSSRApp, defineComponent, h, ref } from "vue";
 import { renderToString } from "vue/server-renderer";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -209,6 +209,7 @@ test("控制器拒绝旧上下文/乱序回填，保留失败表单和重试幂�
       "/src/utils/http/index.ts"
     );
     let rateLimited = false;
+    const english = ref(false);
     let view,
       requests = [],
       resolveList,
@@ -263,13 +264,34 @@ test("控制器拒绝旧上下文/乱序回填，保留失败表单和重试幂�
       createSSRApp(
         defineComponent({
           setup() {
-            view = useCrud(port, "test-user");
+            view = useCrud(
+              port,
+              "test-user",
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              schema => (english.value ? { ...schema, label: "Users" } : schema)
+            );
             return () => h("div");
           }
         })
       )
     );
     await view.initialize();
+    await t.test("切换语言重新展示原始元数据，保留查询和行且不重复请求", () => {
+      const rows = view.rows.value;
+      view.query.search = "keyword";
+      english.value = true;
+      assert.equal(view.schema.value.label, "Users");
+      english.value = false;
+      assert.equal(view.schema.value.label, original.label);
+      assert.equal(view.query.search, "keyword");
+      assert.equal(view.rows.value, rows);
+      assert.equal(requests.length, 1);
+      view.query.search = "";
+    });
     await t.test("后端排序和筛选白名单", async () => {
       await view.sort("internalNote", "ascending");
       assert.equal(requests.length, 1);
