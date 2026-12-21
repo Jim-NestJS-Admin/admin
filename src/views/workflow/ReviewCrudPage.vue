@@ -80,7 +80,8 @@ function estimate(draft?: CrudChildDraft) {
       amount: lineAmount(childValue(row, quantity), childValue(row, unitPrice))
     })),
     { field: "amount", kind: "money" },
-    locale.value
+    locale.value,
+    9999999999999999n
   );
 }
 const translateSchema = (schema: CrudSchema): CrudSchema => {

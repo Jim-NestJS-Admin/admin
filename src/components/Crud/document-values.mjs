@@ -19,7 +19,7 @@ export function displayValue(row, col, locale, currency) {
   }
   return String(value);
 }
-export function exactSum(lines, col, locale) {
+export function exactSum(lines, col, locale, maxCents) {
   let sum = 0n;
   for (const row of lines) {
     const v = String(raw(row, col.field));
@@ -27,6 +27,7 @@ export function exactSum(lines, col, locale) {
     const [n, f = ""] = v.replace(/^-/, "").split(".");
     sum += BigInt(n + f.padEnd(2, "0")) * (v.startsWith("-") ? -1n : 1n);
   }
+  if (maxCents !== undefined && sum > maxCents) return "—";
   const digits = (sum < 0n ? -sum : sum).toString().padStart(3, "0");
   const value =
     (sum < 0n ? "-" : "") + digits.slice(0, -2) + "." + digits.slice(-2);
@@ -45,6 +46,8 @@ export function lineAmount(quantity, price) {
     return;
   const [units, fraction = ""] = String(price).split(".");
   const cents = BigInt(quantity) * BigInt(units + fraction.padEnd(2, "0"));
+  // 与服务端 DECIMAL(16,2) 一致，越界时不展示无法保存的小计。
+  if (cents > 9999999999999999n) return;
   const s = cents.toString().padStart(3, "0");
   return s.slice(0, -2) + "." + s.slice(-2);
 }
@@ -64,13 +67,24 @@ export function reviewRows(record, config, historical) {
   )
     return [];
   if (!config.quantity || !config.unitPrice) return rows;
-  return rows.map(row => ({
-    ...row,
-    lineAmount: lineAmount(
+  return rows.map(row => {
+    const amount = lineAmount(
       raw(row, config.quantity),
       raw(row, config.unitPrice)
-    )
-  }));
+    );
+    // 历史小计已脱敏或与快照不一致时，禁止用其余字段重新披露。
+    const stored = row.lineAmount;
+    const protectedAmount =
+      row._fieldState?.lineAmount && row._fieldState.lineAmount !== "readonly";
+    return {
+      ...row,
+      lineAmount:
+        protectedAmount ||
+        (historical && Object.hasOwn(row, "lineAmount") && stored !== amount)
+          ? undefined
+          : amount
+    };
+  });
 }
 
 export function reviewDisplay(instance, field) {
