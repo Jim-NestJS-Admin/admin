@@ -912,6 +912,9 @@ codegen:
   confirmWrite: 将写入以下文件。只写文件，不会执行迁移、安装依赖或提交代码。
   written: 已写入
   writePartial: 部分文件没有写入
+  writeProtected: 已保护手工修改，部分文件已跳过
+  writeUnchanged: 文件已是最新版本
+  writeRecovery: 请核对 Git 差异，保留手工修改，重新预览后再处理跳过或失败的文件。系统不会自动回滚、执行迁移或提交。
   writeSummary: 写入 {written} 个，跳过 {skipped} 个，失败 {failed} 个
   writeFailed: 写入失败
   writeSkipped: 跳过（手改过）

@@ -912,6 +912,9 @@ codegen:
   confirmWrite: The following files will be written. Nothing is migrated, installed or committed.
   written: Written
   writePartial: Some files were not written
+  writeProtected: Manual edits protected. Some files were skipped
+  writeUnchanged: Files are already up to date
+  writeRecovery: Review the Git diff and keep manual edits. Preview again before retrying skipped or failed files. No automatic rollback, migration or commit.
   writeSummary: "{written} written, {skipped} skipped, {failed} failed"
   writeFailed: Failed
   writeSkipped: Skipped (edited by hand)

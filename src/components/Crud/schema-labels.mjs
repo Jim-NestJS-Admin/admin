@@ -39,6 +39,16 @@ const builtInTitles = new Map([
   ["system:login-log", "登录日志"]
 ]);
 
+const systemFields = new Map([
+  ["id", "编号"],
+  ["version", "版本号"],
+  ["createdAt", "创建时间"],
+  ["createdBy", "创建人"],
+  ["updatedAt", "修改时间"],
+  ["updatedBy", "修改人"],
+  ["orgId", "所属组织"]
+]);
+
 /** 在应用页面偏好之前翻译元数据。不改选项、数据、权限、占位符或子表。 */
 export function localizeSchema(schema, locale, te, t, composer = null) {
   if (locale !== "en") return schema;
@@ -58,12 +68,9 @@ export function localizeSchema(schema, locale, te, t, composer = null) {
         ["constructor", "prototype"].includes(field)
       )
         return label;
-      if (
-        field === "createdAt" &&
-        label === "创建时间" &&
-        te("schemaField.创建时间")
-      )
-        return t("schemaField.创建时间");
+      const systemLabel = systemFields.get(field);
+      if (systemLabel && label === systemLabel && te("schemaField." + label))
+        return t("schemaField." + label);
       const key = prefix + field;
       return matchesDefaultTitle(composer, key, label) ? t(key) : label;
     };

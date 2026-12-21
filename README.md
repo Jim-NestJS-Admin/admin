@@ -1,6 +1,12 @@
 # jim-nestjs-admin
 
-## 复查采购单金额 / Review a purchase request
+## 验收第一个页面 / Verify your first page
+
+按[创建指南](https://jim-nestjs-admin.github.io/doc/cli/create.html)生成资料条目。提交后端契约后运行 `pnpm gen:api` 和 `pnpm typecheck`。用已授权的租户在“业务模块 → 资料条目”新增合成记录，切换英文并缩到 390 px，核对详情系统字段。撤权后用旧会话复验列表、详情和导出。
+
+Follow the [setup guide](https://jim-nestjs-admin.github.io/doc/en/cli/create.html). Generate the client after committing the server contract. Verify **Business modules → Entry** in both languages. If the wizard skips manual edits, review the diff, merge your changes and preview again. Successful writes remain on disk.
+
+## 可选演示 · 复查采购单金额 / Optional purchase exercise
 
 按[采购实战](https://jim-nestjs-admin.github.io/doc/examples/orders.html#receiving)生成独立页面。在中文桌面和英文窄屏核对退回前的 2.80 与改量后的 5.30。小计或合计越界时显示占位符。历史小计受限时不能通过数量和单价补算。
 
