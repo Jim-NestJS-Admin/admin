@@ -6,6 +6,10 @@
 
 Follow the [setup guide](https://jim-nestjs-admin.github.io/doc/en/cli/create.html). Generate the client after committing the server contract. Verify **Business modules → Entry** in both languages. If the wizard skips manual edits, review the diff, merge your changes and preview again. Successful writes remain on disk.
 
+生成器预览跟随界面语言。切换语言后重新预览，核对 SQL 和文件清单。遇到跳过或失败，先保留手改，再决定是否重试。
+
+After switching languages, preview again to refresh the SQL notes and manual steps. Review the file list before confirming a write.
+
 ## 可选演示 · 复查采购单金额 / Optional purchase exercise
 
 按[采购实战](https://jim-nestjs-admin.github.io/doc/examples/orders.html#receiving)生成独立页面。在中文桌面和英文窄屏核对退回前的 2.80 与改量后的 5.30。小计或合计越界时显示占位符。历史小计受限时不能通过数量和单价补算。

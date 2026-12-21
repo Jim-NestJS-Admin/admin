@@ -27,7 +27,8 @@ export function useSpecDelivery({
   reveal: (step: number) => void;
   refreshRecord: () => Promise<void>;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const language = () => ({ "Accept-Language": locale.value });
   const preview = ref<Preview>(),
     previewFor = ref(""),
     previewError = ref("");
@@ -43,7 +44,7 @@ export function useSpecDelivery({
       const response = await track(signal =>
         api.devCodegenPreviewSpec(
           { body: { spec: JSON.parse(text) } },
-          { signal }
+          { signal, headers: language() }
         )
       );
       if (text !== specText.value) return;
@@ -115,7 +116,10 @@ export function useSpecDelivery({
                 : {})
             }
           },
-          { signal, headers: { "Idempotency-Key": crypto.randomUUID() } }
+          {
+            signal,
+            headers: { ...language(), "Idempotency-Key": crypto.randomUUID() }
+          }
         )
       );
       writeResult.value = response.data;
