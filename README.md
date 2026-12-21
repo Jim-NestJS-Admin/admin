@@ -1,5 +1,10 @@
 # jim-nestjs-admin
 
+**Jim NestJS Admin v1.0.0** · [四仓配套版本](https://jim-nestjs-admin.github.io/doc/changelog/releases.html) · [Compatible versions](https://jim-nestjs-admin.github.io/doc/en/changelog/releases.html)
+
+基于 Pure Admin 国际化精简版 6.2.0，保留[上游版权声明](LICENSE)。
+Based on Pure Admin 6.2.0 with [upstream attribution](LICENSE).
+
 ## 验收第一个页面 / Verify your first page
 
 按[创建指南](https://jim-nestjs-admin.github.io/doc/cli/create.html)生成资料条目。提交后端契约后运行 `pnpm gen:api` 和 `pnpm typecheck`。用已授权的租户在“业务模块 → 资料条目”新增合成记录，切换英文并缩到 390 px，核对详情系统字段。撤权后用旧会话复验列表、详情和导出。
