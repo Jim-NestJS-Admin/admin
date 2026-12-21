@@ -1,5 +1,11 @@
 # jim-nestjs-admin
 
+## 复查采购单金额 / Review a purchase request
+
+按[采购实战](https://jim-nestjs-admin.github.io/doc/examples/orders.html#receiving)生成独立页面。在中文桌面和英文窄屏核对退回前的 2.80 与改量后的 5.30。小计或合计越界时显示占位符。历史小计受限时不能通过数量和单价补算。
+
+Follow the [purchase exercise](https://jim-nestjs-admin.github.io/doc/en/examples/orders.html#receiving). Compare both revisions at desktop and phone widths. Run `node --test test/review-lines.test.mjs` for overflow and protected snapshot fields.
+
 ## 第一个业务页面 / First business page
 
 用设备领用示例验证申请、退回、重提和审批。归还另建申请，核对原单后按版本修改台账位置。检查桌面和窄屏的更多操作菜单。WebSocket 握手 10 秒未收到 `ready` 时关闭连接。允许重连时沿用同源取票和退避，业务写请求不会随连接恢复而重放。

@@ -30,6 +30,28 @@ test("历史快照不可读时绝不混入今日明细", () => {
   );
 });
 
+test("采购核价上限和历史小计遵守快照权限", () => {
+  assert.equal(lineAmount(1, "99999999999999.99"), "99999999999999.99");
+  assert.equal(lineAmount(2, "50000000000000.00"), undefined);
+  assert.equal(
+    exactSum(
+      [{ amount: "99999999999999.99" }, { amount: "0.01" }],
+      { field: "amount", kind: "money" },
+      "en",
+      9999999999999999n
+    ),
+    "—"
+  );
+  for (const row of [
+    { lineAmount: "0.01" },
+    { _fieldState: { lineAmount: "hidden" } }
+  ]) {
+    const record = {
+      _reviewLines: JSON.stringify([{ qty: "2", price: "1.25", ...row }])
+    };
+    assert.equal(reviewRows(record, config, true)[0].lineAmount, undefined);
+  }
+});
 test("非金额明细只呈现巡检字段，不补小计", () => {
   const items = [{ item: "开关", result: "正常" }];
   const record = { children: { items }, _reviewLines: JSON.stringify(items) };
