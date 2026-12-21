@@ -11,6 +11,14 @@ export function allows(grants, requested) {
   );
 }
 
+// 不重放原请求。鉴权失败、业务拒绝及限流不触发快速重连。
+export function retryRealtimeTicket(failure) {
+  return (
+    failure.message !== "admin.requestCanceled" &&
+    [null, 502, 503, 504].includes(failure.status)
+  );
+}
+
 export function normalizeFailure(error) {
   const body = error?.response?.data;
   if (

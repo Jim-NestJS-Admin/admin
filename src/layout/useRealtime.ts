@@ -9,6 +9,8 @@ import {
 } from "vue";
 import { useEventListener, useIntervalFn } from "@vueuse/core";
 import { api } from "@/api/client";
+import { RequestFailure } from "@/utils/http";
+import { retryRealtimeTicket } from "@/platform/policy.mjs";
 import { useUserStoreHook } from "@/store/modules/user";
 import { useWorkflowCounts } from "@/store/modules/workflow-counts";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -54,6 +56,16 @@ export function useRealtime() {
     clear("disconnected");
     messages = approvals = false;
     retryAt = Infinity;
+  }
+  // 连接关闭和网关短暂不可用共用退避，每次重新申请一次性票据。
+  function retry() {
+    const wait = delay + Math.floor(Math.random() * 1000);
+    retryAt = Date.now() + wait;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      if (!document.hidden) void connect();
+    }, wait);
+    delay = Math.min(60000, delay * 2);
   }
   async function connect() {
     if (
@@ -120,20 +132,18 @@ export function useRealtime() {
         socket = undefined;
         clear("disconnected");
         messages = approvals = false;
-        // 滚动重启时分散重连请求。新节点需重新签发一次性票据。
-        const wait = delay + Math.floor(Math.random() * 1000);
-        retryAt = data.reconnect ? Date.now() + wait : Infinity;
-        clearTimeout(retryTimer);
-        if (data.reconnect)
-          retryTimer = setTimeout(() => {
-            if (!document.hidden) void connect();
-          }, wait);
-        delay = Math.min(60000, delay * 2);
+        if (data.reconnect) retry();
+        else retryAt = Infinity;
       };
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
         clear("disconnected");
-        retryAt = Date.now() + 60000;
+        if (
+          error instanceof RequestFailure &&
+          retryRealtimeTicket(error.failure)
+        )
+          retry();
+        else retryAt = Date.now() + 60000;
       }
     } finally {
       if (request === controller) request = undefined;

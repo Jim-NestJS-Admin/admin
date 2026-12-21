@@ -1,12 +1,22 @@
 # jim-nestjs-admin
 
+## 第一个业务页面 / First business page
+
+[设备台账教程](https://jim-nestjs-admin.github.io/doc/quick/manual.html)给出完整页面和授权步骤。生成页的 `addDefaults` 只用于新增。编辑关闭状态、切换语言、保留自定义字段名和旧租户套餐授权都要单独验证。
+
+[Build the device register](https://jim-nestjs-admin.github.io/doc/en/quick/manual.html) and verify add-only switch defaults, disabled values on edit, localized and custom labels, and existing tenant plans.
+
 [开发手册](https://jim-nestjs-admin.github.io/doc/frontend/frontend.html) · [组件](https://jim-nestjs-admin.github.io/doc/components/library.html) · [Docker](https://jim-nestjs-admin.github.io/doc/deployment/docker.html) · [1Panel](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)
 
 ## 单机部署与验收 / Single-host deployment
 
-1Panel 使用[路径编排](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)时，先核对项目名、内外两层证书和 WebSocket 转发。升级后复测旧会话、私有下载和生产菜单。跨机入口另见[多实例指南](https://jim-nestjs-admin.github.io/doc/deployment/scale.html)。
+镜像构建只为公开的 `dist` 补足读取和目录遍历权限。若页面无法启动，检查 `/platform-config.json` 是否返回 200 和有效 JSON。不要放宽环境文件或私钥的权限。
 
-For [1Panel](https://jim-nestjs-admin.github.io/doc/en/deployment/panel.html), verify the project name, both TLS layers and WebSocket forwarding. Recheck an existing session, private downloads and production menus after upgrading.
+The Docker build makes the public `dist` tree readable by Nginx. Check that `/platform-config.json` returns HTTP 200 and valid JSON. Keep environment files and private keys restricted.
+
+1Panel 使用[路径编排](https://jim-nestjs-admin.github.io/doc/deployment/panel.html)时，先核对项目名、内外两层证书和 WebSocket 转发。升级后复测旧会话、私有下载和生产菜单。跨机入口另见[多实例指南](https://jim-nestjs-admin.github.io/doc/deployment/scale.html)。 运行后用 `node deploy/stack/panel.mjs --status`（在 server 目录）核对迁移、挂载、标签与四个常驻服务。双上游示例见 `server/deploy/ha/`。实时取票遇网络故障或 502、503、504 时退避重试，拒绝、限流及会话切换不走快速重试。
+
+For [1Panel](https://jim-nestjs-admin.github.io/doc/en/deployment/panel.html), verify the project name, both TLS layers and WebSocket forwarding. Recheck an existing session, private downloads and production menus after upgrading. Run `node deploy/stack/panel.mjs --status` in server. Use `server/deploy/ha/` for two upstreams. Ticket requests use backoff on network or gateway failures. Permission denials, throttling and session changes do not trigger fast retries.
 
 管理端与 server 并排检出。在 server 运行 `node deploy/stack/configure.mjs https://admin.example.org:8443 release-1`，按部署手册准备 TLS，然后在 `server/deploy/stack` 执行 `docker compose build api web` 和 `docker compose up --no-build -d --wait`。前端镜像只包含静态产物，配套 Compose 挂载 Nginx 网关。已有项目保留 Node 和 Vite 的开发方式。
 

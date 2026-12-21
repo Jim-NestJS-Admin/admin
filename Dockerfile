@@ -7,7 +7,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Supply only public build settings. API requests use the page origin.
 ENV VITE_PUBLIC_PATH=/ VITE_PORT=8851 VITE_ROUTER_HISTORY=hash VITE_HIDE_HOME=false VITE_CDN=false VITE_COMPRESSION=none
-RUN pnpm build
+# Public files copied by Vite can inherit 0600 from a restricted checkout.
+RUN pnpm build && chmod -R a+rX /app/dist
 
 FROM nginx:stable-alpine
 COPY --from=build /app/dist /usr/share/nginx/html

@@ -1,3 +1,5 @@
+import { matchesDefaultTitle } from "../../platform/document-labels.mjs";
+
 // 仅匹配系统内置资源的原始标题，业务模块已翻译的标题保持不变。
 const builtInTitles = new Map([
   ["platform:tenant", "租户"],
@@ -38,8 +40,45 @@ const builtInTitles = new Map([
 ]);
 
 /** 在应用页面偏好之前翻译元数据。不改选项、数据、权限、占位符或子表。 */
-export function localizeSchema(schema, locale, te, t) {
-  if (locale !== "en" || !builtInTitles.has(schema.permPrefix)) return schema;
+export function localizeSchema(schema, locale, te, t, composer = null) {
+  if (locale !== "en") return schema;
+  if (!builtInTitles.has(schema.permPrefix)) {
+    // 仅解析已登记且默认文案吻合的资源。保留自定义标题，不拼接任意 i18n 路径。
+    if (
+      !composer ||
+      !/^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/.test(schema.permPrefix)
+    )
+      return schema;
+    const prefix = "documents." + schema.permPrefix.replace(":", ".") + ".";
+    if (!composer.te(prefix + "title", "zh")) return schema;
+    const text = (field, label) => {
+      if (
+        !field ||
+        !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(field) ||
+        ["constructor", "prototype"].includes(field)
+      )
+        return label;
+      if (
+        field === "createdAt" &&
+        label === "创建时间" &&
+        te("schemaField.创建时间")
+      )
+        return t("schemaField.创建时间");
+      const key = prefix + field;
+      return matchesDefaultTitle(composer, key, label) ? t(key) : label;
+    };
+    const translate = item => {
+      const label = text(item.field, item.label);
+      return label === item.label ? item : { ...item, label };
+    };
+    return {
+      ...schema,
+      label: text("title", schema.label),
+      columns: schema.columns.map(translate),
+      form: schema.form.map(translate),
+      query: schema.query.map(translate)
+    };
+  }
   const lookup = (group, label) => {
     // 禁止把扩展字段传入的路径表达式交给 i18n。
     if (!/^[\p{Script=Han}A-Za-z0-9（）]+$/u.test(label)) return label;
