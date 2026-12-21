@@ -5,6 +5,7 @@ import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 import { requestMessage, specErrorsOf } from "./request";
 import { STEPS, type SpecError } from "./spec";
+import { writeOutcome } from "./writeOutcome";
 type Preview = components["schemas"]["SpecPreviewResult"];
 type WriteResult = components["schemas"]["SpecWriteResult"];
 export function useSpecDelivery({
@@ -121,9 +122,8 @@ export function useSpecDelivery({
       // 写入会同时保存规格，记录的版本和状态都变了
       baseline.value = previewFor.value;
       await refreshRecord();
-      if (response.data.failed.length)
-        ElMessage.error(t("codegen.writePartial"));
-      else ElMessage.success(t("codegen.written"));
+      const { type, key } = writeOutcome(response.data);
+      ElMessage({ type, message: t(key) });
     } catch (reason) {
       error.value = requestMessage(reason, t);
     } finally {

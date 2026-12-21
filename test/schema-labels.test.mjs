@@ -44,6 +44,36 @@ test("登记的业务页面按字段翻译，保留改名且不解析扩展路�
   assert.deepEqual(localized.form[0], { ...field, label: "Device No" });
   assert.deepEqual(localized.query, schema.query);
   assert.equal(field.label, "设备编号");
+  const columns = [
+    { field: "id", label: "编号" },
+    { field: "version", label: "版本号" },
+    { field: "createdBy", label: "创建人" },
+    { field: "updatedBy", label: "修改人" },
+    { field: "updatedAt", label: "修改时间" },
+    { field: "orgId", label: "所属组织" },
+    { field: "orgId", label: "自定义组织" },
+    { field: "other", label: "修改人" }
+  ];
+  const system = localizeSchema(
+    { ...schema, columns, form: [], query: [] },
+    "en",
+    key => !!t(key),
+    key => lookup(key, "en") || t(key),
+    composer
+  );
+  assert.deepEqual(
+    system.columns.map(item => item.label),
+    [
+      "ID",
+      "Version",
+      "Created by",
+      "Updated by",
+      "Updated at",
+      "Organization",
+      "自定义组织",
+      "修改人"
+    ]
+  );
 });
 function t(key) {
   const [group, name] = key.split(".");

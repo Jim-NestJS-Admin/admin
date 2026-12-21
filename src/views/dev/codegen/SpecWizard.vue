@@ -35,6 +35,7 @@ import ReviewOptions from "./ReviewOptions.vue";
 import PagePreview from "./PagePreview.vue";
 import CodePreview from "./CodePreview.vue";
 import { useSpecValidation } from "./useSpecValidation";
+import { writeOutcome } from "./writeOutcome";
 import { useSpecDelivery } from "./useSpecDelivery";
 import UpgradeDiagnostics from "./UpgradeDiagnostics.vue";
 import {
@@ -338,6 +339,9 @@ const {
   reveal,
   refreshRecord
 });
+const outcome = computed(
+  () => writeResult.value && writeOutcome(writeResult.value)
+);
 const statusType = computed(() =>
   status.value === "generated"
     ? "success"
@@ -913,14 +917,8 @@ const statusType = computed(() =>
           />
           <template v-if="writeResult">
             <el-result
-              :icon="writeResult.failed.length ? 'warning' : 'success'"
-              :title="
-                t(
-                  writeResult.failed.length
-                    ? 'codegen.writePartial'
-                    : 'codegen.written'
-                )
-              "
+              :icon="outcome.type"
+              :title="t(outcome.key)"
               class="write-result"
             >
               <template #sub-title>
@@ -943,7 +941,6 @@ const statusType = computed(() =>
                 >
                   {{ item.path }} — {{ item.message }}
                 </p>
-                <p class="write-line">{{ writeResult.recovery }}</p>
               </div>
               <div v-if="writeResult.skipped.length" class="write-block">
                 <h4>{{ t("codegen.writeSkipped") }}</h4>
@@ -955,6 +952,12 @@ const statusType = computed(() =>
                   {{ item }}
                 </p>
               </div>
+              <p
+                v-if="writeResult.failed.length || writeResult.skipped.length"
+                class="write-line"
+              >
+                {{ t("codegen.writeRecovery") }}
+              </p>
               <div class="write-block">
                 <h4>{{ t("codegen.manualSteps") }}</h4>
                 <ol>
