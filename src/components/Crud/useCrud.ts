@@ -49,7 +49,16 @@ export function useCrud(
   confirmRecordUnavailable?: (message: string) => Promise<unknown>,
   localize: (schema: CrudSchema) => CrudSchema = schema => schema
 ) {
-  const schema = shallowRef<CrudSchema>();
+  // 保存原始元数据，语言变化只重算展示，不清空查询、选中项或编辑草稿。
+  const source = shallowRef<CrudSchema>();
+  const localized = computed(() =>
+    source.value ? localize(source.value) : undefined
+  );
+  const schema = computed<CrudSchema | undefined>(() =>
+    localized.value
+      ? constrainFieldSchema(applyPageView(localized.value))
+      : undefined
+  );
   const rows = shallowRef<CrudRecord[]>([]),
     selected = ref<string[]>([]);
   const treeOptions = shallowRef<CrudRecord[]>([]);
@@ -115,7 +124,7 @@ export function useCrud(
     detailSequence++;
     for (const request of pending) request.abort();
     pending.clear();
-    schema.value = undefined;
+    source.value = undefined;
     rows.value = [];
     treeOptions.value = [];
     selected.value = [];
@@ -311,13 +320,15 @@ export function useCrud(
       request = start();
     loading.value = true;
     try {
-      const raw = localize(await port.describe(request.signal));
-      const description: CrudSchema = constrainFieldSchema(applyPageView(raw));
+      const response = await port.describe(request.signal);
+      if (context !== generation) return;
+      source.value = response;
+      const raw = localized.value;
+      const description = schema.value;
+      if (!raw || !description) return;
       const moduleSchema: CrudSchema = raw.moduleView
         ? constrainFieldSchema(applyPageView({ ...raw, view: raw.moduleView }))
         : description;
-      if (context !== generation) return;
-      schema.value = description;
       query.pageNumber = 1;
       query.pageSize = pageSize(description);
       query.sorting = description.defaultSort

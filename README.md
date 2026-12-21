@@ -2,6 +2,10 @@
 
 ## 第一个业务页面 / First business page
 
+[客户档案练习](https://jim-nestjs-admin.github.io/doc/quick/extend.html)覆盖双租户、脱敏与撤权。切换中英文时，已登记的表头和表单标签随语言更新，原搜索、分页和草稿保留。请先在后端保存生成的接口契约，再运行客户端生成命令。
+
+[Customer exercise](https://jim-nestjs-admin.github.io/doc/en/quick/extend.html) covers two tenants, masking and revocation. Switching languages updates registered column and form labels while keeping filters, pagination and drafts. Commit the exported contract in the backend before generating the client.
+
 [设备台账教程](https://jim-nestjs-admin.github.io/doc/quick/manual.html)给出完整页面和授权步骤。生成页的 `addDefaults` 只用于新增。编辑关闭状态、切换语言、保留自定义字段名和旧租户套餐授权都要单独验证。
 
 [Build the device register](https://jim-nestjs-admin.github.io/doc/en/quick/manual.html) and verify add-only switch defaults, disabled values on edit, localized and custom labels, and existing tenant plans.

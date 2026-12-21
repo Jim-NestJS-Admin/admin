@@ -79,6 +79,7 @@ const props = withDefaults(
   defineProps<{
     detailIncludesChildren?: boolean;
     port: CrudPort;
+    translateSchema?: (schema: CrudSchema) => CrudSchema;
     pageKey: string;
     permissions?: {
       create?: string;
@@ -175,7 +176,14 @@ const view = useCrud(
       closeOnClickModal: false,
       closeOnPressEscape: false
     }),
-  raw => localizeSchema(raw, locale.value, te, t, composer)
+  raw =>
+    localizeSchema(
+      props.translateSchema?.(raw) ?? raw,
+      locale.value,
+      te,
+      t,
+      composer
+    )
 );
 const {
   schema,
