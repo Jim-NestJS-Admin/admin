@@ -2,6 +2,10 @@
 
 ## 第一个业务页面 / First business page
 
+用设备领用示例验证申请、退回、重提和审批。归还另建申请，核对原单后按版本修改台账位置。检查桌面和窄屏的更多操作菜单。WebSocket 握手 10 秒未收到 `ready` 时关闭连接。允许重连时沿用同源取票和退避，业务写请求不会随连接恢复而重放。
+
+Use two accounts to test checkout, revision and return. The custodian verifies the original request before updating the location. A WebSocket that never reaches `ready` closes after 10 seconds. Reconnection uses a fresh ticket on the same origin.
+
 [客户档案练习](https://jim-nestjs-admin.github.io/doc/quick/extend.html)覆盖双租户、脱敏与撤权。切换中英文时，已登记的表头和表单标签随语言更新，原搜索、分页和草稿保留。请先在后端保存生成的接口契约，再运行客户端生成命令。
 
 [Customer exercise](https://jim-nestjs-admin.github.io/doc/en/quick/extend.html) covers two tenants, masking and revocation. Switching languages updates registered column and form labels while keeping filters, pagination and drafts. Commit the exported contract in the backend before generating the client.

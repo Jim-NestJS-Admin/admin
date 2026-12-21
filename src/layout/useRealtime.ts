@@ -10,7 +10,10 @@ import {
 import { useEventListener, useIntervalFn } from "@vueuse/core";
 import { api } from "@/api/client";
 import { RequestFailure } from "@/utils/http";
-import { retryRealtimeTicket } from "@/platform/policy.mjs";
+import {
+  retryRealtimeTicket,
+  watchRealtimeHandshake
+} from "@/platform/policy.mjs";
 import { useUserStoreHook } from "@/store/modules/user";
 import { useWorkflowCounts } from "@/store/modules/workflow-counts";
 import { onSessionReset } from "@/platform/lifecycle";
@@ -97,6 +100,7 @@ export function useRealtime() {
       state.phase = "connecting";
       const ws = new WebSocket(url);
       socket = ws;
+      watchRealtimeHandshake(ws);
       ws.onopen = () => {
         if (ws === socket) ws.send(data.ticket);
       };
