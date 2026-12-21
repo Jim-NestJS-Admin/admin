@@ -11,6 +11,24 @@ export function allows(grants, requested) {
   );
 }
 
+// 代理可能接受连接后一直不转发。等待服务端认证成功，超时后沿用原有关闭与退避路径。
+export function watchRealtimeHandshake(socket) {
+  const timer = setTimeout(() => {
+    clear();
+    socket.close();
+  }, 10000);
+  function clear() {
+    clearTimeout(timer);
+    socket.removeEventListener("message", receive);
+    socket.removeEventListener("close", clear);
+  }
+  function receive(event) {
+    if (event.data === "ready") clear();
+  }
+  socket.addEventListener("message", receive);
+  socket.addEventListener("close", clear);
+}
+
 // 不重放原请求。鉴权失败、业务拒绝及限流不触发快速重连。
 export function retryRealtimeTicket(failure) {
   return (
