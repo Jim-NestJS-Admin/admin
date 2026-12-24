@@ -7,6 +7,7 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSpecDraft } from "./useSpecDraft";
+import PluginExport from "./PluginExport.vue";
 
 import { ElMessage } from "element-plus";
 import { permission } from "@/platform/system/resources";
@@ -865,6 +866,24 @@ const statusType = computed(() =>
                 </span>
                 <el-switch v-model="draft.options.exportEnabled" />
               </div>
+              <div class="switch-row">
+                <span>
+                  <strong>{{ t("codegen.serviceEnabled") }}</strong>
+                  <small>{{ t("codegen.serviceTip") }}</small>
+                  <small v-if="draft.options.serviceEnabled">
+                    POST /admin/{{
+                      draft.permissionPrefix.replace(":", "/")
+                    }}/calculate
+                  </small>
+                </span>
+                <el-switch
+                  :model-value="draft.options.serviceEnabled === true"
+                  :aria-label="t('codegen.serviceEnabled')"
+                  @update:model-value="
+                    draft.options.serviceEnabled = $event === true
+                  "
+                />
+              </div>
               <ImportOptions
                 v-if="
                   draft.template === 'single' ||
@@ -1047,6 +1066,7 @@ const statusType = computed(() =>
           }}</el-button
         >
         <template v-else>
+          <PluginExport :spec="spec" :disabled="!!busy" />
           <el-button
             :icon="useRenderIcon(RefreshIcon)"
             :loading="busy === 'preview'"
@@ -1213,10 +1233,11 @@ const statusType = computed(() =>
 .wizard-foot {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  height: 56px;
-  padding: 0 16px;
+  min-height: 56px;
+  padding: 10px 16px;
   border-top: 1px solid var(--el-border-color-extra-light);
 }
 

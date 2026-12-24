@@ -66,6 +66,7 @@ import { useCrudExport } from "./useCrudExport";
 import { useCrud } from "./useCrud";
 import type {
   CrudPort,
+  CrudListState,
   CrudRowActions as ActionFactory,
   CrudCell,
   CrudColumn,
@@ -79,6 +80,7 @@ const props = withDefaults(
   defineProps<{
     detailIncludesChildren?: boolean;
     port: CrudPort;
+    initialList?: CrudListState;
     translateSchema?: (schema: CrudSchema) => CrudSchema;
     pageKey: string;
     permissions?: {
@@ -402,8 +404,33 @@ const {
   showActions,
   showSelection
 });
-onMounted(view.initialize);
+function scrollBody() {
+  return tableEl.value?.querySelector<HTMLElement>(
+    ".el-table__body-wrapper .el-scrollbar__wrap, .el-table-v2__main .el-vl__wrapper, .el-table-v2__main .el-table-v2__body"
+  );
+}
+onMounted(async () => {
+  const initial = props.initialList;
+  await view.initialize(initial);
+  if (initial) {
+    keywordDraft.value = initial.draft;
+    requestAnimationFrame(() =>
+      scrollBody()?.scrollTo(initial.left, initial.top)
+    );
+  }
+});
 defineExpose({
+  currentRows: () => rows.value.slice(),
+  listState(): CrudListState {
+    const body = scrollBody();
+    return {
+      query: JSON.parse(JSON.stringify(query)),
+      sorted: sortRequested.value,
+      draft: keywordDraft.value,
+      top: body?.scrollTop ?? 0,
+      left: body?.scrollLeft ?? 0
+    };
+  },
   reload: view.initialize,
   refresh: view.load,
   validate: view.validateEditor,
@@ -1012,7 +1039,7 @@ defineExpose({
         :title="t(error)"
         type="error"
         :closable="false"
-      /><el-button :loading="loading" @click="view.initialize">{{
+      /><el-button :loading="loading" @click="view.initialize()">{{
         t("crud.reload")
       }}</el-button>
     </div>

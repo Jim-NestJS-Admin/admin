@@ -194,14 +194,10 @@ menus:
     automation__operations: "待确认操作"
     automation__event: "MCP调用审计"
     authorization: "应用与授权"
+    authorization__social: "第三方登录"
     authorization__client: "OAuth应用"
     authorization__grant: "我的授权"
     authorization__event: "授权审计"
-    ai: "AI能力"
-    ai__task: "AI草稿与用量"
-    ai__template: "提示词模板"
-    ai__reconciliation: "异常账单核对"
-    ai__config: "AI配置"
     connections: "消息与接入"
     notify__message: "我的消息"
     integration__app: "企业微信"
@@ -212,6 +208,7 @@ menus:
     workflow__instance: "审批工作台"
     platform__realtime: "实时通信"
     platform__monitor: "运行监控"
+    platform__plugins: "插件管理"
     system: "组织与权限"
     system__user: "用户管理"
     system__org: "组织管理"
@@ -270,6 +267,30 @@ login:
   purePassWordReg: 请输入密码
   purePassWordRuleReg: 密码格式应为8-18位数字、字母、符号的任意两种组合
 social:
+  scanExpired: "二维码已失效"
+  scanUnavailable: "二维码加载失败"
+  refreshScan: "刷新二维码"
+  backPassword: "返回账号登录"
+  scanBind: "绑定第三方账号"
+  wecomScan: "企业微信扫码登录"
+  directoryHint: "此页管理企业微信通讯录同步和消息回调。"
+  openSettings: "前往第三方登录"
+  platformHelp: "平台租户仅支持企业微信。启用后，先在账号安全中绑定本人企微，再扫码登录。"
+  businessHelp: "配置员工登录方式。启用后，在账号安全中绑定对应账号。"
+  linkAccount: "前往账号安全"
+  missing: "未配置"
+  active: "已启用"
+  inactive: "已停用"
+  configure: "配置"
+  stop: "停用"
+  start: "启用"
+  stopConfirm: "停用{name}登录？已绑定的账号将暂时无法通过该方式登录，原配置和绑定关系会保留。"
+  startConfirm: "验证并启用{name}登录？"
+  settingsFor: "{name}登录配置"
+  pendingHint: "尚未添加{name}登录应用。"
+  originWarning: "当前页面与回调地址不同。请先确认浏览器地址栏打开的是目标 HTTPS 后台。"
+  enterSecret: "填写此应用的密钥"
+  keepSecret: "留空保留原密钥"
   signIn: 第三方账号登录
   wecom: 企业微信
   dingtalk: 钉钉
@@ -301,7 +322,6 @@ pageStatus:
   error: 服务器暂时无法响应，请稍后重试
   back: 返回首页
 admin:
-  opened: 已打开的模块
   switchLanguage: 切换语言
   darkMode: 深色模式
   retryAfter: 请在 {seconds} 秒后重试
@@ -310,6 +330,7 @@ admin:
   tenantCode: 租户编码（不填为默认租户）
   password: 密码
   signIn: 登录
+  signingIn: 登录中…
   welcome: 工作台
   selectMenu: 请从菜单选择要使用的功能
   serviceUnavailable: 服务暂不可用，请稍后再试
@@ -318,6 +339,8 @@ admin:
   loginSettingsFailed: 登录设置加载失败，请重试
   factorLoginRequired: 请使用账号、密码和动态安全码登录
   optionalCode: 已绑定时填动态码或恢复码
+  useCode: 使用动态码或恢复码
+  hideCode: 收起动态码输入框
   replaceDevice: 换绑新手机
   replaceNotice: 已用恢复码登录，请在登录后 10 分钟内换绑新手机。
   issueCodes: 生成恢复码
@@ -336,7 +359,7 @@ admin:
   authLogout: 修改成功后所有后台设备都需要重新登录。
   secondCode: 请输入动态安全码
   verificationRequired: 请填写验证码
-  captcha: 验证码
+  captcha: 4 位验证码
   refreshCaptcha: 点击刷新验证码
   captchaLoading: 加载中
   signOut: 退出
@@ -857,6 +880,8 @@ codegen:
   scopeTip: 按组织隔离数据，角色的数据范围（本组织、本组织及下级等）生效
   exportEnabled: 导出
   exportTip: 列表工具栏提供导出 Excel / CSV
+  serviceEnabled: 生成可独立部署的计算服务
+  serviceTip: 生成数量 × 单位值的试算接口，单独授权。默认进程内运行，支持独立部署，不读写业务表。
   saveDraft: 保存草稿
   draftSaved: 草稿已保存
   checking: 正在校验…
@@ -1116,6 +1141,32 @@ forms:
     email: 邮箱
     url: 网址
 fileCenter:
+  unavailable: 文件无法预览或你没有访问权限
+  exitViewer: 返回
+  closeViewer: 关闭
+  nextFile: 下一个文件
+  prevFile: 上一个文件
+  zoomIn: 放大
+  zoomOut: 缩小
+  resetZoom: 重置缩放
+  position: "第 {index} 个文件 / 共 {total} 个"
+  starting: 正在校验文件并查询上传进度
+  sending: 正在上传
+  paused: 已暂停
+  uploadRetry: 请求未完成，请重试。若任务已过期，请取消并重新选择文件
+  saving: 正在合并校验，请勿关闭页面
+  collapseProgress: 收起上传进度
+  expandProgress: 展开上传进度
+  resumeHint: 刷新后，30 分钟内重选相同文件可续传。
+  cancel: 取消
+  pause: 暂停
+  resume: 继续
+  tryAgain: 重试
+  closeTask: 关闭并核对
+  checkSaved: 保存结果未确认，请刷新列表核对。关闭窗口不会撤销保存。
+  cleanup: 未能确认取消，请核对列表。未提交的分片会自动过期
+  secure: 请使用 HTTPS 或本机地址上传
+  unsupported: 暂不支持在线预览，请下载后使用本地应用打开
   detail: 文件详情
   more: 更多信息
   enlarge: 放大预览
@@ -1128,6 +1179,28 @@ fileCenter:
   upload: 上传文件
   uploaded: 上传成功
   limit: 支持 JPG、PNG、WebP 和 PDF，单个文件不超过 10 MB
+  dropHere: 松开即可上传到文件中心
+  filesOnly: 请直接拖入文件，暂不支持文件夹
+  waiting: "还有 {count} 个文件等待上传"
+  skipped: "另有 {count} 个文件已跳过"
+  cancelAll: 取消全部
+  skip: 跳过此文件
+  policy: 上传策略
+  policySize: 单个文件大小上限（1–1024 MiB）
+  policyFormats: 允许的文件格式
+  policyRequired: 请至少选择一种格式
+  policySave: 保存上传策略
+  policySaved: 上传策略已保存
+  policyHelp: 仅影响当前租户的新上传。JPG 包含 JPEG。Office 上限 10 MiB，禁止宏和远程媒体。HTML、CSS、JS 仅供下载。
+  policyHint: "单个文件最多 {size} MiB，Office 另限 10 MiB。支持 {formats}"
+  checkPolicy: 选择文件后自动检查上传策略
+  noPolicy: 无法读取上传策略，请稍后重试
+  emptyFile: "「{name}」是空文件"
+  badFormat: "暂不支持「{name}」的文件格式"
+  disabledFormat: "当前上传策略未开放「{name}」的格式"
+  overLimit: "「{name}」大小为 {actual}，超过 {size} MiB 上限"
+  largePreview: 文件超过 10 MiB，已关闭在线预览，请下载后查看
+  declined: 上传未通过，请核对文件后重新选择
   download: 下载
   preview: 预览
   failed: 预览失败，请下载后在本地查看
@@ -1604,9 +1677,8 @@ platform:
   maxUsers: 用户数上限
   storageMb: 存储空间（MB）
   maxSites: 站点数上限
-  aiTokensMonthly: AI 用量（每月 token）
   mcpCallsMonthly: MCP 调用（每月次数）
-  quotaHint: 留空表示不限。用户数、存储空间、AI月用量和MCP月调用次数已执行限制；站点数暂未接入。
+  quotaHint: 留空表示不限。MCP 调用次数按月统计。
   menuHint: 勾选这个套餐可用的菜单和按钮；平台专用菜单不会出现在这里
   menuCount: 已选 {count} 项
   loadFailed: 加载失败，可重新打开
@@ -2110,60 +2182,6 @@ notifications:
   cancel: 取消
   save: 保存
   login: 企业微信登录
-aiCapability:
-  batch: 批量生成（空行分隔独立内容）
-  batchLimit: 每批最多20项
-  reconciliation: 核对账单
-  reconcileConfirm: 请确认已核对提供方账单。此操作会结算实际用量或释放预占，不能重复执行。
-  uncertainTasks: 待核对任务
-  taskId: 任务编号
-  reserved: 预占Token
-  charged: 提供方已计费
-  inputTokens: 实际输入Token
-  outputTokens: 实际输出Token
-  evidence: 账单或请求核对依据（勿填密钥或正文）
-  config: AI配置
-  enabled: 启用AI
-  model: 模型名称
-  outputLimit: 最大输出Token
-  apiKey: 租户API密钥
-  editKey: 设置租户密钥
-  keyPlaceholder: 留空保留已有密钥
-  keyState: "租户密钥：{tenant}；平台密钥：{platform}"
-  configured: 已配置
-  unconfigured: 未配置
-  platformKey: 清除租户密钥，改用平台密钥
-  encryptionMissing: AI尚未配置加密主密钥，请联系部署管理员
-  save: 保存
-  refresh: 刷新
-  templates: 提示词模板
-  newRevision: 保存新修订
-  variables: "支持变量：双花括号包围的text（必需）、instruction、language。保存会新增修订，不修改历史。"
-  currentRevision: "当前租户修订：{revision}（0表示沿用平台模板）"
-  feature: 功能
-  generate: 内容生成
-  rewrite: 内容改写
-  translate: 翻译
-  prompt: 模板正文
-  newTask: 新建AI草稿
-  refreshUsage: 刷新用量
-  businessTenant: 请登录业务租户后创建 AI 草稿或查看用量。
-  viewResult: 查看草稿
-  draft: AI草稿
-  draftNotice: 结果仅供人工审核和校对，生成后不会自动发布。
-  source: 原文或大纲
-  instruction: 语气、术语及其他要求
-  language: 目标语言
-  submit: 生成草稿
-  taskState: "任务 {id} · {status}"
-  usage: "{month}（UTC）：已用 {used} Token，预占 {reserved} Token，月度上限 {limit}"
-  unlimited: 不限
-  queued: 排队中
-  running: 正在生成
-  succeeded: 已完成，待人工审核
-  failed: 未完成
-  uncertain: 结果不确定，预占待核对
-  loading: 加载中
 profile:
   fullName: 用户姓名
   fullNamePlaceholder: 可填写中文或英文姓名
@@ -2270,7 +2288,6 @@ oauth:
   permissionModules:
     task: 任务中心
     social: 第三方登录
-    ai: AI 任务
     file: 文件与附件
     form: 表单
     integration: 外部平台接入
@@ -2281,8 +2298,6 @@ oauth:
     system: 系统管理
     workflow: 审批流程
   permissionDetails:
-    ai:
-      read: 查看可访问的 AI 任务、模板和使用记录。
     file:
       read: 查看你有权限访问的文件与附件信息。
     form:
@@ -2370,10 +2385,6 @@ mcp:
   grantState: "免确认状态"
   fallback: "历史配置包含当前目录以外的选项，已保留原值。"
   resources:
-    ai_config: "AI 配置"
-    ai_reconciliation: "异常账单核对"
-    ai_task: "AI 任务"
-    ai_template: "提示词模板"
     file_asset: "文件与附件"
     form_definition: "表单定义"
     form_submission: "提交记录"
@@ -2488,7 +2499,87 @@ approvalFields:
   preview: "预览"
   download: "下载"
 
+pluginManager:
+  title: 插件管理
+  note: 上传已签名的插件包，检查资源后安装并启用。为业务角色授权后，重新登录查看菜单。
+  search: 搜索插件名称或标识
+  plugin: 插件
+  running: 已启用
+  empty: 暂无插件，请先上传已签名的 .jim 包
+  configured: 请先配置插件信任文件
+  setup: 在主站将 JIM_PLUGINS 设为专用私有目录中 trust.json 的绝对路径。仅支持单主站，重启后刷新。
+  resources: "{count} 个资源"
+  resourcesLabel: 业务资源
+  upload: 上传插件
+  fileHint: 请选择受信任的 .jim 签名包，最大 700 KiB。
+  restart: 重新启用
+  notice:
+    upload: 服务器将验证签名并保存插件包。上传后请核对资源和版本，再决定是否安装。
+    install: 将准备业务表和菜单，安装后保持停用。请核对字段和访问范围后再启用。
+    enable: 将开放插件接口和菜单。授权用户重新登录后可访问。
+    restart: 将重新启用此插件，请先核实故障期间的写入结果。
+    disable: 将关闭插件接口并归档菜单。托管包和业务数据仍保留。
+    upgrade: 将使用目标版本的资源和页面声明。升级失败时保留当前版本，请在升级前确认字段兼容。
+    rollback: 将切回上一版本的资源和页面声明。回滚失败保留当前版本，已写入的数据不会撤销。
+    uninstall: 将移除安装记录和全部托管插件包，保留业务表和数据。重新安装时需要重新上传。
+  acknowledge: 我了解将删除该插件的全部托管包，业务数据仍保留
+  loadedFailed: 未能加载插件，请刷新状态后重试。
+  stale: 插件状态已变化，请取消并刷新后重新选择。
+  invalid: 请检查目标版本、包摘要和资源兼容性。
+  rejected: 上传未通过验证，请核对签名、信任文件和插件包格式。
+  export: 导出插件声明
+  download: 下载 plugin.json
+  exportScope: 仅导出单表的文本、整数、布尔字段。模块名和业务名须为小写字母开头的 2 至 20 位小写字母或数字。
+  exportNote: 插件使用独立存储。原数据、权限、索引、默认值和长度限制不会自动迁移。请人工复核声明，打包签名后再上传。
+  custom: 插件视图
+  validator: 自定义校验
+  useCustom: 使用插件视图
+  standard: 返回标准视图
+  invalidView: 无法使用插件视图，仍可使用标准页面。
+  schemaError: 无法加载该资源。请确认插件已启用并检查角色授权。
+  invalidNumber: 请输入 32 位有符号整数
+  invalidText: 请填写有效文本，最多 255 个字符
+  refresh: 刷新状态
+  sampled: "上次刷新 {time}"
+  all: 全部
+  absent: 待安装
+  missing: 未上传
+  installed: 已停用
+  fault: 故障
+  state: 状态
+  version: 当前版本
+  previous: "可回滚至 {version}"
+  package: 托管包
+  packages: "共 {count} 个版本"
+  target: 目标版本
+  digest: 包摘要
+  actions: 操作
+  choose: 选择文件
+  replace: 重新选择
+  install: 安装
+  enable: 启用
+  disable: 停用
+  upgrade: 在线升级
+  rollback: 回滚
+  uninstall: 卸载
+  cancel: 取消
+  confirm: "确认{action}"
+  impact: 操作影响
+  noAction: 暂无可用操作
+  cleared: 会话已切换，请刷新状态。
+  failed: 无法确认操作结果。请先刷新状态，或在此窗口使用相同请求重试。
+  done: "已完成{action}"
+  noMatch: 没有符合条件的插件
 runtimeMonitor:
+  services: "业务服务"
+  routeNote: "当前实例最近一次实际使用的服务与版本。切换后先调用业务，再刷新查看。"
+  noServices: "当前实例还没有注册业务服务。"
+  version: "版本 {version} · 契约 {contract}"
+  local: "本机运行"
+  remote: "独立服务 · {target}"
+  fallback: "故障回退至本机"
+  retained: "切换失败 · 保留 {target}"
+  calls: "累计调用 {count} 次 · 处理中 {active}"
   failed: "未能获取运行数据，请点击刷新重试。"
   cleared: "会话已切换，请点击刷新获取当前数据。"
   title: "运行监控"
@@ -2707,9 +2798,6 @@ schemaTitle:
   OAuth应用: "OAuth应用"
   我的授权: "我的授权"
   OAuth授权审计: "OAuth授权审计"
-  我的AI任务: "我的AI任务"
-  AI模板历史: "AI模板历史"
-  AI账单核对记录: "AI账单核对记录"
   企业微信配置: "企业微信配置"
   表单定义: "表单定义"
   表单提交记录: "表单提交记录"
@@ -2900,3 +2988,81 @@ schemaField:
   头像: "头像"
   自定义组织: "自定义组织"
   编码段: "编码段"
+dashboard:
+  todayLogin: "今日登录人数"
+  todayOp: "今日操作次数"
+  people: "登录人数"
+  compare: "较昨日"
+  limit: "请选择 1 至 31 天"
+  start: "开始"
+  end: "结束"
+  unit: "天"
+  noData: "暂无可用数据"
+  newWeek: "近 7 天新增趋势"
+  editLinks: "管理快捷入口"
+  memory: "内存"
+  disk: "磁盘"
+  ranking: "功能使用排行"
+  pages: "可用页面"
+  groups: "{n} 个功能分组"
+  grants: "操作权限"
+  scope: "当前账号已授权"
+  inbox: "进入审批工作台"
+  mail: "未读消息"
+  runtime: "服务状态"
+  online: "正常"
+  offline: "异常"
+  heap: "堆内存使用率"
+  uptime: "已运行"
+  sampled: "采样时间"
+  more: "查看详情"
+  analysis: "操作分析"
+  operationsLink: "操作日志"
+  logins: "登录日志"
+  noPages: "当前账号暂无可用的业务页面"
+  hello: "你好，{name}"
+  sample: "最近 100 条操作"
+  period: "统计周期"
+  days: "近 {value} 天"
+  refresh: "刷新数据"
+  customize: "自定义布局"
+  up: "上移"
+  down: "下移"
+  restore: "恢复默认布局"
+  metrics: "数据概览"
+  charts: "功能分布"
+  activity: "最近动态"
+  links: "快捷入口"
+  operations: "操作次数"
+  records: "涉及记录数"
+  duration: "平均耗时"
+  rate: "成功率"
+  trend: 访问与操作趋势
+  distribution: "操作分布"
+  success: "成功"
+  failure: "失败"
+  empty: "暂无动态"
+  loading: "加载中…"
+  failed: "部分动态加载失败，请刷新重试。"
+  actions:
+    use: 调用工具
+    upload: 上传文件
+    add: 新增
+    login: "账号登录"
+    login-failed: "账号登录"
+    logout: "退出登录"
+    provision: "初始化租户"
+    refresh-reuse: "令牌重复使用"
+    create: "新增"
+    update: "修改"
+    delete: "删除"
+    import: "导入"
+    export: "导出"
+    page: "查询"
+    other: "其他"
+    unknown: "未知"
+
+sidebarLinks:
+  search: 搜索菜单
+  feedback: 问题反馈
+  help: 帮助与支持

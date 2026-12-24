@@ -15,7 +15,6 @@ import PlanEditor from "../task/PlanEditor.vue";
 import { useUserStoreHook } from "@/store/modules/user";
 const user = useUserStoreHook();
 const plan = ref<InstanceType<typeof PlanEditor>>();
-import SocialLoginSettings from "./SocialLoginSettings.vue";
 import { useRequestScope } from "@/platform/useRequestScope";
 const { t } = useI18n();
 type Save = components["schemas"]["IntegrationSaveBody"];
@@ -24,7 +23,6 @@ const generated = generatedCrud("integrationApp");
 const list = ref<InstanceType<typeof CrudPage>>();
 const open = ref(false);
 const logs = ref(false);
-const socialSettings = ref(false);
 const logPort = generatedCrud("integrationSyncLog").port;
 const defaults = (): Save => ({
   corpId: "",
@@ -101,7 +99,6 @@ async function sync(row: CrudRecord) {
 const stop = onSessionReset(() => {
   logs.value = false;
   open.value = false;
-  socialSettings.value = false;
   Object.assign(form, defaults());
 });
 onBeforeUnmount(stop);
@@ -125,7 +122,22 @@ const tableActions: CrudRowActions = row => [
 <template>
   <div>
     <PlanEditor ref="plan" />
-    <SocialLoginSettings v-model="socialSettings" />
+    <p class="integration-help">
+      {{ t("social.directoryHint") }}
+      <router-link
+        v-if="
+          $router
+            .getRoutes()
+            .some(
+              route =>
+                route.path === '/authorization/social' &&
+                route.meta.showLink !== false
+            )
+        "
+        to="/authorization/social"
+        >{{ t("social.openSettings") }}</router-link
+      >
+    </p>
     <el-alert v-if="error" :title="error" type="error" :closable="false" />
     <CrudPage
       ref="list"
@@ -134,11 +146,6 @@ const tableActions: CrudRowActions = row => [
       page-key="integration:app"
     >
       <template #toolbar
-        ><el-button
-          v-perm="permission('integrationAppSave')"
-          @click="socialSettings = true"
-        >
-          {{ t("social.configuration") }} </el-button
         ><el-button
           v-perm="permission('integrationAppSave')"
           :disabled="busy"
@@ -234,3 +241,15 @@ const tableActions: CrudRowActions = row => [
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.integration-help {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+}
+
+.integration-help a {
+  color: var(--el-color-primary);
+}
+</style>

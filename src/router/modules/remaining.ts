@@ -13,6 +13,12 @@ export default [
     meta: { title: $t("menus.purePageNotFound"), showLink: false }
   },
   {
+    path: "/file/preview/:id",
+    name: "FilePreview",
+    component: () => import("@/views/file/preview.vue"),
+    meta: { title: $t("fileCenter.preview"), showLink: false }
+  },
+  {
     path: "/profile",
     name: "MyProfile",
     component: AccountSettings,

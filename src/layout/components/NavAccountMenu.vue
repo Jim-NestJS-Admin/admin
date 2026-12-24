@@ -10,9 +10,14 @@ import ProfileIcon from "~icons/ri/user-line";
 import ExchangeIcon from "~icons/ri/exchange-line";
 import LogoutIcon from "~icons/ri/logout-circle-r-line";
 
+import SwitchIcon from "~icons/ri/expand-up-down-line";
+import SafeIcon from "~icons/ri/shield-user-line";
+import GrantsIcon from "~icons/ri/key-2-line";
+import SettingsIcon from "~icons/ri/settings-3-line";
+defineProps<{ sidebar?: boolean; compact?: boolean }>();
 const { t } = useI18n();
 const router = useRouter();
-const { logout, username, userAvatar } = useNav();
+const { logout, onPanel, username, userAvatar } = useNav();
 const account = useUserStoreHook();
 const organizationOpen = ref(false);
 
@@ -23,9 +28,15 @@ const avatar = computed(() =>
 </script>
 
 <template>
-  <el-dropdown trigger="click" placement="bottom-end">
+  <el-dropdown
+    trigger="click"
+    :class="{ 'side-dropdown': sidebar }"
+    :placement="sidebar ? (compact ? 'right-end' : 'top-start') : 'bottom-end'"
+    :show-arrow="!sidebar"
+  >
     <button
-      class="el-dropdown-link navbar-bg-hover select-none"
+      class="el-dropdown-link select-none"
+      :class="{ 'side-account': sidebar, compact, 'navbar-bg-hover': !sidebar }"
       type="button"
       :aria-label="t('profile.openAccountMenu', { name: username })"
     >
@@ -36,14 +47,46 @@ const avatar = computed(() =>
         referrerpolicy="no-referrer"
         @error="failedAvatar = userAvatar"
       />
-      <p v-if="username" class="dark:text-white">{{ username }}</p>
+      <template v-if="sidebar"
+        ><template v-if="!compact"
+          ><span class="account-info"
+            ><strong>{{ username }}</strong
+            ><small>{{ account.tenant?.name }}</small></span
+          ><SwitchIcon /></template
+      ></template>
+      <p v-else-if="username" class="dark:text-white">{{ username }}</p>
     </button>
     <template #dropdown>
-      <el-dropdown-menu class="nav-account-menu">
+      <el-dropdown-menu
+        class="nav-account-menu"
+        :class="{ 'side-popup': sidebar }"
+      >
+        <el-dropdown-item v-if="sidebar" disabled class="account-label"
+          ><img :src="avatar" referrerpolicy="no-referrer" alt="" />{{
+            username
+          }}</el-dropdown-item
+        >
         <el-dropdown-item @click="router.push({ name: 'MyProfile' })">
           <ProfileIcon class="nav-account-icon" aria-hidden="true" />
           {{ t("profile.title") }}
         </el-dropdown-item>
+        <template v-if="sidebar">
+          <el-dropdown-item @click="router.push({ name: 'MyAccountSecurity' })"
+            ><SafeIcon class="nav-account-icon" />{{
+              t("profile.security")
+            }}</el-dropdown-item
+          >
+          <el-dropdown-item @click="router.push({ name: 'MyAuthorizations' })"
+            ><GrantsIcon class="nav-account-icon" />{{
+              t("oauth.myGrants")
+            }}</el-dropdown-item
+          >
+          <el-dropdown-item divided @click="onPanel"
+            ><SettingsIcon class="nav-account-icon" />{{
+              t("buttons.pureOpenSystemSet")
+            }}</el-dropdown-item
+          >
+        </template>
         <el-dropdown-item
           v-if="account.organizations.length > 1"
           @click="organizationOpen = true"
@@ -106,5 +149,90 @@ const avatar = computed(() =>
   .el-dropdown-link p {
     display: none;
   }
+}
+
+.side-dropdown {
+  width: 100%;
+  padding-top: 7px;
+  margin-top: 7px;
+  border-top: 1px solid
+    color-mix(in srgb, var(--pure-theme-menu-text) 13%, transparent);
+}
+
+.side-account {
+  width: 100%;
+  color: var(--pure-theme-menu-text);
+  text-align: left;
+  border-radius: 8px;
+}
+
+.side-account:hover {
+  background: color-mix(in srgb, currentcolor 7%, transparent) !important;
+}
+
+.side-account img {
+  width: 28px;
+  height: 28px;
+}
+
+.side-account.compact {
+  justify-content: center;
+  padding: 0;
+}
+
+.account-info {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-info strong,
+.account-info small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-info strong {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--pure-theme-sub-menu-active-text);
+}
+
+.account-info small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.side-account svg {
+  font-size: 17px;
+}
+
+.side-popup {
+  width: 212px;
+  padding: 6px;
+}
+
+.side-popup :deep(.el-dropdown-menu__item) {
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.side-popup :deep(.account-label) {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  overflow-wrap: anywhere;
+  cursor: default;
+  opacity: 1;
+}
+
+.account-label img {
+  width: 23px;
+  height: 23px;
+  margin-right: 5px;
+  object-fit: cover;
+  border-radius: 50%;
 }
 </style>

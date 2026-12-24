@@ -5,6 +5,7 @@ import {
   inject,
   onBeforeUnmount,
   ref,
+  shallowRef,
   shallowReactive
 } from "vue";
 import type { UploadRequestOptions } from "element-plus";
@@ -14,7 +15,9 @@ import { permission } from "@/platform/system/resources";
 import { hasPerms } from "@/utils/auth";
 import { previewType, readableSize } from "../file/model";
 import { formDesignMode, formUploads } from "./uploads";
-const PdfPreview = defineAsyncComponent(() => import("../file/PdfPreview.vue"));
+const JimFileViewer = defineAsyncComponent(
+  () => import("@/components/JimFileViewer/index.vue")
+);
 const props = withDefaults(
   defineProps<{
     modelValue?: string[] | null;
@@ -40,7 +43,7 @@ const ids = computed(() =>
 const busy = ref(false),
   error = ref(""),
   url = ref(""),
-  pdf = ref(false),
+  preview = shallowRef<Blob>(),
   name = ref("");
 const request = new AbortController();
 const allowed = computed(() => hasPerms(permission("fileAssetFormUpload")));
@@ -89,6 +92,7 @@ async function upload({ file }: UploadRequestOptions) {
 function close() {
   if (url.value) URL.revokeObjectURL(url.value);
   url.value = "";
+  preview.value = undefined;
 }
 function save() {
   const anchor = document.createElement("a");
@@ -129,7 +133,7 @@ async function open(id: string, index: number, download = false) {
       label(index) +
         "." +
         (blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]);
-    pdf.value = blob.type === "application/pdf";
+    preview.value = blob;
     url.value = URL.createObjectURL(blob);
     if (download) {
       save();
@@ -204,17 +208,14 @@ onBeforeUnmount(() => {
       </button>
     </div>
     <div v-if="error" role="alert">{{ error }}</div>
-    <PdfPreview
-      v-if="url && pdf"
-      :url="url"
-      :name="name"
+    <JimFileViewer
+      v-if="preview"
+      :items="[
+        { id: 'attachment', name, bytes: preview.size, mime: preview.type }
+      ]"
+      :index="0"
+      :load="async () => preview"
       @download="save"
-      @close="close"
-    />
-    <el-image-viewer
-      v-else-if="url"
-      teleported
-      :url-list="[url]"
       @close="close"
     />
   </div>

@@ -194,14 +194,10 @@ menus:
     automation__operations: "Pending confirmations"
     automation__event: "MCP audit"
     authorization: "Apps and access"
+    authorization__social: "Third-party sign-in"
     authorization__client: "OAuth apps"
     authorization__grant: "My authorizations"
     authorization__event: "Authorization audit"
-    ai: "AI"
-    ai__task: "AI drafts and usage"
-    ai__template: "Prompt templates"
-    ai__reconciliation: "Billing reconciliation"
-    ai__config: "AI settings"
     connections: "Messages and integrations"
     notify__message: "My messages"
     integration__app: "WeCom"
@@ -212,6 +208,7 @@ menus:
     workflow__instance: "Approval center"
     platform__realtime: "Real-time messaging"
     platform__monitor: "Runtime monitoring"
+    platform__plugins: "Plugin management"
     system: "Organization and access"
     system__user: "Users"
     system__org: "Organizations"
@@ -270,6 +267,30 @@ login:
   purePassWordReg: Please enter password
   purePassWordRuleReg: The password format should be any combination of 8-18 digits
 social:
+  scanExpired: "QR code expired"
+  scanUnavailable: "Unable to load the QR code."
+  refreshScan: "Refresh QR code"
+  backPassword: "Back to password sign-in"
+  scanBind: "Link an account"
+  wecomScan: "Scan with WeCom"
+  directoryHint: "This page manages WeCom directory sync and message callbacks."
+  openSettings: "Go to third-party sign-in"
+  platformHelp: "The platform tenant supports WeCom only. Once enabled, link your account before signing in with a QR code."
+  businessHelp: "Set up sign-in for employees. Once enabled, link the account under Account security."
+  linkAccount: "Go to Account security"
+  missing: "Not configured"
+  active: "Enabled"
+  inactive: "Disabled"
+  configure: "Configure"
+  stop: "Disable"
+  start: "Enable"
+  stopConfirm: "Disable sign-in with {name}? Existing settings and account links will be kept."
+  startConfirm: "Verify and enable sign-in with {name}?"
+  settingsFor: "{name} sign-in settings"
+  pendingHint: "No {name} sign-in app has been configured."
+  originWarning: "The callback origin differs from this page. Check the HTTPS admin site in your address bar."
+  enterSecret: "Enter the application secret"
+  keepSecret: "Leave blank to keep the existing secret"
   signIn: Sign in with
   wecom: WeCom
   dingtalk: DingTalk
@@ -301,7 +322,6 @@ pageStatus:
   error: The server is unavailable. Please try again later.
   back: Back to home
 admin:
-  opened: Open modules
   switchLanguage: Switch language
   darkMode: Dark mode
   retryAfter: Try again in {seconds} seconds
@@ -310,6 +330,7 @@ admin:
   tenantCode: Tenant code (blank for default)
   password: Password
   signIn: Sign in
+  signingIn: Signing in…
   welcome: Workspace
   selectMenu: Select a feature from the menu
   serviceUnavailable: Service unavailable. Please try again later.
@@ -318,6 +339,8 @@ admin:
   loginSettingsFailed: Unable to load sign-in settings. Please retry.
   factorLoginRequired: Sign in with your account, password and one-time security code.
   optionalCode: Authenticator or recovery code (if set)
+  useCode: Use an authenticator or recovery code
+  hideCode: Hide code field
   replaceDevice: Replace authenticator
   replaceNotice: Recovery sign-in. Connect a new phone within ten minutes.
   issueCodes: Generate recovery codes
@@ -336,7 +359,7 @@ admin:
   authLogout: This change signs you out on all admin devices.
   secondCode: Enter your one-time security code
   verificationRequired: Enter the verification code
-  captcha: Verification code
+  captcha: 4-character code
   refreshCaptcha: Refresh verification code
   captchaLoading: Loading
   signOut: Sign out
@@ -857,6 +880,8 @@ codegen:
   scopeTip: Isolate data by organization; role data scopes apply
   exportEnabled: Export
   exportTip: The list toolbar offers Excel / CSV export
+  serviceEnabled: Generate a standalone-capable calculation service
+  serviceTip: Multiply quantity by unit value with a separate permission. Runs in process by default and supports a standalone service. No database access.
   saveDraft: Save draft
   draftSaved: Draft saved
   checking: Checking…
@@ -1116,6 +1141,32 @@ forms:
     email: Email
     url: URL
 fileCenter:
+  unavailable: This file is unavailable or you do not have access.
+  exitViewer: Back
+  closeViewer: Close
+  nextFile: Next file
+  prevFile: Previous file
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  resetZoom: Reset zoom
+  position: "File {index} of {total}"
+  starting: Checking file and upload progress
+  sending: Uploading
+  paused: Paused
+  uploadRetry: Request incomplete. Retry, or cancel and reselect the file if the session expired.
+  saving: Verifying and saving. Keep this page open.
+  collapseProgress: Collapse upload progress
+  expandProgress: Expand upload progress
+  resumeHint: After refreshing, reselect the same file within 30 minutes to resume.
+  cancel: Cancel
+  pause: Pause
+  resume: Resume
+  tryAgain: Retry
+  closeTask: Close and verify
+  checkSaved: Save status unknown. Refresh the list to check. Closing cannot undo a save.
+  cleanup: Cancellation unconfirmed. Check the list. Uncommitted parts expire automatically.
+  secure: Use HTTPS or a loopback address to upload files
+  unsupported: Preview unavailable for this type. Download and open the file locally.
   detail: File details
   more: More information
   enlarge: Open full preview
@@ -1128,6 +1179,28 @@ fileCenter:
   upload: Upload file
   uploaded: Uploaded
   limit: "JPG, PNG, WebP or PDF, up to 10 MB"
+  dropHere: Drop to upload to File Center
+  filesOnly: Drop files only. Folders are not supported.
+  waiting: "{count} more waiting to upload"
+  skipped: "Skipped {count} more files"
+  cancelAll: Cancel all
+  skip: Skip file
+  policy: Upload policy
+  policySize: Maximum file size (1–1024 MiB)
+  policyFormats: Allowed file formats
+  policyRequired: Select at least one format
+  policySave: Save upload policy
+  policySaved: Upload policy saved
+  policyHelp: New uploads in this tenant only. JPG includes JPEG. Office allows up to 10 MiB. Macros and remote media are blocked. HTML, CSS and JS are download-only.
+  policyHint: "Up to {size} MiB per file. Office files also have a 10 MiB cap. Allowed formats include {formats}."
+  checkPolicy: The upload policy will be checked when you select files
+  noPolicy: Could not load the upload policy. Please try again.
+  emptyFile: "“{name}” is empty"
+  badFormat: "Unsupported file format for “{name}”"
+  disabledFormat: "The upload policy excludes the format of “{name}”"
+  overLimit: "“{name}” is {actual}, above the {size} MiB limit"
+  largePreview: Files over 10 MiB are available for download only.
+  declined: Upload rejected. Check the file before selecting it again.
   download: Download
   preview: Preview
   failed: Preview unavailable. Download the file to view it locally.
@@ -1604,9 +1677,8 @@ platform:
   maxUsers: Max users
   storageMb: Storage (MB)
   maxSites: Max sites
-  aiTokensMonthly: AI tokens per month
   mcpCallsMonthly: MCP calls per month
-  quotaHint: Leave empty for unlimited. Users, storage, monthly AI tokens, and monthly MCP calls are enforced; the site limit is not yet enforced.
+  quotaHint: Leave a limit blank for unlimited use. MCP calls are counted monthly.
   menuHint: Tick the menus and buttons this package can use; platform-only menus are not listed
   menuCount: "{count} selected"
   loadFailed: Failed to load, reopen to retry
@@ -2110,60 +2182,6 @@ notifications:
   cancel: Cancel
   save: Save
   login: Sign in with WeCom
-aiCapability:
-  batch: Batch generation (separate items with blank lines)
-  batchLimit: Maximum 20 items per batch
-  reconciliation: Reconcile billing
-  reconcileConfirm: Confirm that provider billing has been verified. This settles usage or releases the reservation and cannot be repeated.
-  uncertainTasks: Uncertain tasks
-  taskId: Task ID
-  reserved: Reserved tokens
-  charged: Provider confirmed a charge
-  inputTokens: Actual input tokens
-  outputTokens: Actual output tokens
-  evidence: Billing or request reference (no keys or content)
-  config: AI configuration
-  enabled: Enable AI
-  model: Model name
-  outputLimit: Maximum output tokens
-  apiKey: Tenant API key
-  editKey: Set tenant API key
-  keyPlaceholder: Leave blank to retain the saved key
-  keyState: "Tenant key: {tenant}; platform key: {platform}"
-  configured: Configured
-  unconfigured: Not configured
-  platformKey: Remove tenant key and use platform key
-  encryptionMissing: AI encryption is not configured. Contact the deployment administrator.
-  save: Save
-  refresh: Refresh
-  templates: Prompt templates
-  newRevision: Save new revision
-  variables: "Variables use double braces: text (required), instruction, language. Saving creates an immutable revision."
-  currentRevision: "Tenant revision: {revision} (0 uses the platform default)"
-  feature: Feature
-  generate: Generate content
-  rewrite: Rewrite content
-  translate: Translate
-  prompt: Template content
-  newTask: New AI draft
-  refreshUsage: Refresh usage
-  businessTenant: Sign in to a business tenant to create AI drafts or view usage.
-  viewResult: View draft
-  draft: AI draft
-  draftNotice: Results require human review. Generating a draft never publishes content.
-  source: Source or outline
-  instruction: Tone, terminology and instructions
-  language: Target language
-  submit: Generate draft
-  taskState: "Task {id} · {status}"
-  usage: "{month} (UTC): {used} tokens used, {reserved} reserved, monthly limit {limit}"
-  unlimited: Unlimited
-  queued: Queued
-  running: Generating
-  succeeded: Completed, awaiting review
-  failed: Failed
-  uncertain: Uncertain result, reservation retained
-  loading: Loading
 profile:
   fullName: Full name
   fullNamePlaceholder: Enter your full name
@@ -2270,7 +2288,6 @@ oauth:
   permissionModules:
     task: Task center
     social: Third-party sign-in
-    ai: AI tasks
     file: Files and attachments
     form: Forms
     integration: External integrations
@@ -2281,8 +2298,6 @@ oauth:
     system: System administration
     workflow: Approval workflows
   permissionDetails:
-    ai:
-      read: View available AI tasks, templates, and usage records.
     file:
       read: View information about files and attachments you can access.
     form:
@@ -2370,10 +2385,6 @@ mcp:
   grantState: "Exemption"
   fallback: "Some existing choices are outside the current catalog. Their original values have been kept."
   resources:
-    ai_config: "AI settings"
-    ai_reconciliation: "Billing reconciliation"
-    ai_task: "AI tasks"
-    ai_template: "Prompt templates"
     file_asset: "Files and attachments"
     form_definition: "Form definitions"
     form_submission: "Submissions"
@@ -2488,7 +2499,87 @@ approvalFields:
   preview: "Preview"
   download: "Download"
 
+pluginManager:
+  title: Plugin management
+  note: Upload a signed package, review its resources, install and enable it. Grant roles and sign in again to see the menus.
+  search: Search by plugin name or ID
+  plugin: Plugin
+  running: Enabled
+  empty: No plugins yet. Upload a signed .jim package to start.
+  configured: Configure a plugin trust file
+  setup: Set JIM_PLUGINS to the absolute path of trust.json in a dedicated private directory. Use one host and restart before refreshing.
+  resources: "{count} resources"
+  resourcesLabel: Resources
+  upload: Upload plugin
+  fileHint: Select a trusted .jim package up to 700 KiB.
+  restart: Re-enable
+  notice:
+    upload: The server verifies the signature and stores the package. Review the resources and version before installing.
+    install: Prepare tables and menus. The plugin stays disabled until you review its fields and access settings and enable it.
+    enable: Open the plugin endpoints and menus. Authorized users can sign in again to access them.
+    restart: Re-enable this plugin. Check unconfirmed writes from the outage first.
+    disable: Close plugin endpoints and archive menus. Packages and business data remain.
+    upgrade: Use the target resource and view definitions. Check field compatibility first. A failed upgrade keeps the current version.
+    rollback: Restore the previous definitions. A failed switch keeps the current version. Committed writes remain.
+    uninstall: Remove the installation record and all managed packages. Tables and data remain. Upload again to reinstall.
+  acknowledge: I understand all managed packages for this plugin will be removed. Business data will remain.
+  loadedFailed: Unable to load plugins. Refresh to try again.
+  stale: The plugin changed. Cancel and refresh before choosing again.
+  invalid: Check the version, package digest and resource compatibility.
+  rejected: Upload rejected. Check the signature, trust file and package format.
+  export: Export plugin manifest
+  download: Download plugin.json
+  exportScope: Export text, integer and boolean fields from one table. Both names must start with a lowercase letter and contain 2–20 lowercase letters or digits.
+  exportNote: Plugins use separate storage. Existing data, permissions, indexes, defaults and length limits do not transfer. Review the manifest before packaging and signing it.
+  custom: Plugin view
+  validator: Custom validation
+  useCustom: Use plugin view
+  standard: Use standard view
+  invalidView: Plugin view unavailable. The standard view is still available.
+  schemaError: Could not load this resource. Check the plugin status and role grants.
+  invalidNumber: Enter a signed 32-bit integer
+  invalidText: Enter valid text up to 255 characters
+  refresh: Refresh status
+  sampled: "Last refreshed {time}"
+  all: All
+  absent: Ready to install
+  missing: No package
+  installed: Disabled
+  fault: Fault
+  state: Status
+  version: Current version
+  previous: "Roll back to {version}"
+  package: Packages
+  packages: "{count} available"
+  target: Target version
+  digest: Package digest
+  actions: Actions
+  choose: Choose file
+  replace: Replace file
+  install: Install
+  enable: Enable
+  disable: Disable
+  upgrade: Upgrade
+  rollback: Roll back
+  uninstall: Uninstall
+  cancel: Cancel
+  confirm: "Confirm {action}"
+  impact: Impact
+  noAction: No available actions
+  cleared: Your session changed. Refresh the status.
+  failed: The outcome is unknown. Refresh the status first or retry the same request in this dialog.
+  done: "{action} completed"
+  noMatch: No matching plugins
 runtimeMonitor:
+  services: "Business services"
+  routeNote: "Last active route and version on this host. After switching, call the service and refresh."
+  noServices: "No business services registered on this host."
+  version: "Version {version} · Contract {contract}"
+  local: "Local"
+  remote: "Worker · {target}"
+  fallback: "Fallback to host"
+  retained: "Switch failed · Keeping {target}"
+  calls: "{count} calls · {active} in flight"
   failed: "Could not load the snapshot. Select Refresh to try again."
   cleared: "Your session changed. Select Refresh to get a new snapshot."
   title: "Runtime monitor"
@@ -2707,9 +2798,6 @@ schemaTitle:
   OAuth应用: "OAuth apps"
   我的授权: "My grants"
   OAuth授权审计: "OAuth audit log"
-  我的AI任务: "My AI tasks"
-  AI模板历史: "AI template history"
-  AI账单核对记录: "AI billing reviews"
   企业微信配置: "WeCom settings"
   表单定义: "Form definitions"
   表单提交记录: "Form submissions"
@@ -2900,3 +2988,81 @@ schemaField:
   头像: "Avatar"
   自定义组织: "Custom organizations"
   编码段: "Code segments"
+dashboard:
+  todayLogin: "Users signed in today"
+  todayOp: "Operations today"
+  people: "Users signed in"
+  compare: "vs yesterday"
+  limit: "Select 1–31 days"
+  start: "From"
+  end: "To"
+  unit: "days"
+  noData: "No data available"
+  newWeek: "New records over 7 days"
+  editLinks: "Edit shortcuts"
+  memory: "Memory"
+  disk: "Disk"
+  ranking: "Most used resources"
+  pages: "Available pages"
+  groups: "{n} menu groups"
+  grants: "Permissions"
+  scope: "Account access"
+  inbox: "Review tasks"
+  mail: "Unread messages"
+  runtime: "Service status"
+  online: "Up"
+  offline: "Down"
+  heap: "Heap usage"
+  uptime: "Uptime"
+  sampled: "Last checked"
+  more: "Details"
+  analysis: "Activity report"
+  operationsLink: "Operations"
+  logins: "Sign-ins"
+  noPages: "No business pages available for this account."
+  hello: "Hello, {name}"
+  sample: "Latest 100 operations"
+  period: "Period"
+  days: "{value} days"
+  refresh: "Refresh data"
+  customize: "Customize layout"
+  up: "Move up "
+  down: "Move down "
+  restore: "Reset layout"
+  metrics: "Overview"
+  charts: "Pages by group"
+  activity: "Recent activity"
+  links: "Quick links"
+  operations: "Operations"
+  records: "Records"
+  duration: "Avg. duration"
+  rate: "Success rate"
+  trend: Sign-ins and operations
+  distribution: "By action"
+  success: "Success"
+  failure: "Failed"
+  empty: "No operations in this period"
+  loading: "Loading…"
+  failed: "Could not load activity. Refresh to retry."
+  actions:
+    use: Tool call
+    upload: File upload
+    add: Added
+    login: "Sign-in"
+    login-failed: "Sign-in"
+    logout: "Sign-out"
+    provision: "Tenant setup"
+    refresh-reuse: "Refresh token reuse"
+    create: "Create"
+    update: "Update"
+    delete: "Delete"
+    import: "Import"
+    export: "Export"
+    page: "Search"
+    other: "Other"
+    unknown: "Unknown"
+
+sidebarLinks:
+  search: Search
+  feedback: Feedback
+  help: Help & support

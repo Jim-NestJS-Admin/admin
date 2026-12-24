@@ -21,9 +21,8 @@ const currentLocale = computed(() => (locale.value === "zh" ? zhCn : en));
   <el-config-provider :locale="currentLocale" :size="size"
     ><router-view
       v-if="!user.transitioning"
-      :key="user.isAuthenticated ? user.epoch : 'public'" /><el-skeleton
-      v-else
-      :rows="6"
-      animated /><ReDialog
+      :key="
+        $route.name !== 'Login' && user.isAuthenticated ? user.epoch : 'public'
+      " /><el-skeleton v-else :rows="6" animated /><ReDialog
   /></el-config-provider>
 </template>

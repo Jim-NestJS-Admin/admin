@@ -10,8 +10,29 @@ import { useWorkflowCounts } from "@/store/modules/workflow-counts";
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import LaySidebarLogo from "../lay-sidebar/components/SidebarLogo.vue";
 import LaySidebarItem from "../lay-sidebar/components/SidebarItem.vue";
-import LaySidebarLeftCollapse from "../lay-sidebar/components/SidebarLeftCollapse.vue";
-import LaySidebarCenterCollapse from "../lay-sidebar/components/SidebarCenterCollapse.vue";
+import LaySearch from "../lay-search/index.vue";
+import NavAccountMenu from "../NavAccountMenu.vue";
+import Feedback from "~icons/lucide/message-circle";
+import Help from "~icons/lucide/circle-question-mark";
+import External from "~icons/lucide/arrow-up-right";
+import { useI18n } from "vue-i18n";
+import { useSettingStoreHook } from "@/store/modules/settings";
+const { t, locale } = useI18n();
+const settings = useSettingStoreHook();
+const resources = computed(() => [
+  {
+    key: "feedback",
+    icon: Feedback,
+    href: "https://github.com/Jim-NestJS-Admin/admin/issues"
+  },
+  {
+    key: "help",
+    icon: Help,
+    href:
+      "https://jim-nestjs-admin.github.io/doc/" +
+      (locale.value === "en" ? "en/" : "")
+  }
+]);
 
 const route = useRoute();
 const menu = ref<{ open(index: string): void }>();
@@ -19,7 +40,7 @@ const counts = useWorkflowCounts();
 function openGroup(path: string) {
   menu.value?.open(path);
 }
-const isShow = ref(false);
+
 const showLogo = ref(
   storageLocal().getItem<StorageConfigs>(
     `${responsiveStorageNameSpace()}configure`
@@ -27,6 +48,7 @@ const showLogo = ref(
 );
 
 const {
+  layout,
   device,
   pureApp,
   isCollapse,
@@ -78,10 +100,14 @@ onBeforeUnmount(() => {
   <div
     v-loading="loading"
     :class="['sidebar-container', showLogo ? 'has-logo' : 'no-logo']"
-    @mouseenter.prevent="isShow = true"
-    @mouseleave.prevent="isShow = false"
   >
     <LaySidebarLogo v-if="showLogo" :collapse="isCollapse" />
+    <LaySearch
+      v-if="layout === 'vertical' && !settings.hiddenSideBar"
+      id="header-search"
+      sidebar
+      :compact="isCollapse"
+    />
     <el-scrollbar
       wrap-class="scrollbar-wrapper"
       :class="[device === 'mobile' ? 'mobile' : 'pc']"
@@ -108,21 +134,72 @@ onBeforeUnmount(() => {
         />
       </el-menu>
     </el-scrollbar>
-    <LaySidebarCenterCollapse
-      v-if="device !== 'mobile' && (isShow || isCollapse)"
-      :is-active="pureApp.sidebar.opened"
-      @toggleClick="toggleSideBar"
-    />
-    <LaySidebarLeftCollapse
-      v-if="device !== 'mobile'"
-      :is-active="pureApp.sidebar.opened"
-      @toggleClick="toggleSideBar"
-    />
+    <footer
+      v-if="layout === 'vertical' && !settings.hiddenSideBar"
+      class="side-foot"
+      :class="{ compact: isCollapse }"
+    >
+      <a
+        v-for="r in resources"
+        :key="r.key"
+        :href="r.href"
+        target="_blank"
+        rel="noopener noreferrer"
+        :title="t('sidebarLinks.' + r.key)"
+      >
+        <component :is="r.icon" /><template v-if="!isCollapse"
+          >{{ t("sidebarLinks." + r.key) }}<External class="external"
+        /></template>
+      </a>
+      <NavAccountMenu sidebar :compact="isCollapse" />
+    </footer>
   </div>
 </template>
 
 <style scoped>
 :deep(.el-loading-mask) {
   opacity: 0.45;
+}
+
+.side-foot {
+  flex: none;
+  padding: 8px 12px 12px;
+  font-size: 13px;
+  color: var(--pure-theme-menu-text);
+}
+
+.side-foot a {
+  gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  color: inherit;
+  border-radius: 7px;
+  opacity: 0.86;
+}
+
+.side-foot a:hover {
+  color: var(--pure-theme-menu-title-hover);
+  background: var(--pure-theme-menu-hover);
+  opacity: 1;
+}
+
+.side-foot a svg {
+  font-size: 17px;
+}
+
+.side-foot a .external {
+  margin-left: auto;
+  font-size: 14px;
+  opacity: 0.65;
+}
+
+.side-foot.compact {
+  padding: 4px 5px;
+}
+
+.side-foot.compact a {
+  justify-content: center;
+  padding: 0;
 }
 </style>

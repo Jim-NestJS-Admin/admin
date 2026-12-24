@@ -63,6 +63,28 @@ export function normalizeFailure(error) {
   };
 }
 
+/** 插件只能使用宿主提供的固定视图，路径与本次会话下发的资源必须完全对应。 */
+export function pluginTarget(item) {
+  if (
+    item?.kind !== "page" ||
+    item.view !== "plugin/resource" ||
+    typeof item.path !== "string"
+  )
+    return;
+  const match = /^\/plugin\/([a-z][a-z0-9]{1,19})\/([a-z][a-z0-9]{1,19})$/.exec(
+    item.path
+  );
+  if (
+    !match ||
+    match
+      .slice(1)
+      .some(key => ["constructor", "prototype", "then"].includes(key)) ||
+    item.permission !== "plugin-" + match[1] + ":" + match[2] + ":page"
+  )
+    return;
+  return { id: match[1], resource: match[2], permission: item.permission };
+}
+
 export function adaptNavigation(
   items,
   grants,
@@ -92,7 +114,17 @@ export function adaptNavigation(
         report("invalid-navigation");
         return [];
       }
+      if (item.path === "/platform/modules" || item.view === "platform/modules")
+        return [];
       if (item.permission && !allows(grants, item.permission)) return [];
+      if (
+        item.kind === "page" &&
+        (item.view === "plugin/resource" || item.path.startsWith("/plugin/")) &&
+        !pluginTarget(item)
+      ) {
+        report("invalid-plugin-navigation");
+        return [];
+      }
       if (item.kind === "page" && !allowedViews.has(item.view)) {
         report("unknown-view");
         return [];
@@ -115,7 +147,7 @@ export function adaptNavigation(
             ...(depth > 0 ? { showParent: true } : {}),
             rank: Number.isFinite(item.rank) ? item.rank : 10,
             showLink: !item.hidden,
-            keepAlive: !!item.keepAlive,
+            keepAlive: item.view !== "plugin/resource" && !!item.keepAlive,
             icon: item.icon ?? undefined
           },
           ...(children ? { children } : {})

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { createServer } from "vite";
 import assert from "node:assert/strict";
 const { chromium } = createRequire(import.meta.url)("playwright");
-export async function runInBrowser(check) {
+export async function runInBrowser(check, { sandboxFrame = false } = {}) {
   const server = await createServer({
     logLevel: "error",
     server: {
@@ -52,6 +52,16 @@ export async function runInBrowser(check) {
     const p = await ctx.newPage();
     p.setDefaultTimeout(10000);
     p.on("pageerror", e => {
+      // Playwright 的 serviceWorkers:block 会在每个框架中注入访问
+      // navigator.serviceWorker 的脚本。不透明来源本就禁用该 API。
+      if (
+        sandboxFrame &&
+        e.message.includes(
+          "Service worker is disabled because the context is sandboxed"
+        ) &&
+        e.stack?.includes("at <anonymous>:3:15")
+      )
+        return;
       console.log("ERR", e.message);
       errors.push(e.message);
     });

@@ -7,13 +7,14 @@ await runInBrowser(async (p, go) => {
       console.log("未配置测试操作", new URL(r.url()).pathname);
   });
   const panels = new Set([
+    "oauth/social",
     "file/storage",
     "mcp/config",
-    "ai/config",
     "notify/message",
     "task/composition",
     "task/queue",
     "platform/monitor",
+    "platform/plugins",
     "platform/realtime",
     "dev/codegen",
     "system/page-config",
@@ -93,7 +94,7 @@ await runInBrowser(async (p, go) => {
               }
               assert.equal(
                 (await table.locator(".el-table-v2").count()) > 0,
-                mode === "virtual",
+                mode === "virtual" && name !== "plugin/resource",
                 "表格模式"
               );
               const box = await table.boundingBox();

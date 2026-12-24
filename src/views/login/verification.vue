@@ -5,7 +5,11 @@ import { gatewayReady, getAdminGateway } from "@/platform/gateway";
 import KeyholeIcon from "~icons/ri/shield-keyhole-line";
 import RefreshIcon from "~icons/ri/refresh-line";
 import LoadingIcon from "~icons/ri/loader-4-line";
-const props = defineProps<{ account: string; language: string }>();
+const props = defineProps<{
+  account: string;
+  language: string;
+  disabled?: boolean;
+}>();
 const emit = defineEmits<{ proof: [value: string]; challenge: [id: string] }>();
 const { t } = useI18n();
 const image = ref("");
@@ -68,11 +72,14 @@ onBeforeUnmount(() => {
   <el-input
     v-model="code"
     class="captcha-input"
+    :disabled="disabled"
     :aria-label="t('admin.captcha')"
     :placeholder="t('admin.captcha')"
     :prefix-icon="KeyholeIcon"
     size="large"
-    maxlength="6"
+    maxlength="4"
+    spellcheck="false"
+    autocapitalize="characters"
     autocomplete="off"
     @input="emit('proof', code)"
   >
@@ -84,7 +91,7 @@ onBeforeUnmount(() => {
         :title="
           t(account ? 'admin.refreshCaptcha' : 'admin.captchaAfterAccount')
         "
-        :disabled="!account || loading"
+        :disabled="disabled || !account || loading"
         @click="reload"
       >
         <img v-if="image" :src="image" :alt="t('admin.captcha')" />

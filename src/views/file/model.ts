@@ -1,20 +1,6 @@
 import type { OperationBody } from "@/api/client";
-export const formats: Record<string, string> = {
-  "image/png": "PNG",
-  "image/jpeg": "JPG",
-  "image/webp": "WebP",
-  "application/pdf": "PDF"
-};
-export function readableSize(bytes: number) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-}
-export function previewType(mime: unknown) {
-  if (typeof mime !== "string" || !Object.hasOwn(formats, mime)) return;
-  return mime === "application/pdf" ? "pdf" : "image";
-}
-
+import { previewType } from "@/components/JimFileViewer/model";
+export * from "@/components/JimFileViewer/model";
 /** 鉴权下载统一返回二进制流，只按文件记录中允许预览的图片类型恢复。 */
 export function imagePreviewBlob(data: Blob, mime: string) {
   if (previewType(mime) !== "image" || !data.size) return;

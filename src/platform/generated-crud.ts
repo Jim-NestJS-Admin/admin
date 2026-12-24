@@ -125,8 +125,9 @@ export function generatedCrud<P extends string>(
       : {}),
     ...(available("Delete")
       ? {
+          // 和 useCrud 的幂等指纹保持同序，重选同一批记录时发送相同请求体。
           remove: (ids, context) =>
-            data("Delete", { body: { ids } }, config(context))
+            data("Delete", { body: { ids: [...ids].sort() } }, config(context))
         }
       : {}),
     ...(available("Tree")
@@ -176,13 +177,21 @@ export function generatedCrud<P extends string>(
     ...(available("Restore")
       ? {
           restore: (items, context) =>
-            data("Restore", { body: { items } }, config(context))
+            data(
+              "Restore",
+              { body: { items: orderedItems(items) } },
+              config(context)
+            )
         }
       : {}),
     ...(available("Purge")
       ? {
           purge: (items, context) =>
-            data("Purge", { body: { items } }, config(context))
+            data(
+              "Purge",
+              { body: { items: orderedItems(items) } },
+              config(context)
+            )
         }
       : {}),
     preferences: {
@@ -239,6 +248,9 @@ export function generatedCrud<P extends string>(
     }
   };
   return { port, permissions };
+}
+function orderedItems(items: { id: string; version: number }[]) {
+  return [...items].sort((a, b) => a.id.localeCompare(b.id));
 }
 /** 只有真的带子表改动时才发 children；没有子表的资源（如平台套餐）的接口不接受这个字段 */
 function children(context: CrudMutation, adding = false) {

@@ -10,6 +10,7 @@ import { useMenuBadge } from "@/layout/hooks/useMenuBadge";
 import SidebarLinkItem from "./SidebarLinkItem.vue";
 import SidebarExtraIcon from "./SidebarExtraIcon.vue";
 import SidebarCountBadge from "./SidebarCountBadge.vue";
+import { findMenuIcon } from "@/components/ReIcon/src/offlineIcon";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import {
   type PropType,
@@ -20,6 +21,7 @@ import {
   useAttrs
 } from "vue";
 
+import { sideIcons } from "./sideIcons";
 import ArrowUp from "~icons/ep/arrow-up-bold";
 import EpArrowDown from "~icons/ep/arrow-down-bold";
 import ArrowLeft from "~icons/ep/arrow-left-bold";
@@ -53,6 +55,13 @@ const getNoDropdownStyle = computed((): CSSProperties => {
   };
 });
 
+function menuIcon(icon: Parameters<typeof useRenderIcon>[0]) {
+  if (typeof icon !== "string") return useRenderIcon(icon);
+  const key = findMenuIcon(icon)?.value ?? icon;
+  if (layout.value === "vertical" && !props.isNest && sideIcons.has(key))
+    return sideIcons.get(key);
+  return useRenderIcon(key);
+}
 const getSubMenuIconStyle = computed((): CSSProperties => {
   return {
     display: "flex",
@@ -159,7 +168,7 @@ const compactBadge = computed(
       >
         <component
           :is="
-            useRenderIcon(
+            menuIcon(
               toRaw(onlyOneChild.meta.icon) ||
                 (item.meta && toRaw(item.meta.icon))
             )
@@ -228,7 +237,7 @@ const compactBadge = computed(
         :style="getSubMenuIconStyle"
         class="sub-menu-icon"
       >
-        <component :is="useRenderIcon(item.meta && toRaw(item.meta.icon))" />
+        <component :is="menuIcon(item.meta && toRaw(item.meta.icon))" />
       </div>
       <ReText
         v-if="!compactBadge || !item.meta.icon"

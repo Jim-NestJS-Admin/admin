@@ -13,7 +13,6 @@ import { injectResponsiveStorage } from "@/utils/responsive";
 import { IconifyIconOffline } from "@/components/ReIcon";
 import { configureAdminGateway } from "@/platform/gateway";
 import { createBackendGateway } from "@/platform/backend-gateway";
-import { api } from "@/api/client";
 import "@/router";
 import Login from "@/views/login/index.vue";
 
@@ -52,6 +51,7 @@ configureAdminGateway({
     return {
       mode: "code",
       secondFactor: params.has("otp"),
+      authenticatorAvailable: params.has("optional"),
       rememberDays: [1, 7]
     };
   },
@@ -68,19 +68,22 @@ configureAdminGateway({
   },
   async signIn(input) {
     calls.value.signIn++;
+    if (params.has("pauseLogin"))
+      await new Promise<void>(resolve => {
+        release = resolve;
+      });
     calls.value.trimmed = input.oneTimePassword === "987123";
     calls.value.omitted = !("oneTimePassword" in input);
     throw new Error("fixture");
   },
   signInWecom: rejectSocial,
   signInSocial: rejectSocial,
-  wecomStart: rejectSocial
-});
-Object.assign(api, {
+  wecomStart: rejectSocial,
   async socialLoginOptions() {
     calls.value.options++;
     return {
-      data: { platforms: ["wecom", "dingtalk", "feishu"], legacyWecom: false }
+      platforms: ["wecom", "dingtalk", "feishu"],
+      legacyWecom: false
     };
   },
   socialLoginStart: rejectSocial

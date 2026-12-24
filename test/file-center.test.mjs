@@ -53,18 +53,30 @@ test("详情只使用可见字段的展示值，隐藏空组织并折叠审计�
     ["updatedAt", "id", "version"]
   );
 });
-test("仅预览文件策略允许的图片和 PDF，不信任文件名或脚本", () => {
+test("仅预览文件策略允许的图片、PDF 和无宏 Office 文档", () => {
   for (const mime of ["image/png", "image/jpeg", "image/webp"])
     assert.equal(previewType(mime), "image");
   assert.equal(previewType("application/pdf"), "pdf");
+  for (const suffix of [
+    "wordprocessingml.document",
+    "spreadsheetml.sheet",
+    "presentationml.presentation"
+  ]) {
+    const mime = "application/vnd.openxmlformats-officedocument." + suffix;
+    assert.equal(previewType(mime, true), "office");
+    assert.equal(previewType(mime), undefined);
+  }
   for (const mime of [
+    "application/msword",
+    "application/vnd.ms-excel",
+    "application/vnd.ms-excel.sheet.macroEnabled.12",
     undefined,
     "text/html",
     "image/svg+xml",
     "example.pdf",
     "constructor"
   ])
-    assert.equal(previewType(mime), undefined);
+    assert.equal(previewType(mime, true), undefined);
 });
 test("文件大小显示区分字节、KB 和 MB", () => {
   assert.equal(readableSize(700), "700 B");

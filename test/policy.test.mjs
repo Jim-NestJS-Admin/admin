@@ -69,6 +69,31 @@ test("导航保留后台配置的隐藏、缓存、排序和图标", () => {
     icon: "ep:user"
   });
 });
+test("旧菜单里的已移除页面和空目录不影响其他入口", () => {
+  const views = ["ai/task", "ai/config", "ai/template", "ai/reconciliation"];
+  const children = views.map((view, index) => ({
+    ...page,
+    key: "Ai" + index,
+    path: "/" + view,
+    view
+  }));
+  const group = {
+    key: "Ai",
+    title: "AI能力",
+    kind: "directory",
+    path: "/ai",
+    children
+  };
+  const routes = adaptNavigation(
+    [group, page],
+    ["read"],
+    new Set(["users"])
+  );
+  assert.deepEqual(
+    routes.map(route => route.path),
+    [page.path]
+  );
+});
 test("未知视图、异常子树和外部路径不影响合法菜单", () => {
   const errors = [];
   const result = adaptNavigation(
