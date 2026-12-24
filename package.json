@@ -139,6 +139,7 @@
   },
   "pnpm": {
     "overrides": {
+      "domutils@<4.1.0": "4.1.2",
       "@form-create/designer>@form-create/component-wangeditor": "-",
       "@vueuse/motion@3.0.3>@nuxt/kit": "-",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
