@@ -13,6 +13,20 @@ await runInBrowser(async (p, go) => {
     await p.locator(".captcha-image img").waitFor();
     await captcha.fill("1245");
   };
+  await go("login-factor.html?pauseLogin");
+  await enter();
+  await submit.click();
+  await p.locator(".login-submit.is-loading").waitFor();
+  assert.equal(await submit.getAttribute("aria-busy"), "true");
+  assert.equal(await p.inputValue("#password"), "fixture-only");
+  assert.equal(await captcha.inputValue(), "1245");
+  assert.ok(await p.locator(".captcha-image").isDisabled());
+  await p.locator("form").dispatchEvent("submit");
+  assert.equal((await calls()).signIn, 1);
+  await p.locator("#release").dispatchEvent("click");
+  await p.locator(".login-submit:not(.is-loading)").waitFor();
+  assert.equal(await p.inputValue("#password"), "fixture-only");
+  assert.equal(await captcha.inputValue(), "");
   await go("login-factor.html?slow&otp");
   await submit.waitFor({ timeout: 40000 });
   await p.fill("#account", "test-login");
@@ -69,6 +83,22 @@ await runInBrowser(async (p, go) => {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
   );
+  await go("login-factor.html?optional");
+  await enter();
+  const toggle = p.locator(".optional-code");
+  await toggle.waitFor();
+  assert.equal(await field.count(), 0);
+  await toggle.click();
+  await field.fill("987123");
+  await toggle.click();
+  await toggle.click();
+  assert.equal(await field.inputValue(), "");
+  await toggle.click();
+  await submit.click();
+  await p.waitForFunction(
+    () => JSON.parse(document.querySelector("output").textContent).signIn === 1
+  );
+  assert.ok((await calls()).omitted);
   await go("login-factor.html?fail&otp");
   await p.locator(".el-alert").waitFor();
   assert.ok(await submit.isDisabled());

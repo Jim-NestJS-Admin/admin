@@ -51,6 +51,26 @@ html[data-theme="default"] {
   --pure-theme-menu-active-before: #4091f7;
 }
 
+html[data-theme="default"]:not(.dark)
+  body[layout="vertical"]
+  .sidebar-container {
+  --pure-theme-menu-bg: #171e2b;
+  --pure-theme-sidebar-logo: var(--pure-theme-menu-bg);
+  --pure-theme-sub-menu-bg: var(--pure-theme-menu-bg);
+  --pure-theme-menu-text: #bcc5d4;
+  --pure-theme-menu-hover: #ffffff0c;
+  --nav-selected-bg: color-mix(
+    in srgb,
+    var(--el-color-primary) 18%,
+    var(--pure-theme-menu-bg)
+  );
+  --pure-theme-menu-active-before: color-mix(
+    in srgb,
+    var(--el-color-primary) 70%,
+    white
+  );
+}
+
 /* 深紫罗兰色 */
 html[data-theme="saucePurple"] {
   --pure-theme-sub-menu-active-text: #fff;

@@ -15,6 +15,8 @@ import {
 import type { LoginDays, TenantHint } from "@/platform/contracts";
 import { readTenantCode, writeTenantCode } from "@/platform/tenant-code";
 import { useUserStoreHook } from "@/store/modules/user";
+import SocialScan from "./SocialScan.vue";
+import type { ScanResult } from "@/platform/social-scan";
 import Verification from "./verification.vue";
 import { RequestFailure } from "@/utils/http";
 import { failureView } from "@/platform/failure-view.mjs";
@@ -34,7 +36,6 @@ import Check from "~icons/ep/check";
 import Globalization from "@/assets/svg/globalization.svg?component";
 import { getConfig } from "@/config";
 import { message } from "@/utils/message";
-import { api } from "@/api/client";
 import {
   followSocialAuthorization,
   takeSocialCallback,
@@ -74,9 +75,15 @@ const remember = ref(false);
 const password = ref("");
 const proof = ref("");
 const secondCode = ref("");
+const showOptionalCode = ref(false);
+function toggleOptionalCode() {
+  showOptionalCode.value = !showOptionalCode.value;
+  secondCode.value = "";
+}
 const captchaId = ref("");
 const revision = ref(0);
 const busy = ref(false);
+const submitting = ref(false);
 const retry = ref(0);
 const timer = setInterval(() => {
   if (retry.value > 0) retry.value--;
@@ -102,8 +109,41 @@ function forgetIfUnchecked(checked: unknown) {
   if (!checked) rememberLoginAccount(loginTenant.value, "");
 }
 const options = ref<{ platforms: SocialPlatform[]; legacyWecom: boolean }>();
+const scanLabel = (platform: SocialPlatform) =>
+  platform === "wecom" && loginTenant.value === "platform" && !embedded;
 const returnKey = "jna-social-login-return";
 const embedded = /wxwork/i.test(navigator.userAgent);
+const scan = ref<{ platform: SocialPlatform; url: string; legacy: boolean }>();
+watch(loginTenant, () => {
+  scan.value = undefined;
+});
+function saveReturnPath() {
+  const next = safeReturnPath(router.currentRoute.value.query.next);
+  if (next) sessionStorage.setItem(returnKey, next);
+  else sessionStorage.removeItem(returnKey);
+}
+async function completeScan(result: ScanResult) {
+  if (!scan.value || busy.value || !socialAllowed.value) return;
+  busy.value = true;
+  try {
+    if (scan.value.legacy)
+      await useUserStoreHook().loginByWecom({
+        state: result.state,
+        code: result.code
+      });
+    else await useUserStoreHook().loginBySocial(result);
+    await router.replace(
+      safeReturnPath(router.currentRoute.value.query.next) ?? "/welcome"
+    );
+  } catch (reason) {
+    message(reason instanceof Error ? reason.message : t("social.failed"), {
+      type: "error"
+    });
+  } finally {
+    scan.value = undefined;
+    busy.value = false;
+  }
+}
 let startEmbedded = false;
 watch(
   [tenantCode, socialAllowed],
@@ -116,16 +156,14 @@ watch(
     const request = new AbortController();
     const delay = setTimeout(async () => {
       try {
-        const response = await api.socialLoginOptions(
-          {},
-          { signal: request.signal }
-        );
+        const load = getAdminGateway().socialLoginOptions;
+        if (!load) return;
+        const response = await load(request.signal);
         if (request.signal.aborted) return;
-        options.value = response.data;
+        options.value = response;
         if (autoLogin) {
-          if (response.data.platforms.includes("wecom"))
-            void socialLogin("wecom");
-          else if (response.data.legacyWecom) void wecomLogin();
+          if (response.platforms.includes("wecom")) void socialLogin("wecom");
+          else if (response.legacyWecom) void wecomLogin();
         }
       } catch {
         if (!request.signal.aborted) options.value = undefined;
@@ -218,13 +256,20 @@ async function socialLogin(platform: SocialPlatform) {
   if (busy.value || !socialAllowed.value) return;
   busy.value = true;
   try {
-    const result = await api.socialLoginStart({
-      body: { platform, embedded: platform === "wecom" && embedded }
+    const start = getAdminGateway().socialLoginStart;
+    if (!start) throw new Error(t("admin.serviceUnavailable"));
+    const tenant = loginTenant.value;
+    const result = await start({
+      platform,
+      embedded: platform === "wecom" && embedded
     });
-    const next = safeReturnPath(router.currentRoute.value.query.next);
-    if (next) sessionStorage.setItem(returnKey, next);
-    else sessionStorage.removeItem(returnKey);
-    followSocialAuthorization(platform, result.data.url);
+    if (lifetime.signal.aborted || tenant !== loginTenant.value) return;
+    if (platform !== "wecom" || !embedded) {
+      scan.value = { platform, url: result.url, legacy: false };
+      return;
+    }
+    saveReturnPath();
+    followSocialAuthorization(platform, result.url);
   } catch (reason) {
     message(reason instanceof Error ? reason.message : t("social.failed"), {
       type: "error"
@@ -240,7 +285,13 @@ async function wecomLogin() {
     const start = getAdminGateway().wecomStart;
     if (!start) throw new Error(t("admin.serviceUnavailable"));
     const next = safeReturnPath(router.currentRoute.value.query.next);
-    const result = await start(!/wxwork/i.test(navigator.userAgent), next);
+    const tenant = loginTenant.value;
+    const result = await start(!embedded, next);
+    if (lifetime.signal.aborted || tenant !== loginTenant.value) return;
+    if (!embedded) {
+      scan.value = { platform: "wecom", url: result.url, legacy: true };
+      return;
+    }
     const url = new URL(result.url);
     if (
       url.protocol !== "https:" ||
@@ -283,12 +334,13 @@ watch(loginTenant, () => {
 });
 watch([account, locale, tenantCode], () => {
   secondCode.value = "";
+  showOptionalCode.value = false;
   proof.value = "";
   captchaId.value = "";
   revision.value++;
 });
 async function signIn() {
-  if (!hint.value || busy.value || retry.value > 0) return;
+  if (scan.value || !hint.value || busy.value || retry.value > 0) return;
   if (!gatewayReady()) {
     message(t("admin.serviceUnavailable"), { type: "error" });
     return;
@@ -313,7 +365,7 @@ async function signIn() {
     return;
   }
   busy.value = true;
-  let keepPassword = false;
+  submitting.value = true;
   try {
     await useUserStoreHook().loginByUsername({
       rememberDays: keepSignedIn.value ? loginDay.value : undefined,
@@ -350,21 +402,14 @@ async function signIn() {
       duration: 3000
     });
     retry.value = view.retrySeconds;
-    // 只是验证码错了：保留密码，只重新输入验证码
-    const data: { errors?: unknown } | null =
-      reason instanceof RequestFailure ? reason.failure.data : null;
-    const errors = Array.isArray(data?.errors)
-      ? (data.errors as { field?: unknown }[])
-      : [];
-    keepPassword =
-      errors.length > 0 && errors.every(item => item?.field === "captchaCode");
-  } finally {
-    busy.value = false;
-    if (!keepPassword) password.value = "";
+    // 验证码与动态码不能重用，账号和密码留在当前表单供用户修正。
     secondCode.value = "";
     proof.value = "";
     captchaId.value = "";
     revision.value++;
+  } finally {
+    submitting.value = false;
+    busy.value = false;
   }
 }
 </script>
@@ -380,10 +425,11 @@ async function signIn() {
         :aria-label="t('admin.darkMode')"
         @change="dataThemeChange(dataTheme ? 'dark' : 'light')"
       />
-      <el-dropdown trigger="click">
+      <el-dropdown trigger="click" :disabled="submitting">
         <button
           type="button"
           class="login-language"
+          :disabled="submitting"
           :aria-label="t('admin.switchLanguage')"
         >
           <Globalization />
@@ -447,8 +493,20 @@ async function signIn() {
           <p v-if="hint?.mode === 'domain'" class="login-tenant">
             {{ hint.tenant.name }}
           </p>
+          <SocialScan
+            v-if="scan"
+            :key="scan.url"
+            :platform="scan.platform"
+            :url="scan.url"
+            :flow="scan.legacy ? 'legacy' : 'login'"
+            :busy="busy"
+            @complete="completeScan"
+            @redirect="saveReturnPath"
+            @cancel="scan = undefined"
+            @refresh="scan.legacy ? wecomLogin() : socialLogin(scan.platform)"
+          />
           <form
-            v-if="secure"
+            v-if="secure && !scan"
             method="post"
             autocomplete="on"
             @submit.prevent="signIn"
@@ -493,8 +551,23 @@ async function signIn() {
               :disabled="busy"
               size="large"
             />
+            <el-button
+              v-if="!hint?.secondFactor && hint?.authenticatorAvailable"
+              class="optional-code"
+              type="primary"
+              native-type="button"
+              link
+              :aria-expanded="showOptionalCode"
+              :disabled="busy"
+              @click="toggleOptionalCode"
+            >
+              {{ t(showOptionalCode ? "admin.hideCode" : "admin.useCode") }}
+            </el-button>
             <el-input
-              v-if="hint?.secondFactor || hint?.authenticatorAvailable"
+              v-if="
+                hint?.secondFactor ||
+                (hint?.authenticatorAvailable && showOptionalCode)
+              "
               id="second-factor"
               v-model="secondCode"
               autocomplete="one-time-code"
@@ -519,6 +592,7 @@ async function signIn() {
               :key="revision"
               :account="hint ? account.trim() : ''"
               :language="locale"
+              :disabled="busy"
               @proof="proof = $event"
               @challenge="captchaId = $event"
             />
@@ -583,13 +657,17 @@ async function signIn() {
               class="login-submit"
               native-type="submit"
               type="primary"
-              :loading="busy || (gatewayReady() && !hint && !hintError)"
-              :disabled="!gatewayReady() || !hint || retry > 0"
-              >{{ t("admin.signIn") }}</el-button
+              :aria-busy="submitting"
+              :loading="submitting || (gatewayReady() && !hint && !hintError)"
+              :disabled="busy || !gatewayReady() || !hint || retry > 0"
+              >{{
+                t(submitting ? "admin.signingIn" : "admin.signIn")
+              }}</el-button
             >
           </form>
           <template
             v-if="
+              !scan &&
               socialAllowed &&
               (options?.platforms.length || options?.legacyWecom)
             "
@@ -602,10 +680,17 @@ async function signIn() {
                 link
                 :disabled="busy"
                 :title="t(`social.${platform}`)"
-                :aria-label="t(`social.${platform}`)"
+                :aria-label="
+                  scanLabel(platform)
+                    ? t('social.wecomScan')
+                    : t(`social.${platform}`)
+                "
                 @click="socialLogin(platform)"
               >
                 <component :is="platformIcons[platform]" />
+                <span v-if="scanLabel(platform)" class="scan-label">{{
+                  t("social.wecomScan")
+                }}</span>
               </el-button>
               <el-button
                 v-if="options.legacyWecom"
@@ -686,6 +771,11 @@ async function signIn() {
   height: 20px;
 }
 
+.scan-label {
+  margin-left: 8px;
+  font-size: 14px;
+}
+
 .login-platforms {
   display: flex;
   align-items: center;
@@ -722,6 +812,12 @@ form {
   gap: 22px;
 }
 
+.optional-code {
+  justify-self: end;
+  margin-block: -10px;
+  font-size: 13px;
+}
+
 .login-form {
   max-width: 100%;
 
@@ -741,8 +837,12 @@ form {
   }
 }
 
-.login-submit {
+.login-submit,
+.login-form :deep(.social-scan .back) {
   width: 100%;
+  height: 44px;
+  font-size: 16px;
+  border-radius: 6px;
 }
 
 .login-options,

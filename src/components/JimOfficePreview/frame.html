@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'none'; script-src 'nonce-__nonce__'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src blob:; base-uri 'none'; form-action 'none'"
+/>
+<div id="app"></div>
+<script nonce="__nonce__">
+  // 仅接收父窗口传入的本地运行库和已鉴权文件。文件内容不拼入 HTML。
+  window.process = { env: { NODE_ENV: "production" } };
+  window.onmessage = event => {
+    if (event.source !== parent || !event.ports.length) return;
+    window.onmessage = null;
+    const port = event.ports[0];
+    const fail = () => port.postMessage("error");
+    window.onerror = window.onunhandledrejection = fail;
+    const { scripts, css, file } = event.data;
+    for (const source of scripts) {
+      const script = document.createElement("script");
+      script.nonce = "__nonce__";
+      script.textContent = source;
+      document.head.append(script);
+    }
+    const style = document.createElement("style");
+    style.textContent =
+      css +
+      `
+      html,body,#app { margin:0; width:100%; height:100%; overflow:auto; }
+      body { background:#fff; color:#303133; }
+      .docx-wrapper { padding:12px; }
+      .ppt-preview {overflow:auto; background:#eaedf2}
+      .pptx-preview-wrapper {height:auto!important;background:transparent!important}
+      #slides {display:none}
+      @media(min-width:760px) {
+        .ppt-preview {width:calc(100% - 174px)!important;margin-left:174px}
+        #slides {position:fixed;inset:0 auto 0 0;width:174px;display:block;overflow:auto;background:#f5f7fa}
+        #slides button {display:block;background:transparent;border:2px solid transparent;padding:4px;margin:8px auto;cursor:pointer;border-radius:6px}
+        #slides button:is(:hover,[aria-current=true]) {border-color:#409eff}
+        #slides button div {pointer-events:none}
+      }
+    `;
+    document.head.append(style);
+    document.addEventListener(
+      "click",
+      e => {
+        if (e.target.closest("a,area")) e.preventDefault();
+      },
+      true
+    );
+    document.addEventListener("auxclick", e => e.preventDefault(), true);
+    document.addEventListener(
+      "contextmenu",
+      e => {
+        if (e.target.closest("a,area")) e.preventDefault();
+      },
+      true
+    );
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") port.postMessage("close");
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.target.closest("input,textarea,[contenteditable=true]")
+      )
+        return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        port.postMessage(e.key === "ArrowLeft" ? "prev" : "next");
+      }
+    });
+    let observer, thumbs;
+    function rendered() {
+      port.postMessage("ready");
+      const pages = document.querySelectorAll(
+        ".ppt-preview .pptx-preview-slide-wrapper"
+      );
+      if (!pages.length) return;
+      observer?.disconnect();
+      thumbs?.disconnect();
+      document.getElementById("slides")?.remove();
+      const rail = document.createElement("nav");
+      rail.id = "slides";
+      document.body.append(rail);
+      observer = new IntersectionObserver(
+        entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const button = rail.children[Number(entry.target.dataset.page)];
+            rail
+              .querySelector("[aria-current]")
+              ?.removeAttribute("aria-current");
+            button.setAttribute("aria-current", "true");
+            button.scrollIntoView({ block: "nearest" });
+          }
+        },
+        {
+          root: document.querySelector(".ppt-preview"),
+          rootMargin: "0px 0px -55% 0px"
+        }
+      );
+      pages.forEach((page, index) => {
+        page.dataset.page = index;
+        const button = document.createElement("button");
+        button.textContent = String(index + 1);
+        button.onclick = () => page.scrollIntoView({ block: "start" });
+        rail.append(button);
+        observer.observe(page);
+      });
+      // 按缩略图栏可见范围复制版面，避免长演示稿的 DOM 翻倍。
+      thumbs = new IntersectionObserver(
+        entries => {
+          for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) {
+              target.firstElementChild?.remove();
+              continue;
+            }
+            const page = pages[Number(target.textContent) - 1];
+            const copy = page.cloneNode(true);
+            copy.inert = true;
+            copy.style.zoom = 128 / page.offsetWidth;
+            target.prepend(copy);
+          }
+        },
+        { root: rail }
+      );
+      for (const button of rail.children) {
+        button.style.minHeight =
+          (128 * pages[0].offsetHeight) / pages[0].offsetWidth + 36 + "px";
+        thumbs.observe(button);
+      }
+    }
+    Vue.createApp({
+      render: () =>
+        Vue.h(VueFilesPreview.VueFilesPreview, {
+          file,
+          onError: fail,
+          onRendered: rendered
+        })
+    }).mount("#app");
+  };
+</script>

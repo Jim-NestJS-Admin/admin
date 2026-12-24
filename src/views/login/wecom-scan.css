@@ -1,0 +1,150 @@
+/* 企微授权页通过 href 加载，扫码、取消和失效状态均由企微控制。 */
+.impowerBox .title {
+  color: #334155;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.impowerBox .title img {
+  width: 22px;
+  height: auto;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.impowerBox .panelContent {
+  position: relative;
+  box-sizing: border-box;
+  width: 230px;
+  height: 230px;
+  margin: 14px auto 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e3e8ef;
+  border-radius: 14px;
+}
+
+.impowerBox .wrp_code {
+  display: grid;
+  place-items: center;
+  width: 210px;
+  height: 210px;
+  margin: 9px auto;
+}
+
+.impowerBox .wrp_code img.qrcode {
+  width: 210px;
+  height: 210px;
+  min-height: 0;
+  max-height: 210px;
+  margin: 0;
+  border: 0;
+}
+
+.impowerBox .panelContent .info {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.impowerBox #wx_default_tip {
+  display: none;
+}
+
+.impowerBox .info .status_succ,
+.impowerBox .info .status_fail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  background: rgb(255 255 255 / 91%);
+  backdrop-filter: blur(4px);
+}
+
+.impowerBox .info .status .status_txt,
+.impowerBox .info .status .status_icon {
+  position: static;
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  animation: none;
+}
+
+.impowerBox .info .status .status_icon {
+  width: 38px;
+}
+
+.impowerBox .info .status .status_txt h4 {
+  margin-bottom: 6px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #182230;
+}
+
+.impowerBox .info .status .status_txt p {
+  font-size: 13px;
+  line-height: 20px;
+  color: #475569;
+}
+
+.impowerBox #wx_timeout_tips {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(5px);
+}
+
+.impowerBox #wx_timeout_tips .wrp_code_rl_mask,
+.impowerBox #wx_timeout_tips .wrp_code_rl_info > i {
+  display: none;
+}
+
+.impowerBox #wx_timeout_tips .wrp_code_rl_info {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.impowerBox #wx_timeout_tips .wrp_code_rl_label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #182230;
+}
+
+.impowerBox #wx_timeout_tips .wrp_code_rl_btn {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 15px;
+  font-size: 14px;
+  line-height: 32px;
+  color: white;
+  background: #1677e8;
+  border: 0;
+  border-radius: 5px;
+}

@@ -1,345 +1,5 @@
 // 此文件由 pnpm gen:api 生成，禁止手改。
 export type paths = {
-  "/admin/ai/config": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 读取AI配置状态（无密钥） */
-    get: operations["aiConfigRead"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/config/save": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 保存AI配置与加密密钥 */
-    post: operations["aiConfigSave"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/reconciliation/info": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** AI账单核对记录详情 */
-    post: operations["aiReconciliationInfo"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/reconciliation/page": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** AI账单核对记录分页列表 */
-    post: operations["aiReconciliationPage"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/reconciliation/schema": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** AI账单核对记录页面描述 */
-    get: operations["aiReconciliationSchema"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/reconciliation/settle": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 依据提供方账单结算或释放不确定预占 */
-    post: operations["aiReconcile"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/reconciliation/uncertain": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 待核对任务（不含正文） */
-    get: operations["aiUncertainTasks"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/batch": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 批量创建AI草稿任务（最多20项，同事务预占） */
-    post: operations["aiTaskBatch"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/events": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 鉴权SSE草稿快照，断开不取消已入队任务 */
-    get: operations["aiTaskEvents"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/info": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 我的AI任务详情 */
-    post: operations["aiTaskInfo"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/page": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 我的AI任务分页列表 */
-    post: operations["aiTaskPage"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/result": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 读取本人当前组织的AI草稿 */
-    post: operations["aiTaskResult"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/schema": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 我的AI任务页面描述 */
-    get: operations["aiTaskSchema"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/submit": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 生成AI草稿任务（只返回编号） */
-    post: operations["aiTaskSubmit"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/task/usage": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 租户本月UTC Token用量与预占 */
-    get: operations["aiUsage"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/template/available": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** 平台默认模板与本租户覆盖 */
-    get: operations["aiTemplatesAvailable"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/template/info": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** AI模板历史详情 */
-    post: operations["aiTemplateInfo"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/template/page": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** AI模板历史分页列表 */
-    post: operations["aiTemplatePage"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/template/save": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** 新增不可变模板修订 */
-    post: operations["aiTemplateSave"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/admin/ai/template/schema": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** AI模板历史页面描述 */
-    get: operations["aiTemplateSchema"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/admin/auth/captcha": {
     parameters: {
       query?: never;
@@ -1049,6 +709,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/dev/codegen/export-plugin": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 导出未签名的插件声明，不写入工程或读取业务数据 */
+    post: operations["devCodegenExportPlugin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/dev/codegen/field-types": {
     parameters: {
       query?: never;
@@ -1491,6 +1168,91 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/file/asset/upload-cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 清理尚未提交的上传分片 */
+    post: operations["fileUploadCancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/asset/upload-finish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 校验合并分片并保存私有文件 */
+    post: operations["fileUploadFinish"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/asset/upload-part": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 校验并追加文件分片 */
+    post: operations["fileUploadPart"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/asset/upload-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查询当前租户允许上传的文件类型和大小 */
+    get: operations["fileUploadPolicy"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/asset/upload-start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 开始或恢复同一文件的上传 */
+    post: operations["fileUploadStart"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/file/storage": {
     parameters: {
       query?: never;
@@ -1519,6 +1281,24 @@ export type paths = {
     put?: never;
     /** 切换当前租户新文件的存储位置 */
     post: operations["fileStorageSave"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/file/storage/upload-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 读取当前租户上传策略 */
+    get: operations["fileStoragePolicy"];
+    put?: never;
+    /** 更新当前租户上传策略 */
+    post: operations["fileUploadPolicySave"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3225,6 +3005,142 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/platform/plugins/disable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 停用插件 */
+    post: operations["platformPluginsDisable"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/enable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 启用插件 */
+    post: operations["platformPluginsEnable"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/install": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 安装插件 */
+    post: operations["platformPluginsInstall"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** 查看签名插件和安装状态 */
+    get: operations["platformPluginsList"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/rollback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 回滚插件 */
+    post: operations["platformPluginsRollback"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/uninstall": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 卸载插件 */
+    post: operations["platformPluginsUninstall"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/upgrade": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 在线升级插件 */
+    post: operations["platformPluginsUpgrade"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/platform/plugins/upload": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 验签并暂存插件包 */
+    post: operations["platformPluginsUpload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/platform/realtime/info": {
     parameters: {
       query?: never;
@@ -3423,6 +3339,23 @@ export type paths = {
     put?: never;
     /** 只读查看租户用户数、存储与配额 */
     post: operations["platformTenantUsage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/plugin/{id}/{resource}/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 按当前插件资源权限调用已启用的业务接口 */
+    post: operations["pluginResourceExecute"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4639,6 +4572,23 @@ export type paths = {
     patch?: never;
     trace?: never;
   };
+  "/admin/system/login-log/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 工作台按日汇总登录人数 */
+    post: operations["systemLoginDashboard"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/admin/system/login-log/export": {
     parameters: {
       query?: never;
@@ -4837,6 +4787,23 @@ export type paths = {
     put?: never;
     /** 修改菜单 */
     post: operations["systemMenuUpdate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/admin/system/operation-log/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** 工作台按日汇总操作与资源排行 */
+    post: operations["systemOperationDashboard"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7213,339 +7180,6 @@ export type components = {
     AccountRef: {
       id: string;
     };
-    AiBatchBody: {
-      items: components["schemas"]["AiSubmitBody"][];
-    };
-    AiBatchResult: {
-      ids: string[];
-    };
-    AiConfigResult: {
-      enabled: boolean;
-      encryptionReady: boolean;
-      hasPlatformKey: boolean;
-      hasTenantKey: boolean;
-      maxOutputTokens: number;
-      model: string;
-      version: number;
-    };
-    AiConfigSaveBody: {
-      apiKey?: string;
-      enabled: boolean;
-      maxOutputTokens: number;
-      model: string;
-      usePlatformKey?: boolean;
-      version?: number;
-    };
-    AiReceipt: {
-      id: string;
-    };
-    AiReconcileBody: {
-      charged: boolean;
-      /** @description 提供方账单或请求核对依据，不填写密钥/正文 */
-      evidence: string;
-      id: string;
-      inputTokens: number;
-      outputTokens: number;
-      version: number;
-    };
-    AiReconciliationInfoBody: {
-      /** @example 1 */
-      id: string;
-    };
-    AiReconciliationPageBody: {
-      /** @description 按等于筛选 */
-      eq?: components["schemas"]["AiReconciliationPageEq"];
-      /** @description 搜索框，模糊匹配：evidence */
-      keyword?: string;
-      /** @default 1 */
-      page: number;
-      /** @default 20 */
-      size: number;
-      sort?: components["schemas"]["AiReconciliationPageSort"][];
-      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
-      where?: components["schemas"]["QueryGroupDto"];
-    };
-    AiReconciliationPageEq: {
-      /** @description 确认已计费 */
-      charged?: boolean;
-      /** @description 任务编号 */
-      taskId?: string;
-    };
-    AiReconciliationPageResult: {
-      list: components["schemas"]["AiReconciliationRow"][];
-      page: number;
-      size: number;
-      total: number;
-    };
-    AiReconciliationPageSort: {
-      /**
-       * @description 排序字段
-       * @enum {string}
-       */
-      field: "id" | "createdAt" | "updatedAt";
-      /** @enum {string} */
-      order: "asc" | "desc";
-    };
-    AiReconciliationRow: {
-      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
-      _display?: {
-        [key: string]: string;
-      };
-      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
-      _fieldState?: {
-        [key: string]: "readonly" | "masked" | "hidden";
-      };
-      /** @description 确认已计费 */
-      charged?: boolean;
-      /**
-       * Format: date-time
-       * @description 创建时间
-       */
-      createdAt: string;
-      /** @description 创建人 */
-      createdBy: string | null;
-      /** @description 核对依据 */
-      evidence?: string;
-      /**
-       * @description 编号
-       * @example 1
-       */
-      id: string;
-      /** @description 输入Token */
-      inputTokens?: number;
-      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
-      orgId: string | null;
-      /** @description 输出Token */
-      outputTokens?: number;
-      /** @description 任务编号 */
-      taskId?: string;
-      /**
-       * Format: date-time
-       * @description 修改时间
-       */
-      updatedAt: string;
-      /** @description 修改人 */
-      updatedBy: string | null;
-      /** @description 版本号，修改时原样带回 */
-      version: number;
-    };
-    AiSubmitBody: {
-      /** @enum {string} */
-      feature: "generate" | "rewrite" | "translate";
-      instruction?: string;
-      language?: string;
-      text: string;
-    };
-    AiTaskIdBody: {
-      id: string;
-    };
-    AiTaskInfoBody: {
-      /** @example 1 */
-      id: string;
-    };
-    AiTaskPageBody: {
-      /** @description 按等于筛选 */
-      eq?: components["schemas"]["AiTaskPageEq"];
-      /** @description 搜索框，模糊匹配：model、error */
-      keyword?: string;
-      /** @default 1 */
-      page: number;
-      /** @default 20 */
-      size: number;
-      sort?: components["schemas"]["AiTaskPageSort"][];
-      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
-      where?: components["schemas"]["QueryGroupDto"];
-    };
-    AiTaskPageEq: {
-      /** @description 功能 */
-      feature?: string;
-      /** @description 模型 */
-      model?: string;
-      /** @description 状态 */
-      status?: string;
-    };
-    AiTaskPageResult: {
-      list: components["schemas"]["AiTaskRow"][];
-      page: number;
-      size: number;
-      total: number;
-    };
-    AiTaskPageSort: {
-      /**
-       * @description 排序字段
-       * @enum {string}
-       */
-      field: "id" | "createdAt" | "updatedAt";
-      /** @enum {string} */
-      order: "asc" | "desc";
-    };
-    AiTaskResult: {
-      error: string;
-      id: string;
-      /** @enum {string} */
-      status: "queued" | "running" | "succeeded" | "failed" | "uncertain";
-      text: string;
-    };
-    AiTaskRow: {
-      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
-      _display?: {
-        [key: string]: string;
-      };
-      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
-      _fieldState?: {
-        [key: string]: "readonly" | "masked" | "hidden";
-      };
-      /**
-       * Format: date-time
-       * @description 创建时间
-       */
-      createdAt: string;
-      /** @description 创建人 */
-      createdBy: string | null;
-      /** @description 耗时毫秒 */
-      durationMs?: number;
-      /** @description 错误说明 */
-      error?: string;
-      /** @description 功能 */
-      feature?: string;
-      /**
-       * @description 编号
-       * @example 1
-       */
-      id: string;
-      /** @description 输入Token */
-      inputTokens?: number;
-      /** @description 模型 */
-      model?: string;
-      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
-      orgId: string | null;
-      /** @description 输出Token */
-      outputTokens?: number;
-      /** @description 预占Token */
-      reservedTokens?: string;
-      /** @description 状态 */
-      status?: string;
-      /** @description 模板修订 */
-      templateRevision?: number;
-      /**
-       * Format: date-time
-       * @description 修改时间
-       */
-      updatedAt: string;
-      /** @description 修改人 */
-      updatedBy: string | null;
-      /** @description 版本号，修改时原样带回 */
-      version: number;
-    };
-    AiTemplateChoice: {
-      code: string;
-      content: string;
-      revision: number;
-      tenantRevision: number;
-    };
-    AiTemplateInfoBody: {
-      /** @example 1 */
-      id: string;
-    };
-    AiTemplatePageBody: {
-      /** @description 按等于筛选 */
-      eq?: components["schemas"]["AiTemplatePageEq"];
-      /** @description 搜索框，模糊匹配：code、content */
-      keyword?: string;
-      /** @default 1 */
-      page: number;
-      /** @default 20 */
-      size: number;
-      sort?: components["schemas"]["AiTemplatePageSort"][];
-      /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
-      where?: components["schemas"]["QueryGroupDto"];
-    };
-    AiTemplatePageEq: {
-      /** @description 功能 */
-      code?: string;
-      /** @description 修订 */
-      revision?: number;
-    };
-    AiTemplatePageResult: {
-      list: components["schemas"]["AiTemplateRow"][];
-      page: number;
-      size: number;
-      total: number;
-    };
-    AiTemplatePageSort: {
-      /**
-       * @description 排序字段
-       * @enum {string}
-       */
-      field: "id" | "createdAt" | "updatedAt";
-      /** @enum {string} */
-      order: "asc" | "desc";
-    };
-    AiTemplateRow: {
-      /** @description 编号字段的显示名：createdBy / updatedBy 是用户名称，orgId 是组织名称；查不到的不返回 */
-      _display?: {
-        [key: string]: string;
-      };
-      /** @description 这一行上不是「可编辑」的字段：readonly 只读、masked 值已打码、hidden 不返回（契约 field-perm.md 3.1） */
-      _fieldState?: {
-        [key: string]: "readonly" | "masked" | "hidden";
-      };
-      /** @description 功能 */
-      code?: string;
-      /** @description 提示词 */
-      content?: string;
-      /**
-       * Format: date-time
-       * @description 创建时间
-       */
-      createdAt: string;
-      /** @description 创建人 */
-      createdBy: string | null;
-      /**
-       * @description 编号
-       * @example 1
-       */
-      id: string;
-      /** @description 所属组织（新增时取当前组织，数据权限按它过滤） */
-      orgId: string | null;
-      /** @description 修订 */
-      revision?: number;
-      /**
-       * Format: date-time
-       * @description 修改时间
-       */
-      updatedAt: string;
-      /** @description 修改人 */
-      updatedBy: string | null;
-      /** @description 版本号，修改时原样带回 */
-      version: number;
-    };
-    AiTemplateSaveBody: {
-      /** @enum {string} */
-      code: "generate" | "rewrite" | "translate";
-      content: string;
-      /** @description 本租户最新修订号；无覆盖时为0 */
-      revision: number;
-    };
-    AiTemplatesResult: {
-      list: components["schemas"]["AiTemplateChoice"][];
-    };
-    AiUncertainItem: {
-      createdAt: string;
-      id: string;
-      model: string;
-      reservedTokens: string;
-      version: number;
-    };
-    AiUncertainResult: {
-      list: components["schemas"]["AiUncertainItem"][];
-    };
-    AiUsageResult: {
-      limit: number | null;
-      month: string;
-      reservedTokens: string;
-      usedTokens: string;
-    };
     ApiErrorBody: {
       /**
        * @description 业务码，非 1000 都是失败
@@ -8658,6 +8292,18 @@ export type components = {
       /** @description 高级查询：最多 3 层、20 个条件（契约 query.md） */
       where?: components["schemas"]["QueryGroupDto"];
     };
+    DashboardRange: {
+      end: string;
+      offset: number;
+      start: string;
+    };
+    DashboardSeries: {
+      available: boolean;
+      daily: number[];
+      ranking: components["schemas"]["Rank"][];
+      today: number;
+      yesterday: number;
+    };
     DelegationBody: {
       delegateId?: string;
       enabled: boolean;
@@ -9449,6 +9095,15 @@ export type components = {
       businessType?: string;
       designer: components["schemas"]["WorkflowDesignerDto"];
       formDefinitionId?: string;
+    };
+    InstalledPlugin: {
+      id: string;
+      packages: components["schemas"]["PluginArtifact"][];
+      previous: string;
+      /** @enum {string} */
+      state: "absent" | "installed" | "running" | "fault";
+      title: string;
+      version: string;
     };
     IntegrationAppInfoBody: {
       /** @example 1 */
@@ -11207,6 +10862,40 @@ export type components = {
       /** @description 备注 */
       remark?: Record<string, never> | null;
     };
+    PluginArtifact: {
+      digest: string;
+      manifest: components["schemas"]["PluginManifest"];
+      version: string;
+    };
+    PluginExport: {
+      content: string;
+      filename: string;
+    };
+    PluginField: {
+      key: string;
+      required: boolean;
+      title: string;
+      /** @enum {string} */
+      type: "string" | "integer" | "boolean";
+    };
+    PluginInventory: {
+      configured: boolean;
+      items: components["schemas"]["InstalledPlugin"][];
+    };
+    PluginManifest: {
+      id: string;
+      resources: components["schemas"]["PluginResource"][];
+      title: string;
+      version: string;
+    };
+    PluginResource: {
+      fields: components["schemas"]["PluginField"][];
+      key: string;
+      page?: string;
+      search: string[];
+      title: string;
+      validate?: string;
+    };
     PluginSummary: {
       blocked: string[];
       declaration?: string;
@@ -11229,6 +10918,14 @@ export type components = {
         | "incomplete"
         | "stale";
       title: string;
+    };
+    PluginTarget: {
+      digest: string;
+      id: string;
+      version: string;
+    };
+    PluginUpload: {
+      content: string;
     };
     PreferenceKeyDto: {
       /**
@@ -11508,6 +11205,10 @@ export type components = {
       state: "open" | "vacant" | "inactive" | "assigned" | "moved";
       version: number;
     };
+    Rank: {
+      count: number;
+      resource: string;
+    };
     RealtimeConfig: {
       approvals: boolean;
       enabled: boolean;
@@ -11618,13 +11319,17 @@ export type components = {
       version: number;
     };
     RuntimeSnapshot: {
+      cpuPercent: number | null;
       database: boolean;
+      diskPercent: number | null;
       elapsedMs: number;
       heapTotalBytes: number;
       heapUsedBytes: number;
+      memoryPercent: number;
       redis: boolean;
       rssBytes: number;
       sampledAt: string;
+      services: components["schemas"]["ServiceSnapshot"][];
       uptimeSeconds: number;
     };
     SaveBody: {
@@ -11679,6 +11384,20 @@ export type components = {
       unit: "second" | "minute" | "hour" | "day";
       weekdays: number[];
       zone: string;
+    };
+    ServiceSnapshot: {
+      active: string;
+      calls: number;
+      contract: string;
+      fallback: boolean;
+      inFlight: number;
+      /** @enum {string} */
+      kind: "service" | "module";
+      /** @enum {string} */
+      mode: "local" | "remote";
+      name: string;
+      version: string;
+      writesBlocked: boolean;
     };
     SetFormVersionArchivedBody: {
       archived: boolean;
@@ -11838,9 +11557,13 @@ export type components = {
       exportEnabled?: boolean;
       importDetails?: string[];
       importFields?: string[];
+      /** @description 生成可独立部署、共享数据库的业务模块，默认关闭 */
+      moduleEnabled?: boolean;
       reviewFields?: string[];
       reviewLines?: components["schemas"]["SpecReviewLines"];
       scopeEnabled?: boolean;
+      /** @description 生成可独立运行的纯计算服务和带权限的试算接口，默认关闭 */
+      serviceEnabled?: boolean;
     };
     SpecPreviewResult: {
       files: components["schemas"]["SpecFile"][];
@@ -14312,8 +14035,6 @@ export type components = {
     };
     TenantQuotas: {
       /** @default null */
-      aiTokensMonthly: number | null;
-      /** @default null */
       maxSites: number | null;
       /** @default null */
       maxUsers: number | null;
@@ -14372,6 +14093,28 @@ export type components = {
       nickname: string;
       phone: string | null;
       version: number;
+    };
+    UploadPolicyInfo: {
+      extensions: string[];
+      maxMiB: number;
+      supported: string[];
+    };
+    UploadPolicySaveBody: {
+      extensions: string[];
+      maxMiB: number;
+    };
+    UploadProgress: {
+      offset: number;
+      partSize: number;
+      uploadId: string;
+    };
+    UploadSession: {
+      uploadId: string;
+    };
+    UploadStart: {
+      bytes: number;
+      extension?: string;
+      sha256: string;
     };
     ValidateFormBody: {
       data: {
@@ -15315,631 +15058,6 @@ export type components = {
 };
 export type $defs = Record<string, never>;
 export interface operations {
-  aiConfigRead: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiConfigResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiConfigSave: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiConfigSaveBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReceipt"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiReconciliationInfo: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiReconciliationInfoBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReconciliationRow"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-      /** @description 4004：数据不存在或无权访问 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiReconciliationPage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiReconciliationPageBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReconciliationPageResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiReconciliationSchema: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["CrudSchema"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiReconcile: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiReconcileBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReceipt"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiUncertainTasks: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiUncertainResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTaskBatch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiBatchBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiBatchResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTaskEvents: {
-    parameters: {
-      query: {
-        id: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "text/event-stream": string;
-        };
-      };
-    };
-  };
-  aiTaskInfo: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTaskInfoBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTaskRow"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-      /** @description 4004：数据不存在或无权访问 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiTaskPage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTaskPageBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTaskPageResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiTaskResult: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTaskIdBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTaskResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTaskSchema: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["CrudSchema"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTaskSubmit: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiSubmitBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReceipt"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiUsage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiUsageResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTemplatesAvailable: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTemplatesResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTemplateInfo: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTemplateInfoBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTemplateRow"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-      /** @description 4004：数据不存在或无权访问 */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiTemplatePage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTemplatePageBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiTemplatePageResult"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ApiErrorBody"];
-        };
-      };
-    };
-  };
-  aiTemplateSave: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AiTemplateSaveBody"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["AiReceipt"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
-  aiTemplateSchema: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @enum {integer} */
-            code: 1000;
-            data: components["schemas"]["CrudSchema"];
-            /** @example ok */
-            message: string;
-          };
-        };
-      };
-    };
-  };
   authCaptcha: {
     parameters: {
       query: {
@@ -17482,6 +16600,62 @@ export interface operations {
       };
     };
   };
+  devCodegenExportPlugin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SpecBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginExport"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+      /** @description 4000：参数有误、唯一冲突等，字段错误在 data.errors */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4001：没有登录、访问令牌无效或会话已失效 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+      /** @description 4003：没有权限 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
   devCodegenFieldTypes: {
     parameters: {
       query?: never;
@@ -18785,6 +17959,157 @@ export interface operations {
       };
     };
   };
+  fileUploadCancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UploadSession"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadSession"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileUploadFinish: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description 与 uploadId 一致 */
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UploadSession"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["FileReceipt"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileUploadPart: {
+    parameters: {
+      query: {
+        checksum: string;
+        offset: number;
+        uploadId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /** Format: binary */
+          file: Blob;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadProgress"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileUploadPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadPolicyInfo"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileUploadStart: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UploadStart"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadProgress"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   fileStorageInfo: {
     parameters: {
       query?: never;
@@ -18832,6 +18157,60 @@ export interface operations {
             /** @enum {integer} */
             code: 1000;
             data: components["schemas"]["StorageInfo"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileStoragePolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadPolicyInfo"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  fileUploadPolicySave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UploadPolicySaveBody"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["UploadPolicyInfo"];
             /** @example ok */
             message: string;
           };
@@ -22319,6 +21698,234 @@ export interface operations {
       };
     };
   };
+  platformPluginsDisable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsEnable: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsInstall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsRollback: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsUninstall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsUpgrade: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginTarget"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
+  platformPluginsUpload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PluginUpload"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["PluginInventory"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   platformRealtimeInfo: {
     parameters: {
       query?: never;
@@ -22782,6 +22389,42 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  pluginResourceExecute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        action: string;
+        id: string;
+        resource: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          [key: string]: unknown;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: {
+              [key: string]: unknown;
+            };
+            message: string;
+          };
         };
       };
     };
@@ -25563,6 +25206,35 @@ export interface operations {
       };
     };
   };
+  systemLoginDashboard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DashboardRange"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["DashboardSeries"];
+            /** @example ok */
+            message: string;
+          };
+        };
+      };
+    };
+  };
   systemLoginLogExport: {
     parameters: {
       query?: never;
@@ -26040,6 +25712,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ApiErrorBody"];
+        };
+      };
+    };
+  };
+  systemOperationDashboard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DashboardRange"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {integer} */
+            code: 1000;
+            data: components["schemas"]["DashboardSeries"];
+            /** @example ok */
+            message: string;
+          };
         };
       };
     };

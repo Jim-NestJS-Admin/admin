@@ -2,13 +2,13 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { ReText } from "@/components/ReText";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 import { useUserStoreHook } from "@/store/modules/user";
 import DefaultAvatar from "@/assets/user.jpg";
 import ArrowLeft from "~icons/ri/arrow-left-s-line";
-import ProfileIcon from "~icons/ri/user-3-line";
-import SecurityIcon from "~icons/ri/lock-password-line";
-import AuthorizationIcon from "~icons/ri/shield-keyhole-line";
+import ProfileIcon from "~icons/lucide/user";
+import SecurityIcon from "~icons/lucide/lock";
+import AuthorizationIcon from "~icons/lucide/shield-check";
 import Profile from "./Profile.vue";
 import PasswordDialog from "./PasswordDialog.vue";
 import AuthenticatorSettings from "./AuthenticatorSettings.vue";
@@ -17,7 +17,6 @@ import Grants from "../oauth/grant.vue";
 
 const { t } = useI18n();
 const route = useRoute();
-const router = useRouter();
 const user = useUserStoreHook();
 const passwordOpen = ref(false);
 const failedAvatar = ref("");
@@ -67,23 +66,16 @@ const section = computed(
           </ReText>
         </div>
       </div>
-      <nav :aria-label="t('profile.title')">
-        <el-menu
-          class="account-navigation"
-          :default-active="section.name"
-          @select="name => router.push({ name })"
+      <nav class="account-navigation" :aria-label="t('profile.title')">
+        <router-link
+          v-for="item in sections"
+          :key="item.name"
+          :to="{ name: item.name }"
+          exact-active-class="is-current"
+          class="account-nav-content"
         >
-          <el-menu-item
-            v-for="item in sections"
-            :key="item.name"
-            :index="item.name"
-          >
-            <span class="account-nav-content">
-              <el-icon><component :is="item.icon" /></el-icon>
-              {{ t(item.label) }}
-            </span>
-          </el-menu-item>
-        </el-menu>
+          <component :is="item.icon" aria-hidden="true" />{{ t(item.label) }}
+        </router-link>
       </nav>
     </el-aside>
     <main class="account-content" aria-labelledby="account-section-title">
@@ -216,38 +208,42 @@ const section = computed(
 }
 
 .account-navigation {
-  --el-menu-item-height: 48px;
-
-  background: transparent;
-  border: 0;
-}
-
-.account-navigation :deep(.el-menu-item) {
-  background: transparent;
-}
-
-.account-navigation :deep(.el-menu-item.is-active) {
-  font-weight: 600;
-  color: var(--nav-tab-text, var(--el-color-primary));
-}
-
-.account-navigation :deep(.el-menu-item.is-active::before) {
-  position: absolute;
-  inset: 4px 8px;
-  content: "";
-  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
-  border-radius: 7px;
-}
-
-.account-navigation :deep(.el-menu-item:not(.is-active):hover) {
-  background: var(--el-fill-color-light);
-  border-radius: 7px;
+  display: grid;
+  gap: 4px;
+  padding: 4px 8px;
 }
 
 .account-nav-content {
-  position: relative;
   display: flex;
+  gap: 10px;
   align-items: center;
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+  white-space: nowrap;
+  border-radius: 7px;
+}
+
+.account-nav-content svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+}
+
+.account-nav-content:hover {
+  background: var(--el-fill-color-light);
+}
+
+.account-nav-content:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: -2px;
+}
+
+.account-nav-content.is-current {
+  font-weight: 600;
+  color: var(--nav-tab-text, var(--el-color-primary));
+  background: var(--nav-tab-bg, var(--el-color-primary-light-9));
 }
 
 .account-content {
@@ -283,9 +279,8 @@ const section = computed(
   }
 
   .account-navigation {
-    --el-menu-item-height: 44px;
-
     display: flex;
+    padding: 3px;
     overflow-x: auto;
     border-inline-end: 0;
   }
@@ -299,28 +294,22 @@ const section = computed(
     display: none;
   }
 
-  .account-navigation :deep(.el-menu-item) {
-    flex: 1 0 auto;
-    justify-content: center;
-    padding-inline: 10px;
-  }
-
-  .account-navigation :deep(.el-menu-item.is-active::before) {
-    inset: 3px;
-  }
-
   .account-nav-content {
+    flex: 1 0 auto;
+    gap: 5px;
+    justify-content: center;
+    padding-inline: 8px;
     font-size: 13px;
   }
 
-  .account-nav-content :deep(.el-icon) {
-    width: auto;
-    font-size: 15px;
+  .account-nav-content svg {
+    width: 15px;
+    height: 15px;
   }
 }
 
 @media (width <= 360px) {
-  .account-nav-content :deep(.el-icon) {
+  .account-nav-content svg {
     display: none;
   }
 }

@@ -22,6 +22,58 @@ test("正式生成客户端的认证适配与会话边界", async t => {
     const { useUserStoreHook } = await server.ssrLoadModule(
       "/src/store/modules/user.ts"
     );
+    await t.test(
+      "旧菜单仅对能访问企微的用户补充第三方登录，兼容隐藏和自定义菜单",
+      async () => {
+        const { withSocialLoginMenu } = await server.ssrLoadModule(
+          "/src/platform/social-login-menu.ts"
+        );
+        const permission = "integration:app:page";
+        const entry = {
+          kind: "page",
+          path: "/integration/app",
+          view: "integration/app",
+          permission
+        };
+        const connections = {
+          kind: "directory",
+          path: "/connections",
+          children: [entry]
+        };
+        const parent = {
+          kind: "directory",
+          path: "/authorization",
+          children: []
+        };
+        const items = [connections, parent];
+        assert.equal(withSocialLoginMenu(items, []), items);
+        assert.equal(withSocialLoginMenu([parent], [permission]).length, 1);
+        const result = withSocialLoginMenu(items, [permission]);
+        assert.equal(result[1].children[0].path, "/authorization/social");
+        assert.equal(result[1].children[0].permission, permission);
+        assert.equal(parent.children.length, 0);
+        assert.equal(withSocialLoginMenu(result, [permission]), result);
+        assert.equal(
+          withSocialLoginMenu([connections], [permission])[1].path,
+          parent.path
+        );
+        const hidden = [
+          connections,
+          {
+            ...parent,
+            children: [
+              { ...result[1].children[0], hidden: true, path: "/custom" }
+            ]
+          }
+        ];
+        assert.equal(withSocialLoginMenu(hidden, [permission]), hidden);
+        assert.equal(
+          withSocialLoginMenu([{ ...connections, hidden: true }], [permission])
+            .length,
+          1
+        );
+      }
+    );
     const calls = [];
     let unauthorized = false;
     let profileFails = false;
@@ -262,6 +314,47 @@ test("正式生成客户端的认证适配与会话边界", async t => {
         writeTenantCode("");
         await gateway.challenge("tester", "zh-CN");
         assert.equal(calls.at(-1).headers.get("X-Tenant-Code"), undefined);
+      }
+    );
+    await t.test(
+      "platform 企微选项、发起和回调走同一租户且不携带旧账号令牌",
+      async () => {
+        writeTenantCode(" PLATFORM ");
+        const start = calls.length;
+        try {
+          const signal = new AbortController().signal;
+          await gateway.socialLoginOptions(signal);
+          await gateway.socialLoginStart({
+            platform: "wecom",
+            embedded: false
+          });
+          await gateway.signInSocial({
+            platform: "wecom",
+            code: "fixture",
+            state: "fixture"
+          });
+          const requests = calls.slice(start, start + 3);
+          assert.deepEqual(
+            requests.map(req => req.url),
+            [
+              "/admin/social/login/options",
+              "/admin/social/login/start",
+              "/admin/social/login/exchange"
+            ]
+          );
+          assert.equal(requests[0].signal, signal);
+          assert.deepEqual(requests[1].data, {
+            platform: "wecom",
+            embedded: false
+          });
+          for (const req of requests) {
+            assert.equal(req.headers.get("X-Tenant-Code"), "platform");
+            assert.equal(req.headers.get("Authorization"), undefined);
+            assert.equal(req.withCredentials, true);
+          }
+        } finally {
+          writeTenantCode("");
+        }
       }
     );
     await t.test("切组织使用现有令牌；资料失败不返回部分会话", async () => {

@@ -16,6 +16,24 @@ async function load(path) {
   }
 }
 
+test("计算服务默认不写入规格，显式开关在编辑和保存后保留", async () => {
+  const { module: m, server } = await load("/src/views/dev/codegen/spec.ts");
+  try {
+    const draft = m.readSpec(customer);
+    assert.deepEqual(m.writeSpec(draft).options, customer.options);
+    for (const enabled of [true, false]) {
+      draft.options.serviceEnabled = enabled;
+      const edited = m.readSpec(m.writeSpec(draft));
+      assert.deepEqual(m.writeSpec(edited).options, {
+        ...customer.options,
+        serviceEnabled: enabled
+      });
+    }
+  } finally {
+    await server.close();
+  }
+});
+
 test("送审映射往返保留，受控字段不进入快照，禁用时清除映射", async () => {
   const { module: m, server } = await load("/src/views/dev/codegen/spec.ts");
   try {

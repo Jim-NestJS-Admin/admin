@@ -169,16 +169,6 @@ async function inspect(browser, tenant, id, count, english) {
           "org labels"
         );
       }
-      if (path === "/ai/task") {
-        assert.ok(
-          calls.includes("/admin/ai/task/usage") === (tenant !== "platform"),
-          "usage boundary"
-        );
-        assert.ok(
-          content.includes(english ? "My AI tasks" : "我的AI任务"),
-          "AI title"
-        );
-      }
       assert.ok(!failures, "HTTP or page error");
     }
     if (env.JIM_LIVE_NODES === "2")

@@ -9,7 +9,7 @@ import { hasPerms } from "@/utils/auth";
 import { permission } from "@/platform/system/resources";
 import type { CrudRecord } from "@/components/Crud/types";
 import { defaultCell } from "@/components/Crud/model.mjs";
-import { detailFields, previewType } from "./model";
+import { canPreviewSize, detailFields, previewType } from "./model";
 
 type Item = { field: string; label: string };
 const props = defineProps<{
@@ -17,7 +17,7 @@ const props = defineProps<{
   items: Item[];
   display: (row: CrudRecord, item: Item) => string;
 }>();
-defineEmits<{ preview: [data: Blob]; download: [data?: Blob] }>();
+defineEmits<{ preview: [data?: Blob]; download: [data?: Blob] }>();
 const { t } = useI18n();
 const PdfPage = defineAsyncComponent(() => import("vue-pdf-embed"));
 const read = permission("fileAssetDownload");
@@ -25,10 +25,16 @@ const fields = computed(() =>
   detailFields(props.items, item => props.display(props.record, item))
 );
 const mime = computed(() => defaultCell(props.record, "mime"));
+const bytes = computed(() => defaultCell(props.record, "bytes"));
 const kind = computed(() =>
-  hasPerms(read) && ["visible", "readonly"].includes(mime.value.state)
-    ? previewType(mime.value.display)
+  hasPerms(read) &&
+  ["visible", "readonly"].includes(mime.value.state) &&
+  canPreviewSize(bytes.value.display)
+    ? previewType(mime.value.display, true)
     : undefined
+);
+const thumbnail = computed(
+  () => kind.value === "image" || kind.value === "pdf"
 );
 const url = ref("");
 const blob = shallowRef<Blob>();
@@ -41,7 +47,7 @@ function failed(key = "fileCenter.failed") {
 watch(
   kind,
   async (type, _, cleanup) => {
-    if (!type) return;
+    if (!type || type === "office") return;
     const controller = new AbortController();
     cleanup(() => {
       controller.abort();
@@ -70,8 +76,8 @@ watch(
 );
 </script>
 <template>
-  <section class="file-detail" :class="{ 'with-preview': kind }">
-    <div v-if="kind" v-loading="loading" class="preview">
+  <section class="file-detail" :class="{ 'with-preview': thumbnail }">
+    <div v-if="thumbnail" v-loading="loading" class="preview">
       <span v-if="error" role="status">{{ t(error) }}</span>
       <button
         v-else-if="url && blob"
@@ -104,7 +110,7 @@ watch(
     </div>
     <div class="info">
       <div class="identity">
-        <el-icon v-if="!kind" :size="32"><FileIcon /></el-icon>
+        <el-icon v-if="!thumbnail" :size="32"><FileIcon /></el-icon>
         <div>
           <h3 v-if="fields.name">{{ fields.name }}</h3>
           <div v-if="fields.format || fields.size" class="format">
@@ -115,6 +121,15 @@ watch(
           </div>
         </div>
       </div>
+      <p v-if="!kind && hasPerms(read)" role="status">
+        {{
+          t(
+            Number(bytes.display) > 10 * 1024 * 1024
+              ? "fileCenter.largePreview"
+              : "fileCenter.unsupported"
+          )
+        }}
+      </p>
       <dl v-if="fields.primary.length">
         <div v-for="item in fields.primary" :key="item.field">
           <dt>{{ item.label }}</dt>
@@ -131,6 +146,13 @@ watch(
         </dl>
       </details>
       <div v-if="hasPerms(read)" class="actions">
+        <el-button
+          v-if="kind === 'office' || kind === 'video' || kind === 'audio'"
+          :icon="ExpandIcon"
+          @click="$emit('preview')"
+        >
+          {{ t("fileCenter.preview") }}
+        </el-button>
         <el-button
           v-if="blob && !error"
           :disabled="loading"

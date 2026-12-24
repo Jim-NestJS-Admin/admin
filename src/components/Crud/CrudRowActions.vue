@@ -25,6 +25,14 @@ function run(action: CrudRowAction) {
   )
     return action.onClick();
 }
+function activate(event: MouseEvent, action: CrudRowAction) {
+  if (action.href) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+  }
+  return run(action);
+}
 </script>
 <template>
   <div
@@ -39,13 +47,15 @@ function run(action: CrudRowAction) {
     <el-button
       v-for="action in groups.inline"
       :key="action.key"
+      :tag="action.href ? 'a' : 'button'"
+      :href="!disabled && !action.disabled ? action.href : undefined"
       class="direct"
       type="primary"
       link
       :size="size"
       :disabled="disabled || action.disabled"
       :title="action.label"
-      @click="run(action)"
+      @click="activate($event, action)"
     >
       <span>{{ action.label }}</span>
     </el-button>

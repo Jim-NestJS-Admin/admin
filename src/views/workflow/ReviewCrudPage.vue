@@ -154,9 +154,19 @@ onActivated(() => {
 async function prepare(row: CrudRecord) {
   if (busy.value) return;
   open.value = true;
-  const prepared = await run(async signal => {
+  const prepared = await run(async (signal, key) => {
     const [plan, info] = await Promise.all([
-      reviewPlan({}, { signal }),
+      reviewPlan(
+        {},
+        {
+          signal,
+          ...(props.adapter && {
+            headers: {
+              "Idempotency-Key": key(["review-plan", row.id, row.version])
+            }
+          })
+        }
+      ),
       infoForReview({ body: { id: String(row.id) } }, { signal })
     ]);
     if (signal.aborted) return;

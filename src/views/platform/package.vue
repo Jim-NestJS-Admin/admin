@@ -34,7 +34,6 @@ const QUOTA_KEYS = [
   "maxUsers",
   "storageMb",
   "maxSites",
-  "aiTokensMonthly",
   "mcpCallsMonthly"
 ] as const;
 type Quotas = Partial<Record<(typeof QUOTA_KEYS)[number], number | null>>;

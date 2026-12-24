@@ -361,6 +361,9 @@ export function readSpec(spec: ModuleSpec): SpecDraft {
       }),
       deleteMode: spec.options?.deleteMode ?? "soft",
       scopeEnabled: spec.options?.scopeEnabled ?? false,
+      ...(spec.options?.serviceEnabled !== undefined && {
+        serviceEnabled: spec.options.serviceEnabled
+      }),
       ...(spec.options?.importDetails && {
         importDetails: spec.options.importDetails.slice()
       }),

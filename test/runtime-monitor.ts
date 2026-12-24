@@ -98,6 +98,18 @@ Object.assign(api, {
         heapTotalBytes: 1048576 * 90,
         database: true,
         redis: index !== 1,
+        services: [
+          {
+            name: "warehouse-parcel",
+            version: index === 1 ? "1.1.0" : "1.0.0",
+            contract: "1",
+            mode: index === 1 ? "remote" : "local",
+            active: index === 1 ? "green" : "local",
+            fallback: index !== 1,
+            calls: index,
+            inFlight: 0
+          }
+        ],
         elapsedMs: 12
       }
     };

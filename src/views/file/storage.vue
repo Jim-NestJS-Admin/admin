@@ -7,6 +7,7 @@ import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
 import { useRequestScope } from "@/platform/useRequestScope";
 import { regions, storageBody, type StorageForm } from "./model";
+import UploadPolicy from "./UploadPolicy.vue";
 defineOptions({ name: "FileStorage" });
 const { t } = useI18n();
 const { busy, error, run } = useRequestScope();
@@ -197,6 +198,7 @@ onMounted(load);
           >{{ t("fileCenter.save") }}</el-button
         >
       </el-form>
+      <UploadPolicy v-if="current" />
     </div>
   </el-card>
 </template>

@@ -68,252 +68,6 @@ export function createApiClient(
 ) {
   void transport;
   return {
-    aiConfigRead(
-      input: OperationInput<"aiConfigRead"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiConfigRead">>(
-        "get",
-        interpolate("/admin/ai/config", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiConfigSave(
-      input: OperationInput<"aiConfigSave"> & {
-        body: OperationBody<"aiConfigSave">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiConfigSave">>(
-        "post",
-        interpolate("/admin/ai/config/save", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiReconciliationInfo(
-      input: OperationInput<"aiReconciliationInfo"> & {
-        body: OperationBody<"aiReconciliationInfo">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiReconciliationInfo">>(
-        "post",
-        interpolate("/admin/ai/reconciliation/info", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiReconciliationPage(
-      input: OperationInput<"aiReconciliationPage"> & {
-        body: OperationBody<"aiReconciliationPage">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiReconciliationPage">>(
-        "post",
-        interpolate("/admin/ai/reconciliation/page", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiReconciliationSchema(
-      input: OperationInput<"aiReconciliationSchema"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiReconciliationSchema">>(
-        "get",
-        interpolate("/admin/ai/reconciliation/schema", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiReconcile(
-      input: OperationInput<"aiReconcile"> & {
-        body: OperationBody<"aiReconcile">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiReconcile">>(
-        "post",
-        interpolate("/admin/ai/reconciliation/settle", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiUncertainTasks(
-      input: OperationInput<"aiUncertainTasks"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiUncertainTasks">>(
-        "get",
-        interpolate("/admin/ai/reconciliation/uncertain", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskBatch(
-      input: OperationInput<"aiTaskBatch"> & {
-        body: OperationBody<"aiTaskBatch">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskBatch">>(
-        "post",
-        interpolate("/admin/ai/task/batch", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskEvents(
-      input: OperationInput<"aiTaskEvents"> & {
-        query: OperationParameter<"aiTaskEvents", "query">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskEvents">>(
-        "get",
-        interpolate("/admin/ai/task/events", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskInfo(
-      input: OperationInput<"aiTaskInfo"> & {
-        body: OperationBody<"aiTaskInfo">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskInfo">>(
-        "post",
-        interpolate("/admin/ai/task/info", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskPage(
-      input: OperationInput<"aiTaskPage"> & {
-        body: OperationBody<"aiTaskPage">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskPage">>(
-        "post",
-        interpolate("/admin/ai/task/page", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskResult(
-      input: OperationInput<"aiTaskResult"> & {
-        body: OperationBody<"aiTaskResult">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskResult">>(
-        "post",
-        interpolate("/admin/ai/task/result", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskSchema(
-      input: OperationInput<"aiTaskSchema"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskSchema">>(
-        "get",
-        interpolate("/admin/ai/task/schema", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTaskSubmit(
-      input: OperationInput<"aiTaskSubmit"> & {
-        body: OperationBody<"aiTaskSubmit">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTaskSubmit">>(
-        "post",
-        interpolate("/admin/ai/task/submit", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiUsage(
-      input: OperationInput<"aiUsage"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiUsage">>(
-        "get",
-        interpolate("/admin/ai/task/usage", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTemplatesAvailable(
-      input: OperationInput<"aiTemplatesAvailable"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTemplatesAvailable">>(
-        "get",
-        interpolate("/admin/ai/template/available", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTemplateInfo(
-      input: OperationInput<"aiTemplateInfo"> & {
-        body: OperationBody<"aiTemplateInfo">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTemplateInfo">>(
-        "post",
-        interpolate("/admin/ai/template/info", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTemplatePage(
-      input: OperationInput<"aiTemplatePage"> & {
-        body: OperationBody<"aiTemplatePage">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTemplatePage">>(
-        "post",
-        interpolate("/admin/ai/template/page", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTemplateSave(
-      input: OperationInput<"aiTemplateSave"> & {
-        body: OperationBody<"aiTemplateSave">;
-      },
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTemplateSave">>(
-        "post",
-        interpolate("/admin/ai/template/save", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
-    aiTemplateSchema(
-      input: OperationInput<"aiTemplateSchema"> = {},
-      config: PureHttpRequestConfig = {}
-    ) {
-      return transport.request<OperationResponse<"aiTemplateSchema">>(
-        "get",
-        interpolate("/admin/ai/template/schema", input.path),
-        { params: input.query, headers: input.headers, data: input.body },
-        config
-      );
-    },
     authCaptcha(
       input: OperationInput<"authCaptcha"> & {
         query: OperationParameter<"authCaptcha", "query">;
@@ -829,6 +583,19 @@ export function createApiClient(
         { ...config, responseType: "blob", responseMode: "raw" }
       );
     },
+    devCodegenExportPlugin(
+      input: OperationInput<"devCodegenExportPlugin"> & {
+        body: OperationBody<"devCodegenExportPlugin">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"devCodegenExportPlugin">>(
+        "post",
+        interpolate("/admin/dev/codegen/export-plugin", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     devCodegenFieldTypes(
       input: OperationInput<"devCodegenFieldTypes"> = {},
       config: PureHttpRequestConfig = {}
@@ -1165,6 +932,75 @@ export function createApiClient(
         config
       );
     },
+    fileUploadCancel(
+      input: OperationInput<"fileUploadCancel"> & {
+        body: OperationBody<"fileUploadCancel">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadCancel">>(
+        "post",
+        interpolate("/admin/file/asset/upload-cancel", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileUploadFinish(
+      input: OperationInput<"fileUploadFinish"> & {
+        body: OperationBody<"fileUploadFinish">;
+        headers: OperationParameter<"fileUploadFinish", "header">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadFinish">>(
+        "post",
+        interpolate("/admin/file/asset/upload-finish", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileUploadPart(
+      input: OperationInput<"fileUploadPart"> & {
+        body: OperationBody<"fileUploadPart">;
+        query: OperationParameter<"fileUploadPart", "query">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadPart">>(
+        "post",
+        interpolate("/admin/file/asset/upload-part", input.path),
+        {
+          params: input.query,
+          headers: input.headers,
+          data: multipart(input.body)
+        },
+        config
+      );
+    },
+    fileUploadPolicy(
+      input: OperationInput<"fileUploadPolicy"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadPolicy">>(
+        "get",
+        interpolate("/admin/file/asset/upload-policy", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileUploadStart(
+      input: OperationInput<"fileUploadStart"> & {
+        body: OperationBody<"fileUploadStart">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadStart">>(
+        "post",
+        interpolate("/admin/file/asset/upload-start", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     fileStorageInfo(
       input: OperationInput<"fileStorageInfo"> = {},
       config: PureHttpRequestConfig = {}
@@ -1185,6 +1021,30 @@ export function createApiClient(
       return transport.request<OperationResponse<"fileStorageSave">>(
         "post",
         interpolate("/admin/file/storage/save", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileStoragePolicy(
+      input: OperationInput<"fileStoragePolicy"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileStoragePolicy">>(
+        "get",
+        interpolate("/admin/file/storage/upload-policy", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    fileUploadPolicySave(
+      input: OperationInput<"fileUploadPolicySave"> & {
+        body: OperationBody<"fileUploadPolicySave">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"fileUploadPolicySave">>(
+        "post",
+        interpolate("/admin/file/storage/upload-policy", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -2433,6 +2293,108 @@ export function createApiClient(
         config
       );
     },
+    platformPluginsDisable(
+      input: OperationInput<"platformPluginsDisable"> & {
+        body: OperationBody<"platformPluginsDisable">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsDisable">>(
+        "post",
+        interpolate("/admin/platform/plugins/disable", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsEnable(
+      input: OperationInput<"platformPluginsEnable"> & {
+        body: OperationBody<"platformPluginsEnable">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsEnable">>(
+        "post",
+        interpolate("/admin/platform/plugins/enable", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsInstall(
+      input: OperationInput<"platformPluginsInstall"> & {
+        body: OperationBody<"platformPluginsInstall">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsInstall">>(
+        "post",
+        interpolate("/admin/platform/plugins/install", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsList(
+      input: OperationInput<"platformPluginsList"> = {},
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsList">>(
+        "get",
+        interpolate("/admin/platform/plugins/list", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsRollback(
+      input: OperationInput<"platformPluginsRollback"> & {
+        body: OperationBody<"platformPluginsRollback">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsRollback">>(
+        "post",
+        interpolate("/admin/platform/plugins/rollback", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsUninstall(
+      input: OperationInput<"platformPluginsUninstall"> & {
+        body: OperationBody<"platformPluginsUninstall">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsUninstall">>(
+        "post",
+        interpolate("/admin/platform/plugins/uninstall", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsUpgrade(
+      input: OperationInput<"platformPluginsUpgrade"> & {
+        body: OperationBody<"platformPluginsUpgrade">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsUpgrade">>(
+        "post",
+        interpolate("/admin/platform/plugins/upgrade", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    platformPluginsUpload(
+      input: OperationInput<"platformPluginsUpload"> & {
+        body: OperationBody<"platformPluginsUpload">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"platformPluginsUpload">>(
+        "post",
+        interpolate("/admin/platform/plugins/upload", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     platformRealtimeInfo(
       input: OperationInput<"platformRealtimeInfo"> = {},
       config: PureHttpRequestConfig = {}
@@ -2579,6 +2541,20 @@ export function createApiClient(
       return transport.request<OperationResponse<"platformTenantUsage">>(
         "post",
         interpolate("/admin/platform/tenant/usage", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    pluginResourceExecute(
+      input: OperationInput<"pluginResourceExecute"> & {
+        body: OperationBody<"pluginResourceExecute">;
+        path: OperationParameter<"pluginResourceExecute", "path">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"pluginResourceExecute">>(
+        "post",
+        interpolate("/admin/plugin/{id}/{resource}/{action}", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );
@@ -3480,6 +3456,19 @@ export function createApiClient(
         config
       );
     },
+    systemLoginDashboard(
+      input: OperationInput<"systemLoginDashboard"> & {
+        body: OperationBody<"systemLoginDashboard">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemLoginDashboard">>(
+        "post",
+        interpolate("/admin/system/login-log/dashboard", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
     systemLoginLogExport(
       input: OperationInput<"systemLoginLogExport"> & {
         body: OperationBody<"systemLoginLogExport">;
@@ -3626,6 +3615,19 @@ export function createApiClient(
       return transport.request<OperationResponse<"systemMenuUpdate">>(
         "post",
         interpolate("/admin/system/menu/update", input.path),
+        { params: input.query, headers: input.headers, data: input.body },
+        config
+      );
+    },
+    systemOperationDashboard(
+      input: OperationInput<"systemOperationDashboard"> & {
+        body: OperationBody<"systemOperationDashboard">;
+      },
+      config: PureHttpRequestConfig = {}
+    ) {
+      return transport.request<OperationResponse<"systemOperationDashboard">>(
+        "post",
+        interpolate("/admin/system/operation-log/dashboard", input.path),
         { params: input.query, headers: input.headers, data: input.body },
         config
       );

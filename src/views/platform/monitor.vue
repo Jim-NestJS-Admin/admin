@@ -132,6 +132,45 @@ const runtime = computed(() => {
           }}</el-tag>
         </li>
       </ul>
+      <h3>{{ t("runtimeMonitor.services") }}</h3>
+      <p>{{ t("runtimeMonitor.routeNote") }}</p>
+      <p v-if="!data.services?.length">{{ t("runtimeMonitor.noServices") }}</p>
+      <ul v-else class="service-list">
+        <li v-for="service in data.services" :key="service.name">
+          <div>
+            <strong>{{ service.name }}</strong>
+            <p>
+              {{
+                t("runtimeMonitor.version", {
+                  version: service.version,
+                  contract: service.contract
+                })
+              }}
+            </p>
+          </div>
+          <div>
+            <el-tag :type="service.fallback ? 'warning' : 'info'">
+              {{
+                service.fallback
+                  ? service.mode === "remote"
+                    ? t("runtimeMonitor.retained", { target: service.active })
+                    : t("runtimeMonitor.fallback")
+                  : service.mode === "remote"
+                    ? t("runtimeMonitor.remote", { target: service.active })
+                    : t("runtimeMonitor.local")
+              }}
+            </el-tag>
+            <p>
+              {{
+                t("runtimeMonitor.calls", {
+                  count: service.calls,
+                  active: service.inFlight
+                })
+              }}
+            </p>
+          </div>
+        </li>
+      </ul>
       <footer>
         {{
           t("runtimeMonitor.sample", {
@@ -216,6 +255,17 @@ const runtime = computed(() => {
   li {
     padding: 14px 0;
     border-bottom: 1px solid var(--el-border-color-lighter);
+  }
+
+  .service-list li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .service-list .el-tag {
+    height: auto;
+    min-height: 24px;
+    white-space: normal;
   }
 
   footer {

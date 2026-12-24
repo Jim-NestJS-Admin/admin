@@ -1,16 +1,5 @@
 // 此文件由 pnpm gen:api 生成，禁止手改。
 export const PERMISSIONS = [
-  "ai:config:info",
-  "ai:config:update",
-  "ai:reconciliation:info",
-  "ai:reconciliation:page",
-  "ai:reconciliation:update",
-  "ai:task:add",
-  "ai:task:info",
-  "ai:task:page",
-  "ai:template:add",
-  "ai:template:info",
-  "ai:template:page",
   "cms:channel:add",
   "cms:channel:delete",
   "cms:channel:info",
@@ -101,6 +90,14 @@ export const PERMISSIONS = [
   "platform:package:info",
   "platform:package:page",
   "platform:package:update",
+  "platform:plugins:disable",
+  "platform:plugins:enable",
+  "platform:plugins:install",
+  "platform:plugins:list",
+  "platform:plugins:rollback",
+  "platform:plugins:uninstall",
+  "platform:plugins:upgrade",
+  "platform:plugins:upload",
   "platform:realtime:info",
   "platform:realtime:save",
   "platform:tenant:add",
@@ -234,26 +231,6 @@ export const PERMISSIONS = [
 ] as const;
 export type PermissionCode = (typeof PERMISSIONS)[number];
 export const OPERATION_PERMISSIONS = {
-  aiConfigRead: ["ai:config:info"],
-  aiConfigSave: ["ai:config:update"],
-  aiReconcile: ["ai:reconciliation:update"],
-  aiReconciliationInfo: ["ai:reconciliation:info"],
-  aiReconciliationPage: ["ai:reconciliation:page"],
-  aiReconciliationSchema: ["ai:reconciliation:page"],
-  aiTaskBatch: ["ai:task:add"],
-  aiTaskEvents: ["ai:task:info"],
-  aiTaskInfo: ["ai:task:info"],
-  aiTaskPage: ["ai:task:page"],
-  aiTaskResult: ["ai:task:info"],
-  aiTaskSchema: ["ai:task:page"],
-  aiTaskSubmit: ["ai:task:add"],
-  aiTemplateInfo: ["ai:template:info"],
-  aiTemplatePage: ["ai:template:page"],
-  aiTemplateSave: ["ai:template:add"],
-  aiTemplateSchema: ["ai:template:page"],
-  aiTemplatesAvailable: ["ai:template:page"],
-  aiUncertainTasks: ["ai:reconciliation:page"],
-  aiUsage: ["ai:task:page"],
   authCaptcha: [],
   authLogin: [],
   authLogout: [],
@@ -308,6 +285,7 @@ export const OPERATION_PERMISSIONS = {
   devCodegenDelete: ["dev:codegen:delete"],
   devCodegenDelivery: ["dev:codegen:list"],
   devCodegenDownload: ["dev:codegen:save"],
+  devCodegenExportPlugin: ["dev:codegen:save"],
   devCodegenFieldTypes: ["dev:codegen:save"],
   devCodegenImpact: ["dev:codegen:list"],
   devCodegenImport: ["dev:codegen:save"],
@@ -335,7 +313,14 @@ export const OPERATION_PERMISSIONS = {
   fileAssetSchema: ["file:asset:page"],
   fileAssetUpload: ["file:asset:upload"],
   fileStorageInfo: ["file:storage:info"],
+  fileStoragePolicy: ["file:storage:info"],
   fileStorageSave: ["file:storage:update"],
+  fileUploadCancel: ["file:asset:upload"],
+  fileUploadFinish: ["file:asset:upload"],
+  fileUploadPart: ["file:asset:upload"],
+  fileUploadPolicy: ["file:asset:upload"],
+  fileUploadPolicySave: ["file:storage:update"],
+  fileUploadStart: ["file:asset:upload"],
   formDefinitionAdd: ["form:definition:add"],
   formDefinitionCurrentPage: ["form:definition:page"],
   formDefinitionInfo: ["form:definition:info"],
@@ -436,6 +421,14 @@ export const OPERATION_PERMISSIONS = {
   platformPackagePage: ["platform:package:page"],
   platformPackageSchema: ["platform:package:page"],
   platformPackageUpdate: ["platform:package:update"],
+  platformPluginsDisable: ["platform:plugins:disable"],
+  platformPluginsEnable: ["platform:plugins:enable"],
+  platformPluginsInstall: ["platform:plugins:install"],
+  platformPluginsList: ["platform:plugins:list"],
+  platformPluginsRollback: ["platform:plugins:rollback"],
+  platformPluginsUninstall: ["platform:plugins:uninstall"],
+  platformPluginsUpgrade: ["platform:plugins:upgrade"],
+  platformPluginsUpload: ["platform:plugins:upload"],
   platformRealtimeInfo: ["platform:realtime:info"],
   platformRealtimeSave: ["platform:realtime:save"],
   platformRealtimeStatus: ["platform:realtime:info"],
@@ -448,6 +441,7 @@ export const OPERATION_PERMISSIONS = {
   platformTenantSchema: ["platform:tenant:page"],
   platformTenantUpdate: ["platform:tenant:update"],
   platformTenantUsage: ["platform:tenant:info"],
+  pluginResourceExecute: [],
   purchasingSupplierAdd: ["purchasing:supplier:add"],
   purchasingSupplierDelete: ["purchasing:supplier:delete"],
   purchasingSupplierInfo: ["purchasing:supplier:info"],
@@ -513,6 +507,7 @@ export const OPERATION_PERMISSIONS = {
   systemFieldSave: ["system:field:update"],
   systemFieldSchema: ["system:field:page"],
   systemFieldUpdate: ["system:field:update"],
+  systemLoginDashboard: ["system:login-log:page"],
   systemLoginLogExport: ["system:login-log:export"],
   systemLoginLogInfo: ["system:login-log:info"],
   systemLoginLogPage: ["system:login-log:page"],
@@ -525,6 +520,7 @@ export const OPERATION_PERMISSIONS = {
   systemMenuSchema: ["system:menu:page"],
   systemMenuTree: ["system:menu:page"],
   systemMenuUpdate: ["system:menu:update"],
+  systemOperationDashboard: ["system:operation-log:page"],
   systemOperationLogExport: ["system:operation-log:export"],
   systemOperationLogInfo: ["system:operation-log:info"],
   systemOperationLogPage: ["system:operation-log:page"],
@@ -659,9 +655,6 @@ export const OPERATION_PERMISSIONS = {
   workflowTaskTransfer: ["workflow:task:transfer"]
 } as const;
 export const SCOPES = [
-  "ai:read",
-  "ai:risk",
-  "ai:write",
   "cms:read",
   "cms:risk",
   "cms:write",
@@ -698,53 +691,6 @@ export const SCOPES = [
   "workflow:write"
 ] as const;
 export const ENUMS = {
-  "components.schemas.AiReconciliationPageSort.properties.field": [
-    "id",
-    "createdAt",
-    "updatedAt"
-  ],
-  "components.schemas.AiReconciliationPageSort.properties.order": [
-    "asc",
-    "desc"
-  ],
-  "components.schemas.AiReconciliationRow.properties._fieldState.additionalProperties":
-    ["readonly", "masked", "hidden"],
-  "components.schemas.AiSubmitBody.properties.feature": [
-    "generate",
-    "rewrite",
-    "translate"
-  ],
-  "components.schemas.AiTaskPageSort.properties.field": [
-    "id",
-    "createdAt",
-    "updatedAt"
-  ],
-  "components.schemas.AiTaskPageSort.properties.order": ["asc", "desc"],
-  "components.schemas.AiTaskResult.properties.status": [
-    "queued",
-    "running",
-    "succeeded",
-    "failed",
-    "uncertain"
-  ],
-  "components.schemas.AiTaskRow.properties._fieldState.additionalProperties": [
-    "readonly",
-    "masked",
-    "hidden"
-  ],
-  "components.schemas.AiTemplatePageSort.properties.field": [
-    "id",
-    "createdAt",
-    "updatedAt"
-  ],
-  "components.schemas.AiTemplatePageSort.properties.order": ["asc", "desc"],
-  "components.schemas.AiTemplateRow.properties._fieldState.additionalProperties":
-    ["readonly", "masked", "hidden"],
-  "components.schemas.AiTemplateSaveBody.properties.code": [
-    "generate",
-    "rewrite",
-    "translate"
-  ],
   "components.schemas.ClientInput.properties.channel": ["web", "app", "mini"],
   "components.schemas.CmsAction.properties.action": [
     "publish",
@@ -1111,6 +1057,12 @@ export const ENUMS = {
     ["readonly", "masked", "hidden"],
   "components.schemas.FormValidationDto.properties.format": ["email", "url"],
   "components.schemas.FormValidationResult.properties.valid": [true],
+  "components.schemas.InstalledPlugin.properties.state": [
+    "absent",
+    "installed",
+    "running",
+    "fault"
+  ],
   "components.schemas.IntegrationAppPageSort.properties.field": [
     "id",
     "createdAt",
@@ -1285,6 +1237,11 @@ export const ENUMS = {
   "components.schemas.PlatformTenantPageSort.properties.order": ["asc", "desc"],
   "components.schemas.PlatformTenantRow.properties._fieldState.additionalProperties":
     ["readonly", "masked", "hidden"],
+  "components.schemas.PluginField.properties.type": [
+    "string",
+    "integer",
+    "boolean"
+  ],
   "components.schemas.PluginSummary.properties.state": [
     "discovered",
     "enabled",
@@ -1350,6 +1307,8 @@ export const ENUMS = {
     "hour",
     "day"
   ],
+  "components.schemas.ServiceSnapshot.properties.kind": ["service", "module"],
+  "components.schemas.ServiceSnapshot.properties.mode": ["local", "remote"],
   "components.schemas.SocialAppView.properties.platform": [
     "wecom",
     "dingtalk",

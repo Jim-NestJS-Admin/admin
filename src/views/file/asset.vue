@@ -1,20 +1,40 @@
 <script setup lang="ts">
 import type { CrudRowActions } from "@/components/Crud/types";
-import { defineAsyncComponent, onBeforeUnmount, ref } from "vue";
+import {
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onDeactivated,
+  ref,
+  shallowRef
+} from "vue";
+import { hasPerms } from "@/utils/auth";
 import { useI18n } from "vue-i18n";
-import { ElMessage, type UploadRequestOptions } from "element-plus";
-import UploadIcon from "~icons/ri/upload-2-line";
-import { api } from "@/api/client";
+import { useRouter } from "vue-router";
+import FileUpload from "./FileUpload.vue";
+
 import { permission } from "@/platform/system/resources";
 import { onSessionReset } from "@/platform/lifecycle";
 import { generatedCrud } from "@/platform/generated-crud";
 import CrudPage from "@/components/Crud/CrudPage.vue";
 import { defaultCell } from "@/components/Crud/model.mjs";
 import type { CrudCell, CrudRecord, CrudPort } from "@/components/Crud/types";
-import { formats, previewType, readableSize } from "./model";
+import { formats, otherFormats, readableSize } from "./model";
+import {
+  scope,
+  category,
+  describe,
+  locationFor,
+  load,
+  useDownload
+} from "./viewer";
 import FileDetail from "./FileDetail.vue";
+import type { ViewerItem } from "@/components/JimFileViewer/model";
 defineOptions({ name: "FileAssets" });
-const PdfPreview = defineAsyncComponent(() => import("./PdfPreview.vue"));
+const JimFileViewer = defineAsyncComponent(
+  () => import("@/components/JimFileViewer/index.vue")
+);
+const items = shallowRef<ViewerItem[]>([]);
+const index = ref(0);
 const { t } = useI18n();
 const page = ref<InstanceType<typeof CrudPage>>();
 const generated = generatedCrud("fileAsset");
@@ -35,164 +55,119 @@ function cell(row: CrudRecord, field: string): CrudCell {
   if (field === "bytes" && typeof value.display === "number")
     return { ...value, display: readableSize(value.display) };
   if (field === "mime" && typeof value.display === "string")
-    return { ...value, display: formats[value.display] ?? value.display };
+    return {
+      ...value,
+      display:
+        formats[value.display] ?? otherFormats[value.display] ?? value.display
+    };
   return value;
 }
-const uploading = ref(false),
-  pending = ref(""),
-  url = ref(""),
-  kind = ref<"image" | "pdf">(),
-  filename = ref("");
-let uploadRequest: AbortController | undefined,
-  downloadRequest: AbortController | undefined;
+const { pending, download } = useDownload();
+const router = useRouter();
+const saved = history.state?.fileList;
+const initialList = saved?.scope === scope() ? saved.state : undefined;
 function close() {
-  downloadRequest?.abort();
-  pending.value = "";
-  if (url.value) URL.revokeObjectURL(url.value);
-  url.value = "";
-  kind.value = undefined;
+  items.value = [];
 }
-function clear() {
-  close();
-  uploadRequest?.abort();
-  uploading.value = false;
-}
-const stop = onSessionReset(clear);
+const stop = onSessionReset(close);
+onDeactivated(close);
 onBeforeUnmount(() => {
   stop();
-  clear();
+  close();
 });
-async function upload({ file }: UploadRequestOptions) {
-  if (uploading.value) return;
-  if (!previewType(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
-    ElMessage.warning(t("fileCenter.limit"));
+function preview(row: CrudRecord) {
+  const target = describe(row);
+  const group = category(target);
+  const list = (page.value?.currentRows() ?? [])
+    .map(describe)
+    .filter(item => category(item) === group);
+  const i = list.findIndex(item => item.id === target.id);
+  const selection = i < 0 ? [target] : list;
+  if (group === "document") {
+    history.replaceState(
+      {
+        ...history.state,
+        fileList: { scope: scope(), state: page.value?.listState() }
+      },
+      ""
+    );
+    void router.push({
+      ...locationFor(target.id),
+      state: { documents: selection.map(item => item.id), fileScope: scope() }
+    });
     return;
   }
-  uploading.value = true;
-  const controller = (uploadRequest = new AbortController());
-  try {
-    await api.fileAssetUpload(
-      { body: { file } },
-      {
-        signal: controller.signal,
-        headers: { "Idempotency-Key": crypto.randomUUID() }
-      }
-    );
-    if (controller.signal.aborted) return;
-    ElMessage.success(t("fileCenter.uploaded"));
-    await page.value?.refresh();
-  } catch {
-    if (!controller.signal.aborted) ElMessage.error(t("crud.requestFailed"));
-  } finally {
-    if (!controller.signal.aborted) uploading.value = false;
-  }
-}
-function download(target: string, name: string) {
-  const link = document.createElement("a");
-  link.href = target;
-  link.download = name;
-  link.click();
-}
-async function open(row: CrudRecord, preview: boolean, cached?: Blob) {
-  close();
-  const controller = (downloadRequest = new AbortController());
-  const id = String(row.id);
-  pending.value = id;
-  try {
-    const data =
-      cached ??
-      (await api.fileAssetDownload(
-        { body: { id } },
-        { signal: controller.signal }
-      ));
-    if (controller.signal.aborted) return;
-    const name = String(cell(row, "name").display ?? "file");
-    if (!preview) {
-      const href = URL.createObjectURL(data);
-      download(href, name);
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
-      return;
-    }
-    const mime = defaultCell(row, "mime").display;
-    const type = previewType(mime);
-    if (!type || typeof mime !== "string") return;
-    filename.value = name;
-    kind.value = type;
-    url.value = URL.createObjectURL(data.slice(0, data.size, mime));
-  } catch {
-    if (!controller.signal.aborted) ElMessage.error(t("crud.requestFailed"));
-  } finally {
-    if (!controller.signal.aborted) pending.value = "";
-  }
+  index.value = Math.max(i, 0);
+  items.value = selection;
 }
 const tableActions: CrudRowActions = row => [
   {
     key: "preview",
+    href:
+      category(describe(row)) === "document"
+        ? router.resolve(locationFor(String(row.id))).href
+        : undefined,
     label: t("fileCenter.preview"),
     permission: permission("fileAssetDownload"),
     placement: "primary",
-    visible: !!previewType(defaultCell(row, "mime").display),
     disabled: pending.value === row.id,
-    onClick: () => open(row, true)
+    onClick: () => preview(row)
   },
   {
     key: "download",
     label: t("fileCenter.download"),
     permission: permission("fileAssetDownload"),
     disabled: pending.value === row.id,
-    onClick: () => open(row, false)
+    onClick: () => download(describe(row))
   }
 ];
 </script>
 <template>
-  <CrudPage
-    ref="page"
-    :extra-row-actions="tableActions"
-    :port="port"
-    :permissions="generated.permissions"
-    page-key="file:asset"
-    :detail-title="t('fileCenter.detail')"
-    detail-width="min(800px, 96vw)"
-    hide-detail-footer
-    :cell="cell"
-  >
-    <template #toolbar>
-      <el-upload
-        v-perm="permission('fileAssetUpload')"
-        :show-file-list="false"
-        :disabled="uploading"
-        :http-request="upload"
-        accept="image/png,image/jpeg,image/webp,application/pdf"
-      >
-        <el-tooltip :content="t('fileCenter.limit')"
-          ><el-button type="primary" :loading="uploading" :icon="UploadIcon">{{
-            t("fileCenter.upload")
-          }}</el-button></el-tooltip
-        >
-      </el-upload>
-    </template>
-    <template #detail-content="{ record, items, display }">
-      <FileDetail
-        :key="String(record.id)"
-        :record="record"
-        :items="items"
-        :display="display"
-        @preview="open(record, true, $event)"
-        @download="open(record, false, $event)"
-      />
-    </template>
-  </CrudPage>
-  <el-image-viewer
-    v-if="url && kind === 'image'"
-    :url-list="[url]"
-    teleported
-    @close="close"
-  />
-  <PdfPreview
-    v-if="url && kind === 'pdf'"
-    :url="url"
-    :name="filename"
-    @close="close"
-    @download="download(url, filename)"
-  />
+  <div class="file-workspace">
+    <CrudPage
+      ref="page"
+      :initial-list="initialList"
+      :extra-row-actions="tableActions"
+      :port="port"
+      :permissions="generated.permissions"
+      page-key="file:asset"
+      :detail-title="t('fileCenter.detail')"
+      detail-width="min(800px, 96vw)"
+      hide-detail-footer
+      :cell="cell"
+    >
+      <template #toolbar>
+        <FileUpload @uploaded="page?.refresh()" />
+      </template>
+      <template #detail-content="{ record, items, display }">
+        <FileDetail
+          :key="String(record.id)"
+          :record="record"
+          :items="items"
+          :display="display"
+          @preview="preview(record)"
+          @download="download(describe(record), $event)"
+        />
+      </template>
+    </CrudPage>
+    <JimFileViewer
+      v-if="items.length && hasPerms(permission('fileAssetDownload'))"
+      v-model:index="index"
+      :items="items"
+      :load="load"
+      :downloading="!!pending"
+      @close="close"
+      @download="download"
+    />
+  </div>
 </template>
+<style scoped>
+.file-workspace {
+  position: relative;
+  isolation: isolate;
+}
+
+.file-workspace :deep(.crud-results:not(.is-fullscreen)) {
+  position: relative;
+}
+</style>

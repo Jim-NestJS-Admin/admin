@@ -1,6 +1,16 @@
 # jim-nestjs-admin
 
-**Jim NestJS Admin v1.0.0** · [四仓配套版本](https://jim-nestjs-admin.github.io/doc/changelog/releases.html) · [Compatible versions](https://jim-nestjs-admin.github.io/doc/en/changelog/releases.html)
+在包含通用服务能力的配套源码中，**开发工具 → 代码生成** 可以勾选「生成可独立部署的计算服务」。用平台账号在 **平台管理 → 运行监控** 查看当前宿主的实际目标、版本和在途调用。切换由有权限的运维人员通过服务端 CLI 执行。
+
+In matching source checkouts, select **Generate a standalone-capable calculation service** in the generator. Platform administrators can inspect active targets, versions and in-flight calls under **Platform → Runtime monitor**. Operators switch routes using the server CLI.
+
+[插件管理](https://jim-nestjs-admin.github.io/doc/modules/plugins.html)位于 **平台管理 → 插件管理**。上传受信任的 `.jim` 包，核对版本、摘要和资源后安装、启用。给业务角色授权后重新登录即可打开资源页面。停用再卸载会移除托管包，保留业务表和数据。[插件开发](https://jim-nestjs-admin.github.io/doc/modules/plugin-development.html)可从代码生成器的「导出插件声明」开始，下载的 `plugin.json` 需复核、打包和签名。
+
+Open [Platform → Plugin management](https://jim-nestjs-admin.github.io/doc/en/modules/plugins.html) to upload a trusted `.jim` package. Review its version, digest and resources before installing and enabling it. Grant the business role access and sign in again. Disabling and uninstalling removes managed packages and retains tables and records. Start [plugin development](https://jim-nestjs-admin.github.io/doc/en/modules/plugin-development.html) with **Export plugin manifest** in the generator. Review, package and sign the downloaded `plugin.json`.
+
+**Jim NestJS Admin v1.1.0** · [四仓配套版本](https://jim-nestjs-admin.github.io/doc/changelog/releases.html) · [Compatible versions](https://jim-nestjs-admin.github.io/doc/en/changelog/releases.html)
+
+**[本机快速启动](#快速开始)** · [使用现有 MySQL、Redis 或 Docker](https://jim-nestjs-admin.github.io/doc/guide/start.html) · [Run locally](https://jim-nestjs-admin.github.io/doc/en/guide/start.html)
 
 基于 Pure Admin 国际化精简版 6.2.0，保留[上游版权声明](LICENSE)。
 Based on Pure Admin 6.2.0 with [upstream attribution](LICENSE).
@@ -80,24 +90,19 @@ Vue 3.5 · Element Plus 2 · Vite 7 · TypeScript · Pinia · Vue Router · vue-
 
 ## 快速开始
 
-环境要求：Node.js 22.13+、pnpm 10。请先按[后端说明](https://github.com/Jim-NestJS-Admin/server#快速开始)启动后端。
+先按[后端快速开始](https://github.com/Jim-NestJS-Admin/server#快速开始)下载同级的 `server`、`admin` 并启动后端。后端的 `pnpm setup:local` 已生成 `admin/.env.local`，端口为 8851，代理目标为 `http://127.0.0.1:3000`。在两个项目的父目录打开第二个终端。
+
+Follow the [local setup guide](https://jim-nestjs-admin.github.io/doc/en/guide/start.html) for the sibling server and admin directories. The server wizard creates `admin/.env.local`. Open a second terminal in the parent directory.
 
 ```bash
-git clone https://github.com/Jim-NestJS-Admin/admin.git
 cd admin
-cp .env.example .env
-```
-
-在 `.env` 里把 `VITE_ADMIN_PROXY_TARGET` 设为后端地址，例如 `http://localhost:3000`。然后：
-
-```bash
-corepack pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 http://127.0.0.1:8851 ，租户编码填 `default`，使用后端首次初始化时设置的 `BOOTSTRAP_USERNAME` 和 `BOOTSTRAP_PASSWORD` 登录。再次运行初始化不会重置已有密码。
+打开 [本地后台](http://127.0.0.1:8851)，租户填 `default`、账号填 `admin`，密码见本机 `server/.env` 的 `BOOTSTRAP_PASSWORD`。进入 **系统配置 → 字典管理** 核对字典列表。若仅下载前端，请在 `.env.local` 配置 `VITE_ADMIN_PROXY_TARGET`，指向可信开发后端，并核对后端的 `AUTH_ADMIN_ORIGINS`。前端配置中不要放密钥。
 
-> 后端 `.env` 的 `AUTH_ADMIN_ORIGINS` 需要包含前端地址 `http://127.0.0.1:8851`。生产环境请用同源反向代理部署，不要依赖开发代理。
+Sign in with tenant `default`, account `admin` and the private `BOOTSTRAP_PASSWORD` from `server/.env`. Verify **System settings → Dictionaries**. Frontend-only users can set `VITE_ADMIN_PROXY_TARGET` in `.env.local` to a trusted development server. Keep all secrets out of frontend files.
 
 ## 常用命令
 
@@ -274,7 +279,7 @@ pnpm dev
 
 在 admin 使用同一套本机数据库和 Redis 环境变量（显式设置 `REDIS_HOST=127.0.0.1`、`REDIS_PORT`、专用 `REDIS_KEY_PREFIX`，按需传入 `REDIS_PASSWORD`）、临时 `BOOTSTRAP_USERNAME` 和 `BOOTSTRAP_PASSWORD`。验收环境提供 Playwright，系统 Chrome 可设 `JNA_BROWSER_CHANNEL=chrome`。仅向测试进程传入 `JIM_LIVE_MENU=1` 后执行 `node test/live-menu.mjs`。脚本从专用 Redis 读取本次登录挑战并通过界面提交，预期初始 default、platform、demo 分别有 44、49、6 个页面。种子变化时先核对菜单差异。
 
-分别检查中文桌面与英文窄屏下的路由、接口错误、页面内容、整页溢出、组织标题和列名、平台 AI 用量请求边界。隐藏路由也计入访问次数。同一路径按账号和语言重复统计。新增、编辑、删除、导入导出、审批与撤权需另做操作验收。完成后关闭测试服务并清理临时凭据。
+分别检查中文桌面与英文窄屏下的路由、接口错误、页面内容、整页溢出、组织标题和列名。隐藏路由也计入访问次数。同一路径按账号和语言重复统计。新增、编辑、删除、导入导出、审批与撤权需另做操作验收。完成后关闭测试服务并清理临时凭据。
 
 ## 业务操作验收
 

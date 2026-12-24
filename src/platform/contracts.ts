@@ -64,6 +64,14 @@ export interface SignInInput {
 }
 
 export interface AdminGateway {
+  socialLoginOptions?(
+    signal?: AbortSignal
+  ): Promise<
+    import("@/api/schema").components["schemas"]["SocialOptionsResult"]
+  >;
+  socialLoginStart?(
+    input: import("@/api/schema").components["schemas"]["SocialStartBody"]
+  ): Promise<import("@/api/schema").components["schemas"]["SocialStartResult"]>;
   wecomStart?(
     desktop: boolean,
     returnPath?: string

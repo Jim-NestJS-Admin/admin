@@ -1,4 +1,5 @@
 import Axios, { type AxiosInstance } from "axios";
+import { withSocialLoginMenu } from "./social-login-menu";
 import { ENUMS } from "@/api/constants";
 import { createApiClient } from "@/api/client";
 import type { components } from "@/api/schema";
@@ -117,11 +118,17 @@ export function createBackendGateway(
       authVersion: access.authVersion,
       organizations: data.orgs,
       permissions: access.permissions,
-      menus: menus(access.menus)
+      menus: withSocialLoginMenu(menus(access.menus), access.permissions)
     };
   };
   const refresh = async () => hydrate((await client().authRefresh()).data);
   return {
+    async socialLoginOptions(signal) {
+      return (await client().socialLoginOptions({}, { signal })).data;
+    },
+    async socialLoginStart(body) {
+      return (await client().socialLoginStart({ body })).data;
+    },
     async wecomStart(desktop, returnPath) {
       return (
         await client().integrationLoginStart({ body: { desktop, returnPath } })

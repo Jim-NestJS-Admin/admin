@@ -9,6 +9,10 @@ await runInBrowser(async (p, go) => {
   const sample = async n => {
     await panel.getByText(String(256 + n) + " MiB", { exact: true }).waitFor();
     assert.equal(await panel.locator(".metrics dd").count(), 3);
+    const status = await panel.locator(".service-list").innerText();
+    assert.match(status, /warehouse-parcel/);
+    assert.match(status, n === 1 ? /green/ : /回退|Fallback/);
+    assert.doesNotMatch(status, /runtimeMonitor\./);
     assert.equal(await panel.getAttribute("aria-busy"), "false");
     assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
   };
@@ -17,7 +21,7 @@ await runInBrowser(async (p, go) => {
     assert.equal(await panel.locator(".metrics,footer").count(), 0);
     assert.doesNotMatch(
       await panel.innerText(),
-      /MiB|runtimeMonitor\.|pageStatus\.|内部调试信息/
+      /MiB|warehouse-parcel|runtimeMonitor\.|pageStatus\.|内部调试信息/
     );
   };
   for (const lang of ["zh", "en"]) {

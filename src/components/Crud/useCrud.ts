@@ -314,7 +314,7 @@ export function useCrud(
         loading.value = false;
     }
   }
-  async function initialize() {
+  async function initialize(initial?: import("./types").CrudListState) {
     reset();
     const context = generation,
       request = start();
@@ -334,6 +334,10 @@ export function useCrud(
       query.sorting = description.defaultSort
         .filter(sort => description.actions.page?.sortable.includes(sort.field))
         .map(sort => ({ field: sort.field, direction: sort.order }));
+      if (initial?.query) {
+        Object.assign(query, JSON.parse(JSON.stringify(initial.query)));
+        sortRequested.value = initial.sorted;
+      }
       choices.value = columnChoices(description);
       baselineChoices.value = columnChoices(moduleSchema);
       let preferenceFailed = false,

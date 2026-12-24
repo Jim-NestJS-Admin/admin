@@ -49,8 +49,10 @@ const row = {
   createdAt: "2026-01-01T00:00:00Z"
 };
 const fixtures: Record<string, unknown> = {
+  platformPluginsList: { configured: true, items: [] },
   sessionPreferenceGet: { value: null },
   platformPackageMenus: [],
+  socialConfigList: { list: [] },
   oauthScopes: { list: [] },
   oauthStatus: { enabled: true },
   cmsSiteTimeZones: { list: [] },
@@ -94,9 +96,6 @@ const fixtures: Record<string, unknown> = {
     writePermissions: [],
     defaultConfirmPermissions: []
   },
-  aiUsage: { month: "2026-01", usedTokens: 0, reservedTokens: 0, limit: null },
-  aiUncertainTasks: { list: [] },
-  aiConfigRead: { enabled: false, model: "", maxOutputTokens: 256, version: 1 },
   taskRunStats: { queued: 0, running: 0, succeeded: 1, failed: 0, skipped: 0 },
   taskCompositionPage: { list: [], total: 0, alerts: 0 },
   cmsChannelTree: { list: [] },
@@ -121,6 +120,41 @@ for (const name of Object.keys(api)) {
         return { data: structuredClone(data) };
       }
     });
+}
+if (params.has("socialTest")) {
+  const origin = "https://admin.example.com";
+  const app = {
+    platform: "wecom",
+    companyId: "demo-corp",
+    clientId: "demo-app",
+    origin,
+    enabled: true,
+    version: 1,
+    callback: origin + "/?social=wecom&flow=login",
+    bindCallback: origin + "/?social=wecom&flow=bind"
+  };
+  Object.assign(api, {
+    socialConfigList: async () => {
+      calls.push("socialConfigList");
+      return { data: { list: [{ ...app }] } };
+    },
+    socialConfigSave: async ({
+      body
+    }: {
+      body: typeof app & { secret?: string };
+    }) => {
+      if (
+        body.version !== app.version ||
+        body.secret !== undefined ||
+        body.platform !== app.platform
+      )
+        throw new Error("版本或凭据异常");
+      calls.push("socialConfigSave");
+      app.enabled = body.enabled;
+      app.version++;
+      return { data: { ok: true } };
+    }
+  });
 }
 if (params.has("configRace")) {
   let version = 1,
@@ -173,6 +207,26 @@ if (params.has("configRace")) {
     }
   });
 }
+const pluginPath = "/plugin/matrix/users";
+const pluginPermission = "plugin-matrix:users:page";
+Object.assign(api, {
+  async pluginResourceExecute({ path }: { path: { action: string } }) {
+    if (path.action === "schema")
+      return {
+        data: {
+          key: "users",
+          title: schema.label,
+          search: ["username"],
+          fields: [
+            { key: "username", title: "Name", type: "string", required: true }
+          ]
+        }
+      };
+    if (path.action === "page")
+      return { data: { list: [row], pagination: { total: 1 } } };
+    throw Error("未配置插件写操作");
+  }
+});
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
@@ -181,6 +235,7 @@ const router = createRouter({
       component: () => import("@/views/system/page-config.vue")
     },
     { path: "/cms/site", component: { render: () => null } },
+    { path: pluginPath, component: { render: () => null } },
     { path: "/", component: { render: () => null } }
   ]
 });
@@ -204,8 +259,17 @@ const app = createApp({
       expiresAt: Date.now() + 3600000,
       user: { id: "test", username: "fixture" },
       organizationId: "test",
-      permissions,
-      menus: []
+      permissions: [...permissions, pluginPermission],
+      menus: [
+        {
+          key: "matrixUsers",
+          kind: "page",
+          path: pluginPath,
+          title: schema.label,
+          view: "plugin/resource",
+          permission: pluginPermission
+        }
+      ]
     });
     useRealtime();
     const show = async (name: string) => {
@@ -217,8 +281,9 @@ const app = createApp({
         code: "fixture",
         name: "Fixture",
         platform:
-          name.startsWith("platform/") &&
-          !(name === "platform/monitor" && params.has("read"))
+          (name === "oauth/social" && params.has("platform")) ||
+          (name.startsWith("platform/") &&
+            !(name === "platform/monitor" && params.has("read")))
       };
       user.superAdmin = name === "mcp/config" && !params.has("read");
       if (params.has("configRace")) {
@@ -227,6 +292,9 @@ const app = createApp({
         current.value = name;
         return;
       }
+      if (name === "plugin/resource") await router.push(pluginPath);
+      else if (router.currentRoute.value.path === pluginPath)
+        await router.push("/");
       const load = pages.get(name);
       if (load)
         active.value = ((await load()) as { default: Component }).default;

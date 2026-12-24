@@ -3,7 +3,6 @@ import { runInBrowser } from "./local-browser.mjs";
 const panels = new Set([
   "file/storage",
   "mcp/config",
-  "ai/config",
   "notify/message",
   "task/composition",
   "task/queue",
@@ -75,10 +74,6 @@ await runInBrowser(async (p, go) => {
               } else await area.locator(".el-alert--info").first().waitFor();
               break;
             }
-            case "ai/config":
-              await refresh(/刷新|Refresh/i, "aiConfigRead");
-              await noWrite(/^保存$|^Save$/i);
-              break;
             case "notify/message":
               await refresh(/刷新|Refresh/i, "notifyMessagePage");
               assert.ok(
